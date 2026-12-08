@@ -1,0 +1,286 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Lógica proposicional",
+  "ordem": 1
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 24",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética e nas informações apresentadas, julgue os itens a seguir.",
+   "enunciado": "É possível que as afirmações de Ana, Bia e Carolina sejam simultaneamente verdadeiras.",
+   "gabarito": "E",
+   "explicacao": "Ana diz que Bia torce para o Flamengo (e para o Fluminense); Bia diz que **não** torce para o Flamengo. Uma afirma F, a outra afirma ¬F: são **contraditórias**, não podem ser verdadeiras ao mesmo tempo, seja qual for a afirmação de Carolina.",
+   "texto_base": "Em uma conversa sobre futebol, Ana, Bia e Carolina fizeram as afirmações a seguir.\n\n• Ana afirmou: “Bia torce para o Flamengo e para o Fluminense”.\n• Bia afirmou: “Eu não torço para o Flamengo”.\n• Carolina afirmou: “Se Bia torce para o Flamengo, então eu torço para o Vasco da Gama”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 25",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética e nas informações apresentadas, julgue os itens a seguir.",
+   "enunciado": "Se a afirmação de Bia for verdadeira, então a afirmação de Carolina será necessariamente verdadeira.",
+   "gabarito": "C",
+   "explicacao": "Bia verdadeira → “Bia torce para o Flamengo” é **falso**. A afirmação de Carolina é uma condicional com esse antecedente falso, e **condicional com antecedente falso é verdadeira** (“vera Fisher”: só é falsa no V → F).",
+   "texto_base": "Em uma conversa sobre futebol, Ana, Bia e Carolina fizeram as afirmações a seguir.\n\n• Ana afirmou: “Bia torce para o Flamengo e para o Fluminense”.\n• Bia afirmou: “Eu não torço para o Flamengo”.\n• Carolina afirmou: “Se Bia torce para o Flamengo, então eu torço para o Vasco da Gama”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 26",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética e nas informações apresentadas, julgue os itens a seguir.",
+   "enunciado": "A proposição “Se eu não torço para o Vasco da Gama, então Bia não torce para o Flamengo” é logicamente equivalente à afirmação de Carolina.",
+   "gabarito": "C",
+   "explicacao": "É a **contrapositiva**: p → q ≡ ¬q → ¬p. Com p = “Bia torce para o Flamengo” e q = “Carolina torce para o Vasco”, ¬q → ¬p é “se eu não torço para o Vasco, Bia não torce para o Flamengo”.\n\nA armadilha clássica seria a **recíproca** (q → p) ou a **inversa** (¬p → ¬q), que não são equivalentes.",
+   "texto_base": "Em uma conversa sobre futebol, Ana, Bia e Carolina fizeram as afirmações a seguir.\n\n• Ana afirmou: “Bia torce para o Flamengo e para o Fluminense”.\n• Bia afirmou: “Eu não torço para o Flamengo”.\n• Carolina afirmou: “Se Bia torce para o Flamengo, então eu torço para o Vasco da Gama”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 27",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética e nas informações apresentadas, julgue os itens a seguir.",
+   "enunciado": "A afirmação de Carolina é falsa se, e somente se, Bia torce para o Flamengo e Carolina não torce para o Vasco da Gama.",
+   "gabarito": "C",
+   "explicacao": "A condicional p → q só é falsa quando **p é V e q é F**. Por isso a **negação** de p → q é **p ∧ ¬q**: “Bia torce para o Flamengo **e** Carolina não torce para o Vasco”.\n\nGuarde: a negação de uma condicional **não** é outra condicional; é “mantém o primeiro E nega o segundo”.",
+   "texto_base": "Em uma conversa sobre futebol, Ana, Bia e Carolina fizeram as afirmações a seguir.\n\n• Ana afirmou: “Bia torce para o Flamengo e para o Fluminense”.\n• Bia afirmou: “Eu não torço para o Flamengo”.\n• Carolina afirmou: “Se Bia torce para o Flamengo, então eu torço para o Vasco da Gama”."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 11",
+   "dificuldade": 1,
+   "enunciado": "Sejam dadas as proposições p e q:\n\np: O Brasil está na América do Sul.\nq: O Brasil é um país tropical.\n\nAssinale a alternativa que contém a tradução para a **LINGUAGEM CORRENTE**, considerando-se uma proposição bicondicional (p↔q).",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "O Brasil está na América do Sul, então o Brasil é um país tropical."
+    },
+    {
+     "letra": "B",
+     "texto": "O Brasil está na América do Sul ou o Brasil é um país tropical."
+    },
+    {
+     "letra": "C",
+     "texto": "O Brasil está na América do Sul e o Brasil é um país tropical."
+    },
+    {
+     "letra": "D",
+     "texto": "O Brasil está na América do Sul, então o Brasil não é um país tropical."
+    },
+    {
+     "letra": "E",
+     "texto": "O Brasil está na América do Sul se e somente se o Brasil é um país tropical."
+    }
+   ],
+   "gabarito": "E",
+   "explicacao": "Bicondicional ↔ se lê **“se e somente se”**. As outras são condicional (A), disjunção (B), conjunção (C) e uma condicional com o consequente negado (D)."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 14",
+   "dificuldade": 1,
+   "enunciado": "Observe a proposição p∧q→(p↔q) apresentada na tabela verdade a seguir.\n\n| p | q | p∧q | p↔q | p∧q→(p↔q) |\n|---|---|---|---|---|\n| V | V | V | V | V |\n| V | F | F | F | V |\n| F | V | F | F | V |\n| F | F | F | V | V |\n\nSobre essa proposição, é possível afirmar que:",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "é uma proposição do tipo **CONTINGÊNCIA**."
+    },
+    {
+     "letra": "B",
+     "texto": "é uma proposição do tipo **CONDICIONAL**."
+    },
+    {
+     "letra": "C",
+     "texto": "é uma proposição do tipo **TAUTOLÓGICA**."
+    },
+    {
+     "letra": "D",
+     "texto": "é uma proposição do tipo **CONTRADIÇÃO**."
+    },
+    {
+     "letra": "E",
+     "texto": "é uma proposição do tipo **NEGAÇÃO**."
+    }
+   ],
+   "gabarito": "C",
+   "explicacao": "A última coluna é **toda V**: tautologia. Toda F seria contradição; misturada, contingência.\n\nDá para ver sem a tabela: o antecedente p∧q só é V quando p e q são V, e nesse caso p↔q também é V. A condicional nunca chega ao V → F."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 19",
+   "dificuldade": 2,
+   "enunciado": "A tabela a seguir é a tabela verdade para duas proposições simples c e d, considerando-se o Conectivo do tipo **DISJUNÇÃO EXCLUSIVA**.\n\n| c | d | c⊻d |\n|---|---|---|\n| 1 | V | F |\n| 2 | F | V |\n| 3 | V | V |\n| 4 | F | F |\n\nAssinale a alternativa que contém os valores corretos para 1, 2, 3 e 4.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "1–F, 2–F, 3–F, 4–F"
+    },
+    {
+     "letra": "B",
+     "texto": "1–F, 2–F, 3–V, 4–V"
+    },
+    {
+     "letra": "C",
+     "texto": "1–V, 2–V, 3–V, 4–F"
+    },
+    {
+     "letra": "D",
+     "texto": "1–V, 2–V, 3–V, 4–V"
+    },
+    {
+     "letra": "E",
+     "texto": "1–V, 2–V, 3–F, 4–F"
+    }
+   ],
+   "gabarito": "E",
+   "explicacao": "A disjunção exclusiva (“ou... ou...”) é V **só quando os valores são diferentes**.\n\n- Linha 1: d = V e o resultado é F, então os dois são iguais: c = **V**.\n- Linha 2: d = F e o resultado é V, então são diferentes: c = **V**.\n- Linha 3: d = V e o resultado é V, diferentes: c = **F**.\n- Linha 4: d = F e o resultado é F, iguais: c = **F**.\n\nResposta: V, V, F, F."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 20",
+   "dificuldade": 1,
+   "enunciado": "Sejam dadas as proposições r e s:\n\nr: O sul do Brasil é frio.\ns: No sul do Brasil tem neve.\n\nAssinale a alternativa que contém a tradução para a **LINGUAGEM CORRENTE**, considerando-se uma proposição do tipo conjunção (r∧s).",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "O sul do Brasil é frio e no sul do Brasil tem neve."
+    },
+    {
+     "letra": "B",
+     "texto": "O sul do Brasil é frio ou no sul do Brasil tem neve."
+    },
+    {
+     "letra": "C",
+     "texto": "O sul do Brasil é frio se e somente se no sul do Brasil tem neve."
+    },
+    {
+     "letra": "D",
+     "texto": "O sul do Brasil é frio então, no sul do Brasil tem neve."
+    },
+    {
+     "letra": "E",
+     "texto": "O sul do Brasil é frio e no sul do Brasil não tem neve."
+    }
+   ],
+   "gabarito": "A",
+   "explicacao": "Conjunção ∧ é o **“e”**, sem negar nada. A E também usa “e”, mas nega s."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 22",
+   "dificuldade": 1,
+   "enunciado": "Sejam dadas as proposições p e q:\n\np: Em São Paulo chove.\nq: O Rio de Janeiro é quente.\n\nAssinale a alternativa que contém a tradução para a **LINGUAGEM SIMBÓLICA** da seguinte proposição:\n\n“Em São Paulo chove se e somente se o Rio de Janeiro é quente”.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "p∧q"
+    },
+    {
+     "letra": "B",
+     "texto": "p∨q"
+    },
+    {
+     "letra": "C",
+     "texto": "p⊻q"
+    },
+    {
+     "letra": "D",
+     "texto": "p↔q"
+    },
+    {
+     "letra": "E",
+     "texto": "p→q"
+    }
+   ],
+   "gabarito": "D",
+   "explicacao": "“Se e somente se” é a bicondicional **↔**. Para revisar os símbolos: ∧ (e), ∨ (ou), ⊻ (ou exclusivo), → (se... então), ↔ (se e somente se)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 28 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Sabendo-se que as proposições “Ana é alagoana se, e somente se, Beatriz é baiana” e “Cecília é curitibana e Beatriz não é baiana” são verdadeiras, julgue os itens a seguir.",
+   "enunciado": "Ana é alagoana.",
+   "gabarito": "E",
+   "explicacao": "“C e ¬B” verdadeira dá Beatriz **não** baiana. Bicondicional A ↔ B verdadeira com B falso exige A falso: Ana não é alagoana."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Sabendo-se que as proposições “Ana é alagoana se, e somente se, Beatriz é baiana” e “Cecília é curitibana e Beatriz não é baiana” são verdadeiras, julgue os itens a seguir.",
+   "enunciado": "A proposição “Cecília é curitibana e Beatriz não é baiana” é a negação da condicional “Se Cecília é curitibana, então Beatriz é baiana”.",
+   "gabarito": "C",
+   "explicacao": "¬(p → q) ≡ p ∧ ¬q. Com p = Cecília é curitibana e q = Beatriz é baiana, a negação é “C e não B”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 30 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Sabendo-se que as proposições “Ana é alagoana se, e somente se, Beatriz é baiana” e “Cecília é curitibana e Beatriz não é baiana” são verdadeiras, julgue os itens a seguir.",
+   "enunciado": "A proposição “Se Beatriz é baiana, então Déborah é douradense” é verdadeira, independentemente de Déborah ser ou não douradense.",
+   "gabarito": "C",
+   "explicacao": "Beatriz não é baiana, então o antecedente é falso e a condicional é verdadeira qualquer que seja o consequente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 25 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "A respeito da proposição “O sapo não lava o pé ou a pantera é cor de rosa”, julgue os itens a seguir.",
+   "enunciado": "A negação dessa proposição é “O sapo lava o pé ou a pantera não é cor de rosa”.",
+   "gabarito": "E",
+   "explicacao": "¬(¬S ∨ P) ≡ S ∧ ¬P: “O sapo lava o pé **e** a pantera não é cor de rosa”. O item trocou o conectivo por “ou”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 26 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "A respeito da proposição “O sapo não lava o pé ou a pantera é cor de rosa”, julgue os itens a seguir.",
+   "enunciado": "A proposição “Se a pantera não é cor de rosa, então o sapo não lava o pé” é logicamente equivalente à proposição dada.",
+   "gabarito": "C",
+   "explicacao": "¬P → ¬S equivale a P ∨ ¬S (p → q ≡ ¬p ∨ q), que é a proposição dada. É a contrapositiva de S → P."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 27 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "A respeito da proposição “O sapo não lava o pé ou a pantera é cor de rosa”, julgue os itens a seguir.",
+   "enunciado": "Se a proposição dada for verdadeira, então a proposição “O sapo não lava o pé se, e somente se, a pantera é cor de rosa” é necessariamente verdadeira.",
+   "gabarito": "E",
+   "explicacao": "Com S falso (sapo não lava) e P falso, “¬S ∨ P” é verdadeira, mas “¬S ↔ P” fica V ↔ F = falsa. Não é necessária."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 28 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Se as proposições “Ou Eduardo é rico ou Felipe ama cavalos” e “Se Giovana é vascaína, então Humberto é cruzeirense” são verdadeiras, julgue os itens de 28 a 30.",
+   "enunciado": "A proposição “Ou Eduardo é rico ou Felipe ama cavalos” não é necessariamente verdadeira.",
+   "gabarito": "E",
+   "explicacao": "O enunciado manda considerá-la verdadeira, logo é verdadeira."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Se as proposições “Ou Eduardo é rico ou Felipe ama cavalos” e “Se Giovana é vascaína, então Humberto é cruzeirense” são verdadeiras, julgue os itens de 28 a 30.",
+   "enunciado": "As proposições “A Giovana é vascaína” e “Humberto é cruzeirense” são necessariamente verdadeiras.",
+   "gabarito": "E",
+   "explicacao": "Condicional verdadeira não obriga antecedente nem consequente a serem verdadeiros (os dois podem ser falsos)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 30 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Se as proposições “Ou Eduardo é rico ou Felipe ama cavalos” e “Se Giovana é vascaína, então Humberto é cruzeirense” são verdadeiras, julgue os itens de 28 a 30.",
+   "enunciado": "A negação de “Ou Eduardo é rico ou Felipe ama cavalos” é “Eduardo é rico se, e somente se, Felipe ama cavalos”.",
+   "gabarito": "C",
+   "explicacao": "O “ou... ou” exclusivo é verdadeiro quando exatamente uma parte é verdadeira. A negação é verdadeira quando as duas têm o mesmo valor, ou seja, a **bicondicional** p ↔ q."
+  }
+ ]
+}

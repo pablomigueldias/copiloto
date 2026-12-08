@@ -1,0 +1,640 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "Bancos de dados, DW e integração",
+  "ordem": 2
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 94 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da biblioteca ITIL 2011, do banco de dados Oracle, das ferramentas ETL e dos bancos de dados NoSQL, julgue os itens a seguir.",
+   "enunciado": "A principal função das ferramentas ETL é monitorar o desempenho de servidores web em tempo real.",
+   "gabarito": "E",
+   "explicacao": "ETL é **Extract, Transform, Load**: extrair dados das fontes, transformar (limpar, padronizar, integrar) e carregar no destino, normalmente um data warehouse. É integração de dados, não monitoramento de servidor.\n\nO edital do COREN-SP cobra ETL **e ELT**. A diferença: no ELT o dado bruto é carregado primeiro e transformado **dentro** do destino (data lake ou DW em nuvem), aproveitando o processamento dele."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 95 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da biblioteca ITIL 2011, do banco de dados Oracle, das ferramentas ETL e dos bancos de dados NoSQL, julgue os itens a seguir.",
+   "enunciado": "São caraterísticas dos bancos de dados NoSQL o fato de serem altamente escaláveis e distribuídos horizontalmente.",
+   "gabarito": "C",
+   "explicacao": "Escala **horizontal** (mais máquinas no cluster) é a razão de ser do NoSQL; o relacional clássico escala sobretudo na **vertical** (máquina maior).\n\nPara contrastar com relacional, guarde três coisas: esquema flexível; os quatro tipos (chave-valor, documento, colunar/família de colunas, grafo); e consistência frequentemente **eventual** (BASE), em troca de disponibilidade e particionamento, como diz o teorema CAP."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 96 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao Modelo Entidade‑Relacionamento (ER), ao Data Warehouse, ao Data Lake e à normalização numérica, julgue os itens seguintes.",
+   "enunciado": "No Modelo Entidade‑Relacionamento (ER), um exemplo que descreve corretamente um relacionamento de cardinalidade “um para muitos” é cada enfermeiro pode ocupar vários cargos, e cada cargo pode ser ocupado por vários enfermeiros.",
+   "gabarito": "E",
+   "explicacao": "“Vários para vários” nos dois sentidos é **muitos-para-muitos (N:N)**, não um-para-muitos.\n\nO teste é ler o relacionamento pelos dois lados:\n\n| lado A → B | lado B → A | cardinalidade |\n|---|---|---|\n| um | um | 1:1 |\n| vários | um | 1:N |\n| vários | vários | N:N |\n\nNo modelo relacional, o N:N vira uma **tabela associativa** (ENFERMEIRO_CARGO) com as duas chaves estrangeiras."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 97 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao Modelo Entidade‑Relacionamento (ER), ao Data Warehouse, ao Data Lake e à normalização numérica, julgue os itens seguintes.",
+   "enunciado": "Uma característica fundamental de um Data Warehouse é que ele permite integrar dados de várias fontes para suportar análises de negócios.",
+   "gabarito": "C",
+   "explicacao": "É a definição de Inmon: um DW é **orientado a assunto, integrado, não volátil e variante no tempo**, feito para apoiar a decisão (OLAP), não para registrar a operação do dia a dia (OLTP).\n\nO edital pede também modelagem dimensional: tabela **fato** (as métricas, como valor e quantidade) cercada de **dimensões** (tempo, local, produto). Estrela tem dimensões desnormalizadas; floco de neve normaliza as dimensões."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 98 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao Modelo Entidade‑Relacionamento (ER), ao Data Warehouse, ao Data Lake e à normalização numérica, julgue os itens seguintes.",
+   "enunciado": "Os Data Lakes utilizam, exclusivamente, armazenamento em nuvem para todos os dados.",
+   "gabarito": "E",
+   "explicacao": "O “exclusivamente” derruba o item. Data lake é um repositório que guarda dado **bruto, em formato nativo** (estruturado, semiestruturado e não estruturado), com o esquema aplicado na leitura (*schema-on-read*). Pode estar on-premises (o clássico é HDFS/Hadoop) ou na nuvem (S3, ADLS, GCS).\n\nCompare com o DW: o data warehouse aplica o esquema na escrita (*schema-on-write*) e guarda dado já tratado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 81 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca das arquiteturas de sistemas e da integração de dados, julgue os itens a seguir.",
+   "enunciado": "Webservices SOAP são fundamentados em JSON e utilizam apenas métodos HTTP GET e POST.",
+   "gabarito": "E",
+   "explicacao": "SOAP usa **XML** (envelope SOAP), não JSON, e não se limita a GET e POST: costuma trafegar via POST, mas é independente de transporte. Quem usa JSON e os verbos HTTP é o REST, normalmente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 83 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca das arquiteturas de sistemas e da integração de dados, julgue os itens a seguir.",
+   "enunciado": "Webservices REST utilizam o protocolo HTTP e são mais leves que serviços SOAP, sendo a principal escolha para APIs modernas e comunicação entre sistemas web.",
+   "gabarito": "C",
+   "explicacao": "REST se apoia no HTTP (verbos, códigos de status, URIs) e costuma usar JSON, mais leve que o envelope XML do SOAP. É o padrão das APIs modernas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 100 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Em um modelo entidade-relacionamento (MER), relacionamentos não possuem atributos, visto que apenas as entidades podem tê-los.",
+   "gabarito": "E",
+   "explicacao": "Relacionamentos podem ter atributos. Exemplo: a data de uma matrícula no relacionamento Aluno–Disciplina. O “visto que apenas as entidades podem tê-los” está errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 101 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "As Stored Procedures devem sempre retornar um valor escalar e não podem conter comandos de manipulação de dados.",
+   "gabarito": "E",
+   "explicacao": "Stored procedures podem retornar nenhum, um ou vários resultados (parâmetros OUT, result sets) e podem, sim, conter INSERT, UPDATE e DELETE. Quem tem restrições para modificar dados são as **funções** (UDFs)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 102 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "No modelo entidade-relacionamento, uma entidade fraca depende de uma entidade forte e não possui chave primária própria.",
+   "gabarito": "C",
+   "explicacao": "A entidade fraca depende da forte para existir e não tem chave primária própria: é identificada por uma chave parcial (discriminador) somada à chave da entidade forte."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 103 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "O SQL Server utiliza o conceito de transações para garantir atomicidade, consistência, isolamento e durabilidade (ACID) nas operações de banco de dados.",
+   "gabarito": "C",
+   "explicacao": "Como os SGBDs relacionais em geral, o SQL Server usa transações para garantir as propriedades ACID."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 104 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Funções definidas pelo usuário (UDFs), no SQL Server, são úteis para cálculos repetitivos, mas não podem modificar dados.",
+   "gabarito": "C",
+   "explicacao": "No SQL Server, UDFs servem para encapsular cálculos reutilizáveis e **não podem alterar o estado do banco**: não fazem INSERT, UPDATE ou DELETE em tabelas permanentes. Essa é a diferença para as stored procedures."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 105 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os bancos de dados e os SGBDs são fundamentais em todos os sistemas e precisam ser bem definidos e projetados. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Restrições de integridade referencial são aplicadas apenas a colunas do tipo texto, e não se aplicam a chaves estrangeiras.",
+   "gabarito": "E",
+   "explicacao": "A integridade referencial é justamente a regra sobre **chaves estrangeiras**: o valor da FK deve existir na PK referenciada (ou ser nulo). Não tem relação com o tipo texto."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 86 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que concerne ao modelo entidade-relacionamento, às restrições de integridade e à Lei Geral de Proteção de Dados Pessoais (LGPD), julgue os itens seguintes.",
+   "enunciado": "Um relacionamento pode ser convertido em uma entidade associativa caso precise armazenar informações adicionais.",
+   "gabarito": "C",
+   "explicacao": "Quando o relacionamento precisa guardar atributos próprios ou participar de outro relacionamento, ele vira **entidade associativa** (agregação)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 88 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que concerne ao modelo entidade-relacionamento, às restrições de integridade e à Lei Geral de Proteção de Dados Pessoais (LGPD), julgue os itens seguintes.",
+   "enunciado": "A restrição de integridade referencial assegura que os valores de uma chave estrangeira correspondam a um valor existente na chave primária de outra tabela ou sejam nulos.",
+   "gabarito": "C",
+   "explicacao": "É a definição da integridade referencial: a FK aponta para uma PK (ou chave candidata) existente, ou é nula, quando permitido."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 103 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito aos testes de software e à criação de software backend, utilizando REST/JSON e webservice SOAP, julgue os itens a seguir.",
+   "enunciado": "A arquitetura REST requer que todas as operações sejam stateful, armazenando o estado do cliente no servidor para um melhor desempenho.",
+   "gabarito": "E",
+   "explicacao": "Uma das restrições do REST é ser **stateless**: cada requisição carrega o que é preciso e o servidor não guarda o estado do cliente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 104 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito aos testes de software e à criação de software backend, utilizando REST/JSON e webservice SOAP, julgue os itens a seguir.",
+   "enunciado": "No desenvolvimento de um software utilizando uma API REST que retorna dados no formato JSON, o código de status 201 created indica que um novo recurso foi criado com sucesso no servidor e, geralmente, acompanha um cabeçalho location com a URL do recurso criado.",
+   "gabarito": "C",
+   "explicacao": "201 Created indica recurso criado (tipicamente após POST) e costuma vir com o cabeçalho `Location`, que traz a URL do novo recurso."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 86 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em relação ao modelo entidade-relacionamento, julgue os itens seguintes.",
+   "enunciado": "A cardinalidade de um relacionamento define o número máximo de entidades que podem participar do relacionamento.",
+   "gabarito": "E",
+   "explicacao": "A cardinalidade define o número **máximo** de ocorrências de uma entidade associadas a uma ocorrência da outra (1 ou N), e não “o número máximo de entidades que participam do relacionamento”, que é o **grau** (binário, ternário). A banca deu errado por essa confusão."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 87 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação ao modelo entidade-relacionamento, julgue os itens seguintes.",
+   "enunciado": "Uma entidade representa um objeto ou um conceito do mundo real que possui características e pode se relacionar com outras entidades.",
+   "gabarito": "C",
+   "explicacao": "Definição clássica de entidade: objeto ou conceito do mundo real, com atributos, que se relaciona com outras entidades."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 88 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação ao modelo entidade-relacionamento, julgue os itens seguintes.",
+   "enunciado": "A agregação é um tipo de relacionamento que permite tratar um relacionamento como uma entidade, quando ele possui atributos próprios que não podem ser atribuídos às entidades que ele relaciona.",
+   "gabarito": "C",
+   "explicacao": "Agregação: trata o relacionamento como entidade de nível mais alto, útil quando ele tem atributos próprios ou participa de outro relacionamento."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 89 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação ao modelo entidade-relacionamento, julgue os itens seguintes.",
+   "enunciado": "Um atributo composto é aquele que tem múltiplos valores para uma única ocorrência da entidade.",
+   "gabarito": "E",
+   "explicacao": "O item descreve o atributo **multivalorado** (vários telefones, por exemplo). Atributo **composto** é o que se divide em subpartes (endereço em rua, número, CEP)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 90 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em relação ao modelo entidade-relacionamento, julgue os itens seguintes.",
+   "enunciado": "A generalização é um processo que permite criar subtipos de uma entidade, que herdam os atributos da entidade pai e podem possuir atributos específicos.",
+   "gabarito": "E",
+   "explicacao": "A descrição parece correta (subtipos herdam atributos do supertipo e têm os seus), mas a banca deu **errado**, provavelmente pela distinção técnica: criar subtipos a partir de uma entidade é **especialização** (top-down); generalização é o caminho inverso (bottom-up), juntando entidades num supertipo comum. Fique com essa distinção."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 108 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito às ferramentas de automação de processos, aos conceitos de dados e aos índices, julgue os itens seguintes.",
+   "enunciado": "Dados podem ser definidos como elementos brutos que, quando contextualizados, se tornam informação.",
+   "gabarito": "C",
+   "explicacao": "Dado é o elemento bruto; contextualizado e interpretado, vira **informação** (e, aplicada, conhecimento). É a pirâmide DIKW."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 109 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que diz respeito às ferramentas de automação de processos, aos conceitos de dados e aos índices, julgue os itens seguintes.",
+   "enunciado": "Os índices do tipo B-tree são inadequados para consultas de igualdade e intervalo.",
+   "gabarito": "E",
+   "explicacao": "B-tree (B+ tree) é o índice padrão justamente por servir bem a **igualdade e intervalo** (`=`, `<`, `BETWEEN`, `ORDER BY`)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 110 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que diz respeito às ferramentas de automação de processos, aos conceitos de dados e aos índices, julgue os itens seguintes.",
+   "enunciado": "Os índices bitmap são eficientes para consultas que envolvam múltiplas colunas com alta cardinalidade.",
+   "gabarito": "E",
+   "explicacao": "Índice bitmap é eficiente para colunas de **baixa** cardinalidade (sexo, UF, status), combinadas com AND e OR em DW. Com alta cardinalidade, os bitmaps ficam enormes."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 111 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Quanto às ferramentas OLAP, à álgebra relacional e aos bancos de dados relacionais em plataforma baixa, julgue os itens a seguir.",
+   "enunciado": "HOLAP é um tipo de arquitetura OLAP que permite que algumas operações sejam realizadas em bancos de dados multidimensionais e outras em bancos de dados relacionais, buscando o melhor desempenho para cada tipo de consulta.",
+   "gabarito": "C",
+   "explicacao": "HOLAP (híbrido) guarda os agregados em cubo multidimensional (MOLAP) e o detalhe em relacional (ROLAP), combinando o melhor de cada um."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 112 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Quanto às ferramentas OLAP, à álgebra relacional e aos bancos de dados relacionais em plataforma baixa, julgue os itens a seguir.",
+   "enunciado": "Na álgebra relacional, a operação de projeção é utilizada para encontrar tuplas em uma relação que estão relacionadas a todas as tuplas de outra relação.",
+   "gabarito": "E",
+   "explicacao": "O item descreve a **divisão** (÷), que acha as tuplas relacionadas a *todas* as tuplas de outra relação. A **projeção** (π) seleciona **colunas** (atributos)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 116 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em relação ao data warehouse, ao data lake e ao tratamento de dados, julgue os itens seguintes.",
+   "enunciado": "A modelagem de data vault é um tipo de modelagem dimensional que possui uma tabela de fatos centralizada e várias tabelas de dimensões a seu redor. Trata-se de uma técnica simples e eficiente para modelar data warehouses.",
+   "gabarito": "E",
+   "explicacao": "O item descreve o **esquema estrela** (dimensional). Data Vault é outra técnica, com **hubs** (chaves de negócio), **links** (relacionamentos) e **satellites** (atributos e histórico), voltada a auditabilidade e integração. Não é dimensional nem “simples”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 117 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação ao data warehouse, ao data lake e ao tratamento de dados, julgue os itens seguintes.",
+   "enunciado": "A camada de ingestão de dados é responsável por coletar e carregar dados de diversas fontes para o data lake.",
+   "gabarito": "C",
+   "explicacao": "A camada de ingestão coleta dados de várias fontes (batch ou streaming) e os carrega no data lake, normalmente na zona bruta (raw/bronze)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 81 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Um banco de dados é uma coleção organizada de dados que permite armazenamento, recuperação e manipulação eficiente, e é gerenciado por um sistema de gerenciamento de banco de dados (SGBD).",
+   "gabarito": "C",
+   "explicacao": "Definição clássica: banco de dados é a coleção organizada de dados, gerenciada por um SGBD."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 82 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Bancos de dados não precisam de um SGBD para serem acessados, basta ter um arquivo de dados.",
+   "gabarito": "E",
+   "explicacao": "Sem SGBD não há controle de concorrência, integridade, segurança nem linguagem de consulta. Arquivo solto não é banco de dados gerenciado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 83 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "O modelo entidade-relacionamento (ER) é utilizado para realizar consultas complexas e manipulação de dados diretamente no banco de dados.",
+   "gabarito": "E",
+   "explicacao": "O modelo ER é **conceitual**, serve para projetar. Consulta e manipulação são feitas com SQL sobre o modelo físico."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 84 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "O modelo ER é uma abstração de alto nível que representa dados como entidades, atributos e relacionamentos, facilitando o design lógico do banco de dados.",
+   "gabarito": "C",
+   "explicacao": "O ER (Chen) é a abstração de alto nível com entidades, atributos e relacionamentos, que depois vira o modelo lógico."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 85 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Restrições de integridade, como integridade referencial e de domínio, garantem a consistência dos dados e evitam entradas inválidas ou conflitantes.",
+   "gabarito": "C",
+   "explicacao": "As restrições de integridade (domínio, entidade, referencial) existem para manter a consistência e barrar dados inválidos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 86 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "No banco de dados relacional, uma chave primária pode ser duplicada, desde que esteja em uma tabela separada.",
+   "gabarito": "E",
+   "explicacao": "Chave primária é única **na própria tabela**. Outra tabela ter uma coluna com valor igual é outra coisa (como uma FK). A PK não “se duplica”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 87 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Desnormalização, embora aumente a redundância, é uma estratégia válida para melhorar o desempenho em bancos de dados com alto volume de leitura.",
+   "gabarito": "C",
+   "explicacao": "Desnormalizar aumenta a redundância, mas evita JOINs. É o que se faz em DW e em sistemas com muita leitura."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 88 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Transações em bancos de dados seguem o modelo atomicidade, consistência, isolamento e durabilidade (ACID), para garantir que operações sejam realizadas de forma segura e confiável.",
+   "gabarito": "C",
+   "explicacao": "ACID: Atomicidade, Consistência, Isolamento e Durabilidade."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 89 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "O uso de índices sempre melhora o desempenho de consultas em um banco de dados, independentemente do tipo de consulta executada.",
+   "gabarito": "E",
+   "explicacao": "Índices aceleram certas leituras, mas custam em INSERT, UPDATE e DELETE e podem ser ignorados pelo otimizador (baixa seletividade, funções na coluna). “Sempre” derruba o item."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 90 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Bancos de dados armazenam o maior valor intangível das empresas: seus dados. Para isso, utilizam-se sistemas de gerenciamento de banco de dados e metodologias de análise para dar qualidade a esse armazenamento. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Os bancos de dados relacionais seguem o modelo de tabelas e dependem de chaves primárias e estrangeiras para estabelecer relacionamentos, enquanto bancos NoSQL oferecem maior flexibilidade, lidando com dados não estruturados e escalabilidade horizontal.",
+   "gabarito": "C",
+   "explicacao": "Relacional: tabelas, PK e FK, escala vertical. NoSQL: esquema flexível, dados semi ou não estruturados e escala horizontal."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 81 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "O controle de concorrência multiversionamento (MVCC) permite alta disponibilidade em sistemas de bancos de dados transacionais sem comprometer a consistência.",
+   "gabarito": "C",
+   "explicacao": "Com o MVCC, leitores enxergam um *snapshot* consistente enquanto escritores criam novas versões: leitura não bloqueia escrita e vice-versa. Isso aumenta a concorrência e a disponibilidade sem perder a consistência transacional (PostgreSQL, Oracle)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 82 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "Uma vez configurado, o banco de dados não precisa de manutenção contínua.",
+   "gabarito": "E",
+   "explicacao": "Banco exige manutenção contínua: estatísticas, reindexação, VACUUM, backups, monitoramento e atualizações."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 83 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "O ajuste de índices é uma prática fundamental para otimizar o desempenho de consultas, mas a adição excessiva de índices pode degradar o desempenho de operações de escrita.",
+   "gabarito": "C",
+   "explicacao": "Índice acelera leitura, mas cada INSERT, UPDATE e DELETE também precisa atualizar os índices. Índice demais degrada a escrita."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 84 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "A normalização completa elimina a necessidade de otimização adicional no banco de dados.",
+   "gabarito": "E",
+   "explicacao": "Normalizar reduz redundância, mas não dispensa tuning (índices, consultas, às vezes até desnormalização). “Elimina a necessidade” é absoluto e falso."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 86 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "Os backups incrementais e diferenciais são estratégias eficazes para reduzir o tempo de backup e o uso de armazenamento, mas aumentam a complexidade da restauração.",
+   "gabarito": "C",
+   "explicacao": "Incremental e diferencial copiam menos dados que o completo, mas a restauração exige o completo mais a cadeia de incrementais (ou o último diferencial): restaurar fica mais complexo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 87 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "Os bancos de dados NoSQL são sempre a melhor escolha para grandes volumes de dados, independentemente do tipo de aplicação.",
+   "gabarito": "E",
+   "explicacao": "NoSQL não é “sempre” melhor: depende do modelo de dados, da necessidade de transações ACID, de JOINs etc. Volume alto com forte consistência pode pedir relacional distribuído."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 88 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "A replicação síncrona garante alta consistência de dados entre nós, mas pode comprometer o desempenho e a disponibilidade em cenários distribuídos.",
+   "gabarito": "C",
+   "explicacao": "Na replicação síncrona, o commit espera a confirmação das réplicas: consistência forte, mas mais latência, e uma réplica lenta ou fora do ar afeta a disponibilidade (trade-off do teorema CAP)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 89 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "A criação de uma única tabela de grande dimensão é sempre mais eficiente que particionar dados em várias tabelas.",
+   "gabarito": "E",
+   "explicacao": "Particionar tabelas grandes melhora manutenção e consultas (*partition pruning*). “Sempre mais eficiente” uma única tabela é falso."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 90 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um componente fundamental de qualquer infraestrutura de computação é o sistema de banco de dados formado pelos servidores e SGBDs. É lá que ficam os dados e as informações da empresa. Com base nessas informações, julgue os itens seguintes.",
+   "enunciado": "A alta disponibilidade em bancos de dados pode ser garantida apenas com replicação de dados.",
+   "gabarito": "E",
+   "explicacao": "Alta disponibilidade envolve replicação, mas também failover automático, clusterização, monitoramento, backups e redundância de infraestrutura. “Apenas” derruba o item."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 106",
+   "dificuldade": 2,
+   "comando": "Quanto aos conceitos de índices, às ferramentas ETL e aos sistemas gerenciadores de banco de dados (SGBDs), julgue os itens seguintes.",
+   "enunciado": "O índice bitmap, utilizado principalmente em sistemas de Data Warehousing, é mais eficiente em tabelas com baixa cardinalidade (grande quantidade de dados repetidos).",
+   "gabarito": "C",
+   "explicacao": "Bitmap é o índice típico de DW para colunas de **baixa cardinalidade** (muitos valores repetidos)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 111",
+   "dificuldade": 1,
+   "comando": "A respeito do Data Lake, da discretização e do tratamento de outliers, julgue os itens a seguir.",
+   "enunciado": "Uma característica fundamental de um Data Lake é que suporta tanto dados estruturados quanto não estruturados em sua forma original.",
+   "gabarito": "C",
+   "explicacao": "Data lake guarda dados estruturados, semiestruturados e não estruturados no **formato original** (schema-on-read)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 112",
+   "dificuldade": 1,
+   "comando": "A respeito do Data Lake, da discretização e do tratamento de outliers, julgue os itens a seguir.",
+   "enunciado": "O Data Lake é uma plataforma que mantém uma estrutura de dados rigidamente definida e pré-modelada.",
+   "gabarito": "E",
+   "explicacao": "Estrutura rígida e pré-modelada (schema-on-write) é característica do **data warehouse**. O data lake é schema-on-read."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 116 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que concerne às técnicas de modelagem dimensional, à gestão eletrônica de documentos e à programação orientada a aspectos, julgue os itens de 116 a 120.",
+   "enunciado": "A técnica de modelagem dimensional Snowflake Schema (floco de neve) é constituída de uma tabela central, com chave composta, denominada tabela fato, e é constituída de um conjunto de tabelas menores e periféricas, denominadas tabelas dimensões.",
+   "gabarito": "E",
+   "explicacao": "A descrição (fato central com chave composta cercado por dimensões) é a do **esquema estrela**. O **floco de neve** se distingue por **normalizar as dimensões** em subtabelas (dimensão → subdimensão)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 117 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que concerne às técnicas de modelagem dimensional, à gestão eletrônica de documentos e à programação orientada a aspectos, julgue os itens de 116 a 120.",
+   "enunciado": "Uma dimensão conformada é uma dimensão que possui o mesmo significado para todas as tabelas fato que podem fazer junção à mesma.",
+   "gabarito": "C",
+   "explicacao": "Dimensão conformada (Kimball) tem o mesmo significado e conteúdo para todas as tabelas fato que a usam, como uma dimensão Tempo compartilhada. É a base do *bus* de DW."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 106 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Acerca da modelagem de dados para DataWarehouse e do Data Lake, julgue os itens de 106 a 110.",
+   "enunciado": "Uma das abordagens utilizadas na modelagem de dados para DataWarehouse é a abordagem de Kimball, a qual envolve uma abordagem top-down, isto é, a construção de vários data marts ao mesmo tempo, otimizando o processo de construção do DataWarehouse.",
+   "gabarito": "E",
+   "explicacao": "Kimball é **bottom-up**: constrói data marts dimensionais por processo de negócio, integrados por dimensões conformadas. **Top-down** é Inmon (DW corporativo normalizado primeiro, data marts depois)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 107 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da modelagem de dados para DataWarehouse e do Data Lake, julgue os itens de 106 a 110.",
+   "enunciado": "Na modelagem de dados para DataWarehouse, as tabelas fato contêm métricas e valores, enquanto as tabelas dimensionais contêm atributos das métricas carregadas nas tabelas fato.",
+   "gabarito": "C",
+   "explicacao": "Fato guarda as métricas (valores numéricos dos eventos); as dimensões guardam os atributos descritivos que dão contexto (quem, onde, quando)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 108 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da modelagem de dados para DataWarehouse e do Data Lake, julgue os itens de 106 a 110.",
+   "enunciado": "Um Data Lake é um repositório de dados que pode armazenar dados em seu formato nativo, seja estruturado, semiestruturado ou não estruturado.",
+   "gabarito": "C",
+   "explicacao": "Data lake armazena no formato nativo: estruturado, semiestruturado e não estruturado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 109 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Acerca da modelagem de dados para DataWarehouse e do Data Lake, julgue os itens de 106 a 110.",
+   "enunciado": "Com a finalidade de manter organizado o repositório, o Data Lake exige que o usuário defina, no mínimo, dois esquemas (schema) para os dados, sendo um para armazenar os metadados e o outro para os dados.",
+   "gabarito": "E",
+   "explicacao": "O data lake é **schema-on-read**: não exige definir esquema na ingestão. A exigência de “dois esquemas” não existe."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 110 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Acerca da modelagem de dados para DataWarehouse e do Data Lake, julgue os itens de 106 a 110.",
+   "enunciado": "A operação do Data Lake que tem como finalidade permitir importar qualquer quantidade de dados em tempo real de múltiplas fontes é denominada exploração/visualização.",
+   "gabarito": "E",
+   "explicacao": "Importar dados de várias fontes em tempo real é a **ingestão**. Exploração e visualização vêm depois, no consumo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 112 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Quanto aos conceitos utilizados no tratamento de dados e na análise de dados e informações, julgue os itens de 111 a 115.",
+   "enunciado": "Conhecimento pode ser definido como uma representação simbólica ou descritiva de fatos, conceitos ou instruções em vários formatos, como, por exemplo, números, palavras, imagens ou símbolos.",
+   "gabarito": "E",
+   "explicacao": "Representação simbólica de fatos em números, palavras, imagens é a definição de **dado**. Conhecimento é a informação interpretada e aplicada com experiência e contexto."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 113 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Quanto aos conceitos utilizados no tratamento de dados e na análise de dados e informações, julgue os itens de 111 a 115.",
+   "enunciado": "A capacidade de aprender, adaptar, raciocinar, resolver problemas e aplicar conhecimento de forma eficaz em contextos variados é definida como informação.",
+   "gabarito": "E",
+   "explicacao": "Aprender, adaptar, raciocinar e aplicar conhecimento descreve **inteligência** (ou sabedoria, no topo da pirâmide DIKW), não informação."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 96",
+   "dificuldade": 1,
+   "comando": "Considerando as tabelas acima, que representam a apuração de denúncias por agentes do CREF3, criadas em um banco de dados relacional, julgue os itens de 96 a 100.",
+   "enunciado": "A coluna Tipo da tabela DENUNCIA não poderá receber dados numéricos, pois seu tipo de dado foi definido como char.",
+   "gabarito": "E",
+   "explicacao": "CHAR(1) guarda um caractere, e um dígito como '1' é caractere. Ele só não é tratado como número em cálculos. A coluna pode, sim, receber “1”, “2” etc.",
+   "texto_base": "Modelo apresentado na prova (figura):\n\n| AGENTE | | DENUNCIA |\n|---|---|---|\n| 🔑 Codigo: Number(8) | (1,1) —— (0,n) | 🔑 Codigo: Number(8) |\n| Nome: Varchar(50) | | Tipo: Char(1) |\n| Telefone: Number(11) | | Local: Varchar(80) |\n| Email: Varchar(80) | | 🔑 Codigo_Agente: Number(8) (chave estrangeira para AGENTE) |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 97",
+   "dificuldade": 1,
+   "comando": "Considerando as tabelas acima, que representam a apuração de denúncias por agentes do CREF3, criadas em um banco de dados relacional, julgue os itens de 96 a 100.",
+   "enunciado": "Cada denúncia somente pode ser apurada por um agente.",
+   "gabarito": "C",
+   "explicacao": "A cardinalidade (1,1) do lado de AGENTE e a FK única `Codigo_Agente` em DENUNCIA dizem que cada denúncia tem exatamente um agente, e um agente apura de 0 a n denúncias.",
+   "texto_base": "Modelo apresentado na prova (figura):\n\n| AGENTE | | DENUNCIA |\n|---|---|---|\n| 🔑 Codigo: Number(8) | (1,1) —— (0,n) | 🔑 Codigo: Number(8) |\n| Nome: Varchar(50) | | Tipo: Char(1) |\n| Telefone: Number(11) | | Local: Varchar(80) |\n| Email: Varchar(80) | | 🔑 Codigo_Agente: Number(8) (chave estrangeira para AGENTE) |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 98",
+   "dificuldade": 1,
+   "comando": "Considerando as tabelas acima, que representam a apuração de denúncias por agentes do CREF3, criadas em um banco de dados relacional, julgue os itens de 96 a 100.",
+   "enunciado": "Na tabela DENUNCIA, a coluna Codigo_Agente foi definida como chave estrangeira.",
+   "gabarito": "C",
+   "explicacao": "`Codigo_Agente` em DENUNCIA referencia `AGENTE.Codigo`: é chave estrangeira.",
+   "texto_base": "Modelo apresentado na prova (figura):\n\n| AGENTE | | DENUNCIA |\n|---|---|---|\n| 🔑 Codigo: Number(8) | (1,1) —— (0,n) | 🔑 Codigo: Number(8) |\n| Nome: Varchar(50) | | Tipo: Char(1) |\n| Telefone: Number(11) | | Local: Varchar(80) |\n| Email: Varchar(80) | | 🔑 Codigo_Agente: Number(8) (chave estrangeira para AGENTE) |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 100",
+   "dificuldade": 1,
+   "comando": "Considerando as tabelas acima, que representam a apuração de denúncias por agentes do CREF3, criadas em um banco de dados relacional, julgue os itens de 96 a 100.",
+   "enunciado": "As duas tabelas em questão possuem Primary Key.",
+   "gabarito": "C",
+   "explicacao": "As duas têm chave primária `Codigo` (ícone de chave).",
+   "texto_base": "Modelo apresentado na prova (figura):\n\n| AGENTE | | DENUNCIA |\n|---|---|---|\n| 🔑 Codigo: Number(8) | (1,1) —— (0,n) | 🔑 Codigo: Number(8) |\n| Nome: Varchar(50) | | Tipo: Char(1) |\n| Telefone: Number(11) | | Local: Varchar(80) |\n| Email: Varchar(80) | | 🔑 Codigo_Agente: Number(8) (chave estrangeira para AGENTE) |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 116",
+   "dificuldade": 1,
+   "comando": "Acerca dos conceitos, das premissas e das aplicação do Big Data, julgue os itens de 116 a 120.",
+   "enunciado": "O Big Data pode ser conceituado como um fenômeno em que dados são produzidos em vários formatos e armazenados por uma grande quantidade de dispositivos e equipamentos.",
+   "gabarito": "C",
+   "explicacao": "Big data como fenômeno: dados de múltiplos formatos gerados e armazenados por uma enorme quantidade de dispositivos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 117",
+   "dificuldade": 2,
+   "comando": "Acerca dos conceitos, das premissas e das aplicação do Big Data, julgue os itens de 116 a 120.",
+   "enunciado": "O principal elemento associado ao Big Data é o registro de qualquer fenômeno, natural ou não, em dados. Tal fenômeno é conhecido como datafication.",
+   "gabarito": "C",
+   "explicacao": "*Datafication* é transformar fenômenos (cliques, deslocamentos, batimentos) em dados registráveis e analisáveis. É a ideia central do big data."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 118",
+   "dificuldade": 2,
+   "comando": "Acerca dos conceitos, das premissas e das aplicação do Big Data, julgue os itens de 116 a 120.",
+   "enunciado": "Uma das características do Big Data é a sua capacidade de armazenar dados de forma indiscriminada.",
+   "gabarito": "C",
+   "explicacao": "A banca considerou característica do big data armazenar dados de forma ampla e indiscriminada (coleta massiva, antes de saber o uso)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 119",
+   "dificuldade": 1,
+   "comando": "Acerca dos conceitos, das premissas e das aplicação do Big Data, julgue os itens de 116 a 120.",
+   "enunciado": "A tecnologia Big Data é direcionada, especificamente, à área de tecnologia da informação (TI), pois se trata de uma ferramenta poderosa de armazenamento de dados. Logo, ela não pode ser usada, por exemplo, para tornar uma empresa mais competitiva e eficiente.",
+   "gabarito": "E",
+   "explicacao": "Big data não é exclusivo de TI: serve a negócios, saúde, governo etc., e é usado exatamente para tornar empresas mais competitivas. As duas frases do item estão erradas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 120",
+   "dificuldade": 1,
+   "comando": "Acerca dos conceitos, das premissas e das aplicação do Big Data, julgue os itens de 116 a 120.",
+   "enunciado": "O Big Data trata somente de problemas de dados solucionados por meio de MapReduce.",
+   "gabarito": "E",
+   "explicacao": "MapReduce é só um dos paradigmas de processamento. Spark, streaming, bancos NoSQL e MPP também resolvem problemas de big data. “Somente” derruba o item."
+  }
+ ]
+}

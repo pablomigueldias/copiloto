@@ -1,0 +1,417 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "SQL",
+  "ordem": 1
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 88 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Quanto à Linguagem de Modelagem Unificada (UML), aos diagramas utilizados na Análise Orientada a Objetos e à Structured Query Language (SQL), julgue os itens a seguir.",
+   "enunciado": "O comando em SQL, para inserir um novo enfermeiro na tabela ENFERMEIRO, que possui as colunas ID (inteiro), Nome (texto), Idade (inteiro) e Departamento (texto) está especificado a seguir.",
+   "gabarito": "C",
+   "explicacao": "É a forma canônica: `INSERT INTO tabela (colunas) VALUES (valores)`, com as colunas e os valores **na mesma ordem e na mesma quantidade**, e texto entre aspas simples.\n\nO nome da tabela escrito `Enfermeiro` em vez de `ENFERMEIRO` não derruba o item: identificador sem aspas não diferencia maiúscula de minúscula na maioria dos SGBDs.\n\nA Quadrix costuma errar o item trocando o verbo (`ADD`, `INSERT ... SET`), invertendo a ordem dos valores ou pondo número entre aspas. Nada disso aparece aqui.",
+   "codigo": "INSERT INTO Enfermeiro (ID, Nome, Idade, Departamento)\nVALUES (1101, 'João da Silva', 32, 'Emergência');",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 89 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Quanto à Linguagem de Modelagem Unificada (UML), aos diagramas utilizados na Análise Orientada a Objetos e à Structured Query Language (SQL), julgue os itens a seguir.",
+   "enunciado": "O comando SQL para atualizar a idade e o departamento do enfermeiro com ID 2431 está descrito a seguir.",
+   "gabarito": "E",
+   "explicacao": "Não existe `MODIFY` como comando de DML. Atualizar linha é **`UPDATE`**:\n\n`UPDATE Enfermeiro SET Idade = 33, Departamento = 'UTI' WHERE ID = 2431;`\n\nO resto do comando (o `SET` com duas colunas separadas por vírgula e o `WHERE` pela chave) está certo, e é isso que faz o item parecer correto numa leitura rápida. `MODIFY` existe, mas em outro lugar: no `ALTER TABLE ... MODIFY` do MySQL e do Oracle, que muda a **estrutura** da coluna (DDL), não o dado.",
+   "codigo": "MODIFY Enfermeiro SET Idade = 33, Departamento = 'UTI' WHERE ID = 2431;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 90 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Quanto à Linguagem de Modelagem Unificada (UML), aos diagramas utilizados na Análise Orientada a Objetos e à Structured Query Language (SQL), julgue os itens a seguir.",
+   "enunciado": "Caso se deseje excluir da base de dados apenas o enfermeiro com ID 121, é suficiente executar o comando SQL a seguir.",
+   "gabarito": "E",
+   "explicacao": "`DELETE` apaga **linhas inteiras**, então não recebe lista de colunas, nem `*`. O certo é:\n\n`DELETE FROM Enfermeiro WHERE ID = 121;`\n\nO `DELETE * FROM` é aceito pelo Access e por mais nenhum SGBD relevante, e é exatamente o vício que a banca quer pegar em quem escreve `SELECT * FROM` no automático.\n\nPara revisar: `DELETE` remove linhas (DML, aceita `WHERE`, pode ser desfeito com `ROLLBACK`); `TRUNCATE` esvazia a tabela inteira (DDL, sem `WHERE`); `DROP` apaga a tabela.",
+   "codigo": "DELETE * FROM Enfermeiro WHERE ID = 121;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 91",
+   "dificuldade": 1,
+   "comando": "Durante uma análise das rotinas do sistema, o analista deparou-se com o script SQL a seguir, utilizado diariamente para gerar relatórios financeiros de fisioterapeutas cadastrados. Com base nessa situação hipotética e a partir da análise estrutural dessa query e dos conceitos fundamentais de banco de dados, julgue os itens seguintes.",
+   "enunciado": "Na ordem lógica de processamento da consulta, a cláusula HAVING atua antes de WHERE, filtrando linhas individuais que só depois serão submetidas ao GROUP BY.",
+   "gabarito": "E",
+   "explicacao": "A ordem lógica é FROM → JOIN → **WHERE** → GROUP BY → **HAVING** → SELECT → ORDER BY. O WHERE filtra linhas individuais *antes* do agrupamento; o HAVING filtra *grupos* depois do GROUP BY. O item inverte os papéis.",
+   "codigo": "SELECT p.nome, c.cidade, COUNT(a.id) AS total_atendimentos, SUM(a.valor) AS receita_total\nFROM Profissional p\nINNER JOIN Atendimento a ON p.id = a.id_profissional\nLEFT JOIN Clinica c ON a.id_clinica = c.id\nWHERE p.especialidade = 'Fisioterapia'\nGROUP BY p.nome, c.cidade\nHAVING COUNT(a.id) > 10\nORDER BY receita_total DESC;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 92",
+   "dificuldade": 2,
+   "comando": "Durante uma análise das rotinas do sistema, o analista deparou-se com o script SQL a seguir, utilizado diariamente para gerar relatórios financeiros de fisioterapeutas cadastrados. Com base nessa situação hipotética e a partir da análise estrutural dessa query e dos conceitos fundamentais de banco de dados, julgue os itens seguintes.",
+   "enunciado": "No contexto apresentado, a tabela Atendimento funciona como tabela de relacionamento ao vincular profissionais e clínicas por meio de chaves estrangeiras.",
+   "gabarito": "C",
+   "explicacao": "Atendimento tem `id_profissional` (FK para Profissional) e `id_clinica` (FK para Clinica): é a tabela que liga as duas entidades, ou seja, faz o papel de tabela de relacionamento (associativa).",
+   "codigo": "SELECT p.nome, c.cidade, COUNT(a.id) AS total_atendimentos, SUM(a.valor) AS receita_total\nFROM Profissional p\nINNER JOIN Atendimento a ON p.id = a.id_profissional\nLEFT JOIN Clinica c ON a.id_clinica = c.id\nWHERE p.especialidade = 'Fisioterapia'\nGROUP BY p.nome, c.cidade\nHAVING COUNT(a.id) > 10\nORDER BY receita_total DESC;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 93",
+   "dificuldade": 2,
+   "comando": "Durante uma análise das rotinas do sistema, o analista deparou-se com o script SQL a seguir, utilizado diariamente para gerar relatórios financeiros de fisioterapeutas cadastrados. Com base nessa situação hipotética e a partir da análise estrutural dessa query e dos conceitos fundamentais de banco de dados, julgue os itens seguintes.",
+   "enunciado": "Caso haja lentidão na geração do relatório, a criação de índice sobre a coluna especialidade pode constituir medida de otimização voltada a acelerar a filtragem de registros realizada na cláusula WHERE.",
+   "gabarito": "C",
+   "explicacao": "O WHERE filtra por `p.especialidade = 'Fisioterapia'`; um índice nessa coluna pode evitar a varredura completa de Profissional. A redação é cautelosa (“pode constituir”), e por isso o item é certo.",
+   "codigo": "SELECT p.nome, c.cidade, COUNT(a.id) AS total_atendimentos, SUM(a.valor) AS receita_total\nFROM Profissional p\nINNER JOIN Atendimento a ON p.id = a.id_profissional\nLEFT JOIN Clinica c ON a.id_clinica = c.id\nWHERE p.especialidade = 'Fisioterapia'\nGROUP BY p.nome, c.cidade\nHAVING COUNT(a.id) > 10\nORDER BY receita_total DESC;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 94",
+   "dificuldade": 1,
+   "comando": "Durante uma análise das rotinas do sistema, o analista deparou-se com o script SQL a seguir, utilizado diariamente para gerar relatórios financeiros de fisioterapeutas cadastrados. Com base nessa situação hipotética e a partir da análise estrutural dessa query e dos conceitos fundamentais de banco de dados, julgue os itens seguintes.",
+   "enunciado": "O comando SELECT integra a DDL, por ser o mecanismo responsável por definir a estrutura lógica dos dados que serão exibidos ao usuário.",
+   "gabarito": "E",
+   "explicacao": "SELECT é **DML** (ou DQL, em algumas classificações): consulta dados. DDL é a linguagem que define a estrutura (CREATE, ALTER, DROP).",
+   "codigo": "SELECT p.nome, c.cidade, COUNT(a.id) AS total_atendimentos, SUM(a.valor) AS receita_total\nFROM Profissional p\nINNER JOIN Atendimento a ON p.id = a.id_profissional\nLEFT JOIN Clinica c ON a.id_clinica = c.id\nWHERE p.especialidade = 'Fisioterapia'\nGROUP BY p.nome, c.cidade\nHAVING COUNT(a.id) > 10\nORDER BY receita_total DESC;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 101 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "O Hospital Campo Grande está implementando um novo sistema de banco de dados para gerenciar informações sobre médicos, pacientes e atendimentos. O banco de dados apresenta as tabelas a seguir. Com relação à situação hipotética apresentada e aos comandos SQL, julgue os itens seguintes.",
+   "enunciado": "O seguinte comando retorna o nome dos médicos e a quantidade de atendimentos que cada um realizou, ordenando pela maior quantidade de atendimentos:",
+   "gabarito": "C",
+   "explicacao": "O LEFT JOIN mantém os médicos sem atendimento (COUNT de coluna nula = 0), o GROUP BY agrupa por médico e o ORDER BY ... DESC ordena do maior para o menor. O `;;` duplicado é só um comando vazio a mais e não muda o resultado. A banca deu certo.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100),\n especialidade VARCHAR(50),\n salario DECIMAL(10,2)\n);\nCREATE TABLE Pacientes (\n id_paciente INT PRIMARY KEY,\n nome VARCHAR(100),\n data_nascimento DATE\n);\nCREATE TABLE Atendimentos (\n id_atendimento INT PRIMARY KEY,\n id_medico INT,\n id_paciente INT,\n data_atendimento DATE,\n descricao VARCHAR(100),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico),\n FOREIGN KEY (id_paciente) REFERENCES Pacientes(id_paciente)\n);\n\nSELECT M.nome, COUNT(A.id_atendimento) AS total_atendimentos\nFROM Medicos M\nLEFT JOIN Atendimentos A ON M.id_medico = A.id_medico\nGROUP BY M.nome\nORDER BY COUNT(A.id_atendimento) DESC;;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 102 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "O Hospital Campo Grande está implementando um novo sistema de banco de dados para gerenciar informações sobre médicos, pacientes e atendimentos. O banco de dados apresenta as tabelas a seguir. Com relação à situação hipotética apresentada e aos comandos SQL, julgue os itens seguintes.",
+   "enunciado": "Para registrar um atendimento em que o médico de id_medico = 10 atendeu o paciente de id_paciente = 50 no momento atual, o comando correto é:",
+   "gabarito": "E",
+   "explicacao": "Há dois problemas. `id_atendimento` é PRIMARY KEY sem autoincremento e não foi informado, então o INSERT falha (PK não aceita NULL). E `data_atendimento` não recebe “o momento atual”: sem DEFAULT, fica NULL.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100),\n especialidade VARCHAR(50),\n salario DECIMAL(10,2)\n);\nCREATE TABLE Pacientes (\n id_paciente INT PRIMARY KEY,\n nome VARCHAR(100),\n data_nascimento DATE\n);\nCREATE TABLE Atendimentos (\n id_atendimento INT PRIMARY KEY,\n id_medico INT,\n id_paciente INT,\n data_atendimento DATE,\n descricao VARCHAR(100),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico),\n FOREIGN KEY (id_paciente) REFERENCES Pacientes(id_paciente)\n);\n\nINSERT INTO Atendimentos (id_medico, id_paciente, descricao)\nVALUES (10, 50, 'Consulta de rotina');",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 103 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "O Hospital Campo Grande está implementando um novo sistema de banco de dados para gerenciar informações sobre médicos, pacientes e atendimentos. O banco de dados apresenta as tabelas a seguir. Com relação à situação hipotética apresentada e aos comandos SQL, julgue os itens seguintes.",
+   "enunciado": "Para excluir, por exemplo, o médico de id_medico = 5 da tabela Medicos, garantindo que não existam atendimentos vinculados a ele, pode-se usar o seguinte comando:",
+   "gabarito": "C",
+   "explicacao": "O NOT EXISTS só deixa a linha ser apagada se não houver atendimento com `id_medico = 5`. Havendo, o DELETE não remove nada e a FK continua íntegra.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100),\n especialidade VARCHAR(50),\n salario DECIMAL(10,2)\n);\nCREATE TABLE Pacientes (\n id_paciente INT PRIMARY KEY,\n nome VARCHAR(100),\n data_nascimento DATE\n);\nCREATE TABLE Atendimentos (\n id_atendimento INT PRIMARY KEY,\n id_medico INT,\n id_paciente INT,\n data_atendimento DATE,\n descricao VARCHAR(100),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico),\n FOREIGN KEY (id_paciente) REFERENCES Pacientes(id_paciente)\n);\n\nDELETE\nFROM Medicos\nWHERE id_medico = 5 AND NOT EXISTS (SELECT 1\nFROM Atendimentos\nWHERE id_medico = 5);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 104 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "O Hospital Campo Grande está implementando um novo sistema de banco de dados para gerenciar informações sobre médicos, pacientes e atendimentos. O banco de dados apresenta as tabelas a seguir. Com relação à situação hipotética apresentada e aos comandos SQL, julgue os itens seguintes.",
+   "enunciado": "O comando a seguir retorna os pacientes que nunca foram atendidos:",
+   "gabarito": "E",
+   "explicacao": "É a pegadinha do **NOT IN com NULL**. `Atendimentos.id_paciente` aceita NULL (não é NOT NULL), e basta um NULL na subconsulta para `x NOT IN (...)` dar UNKNOWN em todas as linhas: a consulta retorna vazio. A forma segura é `NOT EXISTS` ou `LEFT JOIN ... WHERE A.id_paciente IS NULL`.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100),\n especialidade VARCHAR(50),\n salario DECIMAL(10,2)\n);\nCREATE TABLE Pacientes (\n id_paciente INT PRIMARY KEY,\n nome VARCHAR(100),\n data_nascimento DATE\n);\nCREATE TABLE Atendimentos (\n id_atendimento INT PRIMARY KEY,\n id_medico INT,\n id_paciente INT,\n data_atendimento DATE,\n descricao VARCHAR(100),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico),\n FOREIGN KEY (id_paciente) REFERENCES Pacientes(id_paciente)\n);\n\nSELECT P.nome\nFROM Pacientes P\nWHERE P.id_paciente NOT IN (SELECT DISTINCT id_paciente\nFROM Atendimentos);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 105 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "O Hospital Campo Grande está implementando um novo sistema de banco de dados para gerenciar informações sobre médicos, pacientes e atendimentos. O banco de dados apresenta as tabelas a seguir. Com relação à situação hipotética apresentada e aos comandos SQL, julgue os itens seguintes.",
+   "enunciado": "Para aumentar em 10% o salário de todos os médicos que realizaram mais de 20 atendimentos, o comando a ser utilizado é:",
+   "gabarito": "E",
+   "explicacao": "A lógica (IN com subconsulta agrupada e HAVING COUNT > 20) está certa, mas o operador de multiplicação em SQL é `*`, não `x`. `salario x 1.10` é erro de sintaxe.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100),\n especialidade VARCHAR(50),\n salario DECIMAL(10,2)\n);\nCREATE TABLE Pacientes (\n id_paciente INT PRIMARY KEY,\n nome VARCHAR(100),\n data_nascimento DATE\n);\nCREATE TABLE Atendimentos (\n id_atendimento INT PRIMARY KEY,\n id_medico INT,\n id_paciente INT,\n data_atendimento DATE,\n descricao VARCHAR(100),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico),\n FOREIGN KEY (id_paciente) REFERENCES Pacientes(id_paciente)\n);\n\nUPDATE Medicos SET salario = salario x 1.10\nWHERE id_medico IN (\n SELECT id_medico FROM Atendimentos\n GROUP BY id_medico\n HAVING COUNT(id_atendimento) > 20\n);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 116 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "O Hospital Campo Grande do Norte deseja gerenciar a participação de seus médicos em congressos médicos. Para isso, um banco de dados relacional foi projetado com as tabelas seguir. Além disso, para facilitar consultas, foi criada a seguinte view. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A visão V_Medicos_Congressos permite que sejam inseridos diretamente novos registros na tabela Participacoes, desde que a inserção não viole as restrições de integridade, como CHECK e FOREIGN KEY.",
+   "gabarito": "E",
+   "explicacao": "Uma view com JOIN de três tabelas, que nem expõe `id_medico` e `id_congresso`, não é atualizável para inserir em Participacoes: faltariam as colunas da PK. Na maioria dos SGBDs isso exigiria um trigger INSTEAD OF.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n especialidade VARCHAR(50) NOT NULL\n);\nCREATE TABLE Congressos (\n id_congresso INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n local VARCHAR(100) NOT NULL,\n data_inicio DATE NOT NULL,\n data_fim DATE NOT NULL CHECK (data_fim > = data_inicio)\n);\nCREATE TABLE Participacoes (\n id_medico INT,\n id_congresso INT,\n papel VARCHAR(50) CHECK (papel IN ('Palestrante', 'Ouvinte', 'Organizador)),\n data_inscricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY (id_medico, id_congresso),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico) ON DELETE CASCADE,\n FOREIGN KEY (id_congresso) REFERENCES Congressos(id_congresso) ON DELETE CASCADE\n);\nCREATE VIEW V_Medicos_Congressos AS\nSELECT M.nome AS medico, C.nome AS congresso, C.local, P.papel\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 117 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "O Hospital Campo Grande do Norte deseja gerenciar a participação de seus médicos em congressos médicos. Para isso, um banco de dados relacional foi projetado com as tabelas seguir. Além disso, para facilitar consultas, foi criada a seguinte view. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se um congresso for removido da tabela Congressos, todos os registros correspondentes na tabela Participacoes serão automaticamente apagados, e os médicos que participaram desse congresso permanecerão na tabela Medicos.",
+   "gabarito": "C",
+   "explicacao": "A FK `id_congresso` em Participacoes tem `ON DELETE CASCADE`: apagar o congresso apaga as participações. A tabela Medicos não é afetada.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n especialidade VARCHAR(50) NOT NULL\n);\nCREATE TABLE Congressos (\n id_congresso INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n local VARCHAR(100) NOT NULL,\n data_inicio DATE NOT NULL,\n data_fim DATE NOT NULL CHECK (data_fim > = data_inicio)\n);\nCREATE TABLE Participacoes (\n id_medico INT,\n id_congresso INT,\n papel VARCHAR(50) CHECK (papel IN ('Palestrante', 'Ouvinte', 'Organizador)),\n data_inscricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY (id_medico, id_congresso),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico) ON DELETE CASCADE,\n FOREIGN KEY (id_congresso) REFERENCES Congressos(id_congresso) ON DELETE CASCADE\n);\nCREATE VIEW V_Medicos_Congressos AS\nSELECT M.nome AS medico, C.nome AS congresso, C.local, P.papel\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 118 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "O Hospital Campo Grande do Norte deseja gerenciar a participação de seus médicos em congressos médicos. Para isso, um banco de dados relacional foi projetado com as tabelas seguir. Além disso, para facilitar consultas, foi criada a seguinte view. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O comando a seguir encontra todos os médicos que participaram de congressos em 2023, mas não participaram de nenhum congresso em 2024.",
+   "gabarito": "C",
+   "explicacao": "O JOIN com filtro de 2023 seleciona quem participou em 2023, e o `NOT IN` com subconsulta de 2024 exclui quem participou em 2024. Aqui o NOT IN é seguro: `P2.id_medico` faz parte da PK e não pode ser NULL. O DISTINCT evita nomes repetidos.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n especialidade VARCHAR(50) NOT NULL\n);\nCREATE TABLE Congressos (\n id_congresso INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n local VARCHAR(100) NOT NULL,\n data_inicio DATE NOT NULL,\n data_fim DATE NOT NULL CHECK (data_fim > = data_inicio)\n);\nCREATE TABLE Participacoes (\n id_medico INT,\n id_congresso INT,\n papel VARCHAR(50) CHECK (papel IN ('Palestrante', 'Ouvinte', 'Organizador)),\n data_inscricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY (id_medico, id_congresso),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico) ON DELETE CASCADE,\n FOREIGN KEY (id_congresso) REFERENCES Congressos(id_congresso) ON DELETE CASCADE\n);\nCREATE VIEW V_Medicos_Congressos AS\nSELECT M.nome AS medico, C.nome AS congresso, C.local, P.papel\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso;\n\nSELECT DISTINCT M.nome\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso\nWHERE EXTRACT(YEAR FROM C.data_inicio) = 2023\nAND M.id_medico NOT IN (\n SELECT P2.id_medico\n FROM Participacoes P2\n JOIN Congressos C2 ON P2.id_congresso = C2.id_congresso\n WHERE EXTRACT(YEAR FROM C2.data_inicio) = 2024\n);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 119 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "O Hospital Campo Grande do Norte deseja gerenciar a participação de seus médicos em congressos médicos. Para isso, um banco de dados relacional foi projetado com as tabelas seguir. Além disso, para facilitar consultas, foi criada a seguinte view. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Caso um médico seja removido da tabela Medicos, o sistema lançará um erro de violação de integridade referencial, pois a tabela Participacoes possui uma chave estrangeira que impede a remoção de médicos que tenham participado de congressos.",
+   "gabarito": "E",
+   "explicacao": "A FK `id_medico` também tem `ON DELETE CASCADE`: remover o médico apaga suas participações em vez de gerar erro.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n especialidade VARCHAR(50) NOT NULL\n);\nCREATE TABLE Congressos (\n id_congresso INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n local VARCHAR(100) NOT NULL,\n data_inicio DATE NOT NULL,\n data_fim DATE NOT NULL CHECK (data_fim > = data_inicio)\n);\nCREATE TABLE Participacoes (\n id_medico INT,\n id_congresso INT,\n papel VARCHAR(50) CHECK (papel IN ('Palestrante', 'Ouvinte', 'Organizador)),\n data_inscricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY (id_medico, id_congresso),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico) ON DELETE CASCADE,\n FOREIGN KEY (id_congresso) REFERENCES Congressos(id_congresso) ON DELETE CASCADE\n);\nCREATE VIEW V_Medicos_Congressos AS\nSELECT M.nome AS medico, C.nome AS congresso, C.local, P.papel\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 120 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "O Hospital Campo Grande do Norte deseja gerenciar a participação de seus médicos em congressos médicos. Para isso, um banco de dados relacional foi projetado com as tabelas seguir. Além disso, para facilitar consultas, foi criada a seguinte view. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A tabela Participacoes implementa uma relação N:N (muitos para muitos) entre as tabelas Medicos e Congressos, utilizando uma chave primária composta (id_medico, id_congresso), o que garante que um mesmo médico não possa inscrever-se mais de uma vez no mesmo congresso.",
+   "gabarito": "C",
+   "explicacao": "Participacoes liga Medicos e Congressos (N:N), e a PK composta `(id_medico, id_congresso)` impede inscrição duplicada do mesmo médico no mesmo congresso.",
+   "codigo": "CREATE TABLE Medicos (\n id_medico INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n especialidade VARCHAR(50) NOT NULL\n);\nCREATE TABLE Congressos (\n id_congresso INT PRIMARY KEY,\n nome VARCHAR(100) NOT NULL,\n local VARCHAR(100) NOT NULL,\n data_inicio DATE NOT NULL,\n data_fim DATE NOT NULL CHECK (data_fim > = data_inicio)\n);\nCREATE TABLE Participacoes (\n id_medico INT,\n id_congresso INT,\n papel VARCHAR(50) CHECK (papel IN ('Palestrante', 'Ouvinte', 'Organizador)),\n data_inscricao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n PRIMARY KEY (id_medico, id_congresso),\n FOREIGN KEY (id_medico) REFERENCES Medicos(id_medico) ON DELETE CASCADE,\n FOREIGN KEY (id_congresso) REFERENCES Congressos(id_congresso) ON DELETE CASCADE\n);\nCREATE VIEW V_Medicos_Congressos AS\nSELECT M.nome AS medico, C.nome AS congresso, C.local, P.papel\nFROM Medicos M\nJOIN Participacoes P ON M.id_medico = P.id_medico\nJOIN Congressos C ON P.id_congresso = C.id_congresso;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 87 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que concerne ao modelo entidade-relacionamento, às restrições de integridade e à Lei Geral de Proteção de Dados Pessoais (LGPD), julgue os itens seguintes.",
+   "enunciado": "Na linguagem SQL, o comando ALTER TABLE Pedidos ADD UNIQUE (ID_Biologo); cria uma restrição UNIQUE, a qual impede valores duplicados na coluna ID_Biologo.",
+   "gabarito": "C",
+   "explicacao": "`ALTER TABLE ... ADD UNIQUE (coluna)` cria uma restrição de unicidade: valores repetidos na coluna passam a ser rejeitados."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 113 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Quanto às ferramentas OLAP, à álgebra relacional e aos bancos de dados relacionais em plataforma baixa, julgue os itens a seguir.",
+   "enunciado": "O comando MERGE do Oracle permite realizar operações de inserção e atualização em uma tabela de destino com base em dados de uma tabela de origem.",
+   "gabarito": "C",
+   "explicacao": "`MERGE` (o “upsert”) compara origem e destino: `WHEN MATCHED THEN UPDATE` e `WHEN NOT MATCHED THEN INSERT`. Existe no Oracle, no SQL Server e no padrão SQL:2003."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 86",
+   "dificuldade": 2,
+   "comando": "Um banco de dados relacional foi criado para registrar os cursos realizados por psicólogos em uma clínica de treinamento. O banco de dados não possui colunas com autoincremento e contém as seguintes tabelas: PSICOLOGO (id_psicologo (PK, INT), nome (VARCHAR), email (VARCHAR)); CURSO (id_curso (PK, INT), nome_curso (VARCHAR), duracao (INT)); INSCRICAO (id_inscricao (PK, INT), id_psicologo (FK, INT), id_curso (FK, INT), data_inscricao (DATE)); CERTIFICADO (id_certificado (PK, INT), id_inscricao (FK, INT), data_certificado (DATE)). Com base nessa situação hipotética e na linguagem SQL, julgue os itens seguintes.",
+   "enunciado": "Para se selecionarem os nomes dos psicólogos e os nomes dos cursos que eles concluíram, cuja data do certificado seja superior a ‘2023-01-01’, deve-se executar a instrução SQL a seguir.",
+   "gabarito": "E",
+   "explicacao": "`data_certificado` está na tabela CERTIFICADO, que não entrou nos JOINs (curso, inscricao, psicologo). A coluna não existe no FROM e a consulta dá erro. Faltou `JOIN certificado ce ON ce.id_inscricao = i.id_inscricao`.",
+   "codigo": "SELECT nome_curso, nome\nFROM curso c\nJOIN inscricao i ON c.id_curso = i.id_curso\nJOIN psicologo p ON i.id_psicologo = p.id_psicologo\nWHERE data_certificado > '2023-01-01';",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 87",
+   "dificuldade": 1,
+   "comando": "Um banco de dados relacional foi criado para registrar os cursos realizados por psicólogos em uma clínica de treinamento. O banco de dados não possui colunas com autoincremento e contém as seguintes tabelas: PSICOLOGO (id_psicologo (PK, INT), nome (VARCHAR), email (VARCHAR)); CURSO (id_curso (PK, INT), nome_curso (VARCHAR), duracao (INT)); INSCRICAO (id_inscricao (PK, INT), id_psicologo (FK, INT), id_curso (FK, INT), data_inscricao (DATE)); CERTIFICADO (id_certificado (PK, INT), id_inscricao (FK, INT), data_certificado (DATE)). Com base nessa situação hipotética e na linguagem SQL, julgue os itens seguintes.",
+   "enunciado": "O comando SQL a seguir permite atualizar a data do certificado para ‘2024-01-01’, em que o id_inscricao é igual a 1.",
+   "gabarito": "C",
+   "explicacao": "UPDATE com SET e WHERE na tabela CERTIFICADO, que tem `id_inscricao`. Atualiza a data dos certificados da inscrição 1.",
+   "codigo": "UPDATE certificado SET data_certificado = '2024-01-01'\nWHERE id_inscricao = 1;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 88",
+   "dificuldade": 2,
+   "comando": "Um banco de dados relacional foi criado para registrar os cursos realizados por psicólogos em uma clínica de treinamento. O banco de dados não possui colunas com autoincremento e contém as seguintes tabelas: PSICOLOGO (id_psicologo (PK, INT), nome (VARCHAR), email (VARCHAR)); CURSO (id_curso (PK, INT), nome_curso (VARCHAR), duracao (INT)); INSCRICAO (id_inscricao (PK, INT), id_psicologo (FK, INT), id_curso (FK, INT), data_inscricao (DATE)); CERTIFICADO (id_certificado (PK, INT), id_inscricao (FK, INT), data_certificado (DATE)). Com base nessa situação hipotética e na linguagem SQL, julgue os itens seguintes.",
+   "enunciado": "Para se cadastrar um novo curso, é suficiente executar a instrução SQL a seguir.",
+   "gabarito": "E",
+   "explicacao": "O enunciado avisa que **não há autoincremento**: sem informar `id_curso` (PK), o INSERT tenta gravar NULL na chave primária e falha.",
+   "codigo": "INSERT INTO curso (nome_curso, duracao)\nVALUES ('Psicologia Clínica', 120);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 89",
+   "dificuldade": 3,
+   "comando": "Um banco de dados relacional foi criado para registrar os cursos realizados por psicólogos em uma clínica de treinamento. O banco de dados não possui colunas com autoincremento e contém as seguintes tabelas: PSICOLOGO (id_psicologo (PK, INT), nome (VARCHAR), email (VARCHAR)); CURSO (id_curso (PK, INT), nome_curso (VARCHAR), duracao (INT)); INSCRICAO (id_inscricao (PK, INT), id_psicologo (FK, INT), id_curso (FK, INT), data_inscricao (DATE)); CERTIFICADO (id_certificado (PK, INT), id_inscricao (FK, INT), data_certificado (DATE)). Com base nessa situação hipotética e na linguagem SQL, julgue os itens seguintes.",
+   "enunciado": "As instruções SQL a seguir retornam os nomes dos psicólogos que concluíram o curso com o maior número de inscritos.",
+   "gabarito": "E",
+   "explicacao": "Dois erros. A subconsulta escolhe o curso de **maior duração** (`MAX(duracao)`), não o de mais inscritos. E `id curso`, com espaço, é erro de sintaxe.",
+   "codigo": "SELECT p.nome FROM psicologo p\nWHERE p.id_psicologo IN (\n SELECT i.id_psicologo FROM inscricao i\n JOIN certificado c ON c.id_inscricao = i.id_inscricao\n WHERE i.id_curso = (\n  SELECT id curso FROM curso\n  WHERE duracao = (SELECT MAX(duracao) FROM curso)\n )\n);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 90",
+   "dificuldade": 2,
+   "comando": "Um banco de dados relacional foi criado para registrar os cursos realizados por psicólogos em uma clínica de treinamento. O banco de dados não possui colunas com autoincremento e contém as seguintes tabelas: PSICOLOGO (id_psicologo (PK, INT), nome (VARCHAR), email (VARCHAR)); CURSO (id_curso (PK, INT), nome_curso (VARCHAR), duracao (INT)); INSCRICAO (id_inscricao (PK, INT), id_psicologo (FK, INT), id_curso (FK, INT), data_inscricao (DATE)); CERTIFICADO (id_certificado (PK, INT), id_inscricao (FK, INT), data_certificado (DATE)). Com base nessa situação hipotética e na linguagem SQL, julgue os itens seguintes.",
+   "enunciado": "A instrução SQL a seguir retorna somente os psicólogos que possuem certificado de conclusão de curso.",
+   "gabarito": "E",
+   "explicacao": "O EXISTS compara `c.id_inscricao` com `p.id_psicologo`, chaves de entidades diferentes. O certo seria ligar certificado → inscricao → psicologo. Além disso, `c.id inscricao` tem espaço (erro de sintaxe).",
+   "codigo": "SELECT nome FROM psicologo p\nWHERE EXISTS (\n SELECT * FROM certificado c\n WHERE c.id inscricao = p.id_psicologo\n);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 94 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considerando as linguagens Java, CSS e SQL, julgue os itens de 91 a 95.",
+   "enunciado": "O script a seguir tem a finalidade de criar uma tabela com o nome de Atendimentos. Entretanto, devido a um erro clássico de sintaxe (omissão de uma vírgula na penúltima linha), ele não será executado.",
+   "gabarito": "E",
+   "explicacao": "O script não tem vírgula faltando: cada coluna termina com vírgula e a última (`descricao TEXT`) corretamente não tem. Com `AUTO_INCREMENT` (sintaxe MySQL), ele executa.",
+   "codigo": "CREATE TABLE Atendimentos (\n id INT AUTO_INCREMENT PRIMARY KEY,\n paciente_id INT,\n fisioterapeuta_id INT,\n data DATE,\n descricao TEXT\n);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 95 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considerando as linguagens Java, CSS e SQL, julgue os itens de 91 a 95.",
+   "enunciado": "O comando a seguir tem a finalidade de alterar o tamanho da coluna nome na tabela Fisioterapeuta para suportar até 150 caracteres.",
+   "gabarito": "C",
+   "explicacao": "No MySQL, `ALTER TABLE ... MODIFY COLUMN nome VARCHAR(150)` redefine o tipo e o tamanho da coluna. No SQL Server seria `ALTER COLUMN`; no PostgreSQL, `ALTER COLUMN ... TYPE`.",
+   "codigo": "ALTER TABLE Fisioterapeuta\nMODIFY COLUMN nome VARCHAR(150);",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 101 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com referência ao código SQL (Structured Query Language) abaixo, julgue os itens de 101 a 105. (Os números à esquerda indicam as linhas do script.)",
+   "enunciado": "Ao executar a primeira parte do código, a criação da tabela Empresa, ocorrerá um erro na linha 4, pois o referido campo não foi definido como NOT NULL.",
+   "gabarito": "E",
+   "explicacao": "Uma coluna sem NOT NULL apenas aceita nulos; não há erro algum. NOT NULL é opcional.",
+   "codigo": "1  CREATE TABLE Empresa (\n2   Cod_Empresa INT PRIMARY KEY,\n3   Nome VARCHAR(100) NOT NULL,\n4   Endereco VARCHAR(200),\n5   Telefone INT NOT NULL\n6  );\n7\n8  CREATE TABLE Produto_Quimico (\n9   Cod_Produto_Quimico INT PRIMARY KEY,\n10  Nome VARCHAR(100) NOT NULL,\n11  Composicao VARCHAR(300)\n12 );\n13\n14 CREATE TABLE Empresa_Produto_Quimico (\n15  Cod_Empresa INT,\n16  Cod_Produto_Quimico INT,\n17  PRIMARY KEY (Cod_Empresa, Cod_Produto_Quimico),\n18  FOREIGN KEY (Cod_Empresa) REFERENCES Empresa(Cod_Empresa),\n19  FOREIGN KEY (Cod_Produto_Quimico) REFERENCES Produto_Quimico(Cod_Produto_Quimico)\n   );",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 102 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com referência ao código SQL (Structured Query Language) abaixo, julgue os itens de 101 a 105. (Os números à esquerda indicam as linhas do script.)",
+   "enunciado": "Na criação da tabela Empresa_Produto_Quimico, ocorrerá um erro de sintaxe, tendo em vista que não é permitido criar uma chave primária contendo dois campos, conforme foi definido na linha 17.",
+   "gabarito": "E",
+   "explicacao": "Chave primária composta é permitida e comum em tabela associativa: `PRIMARY KEY (col1, col2)`.",
+   "codigo": "1  CREATE TABLE Empresa (\n2   Cod_Empresa INT PRIMARY KEY,\n3   Nome VARCHAR(100) NOT NULL,\n4   Endereco VARCHAR(200),\n5   Telefone INT NOT NULL\n6  );\n7\n8  CREATE TABLE Produto_Quimico (\n9   Cod_Produto_Quimico INT PRIMARY KEY,\n10  Nome VARCHAR(100) NOT NULL,\n11  Composicao VARCHAR(300)\n12 );\n13\n14 CREATE TABLE Empresa_Produto_Quimico (\n15  Cod_Empresa INT,\n16  Cod_Produto_Quimico INT,\n17  PRIMARY KEY (Cod_Empresa, Cod_Produto_Quimico),\n18  FOREIGN KEY (Cod_Empresa) REFERENCES Empresa(Cod_Empresa),\n19  FOREIGN KEY (Cod_Produto_Quimico) REFERENCES Produto_Quimico(Cod_Produto_Quimico)\n   );",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 103 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com referência ao código SQL (Structured Query Language) abaixo, julgue os itens de 101 a 105. (Os números à esquerda indicam as linhas do script.)",
+   "enunciado": "O referido script possui a definição (criação) de duas chaves estrangeiras.",
+   "gabarito": "C",
+   "explicacao": "Há duas cláusulas FOREIGN KEY (linhas 18 e 19), ambas em Empresa_Produto_Quimico.",
+   "codigo": "1  CREATE TABLE Empresa (\n2   Cod_Empresa INT PRIMARY KEY,\n3   Nome VARCHAR(100) NOT NULL,\n4   Endereco VARCHAR(200),\n5   Telefone INT NOT NULL\n6  );\n7\n8  CREATE TABLE Produto_Quimico (\n9   Cod_Produto_Quimico INT PRIMARY KEY,\n10  Nome VARCHAR(100) NOT NULL,\n11  Composicao VARCHAR(300)\n12 );\n13\n14 CREATE TABLE Empresa_Produto_Quimico (\n15  Cod_Empresa INT,\n16  Cod_Produto_Quimico INT,\n17  PRIMARY KEY (Cod_Empresa, Cod_Produto_Quimico),\n18  FOREIGN KEY (Cod_Empresa) REFERENCES Empresa(Cod_Empresa),\n19  FOREIGN KEY (Cod_Produto_Quimico) REFERENCES Produto_Quimico(Cod_Produto_Quimico)\n   );",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 104 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com referência ao código SQL (Structured Query Language) abaixo, julgue os itens de 101 a 105. (Os números à esquerda indicam as linhas do script.)",
+   "enunciado": "Para que o script seja executado sem qualquer tipo de erro, é necessário incluir uma vírgula (,) ao final das linhas 5, 11 e 19.",
+   "gabarito": "E",
+   "explicacao": "O script já está correto. Pôr vírgula depois do **último** elemento antes do `)` (linhas 5, 11 e 19) é que causaria erro de sintaxe.",
+   "codigo": "1  CREATE TABLE Empresa (\n2   Cod_Empresa INT PRIMARY KEY,\n3   Nome VARCHAR(100) NOT NULL,\n4   Endereco VARCHAR(200),\n5   Telefone INT NOT NULL\n6  );\n7\n8  CREATE TABLE Produto_Quimico (\n9   Cod_Produto_Quimico INT PRIMARY KEY,\n10  Nome VARCHAR(100) NOT NULL,\n11  Composicao VARCHAR(300)\n12 );\n13\n14 CREATE TABLE Empresa_Produto_Quimico (\n15  Cod_Empresa INT,\n16  Cod_Produto_Quimico INT,\n17  PRIMARY KEY (Cod_Empresa, Cod_Produto_Quimico),\n18  FOREIGN KEY (Cod_Empresa) REFERENCES Empresa(Cod_Empresa),\n19  FOREIGN KEY (Cod_Produto_Quimico) REFERENCES Produto_Quimico(Cod_Produto_Quimico)\n   );",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 105 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com referência ao código SQL (Structured Query Language) abaixo, julgue os itens de 101 a 105. (Os números à esquerda indicam as linhas do script.)",
+   "enunciado": "Infere-se do script que há um relacionamento do tipo n:n (muitos para muitos) entre as tabelas Empresa e Produto_Quimico.",
+   "gabarito": "C",
+   "explicacao": "Empresa_Produto_Quimico tem PK composta pelas duas FKs: é a tabela associativa que implementa o relacionamento N:N entre Empresa e Produto_Quimico.",
+   "codigo": "1  CREATE TABLE Empresa (\n2   Cod_Empresa INT PRIMARY KEY,\n3   Nome VARCHAR(100) NOT NULL,\n4   Endereco VARCHAR(200),\n5   Telefone INT NOT NULL\n6  );\n7\n8  CREATE TABLE Produto_Quimico (\n9   Cod_Produto_Quimico INT PRIMARY KEY,\n10  Nome VARCHAR(100) NOT NULL,\n11  Composicao VARCHAR(300)\n12 );\n13\n14 CREATE TABLE Empresa_Produto_Quimico (\n15  Cod_Empresa INT,\n16  Cod_Produto_Quimico INT,\n17  PRIMARY KEY (Cod_Empresa, Cod_Produto_Quimico),\n18  FOREIGN KEY (Cod_Empresa) REFERENCES Empresa(Cod_Empresa),\n19  FOREIGN KEY (Cod_Produto_Quimico) REFERENCES Produto_Quimico(Cod_Produto_Quimico)\n   );",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 96 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no modelo de dados e no código SQL apresentados (Oracle; os números à esquerda indicam as linhas), julgue os itens de 96 a 100.",
+   "enunciado": "Na linha 4, a função TRUNC tem como objetivo remover o número especificado de dígitos dos valores numéricos.",
+   "gabarito": "C",
+   "explicacao": "`TRUNC(n, 3)` trunca o número em 3 casas decimais, descartando os dígitos seguintes sem arredondar. A banca deu certo para “remover o número especificado de dígitos”.",
+   "codigo": "-- Modelo de dados (figura da prova):\n-- ENGENHEIRO_CURSO (CODIGO_CURSO VARCHAR2(6) -> CURSO.CODIGO, INSTITUICAO_ENSINO VARCHAR2(160),\n--                   DATA_INICIO DATE, DATA_FIM DATE, CLASSIFICACAO VARCHAR2(5), NOTA NUMBER(5,3), CREA VARCHAR2(12))\n-- CURSO (CODIGO VARCHAR2(6) PK, DESCRICAO VARCHAR2(250), SIGLA VARCHAR2(15))\n\n 1 SELECT DISTINCT\n 2     ec.crea,\n 3     ec.data_fim,\n 4     TRUNC(NVL(ec.nota,0),3) AS nota,\n 5     ec.classificacao\n 6 FROM crea.engenheiro_curso ec\n 7 INNER JOIN crea.curso c ON c.codigo = ec.codigo_curso\n 8 AND ec.data_fim is not null\n 9 INNER JOIN ( SELECT ec1.crea,\n10                     MAX(ec1.data_fim) AS data_fim\n11              FROM crea.engenheiro_curso ec1, crea.curso c1\n12              WHERE c1.codigo = ec1.codigo_curso\n13              AND ec1.data_fim is not null\n14              GROUP BY ec1.crea ) t1 ON t1.crea = ec.crea;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 97 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com base no modelo de dados e no código SQL apresentados (Oracle; os números à esquerda indicam as linhas), julgue os itens de 96 a 100.",
+   "enunciado": "A instrução SQL não será executada, pois há um erro de sintaxe na linha 4, já que a função NVL não pode ser utilizada com a função TRUNC.",
+   "gabarito": "E",
+   "explicacao": "Funções podem ser aninhadas: `NVL(ec.nota,0)` troca nulo por 0 e o resultado vai para TRUNC. Não há erro de sintaxe.",
+   "codigo": "-- Modelo de dados (figura da prova):\n-- ENGENHEIRO_CURSO (CODIGO_CURSO VARCHAR2(6) -> CURSO.CODIGO, INSTITUICAO_ENSINO VARCHAR2(160),\n--                   DATA_INICIO DATE, DATA_FIM DATE, CLASSIFICACAO VARCHAR2(5), NOTA NUMBER(5,3), CREA VARCHAR2(12))\n-- CURSO (CODIGO VARCHAR2(6) PK, DESCRICAO VARCHAR2(250), SIGLA VARCHAR2(15))\n\n 1 SELECT DISTINCT\n 2     ec.crea,\n 3     ec.data_fim,\n 4     TRUNC(NVL(ec.nota,0),3) AS nota,\n 5     ec.classificacao\n 6 FROM crea.engenheiro_curso ec\n 7 INNER JOIN crea.curso c ON c.codigo = ec.codigo_curso\n 8 AND ec.data_fim is not null\n 9 INNER JOIN ( SELECT ec1.crea,\n10                     MAX(ec1.data_fim) AS data_fim\n11              FROM crea.engenheiro_curso ec1, crea.curso c1\n12              WHERE c1.codigo = ec1.codigo_curso\n13              AND ec1.data_fim is not null\n14              GROUP BY ec1.crea ) t1 ON t1.crea = ec.crea;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 98 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Com base no modelo de dados e no código SQL apresentados (Oracle; os números à esquerda indicam as linhas), julgue os itens de 96 a 100.",
+   "enunciado": "Para que os dados sejam agrupados pelo crea (linha 14), a função MAX deve ser utilizada em um campo numérico, e não em um campo do tipo DATE.",
+   "gabarito": "E",
+   "explicacao": "MAX funciona com DATE (a data mais recente), texto e números. A subconsulta usa justamente `MAX(ec1.data_fim)`.",
+   "codigo": "-- Modelo de dados (figura da prova):\n-- ENGENHEIRO_CURSO (CODIGO_CURSO VARCHAR2(6) -> CURSO.CODIGO, INSTITUICAO_ENSINO VARCHAR2(160),\n--                   DATA_INICIO DATE, DATA_FIM DATE, CLASSIFICACAO VARCHAR2(5), NOTA NUMBER(5,3), CREA VARCHAR2(12))\n-- CURSO (CODIGO VARCHAR2(6) PK, DESCRICAO VARCHAR2(250), SIGLA VARCHAR2(15))\n\n 1 SELECT DISTINCT\n 2     ec.crea,\n 3     ec.data_fim,\n 4     TRUNC(NVL(ec.nota,0),3) AS nota,\n 5     ec.classificacao\n 6 FROM crea.engenheiro_curso ec\n 7 INNER JOIN crea.curso c ON c.codigo = ec.codigo_curso\n 8 AND ec.data_fim is not null\n 9 INNER JOIN ( SELECT ec1.crea,\n10                     MAX(ec1.data_fim) AS data_fim\n11              FROM crea.engenheiro_curso ec1, crea.curso c1\n12              WHERE c1.codigo = ec1.codigo_curso\n13              AND ec1.data_fim is not null\n14              GROUP BY ec1.crea ) t1 ON t1.crea = ec.crea;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 99 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no modelo de dados e no código SQL apresentados (Oracle; os números à esquerda indicam as linhas), julgue os itens de 96 a 100.",
+   "enunciado": "A consulta SQL tem como finalidade retornar somente os dados do engenheiro que tirou a nota mais alta em todos os cursos.",
+   "gabarito": "E",
+   "explicacao": "A subconsulta t1 pega, por engenheiro (crea), a **maior data_fim**, ou seja, o curso concluído mais recentemente. Mas o JOIN com t1 é só por `crea` (a data não entra na junção), então voltam todos os cursos concluídos de quem tem algum curso concluído. Nada a ver com a nota mais alta.",
+   "codigo": "-- Modelo de dados (figura da prova):\n-- ENGENHEIRO_CURSO (CODIGO_CURSO VARCHAR2(6) -> CURSO.CODIGO, INSTITUICAO_ENSINO VARCHAR2(160),\n--                   DATA_INICIO DATE, DATA_FIM DATE, CLASSIFICACAO VARCHAR2(5), NOTA NUMBER(5,3), CREA VARCHAR2(12))\n-- CURSO (CODIGO VARCHAR2(6) PK, DESCRICAO VARCHAR2(250), SIGLA VARCHAR2(15))\n\n 1 SELECT DISTINCT\n 2     ec.crea,\n 3     ec.data_fim,\n 4     TRUNC(NVL(ec.nota,0),3) AS nota,\n 5     ec.classificacao\n 6 FROM crea.engenheiro_curso ec\n 7 INNER JOIN crea.curso c ON c.codigo = ec.codigo_curso\n 8 AND ec.data_fim is not null\n 9 INNER JOIN ( SELECT ec1.crea,\n10                     MAX(ec1.data_fim) AS data_fim\n11              FROM crea.engenheiro_curso ec1, crea.curso c1\n12              WHERE c1.codigo = ec1.codigo_curso\n13              AND ec1.data_fim is not null\n14              GROUP BY ec1.crea ) t1 ON t1.crea = ec.crea;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 100 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no modelo de dados e no código SQL apresentados (Oracle; os números à esquerda indicam as linhas), julgue os itens de 96 a 100.",
+   "enunciado": "A função DISTINCT, utilizada na linha 1, tem a finalidade de determinar o número de itens com, pelo menos, um valor não nulo, que, nesse caso, é a quantidade de engenheiros que não tiraram nota zero nos cursos realizados.",
+   "gabarito": "E",
+   "explicacao": "`SELECT DISTINCT` elimina **linhas duplicadas** do resultado. O item descreve algo parecido com `COUNT(coluna)`, que conta valores não nulos.",
+   "codigo": "-- Modelo de dados (figura da prova):\n-- ENGENHEIRO_CURSO (CODIGO_CURSO VARCHAR2(6) -> CURSO.CODIGO, INSTITUICAO_ENSINO VARCHAR2(160),\n--                   DATA_INICIO DATE, DATA_FIM DATE, CLASSIFICACAO VARCHAR2(5), NOTA NUMBER(5,3), CREA VARCHAR2(12))\n-- CURSO (CODIGO VARCHAR2(6) PK, DESCRICAO VARCHAR2(250), SIGLA VARCHAR2(15))\n\n 1 SELECT DISTINCT\n 2     ec.crea,\n 3     ec.data_fim,\n 4     TRUNC(NVL(ec.nota,0),3) AS nota,\n 5     ec.classificacao\n 6 FROM crea.engenheiro_curso ec\n 7 INNER JOIN crea.curso c ON c.codigo = ec.codigo_curso\n 8 AND ec.data_fim is not null\n 9 INNER JOIN ( SELECT ec1.crea,\n10                     MAX(ec1.data_fim) AS data_fim\n11              FROM crea.engenheiro_curso ec1, crea.curso c1\n12              WHERE c1.codigo = ec1.codigo_curso\n13              AND ec1.data_fim is not null\n14              GROUP BY ec1.crea ) t1 ON t1.crea = ec.crea;",
+   "linguagem": "sql"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 99",
+   "dificuldade": 1,
+   "comando": "Considerando as tabelas acima, que representam a apuração de denúncias por agentes do CREF3, criadas em um banco de dados relacional, julgue os itens de 96 a 100.",
+   "enunciado": "Não é permitido que seja criada uma view para mostrar a quantidade de denúncias ocorridas na cidade de Joinville, já que uma view somente pode ser criada referenciando, no mínimo, duas tabelas.",
+   "gabarito": "E",
+   "explicacao": "View pode ser criada sobre **uma única tabela** (`CREATE VIEW v AS SELECT COUNT(*) FROM DENUNCIA WHERE Local = 'Joinville'`). Não há exigência mínima de duas tabelas.",
+   "texto_base": "Modelo apresentado na prova (figura):\n\n| AGENTE | | DENUNCIA |\n|---|---|---|\n| 🔑 Codigo: Number(8) | (1,1) —— (0,n) | 🔑 Codigo: Number(8) |\n| Nome: Varchar(50) | | Tipo: Char(1) |\n| Telefone: Number(11) | | Local: Varchar(80) |\n| Email: Varchar(80) | | 🔑 Codigo_Agente: Number(8) (chave estrangeira para AGENTE) |"
+  }
+ ]
+}

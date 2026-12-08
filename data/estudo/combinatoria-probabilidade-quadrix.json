@@ -1,0 +1,468 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Análise combinatória e probabilidade",
+  "ordem": 18
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 21",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O número total de comissões distintas de 4 alunos que podem ser formadas é igual a 35.",
+   "gabarito": "C",
+   "explicacao": "Ordem não importa (comissão), então é **combinação**: C(7,4) = 7!/(4!·3!) = (7·6·5)/(3·2·1) = **35**.\n\nAtalho: C(7,4) = C(7,3), porque escolher os 4 que entram é o mesmo que escolher os 3 que ficam de fora.",
+   "texto_base": "Em uma turma de 7 alunos, todos se relacionavam bem entre si, exceto Gabriela, que não se dava bem com Camila nem com Júlia. Pretendia‑se formar uma comissão de 4 alunos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 22",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se for exigido que todos os integrantes da comissão se relacionem bem entre si, então é possível formar 19 comissões distintas.",
+   "gabarito": "C",
+   "explicacao": "Conte pelo **complementar**: total menos as comissões “ruins”.\n\nAs ruins são as que têm Gabriela junto com Camila ou Júlia.\n- Comissões com Gabriela: ela fixa, escolhe 3 dos outros 6, C(6,3) = 20.\n- Com Gabriela e **sem** Camila e **sem** Júlia: escolhe 3 dos 4 restantes, C(4,3) = 4.\n- Ruins = 20 − 4 = 16.\n\nBoas = 35 − 16 = **19**.\n\nConferindo por outro caminho: sem Gabriela, C(6,4) = 15; com Gabriela e sem as duas, 4. Total 15 + 4 = 19.",
+   "texto_base": "Em uma turma de 7 alunos, todos se relacionavam bem entre si, exceto Gabriela, que não se dava bem com Camila nem com Júlia. Pretendia‑se formar uma comissão de 4 alunos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 23",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Sob a exigência de bom relacionamento entre todos os integrantes, o número de comissões que incluem Gabriela é igual a 5.",
+   "gabarito": "E",
+   "explicacao": "Com Gabriela dentro, Camila e Júlia ficam fora. Sobram 7 − 3 = 4 alunos para 3 vagas: C(4,3) = **4**, não 5.",
+   "texto_base": "Em uma turma de 7 alunos, todos se relacionavam bem entre si, exceto Gabriela, que não se dava bem com Camila nem com Júlia. Pretendia‑se formar uma comissão de 4 alunos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 28 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, e considerando que o número de pessoas do sexo masculino é o dobro do número de pessoas do sexo feminino, julgue os itens a seguir.",
+   "enunciado": "O número de grupos de trabalhos que podem ser formados com 4 pessoas do sexo masculino e 2 pessoas do sexo feminino é igual a 1.260.",
+   "gabarito": "E",
+   "explicacao": "Primeiro o dado escondido: homens = 2 × mulheres e homens + mulheres = 15, então **10 homens e 5 mulheres**.\n\nC(10,4) × C(5,2) = 210 × 10 = **2.100**.\n\nO 1.260 aparece para quem erra a divisão: 1.260 = C(10,4) × 6, e 6 não é C(5,2).",
+   "texto_base": "Para uma reunião de planejamento, será formado um grupo de trabalho com 6 pessoas, selecionadas entre um total de 15 participantes."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Com base nessa situação hipotética, e considerando que o número de pessoas do sexo masculino é o dobro do número de pessoas do sexo feminino, julgue os itens a seguir.",
+   "enunciado": "Formando esse grupo de trabalho aleatoriamente, a probabilidade de ele ter o mesmo número de pessoas do sexo masculino e do sexo feminino é menor que 24%.",
+   "gabarito": "C",
+   "explicacao": "Mesmo número em 6 pessoas é **3 homens e 3 mulheres**.\n\n- Favoráveis: C(10,3) × C(5,3) = 120 × 10 = 1.200.\n- Total: C(15,6) = 5.005.\n- P = 1.200 / 5.005 ≈ **23,98%**, menor que 24%.\n\nA banca põe o corte colado no valor real para obrigar a conta. Sem calculadora: 24% de 5.005 = 1.201,2, e 1.200 < 1.201,2.",
+   "texto_base": "Para uma reunião de planejamento, será formado um grupo de trabalho com 6 pessoas, selecionadas entre um total de 15 participantes."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 30 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, e considerando que o número de pessoas do sexo masculino é o dobro do número de pessoas do sexo feminino, julgue os itens a seguir.",
+   "enunciado": "O número de grupos de trabalho que podem ser formados com, pelo menos, uma pessoa do sexo feminino é igual a 4.753.",
+   "gabarito": "E",
+   "explicacao": "“Pelo menos um”: use o **complementar**. Total menos os grupos só de homens.\n\nC(15,6) − C(10,6) = 5.005 − 210 = **4.795**.\n\nQuem soma caso a caso (1 mulher + 2 mulheres + …) chega ao mesmo número, só que com cinco contas a mais.",
+   "texto_base": "Para uma reunião de planejamento, será formado um grupo de trabalho com 6 pessoas, selecionadas entre um total de 15 participantes."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 18",
+   "dificuldade": 1,
+   "enunciado": "No lago artificial de um pesqueiro encontram-se 20 tilápias e 10 trutas (tilápias e trutas são espécies de peixes). Um pescador sentado à margem desse lago consegue pescar o seu primeiro peixe, que é uma truta. Ele então joga novamente o anzol no lago e consegue fisgar outro peixe. Qual é a probabilidade de esse segundo peixe ser também uma truta?",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "1/29"
+    },
+    {
+     "letra": "B",
+     "texto": "11/29"
+    },
+    {
+     "letra": "C",
+     "texto": "9/29"
+    },
+    {
+     "letra": "D",
+     "texto": "9/30"
+    },
+    {
+     "letra": "E",
+     "texto": "1/30"
+    }
+   ],
+   "gabarito": "C",
+   "explicacao": "Probabilidade **sem reposição**: o primeiro peixe saiu do lago. Sobram 29 peixes, dos quais 9 são trutas. P = **9/29**.\n\nA D (9/30) é para quem esquece de tirar o peixe do total."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 21",
+   "dificuldade": 1,
+   "enunciado": "Uma caixa de bombons possui 12 bombons de chocolate ao leite e 10 bombons de chocolate branco. Ao retirar-se aleatoriamente um bombom dessa caixa, qual é a probabilidade de esse bombom ser de chocolate branco?",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "1/22"
+    },
+    {
+     "letra": "B",
+     "texto": "2/11"
+    },
+    {
+     "letra": "C",
+     "texto": "5/11"
+    },
+    {
+     "letra": "D",
+     "texto": "1/10"
+    },
+    {
+     "letra": "E",
+     "texto": "1/12"
+    }
+   ],
+   "gabarito": "C",
+   "explicacao": "Casos favoráveis sobre casos possíveis: 10 / (12 + 10) = 10/22 = **5/11**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 26",
+   "dificuldade": 1,
+   "comando": "Gael possui 3 dados honestos, nas cores amarela, azul e verde, todos numerados de 0 a 5. Ele lançará os 3 dados ao mesmo tempo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "O número total de resultados possíveis nesse lançamento é de 125.",
+   "gabarito": "E",
+   "explicacao": "Cada dado tem 6 faces (0 a 5): 6³ = **216** resultados, não 125 (que seria 5³)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 27",
+   "dificuldade": 1,
+   "comando": "Gael possui 3 dados honestos, nas cores amarela, azul e verde, todos numerados de 0 a 5. Ele lançará os 3 dados ao mesmo tempo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A probabilidade de os 3 dados mostrarem o mesmo número é igual a 1 em 36.",
+   "gabarito": "C",
+   "explicacao": "Trincas iguais: 6 casos (000, 111, ..., 555). 6/216 = **1/36**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 28",
+   "dificuldade": 2,
+   "comando": "Gael possui 3 dados honestos, nas cores amarela, azul e verde, todos numerados de 0 a 5. Ele lançará os 3 dados ao mesmo tempo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A probabilidade de a soma dos números obtidos nos 3 dados ser igual a 3 é superior a 5%.",
+   "gabarito": "E",
+   "explicacao": "Soluções de a + b + c = 3 com a, b, c ≥ 0: C(5,2) = 10 (todas valem, pois nenhuma passa de 5). P = 10/216 ≈ **4,6%**, menos que 5%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Betina estava brincando de amarelinha no pátio da escola, onde havia três pistas desenhadas no chão: a primeira com os números de 1 a 10; a segunda com os números de 1 a 8; e a terceira com os números de 1 a 7. Em cada turno, Betina escolhia aleatoriamente uma das pistas e, em seguida, pulava sobre um número dessa pista, sendo ambas as escolhas feitas de forma equiprovável e independente. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A probabilidade de Betina pisar em um número par, após escolher aleatoriamente uma das três pistas, é igual a 48%.",
+   "gabarito": "E",
+   "explicacao": "Probabilidade total: P(par) = ⅓·(5/10) + ⅓·(4/8) + ⅓·(3/7) = ⅓·(0,5 + 0,5 + 0,4286) ≈ **47,6%**. Não é 48%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Betina estava brincando de amarelinha no pátio da escola, onde havia três pistas desenhadas no chão: a primeira com os números de 1 a 10; a segunda com os números de 1 a 8; e a terceira com os números de 1 a 7. Em cada turno, Betina escolhia aleatoriamente uma das pistas e, em seguida, pulava sobre um número dessa pista, sendo ambas as escolhas feitas de forma equiprovável e independente. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se Betina escolher a pista que vai de 1 a 10, a probabilidade de ela pisar em um número primo será igual a 40%.",
+   "gabarito": "C",
+   "explicacao": "Primos de 1 a 10: 2, 3, 5, 7, ou seja, 4 de 10 = **40%**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Betina estava brincando de amarelinha no pátio da escola, onde havia três pistas desenhadas no chão: a primeira com os números de 1 a 10; a segunda com os números de 1 a 8; e a terceira com os números de 1 a 7. Em cada turno, Betina escolhia aleatoriamente uma das pistas e, em seguida, pulava sobre um número dessa pista, sendo ambas as escolhas feitas de forma equiprovável e independente. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A probabilidade de Betina escolher a terceira pista e, em seguida, pisar em um número ímpar é menor que 20%.",
+   "gabarito": "C",
+   "explicacao": "P(pista 3 e ímpar) = ⅓ · 4/7 (ímpares 1, 3, 5, 7) = 4/21 ≈ **19%**, menor que 20%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Betina estava brincando de amarelinha no pátio da escola, onde havia três pistas desenhadas no chão: a primeira com os números de 1 a 10; a segunda com os números de 1 a 8; e a terceira com os números de 1 a 7. Em cada turno, Betina escolhia aleatoriamente uma das pistas e, em seguida, pulava sobre um número dessa pista, sendo ambas as escolhas feitas de forma equiprovável e independente. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Sabendo-se que Betina pisou no número 8, a probabilidade de isso ter ocorrido na segunda pista é igual a 1 2.",
+   "gabarito": "E",
+   "explicacao": "Bayes: P(8 | pista 1) = 1/10, P(8 | pista 2) = 1/8, P(8 | pista 3) = 0. P(pista 2 | 8) = (⅓·1/8)/(⅓·1/10 + ⅓·1/8) = 0,125/0,225 = **5/9**, não 1/2."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 25 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um advogado especializado em direito civil está analisando as estatísticas de seus processos nos últimos 3 anos. Ele observou que: 40% dos processos são relacionados a direito de família; 30% dos processos são relacionados a direito imobiliário; 20% dos processos são relacionados a direito do consumidor; e os 10% restantes são de outras áreas. Em um levantamento sobre o tempo médio de duração (em meses) desses processos, ele obteve os seguintes dados: direito de família: 15 meses; direito imobiliário: 24 meses; direito do consumidor: 12 meses; e outras áreas: 18 meses. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Escolhendo aleatoriamente um processo dos últimos 3 anos, se ele nem é de direito de família, nem de direito imobiliário, então a probabilidade de ser de direito do consumidor será maior que 50%.",
+   "gabarito": "C",
+   "explicacao": "Condicionando aos 30% que não são família nem imobiliário: consumidor = 20/30 ≈ **66,7%**, mais que 50%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Oswaldo comprou 6 picolés de sabores diferentes (morango, chocolate, limão, abacaxi, uva e coco) para dividir entre seus 5 netos. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Se Oswaldo ficar com o picolé de abacaxi, ele poderá distribuir os 5 picolés restantes entre seus netos de 120 maneiras diferentes.",
+   "gabarito": "C",
+   "explicacao": "Cinco picolés distintos para cinco netos, um para cada: 5! = **120**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Oswaldo comprou 6 picolés de sabores diferentes (morango, chocolate, limão, abacaxi, uva e coco) para dividir entre seus 5 netos. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Se Oswaldo decidir distribuir igualmente os picolés entre ele e seus 5 netos, de forma que o picolé de limão seja dado a um neto específico, a probabilidade de que Oswaldo fique com o picolé de morango ou chocolate é de 1 3.",
+   "gabarito": "E",
+   "explicacao": "Seis pessoas, um picolé cada. Fixado o limão para um neto, os outros 5 picolés se distribuem ao acaso entre os 5 restantes, Oswaldo incluído. P(Oswaldo pegar morango ou chocolate) = **2/5**, não 1/3."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Oswaldo comprou 6 picolés de sabores diferentes (morango, chocolate, limão, abacaxi, uva e coco) para dividir entre seus 5 netos. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Se Oswaldo e um de seus netos não quiserem um picolé, ele poderá distribuir os 6 picolés restantes entre os outros 4 netos, garantindo que cada um receba, pelo menos, um picolé, de 12 maneiras diferentes.",
+   "gabarito": "E",
+   "explicacao": "Seis picolés distintos para 4 netos, cada um com pelo menos um: funções sobrejetoras = 4⁶ − 4·3⁶ + 6·2⁶ − 4·1⁶ = 4.096 − 2.916 + 384 − 4 = **1.560** maneiras, muito mais que 12."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Oswaldo comprou 6 picolés de sabores diferentes (morango, chocolate, limão, abacaxi, uva e coco) para dividir entre seus 5 netos. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Há exatamente 9 maneiras distintas de 4 netos trocarem entre si o picolé que receberam do avô, de modo que cada um fique com um picolé diferente.",
+   "gabarito": "C",
+   "explicacao": "Ninguém pode ficar com o próprio picolé: é a permutação caótica (desarranjo) de 4. D₄ = 4!(1 − 1 + 1/2 − 1/6 + 1/24) = **9**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 14 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um capitão deverá escolher 6 entre 12 soldados disponíveis, que incluem Enzo e Maria Valentina, para uma missão especial de resgate em uma área de conflito. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O número total de equipes que podem ser formadas é igual a 942.",
+   "gabarito": "E",
+   "explicacao": "C(12,6) = **924**, não 942."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 15 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um capitão deverá escolher 6 entre 12 soldados disponíveis, que incluem Enzo e Maria Valentina, para uma missão especial de resgate em uma área de conflito. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O número de equipes que incluem Enzo ou Maria Valentina é igual a 504.",
+   "gabarito": "E",
+   "explicacao": "Complementar: total − equipes sem nenhum dos dois = 924 − C(10,6) = 924 − 210 = **714**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 16 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um capitão deverá escolher 6 entre 12 soldados disponíveis, que incluem Enzo e Maria Valentina, para uma missão especial de resgate em uma área de conflito. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se a equipe for formada aleatoriamente, a probabilidade de Enzo ser selecionado será de 25%.",
+   "gabarito": "E",
+   "explicacao": "Cada soldado está em 6 das 12 vagas possíveis: P = 6/12 = **50%**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 17 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Laura está brincando com um brinquedo de encaixe que possui 8 formas geométricas distintas, e cada uma destas só se encaixa em um único lugar. Ainda aprendendo, Laura tenta encaixar cada peça aleatoriamente. Quando uma peça não encaixa, ela entende que não vale a pena tentar encaixá-la no mesmo espaço novamente e escolhe outro espaço até encontrar o certo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A probabilidade de Laura errar exatamente 7 vezes antes de encaixar a primeira peça corretamente é de 6,25%.",
+   "gabarito": "E",
+   "explicacao": "Tentando espaços sem repetir, o lugar certo da primeira peça está numa posição uniforme entre as 8 tentativas. Errar 7 e acertar na 8ª: (7/8)(6/7)...(1/2)·1 = **1/8 = 12,5%**, não 6,25%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 18 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Laura está brincando com um brinquedo de encaixe que possui 8 formas geométricas distintas, e cada uma destas só se encaixa em um único lugar. Ainda aprendendo, Laura tenta encaixar cada peça aleatoriamente. Quando uma peça não encaixa, ela entende que não vale a pena tentar encaixá-la no mesmo espaço novamente e escolhe outro espaço até encontrar o certo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "O número máximo de tentativas que Laura precisaria para encaixar todas as peças, errando, no máximo, uma vez para cada peça, é 16.",
+   "gabarito": "E",
+   "explicacao": "Com no máximo um erro por peça, as 7 primeiras levam até 2 tentativas, mas a última peça só tem um espaço sobrando e entra de primeira: o máximo é 7·2 + 1 = **15**, não 16."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 19 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Laura está brincando com um brinquedo de encaixe que possui 8 formas geométricas distintas, e cada uma destas só se encaixa em um único lugar. Ainda aprendendo, Laura tenta encaixar cada peça aleatoriamente. Quando uma peça não encaixa, ela entende que não vale a pena tentar encaixá-la no mesmo espaço novamente e escolhe outro espaço até encontrar o certo. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Laura pode precisar de, no máximo, 36 tentativas para encaixar todas as peças corretamente.",
+   "gabarito": "C",
+   "explicacao": "Pior caso: a 1ª peça erra todos os outros espaços (8 tentativas), a 2ª 7, ..., a última 1. Total 8 + 7 + ... + 1 = **36**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 20",
+   "dificuldade": 1,
+   "comando": "Em relação aos anagramas distintos da palavra MANIA, julgue os itens a seguir.",
+   "enunciado": "Ao todo, são 120 anagramas.",
+   "gabarito": "E",
+   "explicacao": "MANIA tem 5 letras com A repetido duas vezes: 5!/2! = **60** anagramas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 21",
+   "dificuldade": 2,
+   "comando": "Em relação aos anagramas distintos da palavra MANIA, julgue os itens a seguir.",
+   "enunciado": "60% desses anagramas começam com M ou terminam com A.",
+   "gabarito": "E",
+   "explicacao": "Começam com M: 4!/2! = 12. Terminam com A: 4! = 24. Ambos: 3! = 6. União = 12 + 24 − 6 = 30, que é 30/60 = **50%**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 22",
+   "dificuldade": 2,
+   "comando": "Em relação aos anagramas distintos da palavra MANIA, julgue os itens a seguir.",
+   "enunciado": "Exatamente 36 anagramas da palavra MANIA têm as letras A separadas por, pelo menos, uma letra.",
+   "gabarito": "C",
+   "explicacao": "Total menos os casos com os A juntos: tratando AA como bloco, 4! = 24. 60 − 24 = **36**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em uma empresa, há 6 homens e 4 mulheres, incluindo Enzo e Maria Valentina. Foi decidido que dois funcionários serão enviados para uma conferência internacional. Com base nessa situação hipotética e considerando-se que a escolha dos funcionários será realizada ao acaso, julgue os itens a seguir.",
+   "enunciado": "Há um total de 90 maneiras distintas de se selecionar os dois funcionários.",
+   "gabarito": "E",
+   "explicacao": "A ordem não importa (dupla): C(10,2) = **45**. O 90 é arranjo (10·9)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em uma empresa, há 6 homens e 4 mulheres, incluindo Enzo e Maria Valentina. Foi decidido que dois funcionários serão enviados para uma conferência internacional. Com base nessa situação hipotética e considerando-se que a escolha dos funcionários será realizada ao acaso, julgue os itens a seguir.",
+   "enunciado": "Há um total de 30 maneiras distintas de se selecionar os dois funcionários para a comissão, de modo que, pelo menos, um deles seja uma mulher.",
+   "gabarito": "C",
+   "explicacao": "Total − só homens = 45 − C(6,2) = 45 − 15 = **30**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em uma empresa, há 6 homens e 4 mulheres, incluindo Enzo e Maria Valentina. Foi decidido que dois funcionários serão enviados para uma conferência internacional. Com base nessa situação hipotética e considerando-se que a escolha dos funcionários será realizada ao acaso, julgue os itens a seguir.",
+   "enunciado": "A probabilidade de que apenas um, entre Enzo e Maria Valentina, seja selecionado para a conferência é menor que 1 3.",
+   "gabarito": "E",
+   "explicacao": "Exatamente um dos dois: 2 · 8 = 16 duplas. 16/45 ≈ **35,6%**, maior que 1/3 (33,3%)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em uma empresa, há 6 homens e 4 mulheres, incluindo Enzo e Maria Valentina. Foi decidido que dois funcionários serão enviados para uma conferência internacional. Com base nessa situação hipotética e considerando-se que a escolha dos funcionários será realizada ao acaso, julgue os itens a seguir.",
+   "enunciado": "A probabilidade de que os funcionários selecionados sejam do mesmo sexo é menor que 50%.",
+   "gabarito": "C",
+   "explicacao": "Mesmo sexo: C(6,2) + C(4,2) = 15 + 6 = 21. 21/45 ≈ **46,7%**, menor que 50%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 30 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em um grupo de 320 pessoas fascinadas por lendas urbanas, 175 acreditam na lenda da loira do banheiro, 120 acreditam na lenda do chupa-cabra e 45 acreditam nas duas lendas urbanas. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Selecionando-se, ao acaso, uma pessoa desse grupo que acredita na lenda do chupa-cabra, a probabilidade de ela também acreditar na lenda da loira do banheiro é maior que 38%.",
+   "gabarito": "E",
+   "explicacao": "P(loira | chupa-cabra) = 45/120 = **37,5%**, menor que 38%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em um casamento, os noivos devem escolher 8 casais (um homem e uma mulher) para serem os padrinhos. Eles têm à disposição um grupo de 16 pessoas, que inclui Aurora e Bernardo, sendo 8 homens e 8 mulheres. Com base nessa situação hipotética, julgue o item a seguir.",
+   "enunciado": "Após a formação dos 8 casais, eles podem ser organizados em fila indiana, com mulheres de um lado e homens do outro, de mais de 40.000 maneiras distintas.",
+   "gabarito": "C",
+   "explicacao": "Com os 8 casais formados, ordená-los na fila é 8! = **40.320**, mais de 40.000 (cada casal ocupa uma posição, com mulher de um lado e homem do outro)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Bárbara é proprietária de uma coleção de pedras preciosas, composta de 5 rubis e de 5 esmeraldas, sendo cada uma única e distintiva. Recentemente, Bárbara adquiriu um elegante porta-joias com 10 compartimentos dispostos em fileira para exibir suas preciosidades. Bárbara, então, pretende alocar uma joia em cada espaço. Com base nessa situação hipotética, julgue os itens 21 e 22.",
+   "enunciado": "O número de maneiras distintas que Bárbara pode alocar suas joias de modo que os rubis e as esmeraldas fiquem dispostos de forma alternada é igual 14.400.",
+   "gabarito": "E",
+   "explicacao": "Alternado: 2 padrões (R E R E... ou E R E R...) × 5! × 5! = 2 × 14.400 = **28.800**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Bárbara é proprietária de uma coleção de pedras preciosas, composta de 5 rubis e de 5 esmeraldas, sendo cada uma única e distintiva. Recentemente, Bárbara adquiriu um elegante porta-joias com 10 compartimentos dispostos em fileira para exibir suas preciosidades. Bárbara, então, pretende alocar uma joia em cada espaço. Com base nessa situação hipotética, julgue os itens 21 e 22.",
+   "enunciado": "Se Bárbara decidir alocar suas joias de forma aleatória, a probabilidade de que todos os rubis fiquem juntos é de 1 em 42.",
+   "gabarito": "C",
+   "explicacao": "Rubis como bloco: 6! arranjos dos blocos × 5! internos = 86.400. Total 10! = 3.628.800. P = 86.400/3.628.800 = **1/42**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 27",
+   "dificuldade": 1,
+   "comando": "Aurora, Beatriz, Francisco e Gael fazem parte de um grupo de 10 colegas de trabalho, composto de igual número de homens e mulheres. O chefe, de maneira aleatória, escolherá 4 desses colegas para integrarem uma comissão. Com base nessa situação hipotética, julgue os itens de 27 a 30.",
+   "enunciado": "O número de comissões possíveis é igual a 210.",
+   "gabarito": "C",
+   "explicacao": "C(10,4) = **210**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 28",
+   "dificuldade": 1,
+   "comando": "Aurora, Beatriz, Francisco e Gael fazem parte de um grupo de 10 colegas de trabalho, composto de igual número de homens e mulheres. O chefe, de maneira aleatória, escolherá 4 desses colegas para integrarem uma comissão. Com base nessa situação hipotética, julgue os itens de 27 a 30.",
+   "enunciado": "O número de comissões que possuem 2 homens e 2 mulheres é igual a 100.",
+   "gabarito": "C",
+   "explicacao": "5 homens e 5 mulheres: C(5,2)·C(5,2) = 10·10 = **100**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 29",
+   "dificuldade": 2,
+   "comando": "Aurora, Beatriz, Francisco e Gael fazem parte de um grupo de 10 colegas de trabalho, composto de igual número de homens e mulheres. O chefe, de maneira aleatória, escolherá 4 desses colegas para integrarem uma comissão. Com base nessa situação hipotética, julgue os itens de 27 a 30.",
+   "enunciado": "Se Aurora e Beatriz integrarem a comissão, a probabilidade de Francisco ou Gael também a integrarem é superior a 50%.",
+   "gabarito": "E",
+   "explicacao": "Com Aurora e Beatriz dentro, as 2 vagas restantes saem de 8 pessoas: C(8,2) = 28. Sem Francisco nem Gael: C(6,2) = 15. P = 1 − 15/28 = 13/28 ≈ **46%**, menos que 50%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 30",
+   "dificuldade": 2,
+   "comando": "Aurora, Beatriz, Francisco e Gael fazem parte de um grupo de 10 colegas de trabalho, composto de igual número de homens e mulheres. O chefe, de maneira aleatória, escolherá 4 desses colegas para integrarem uma comissão. Com base nessa situação hipotética, julgue os itens de 27 a 30.",
+   "enunciado": "A probabilidade de apenas um dos membros entre Aurora, Beatriz, Francisco e Gael integrar a comissão é superior a 40%.",
+   "gabarito": "E",
+   "explicacao": "Exatamente um dos quatro: 4·C(6,3) = 80. 80/210 ≈ **38%**, menos que 40%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 24",
+   "dificuldade": 1,
+   "comando": "Um baralho comum é composto de 52 cartas e é dividido em quatro naipes: copas, ouros, espadas e paus. Cada naipe possui 13 cartas, com valores que variam de 2 a 10, além das cartas J (valete), Q (dama), K (rei) e A (ás). Com base nessas informações, julgue os itens de 24 a 27.",
+   "enunciado": "Ao ser selecionada uma carta de um baralho comum aleatoriamente, a probabilidade de ela ser uma dama de paus será superior a 2%.",
+   "gabarito": "E",
+   "explicacao": "Só existe uma dama de paus: 1/52 ≈ **1,92%**, menos que 2%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 25",
+   "dificuldade": 1,
+   "comando": "Um baralho comum é composto de 52 cartas e é dividido em quatro naipes: copas, ouros, espadas e paus. Cada naipe possui 13 cartas, com valores que variam de 2 a 10, além das cartas J (valete), Q (dama), K (rei) e A (ás). Com base nessas informações, julgue os itens de 24 a 27.",
+   "enunciado": "Se uma carta de um baralho comum for selecionada aleatoriamente, e não for do naipe de copas, a probabilidade de ela ser de ouros ou espadas será de 50%.",
+   "gabarito": "E",
+   "explicacao": "Sem copas restam 39 cartas, 26 de ouros ou espadas. 26/39 = **2/3 ≈ 66,7%**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 26",
+   "dificuldade": 2,
+   "comando": "Um baralho comum é composto de 52 cartas e é dividido em quatro naipes: copas, ouros, espadas e paus. Cada naipe possui 13 cartas, com valores que variam de 2 a 10, além das cartas J (valete), Q (dama), K (rei) e A (ás). Com base nessas informações, julgue os itens de 24 a 27.",
+   "enunciado": "Ao serem selecionadas 2 cartas do baralho aleatoriamente, a probabilidade de, pelo menos, uma delas ser um ás será inferior a 15%.",
+   "gabarito": "C",
+   "explicacao": "P(nenhum ás) = C(48,2)/C(52,2) = 1.128/1.326. P(pelo menos um) = 198/1.326 ≈ **14,9%**, menos que 15%."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 27",
+   "dificuldade": 1,
+   "comando": "Um baralho comum é composto de 52 cartas e é dividido em quatro naipes: copas, ouros, espadas e paus. Cada naipe possui 13 cartas, com valores que variam de 2 a 10, além das cartas J (valete), Q (dama), K (rei) e A (ás). Com base nessas informações, julgue os itens de 24 a 27.",
+   "enunciado": "Ao ser selecionada uma carta de um baralho comum aleatoriamente, a probabilidade de ela ser um 7 ou do naipe ouros será de 17 52.",
+   "gabarito": "E",
+   "explicacao": "Quatro setes + 13 ouros − 1 (o 7 de ouros, contado duas vezes) = 16. P = **16/52**, não 17/52."
+  }
+ ]
+}

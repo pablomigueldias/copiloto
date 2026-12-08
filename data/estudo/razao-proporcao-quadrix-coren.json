@@ -1,0 +1,90 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Razão e proporção",
+  "ordem": 8
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 28",
+   "dificuldade": 1,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Um mago produz 5 frascos por hora.",
+   "gabarito": "E",
+   "explicacao": "Chame de x a produção do mago por hora; o feiticeiro faz 2x.\n\nEquipe (2 magos + 1 feiticeiro) por hora: 2x + 2x = 4x. Em 7 horas: 28x = 112, e **x = 4** frascos por hora, não 5.",
+   "texto_base": "Em uma oficina alquímica, um mago e um feiticeiro produziam frascos de antídoto. Em 7 horas, 2 magos e 1 feiticeiro produziram 112 frascos. Sabia‑se que um feiticeiro produzia o dobro de frascos por hora em relação a um mago."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 29",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Em 5 horas, 3 magos e 2 feiticeiros produzem 150 frascos.",
+   "gabarito": "E",
+   "explicacao": "Com x = 4: mago faz 4/h e feiticeiro faz 8/h.\n\n(3 × 4 + 2 × 8) × 5 = (12 + 16) × 5 = 28 × 5 = **140**, não 150.",
+   "texto_base": "Em uma oficina alquímica, um mago e um feiticeiro produziam frascos de antídoto. Em 7 horas, 2 magos e 1 feiticeiro produziram 112 frascos. Sabia‑se que um feiticeiro produzia o dobro de frascos por hora em relação a um mago."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 30",
+   "dificuldade": 3,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Para produzir 225 frascos em 4 horas, trabalhando com 2 magos, são necessários exatamente 6 feiticeiros.",
+   "gabarito": "E",
+   "explicacao": "Precisa de 225 / 4 = 56,25 frascos por hora. Os 2 magos dão 8/h; faltam 48,25/h, e cada feiticeiro dá 8/h: 48,25 / 8 ≈ 6,03.\n\nCom 6 feiticeiros: (8 + 48) × 4 = **224**, um frasco a menos que 225. Seis não bastam; seriam 7 (pessoas não se fracionam). O “exatamente 6” está errado.\n\nÉ o tipo de item em que a banca escolhe um número que **quase** fecha para punir quem arredonda.",
+   "texto_base": "Em uma oficina alquímica, um mago e um feiticeiro produziam frascos de antídoto. Em 7 horas, 2 magos e 1 feiticeiro produziram 112 frascos. Sabia‑se que um feiticeiro produzia o dobro de frascos por hora em relação a um mago."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 25 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Gael estava treinando para provas de canoagem de três distâncias: 200 metros; 500 metros; e 1.000 metros. Ele completou o percurso de 200 metros em 40 segundos, o de 500 metros em 1 minuto e 40 segundos, e o de 1.000 metros em 3 minutos e 40 segundos. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A velocidade média de Gael no percurso de 200 metros foi maior que no percurso de 500 metros.",
+   "gabarito": "E",
+   "explicacao": "200 m/40 s = 5 m/s; 500 m/100 s = 5 m/s. As velocidades são **iguais**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 26 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Gael estava treinando para provas de canoagem de três distâncias: 200 metros; 500 metros; e 1.000 metros. Ele completou o percurso de 200 metros em 40 segundos, o de 500 metros em 1 minuto e 40 segundos, e o de 1.000 metros em 3 minutos e 40 segundos. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se Gael mantivesse a mesma velocidade média dos 200 metros no percurso de 1.000 metros, ele completaria esse trajeto em exatamente 3 minutos e 20 segundos.",
+   "gabarito": "C",
+   "explicacao": "A 5 m/s, 1.000 m levam 200 s = **3 min 20 s**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 27 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Gael estava treinando para provas de canoagem de três distâncias: 200 metros; 500 metros; e 1.000 metros. Ele completou o percurso de 200 metros em 40 segundos, o de 500 metros em 1 minuto e 40 segundos, e o de 1.000 metros em 3 minutos e 40 segundos. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Para percorrer os 200 metros no mesmo ritmo com que percorre os 1.000 metros, Gael levaria 45 segundos.",
+   "gabarito": "E",
+   "explicacao": "No ritmo dos 1.000 m (220 s), 200 m levam 220/5 = **44 s**, não 45."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 23",
+   "dificuldade": 1,
+   "comando": "Juliana está organizando o almoço de domingo em sua casa e receberá dez convidados. Ela pretende preparar cafés para todos, utilizando a mesma receita para cada xícara: 10 gramas de pó de café; 20 gramas de açúcar; e 150 ml de água quente. Para isso, Juliana dispõe de 100 gramas de pó de café, 150 gramas de açúcar e 2 litros de água quente. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Para Juliana preparar café para todos os 10 convidados, ela precisaria de 50 gramas a mais de açúcar.",
+   "gabarito": "C",
+   "explicacao": "10 cafés × 20 g = 200 g de açúcar. Ela tem 150 g, faltam **50 g**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 24",
+   "dificuldade": 2,
+   "comando": "Juliana está organizando o almoço de domingo em sua casa e receberá dez convidados. Ela pretende preparar cafés para todos, utilizando a mesma receita para cada xícara: 10 gramas de pó de café; 20 gramas de açúcar; e 150 ml de água quente. Para isso, Juliana dispõe de 100 gramas de pó de café, 150 gramas de açúcar e 2 litros de água quente. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "Para servir todos os 10 convidados, Juliana precisará reduzir a quantidade de açúcar em cada café em, pelo menos, 20%.",
+   "gabarito": "E",
+   "explicacao": "Com 150 g para 10 cafés, cabem 15 g por xícara: redução de 5/20 = **25%**. Reduzir 20% (16 g por café, 160 g no total) ainda não basta. A banca deu errado lendo que o patamar necessário é 25%, não 20%."
+  }
+ ]
+}

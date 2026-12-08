@@ -1,0 +1,114 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só itens cujo assunto está no edital (Edital nº 1, de 25/11/2026). ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/ (figuras e tabelas das provas foram transcritas em texto). GABARITOS conferidos no PDF da banca indicado na origem; quando só havia o preliminar, a origem diz 'gabarito preliminar da banca'. Itens de gabarito duvidoso ficaram de fora (lista em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md). AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Números e divisibilidade",
+  "ordem": 3
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um advogado especializado em direito civil está analisando as estatísticas de seus processos nos últimos 3 anos. Ele observou que: 40% dos processos são relacionados a direito de família; 30% dos processos são relacionados a direito imobiliário; 20% dos processos são relacionados a direito do consumidor; e os 10% restantes são de outras áreas. Em um levantamento sobre o tempo médio de duração (em meses) desses processos, ele obteve os seguintes dados: direito de família: 15 meses; direito imobiliário: 24 meses; direito do consumidor: 12 meses; e outras áreas: 18 meses. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se o advogado atendeu 200 processos nos últimos 3 anos, então o número de processos de direito imobiliário foi igual a 60.",
+   "gabarito": "C",
+   "explicacao": "30% de 200 = **60** processos de direito imobiliário."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 17 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um número feliz é um número inteiro positivo que, ao somarmos repetidamente os quadrados de seus dígitos, chegamos ao número 1. Se isso acontecer, pode-se dizer que o número é feliz. Em caso contrário, se acontecer de ser encontrado um ciclo de números que nunca chega ao número 1, então o número é infeliz. Considere-se, por exemplo, o número 13: 1² + 3² = 10; 1² + 0² = 1. Chegou-se ao número 1 e, portanto, 13 é um número feliz. Agora, considere-se o número 4: 4² = 16; 1² + 6² = 37; 3² + 7² = 58; 5² + 8² = 89; 8² + 9² = 145; 1² + 4² + 5² = 42; 4² + 2² = 20; 2² + 0² = 4. Ao voltar para 4, forma-se um ciclo (4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4) e, como o ciclo nunca chega ao 1, 4 é um número infeliz. Com base nas definições apresentadas, julgue os itens a seguir.",
+   "enunciado": "O número 23 é um número feliz.",
+   "gabarito": "C",
+   "explicacao": "23 → 4 + 9 = 13 → 1 + 9 = 10 → 1. Chega a 1: **feliz**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 18 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um número feliz é um número inteiro positivo que, ao somarmos repetidamente os quadrados de seus dígitos, chegamos ao número 1. Se isso acontecer, pode-se dizer que o número é feliz. Em caso contrário, se acontecer de ser encontrado um ciclo de números que nunca chega ao número 1, então o número é infeliz. Considere-se, por exemplo, o número 13: 1² + 3² = 10; 1² + 0² = 1. Chegou-se ao número 1 e, portanto, 13 é um número feliz. Agora, considere-se o número 4: 4² = 16; 1² + 6² = 37; 3² + 7² = 58; 5² + 8² = 89; 8² + 9² = 145; 1² + 4² + 5² = 42; 4² + 2² = 20; 2² + 0² = 4. Ao voltar para 4, forma-se um ciclo (4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4) e, como o ciclo nunca chega ao 1, 4 é um número infeliz. Com base nas definições apresentadas, julgue os itens a seguir.",
+   "enunciado": "O número 42 é um número feliz.",
+   "gabarito": "E",
+   "explicacao": "42 → 16 + 4 = 20 → 4 → entra no ciclo do 4: **infeliz**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 19 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um número feliz é um número inteiro positivo que, ao somarmos repetidamente os quadrados de seus dígitos, chegamos ao número 1. Se isso acontecer, pode-se dizer que o número é feliz. Em caso contrário, se acontecer de ser encontrado um ciclo de números que nunca chega ao número 1, então o número é infeliz. Considere-se, por exemplo, o número 13: 1² + 3² = 10; 1² + 0² = 1. Chegou-se ao número 1 e, portanto, 13 é um número feliz. Agora, considere-se o número 4: 4² = 16; 1² + 6² = 37; 3² + 7² = 58; 5² + 8² = 89; 8² + 9² = 145; 1² + 4² + 5² = 42; 4² + 2² = 20; 2² + 0² = 4. Ao voltar para 4, forma-se um ciclo (4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4) e, como o ciclo nunca chega ao 1, 4 é um número infeliz. Com base nas definições apresentadas, julgue os itens a seguir.",
+   "enunciado": "O maior valor que a soma dos quadrados dos dígitos pode atingir no primeiro passo de verificação de um número feliz de três dígitos é 243.",
+   "gabarito": "C",
+   "explicacao": "O máximo com três dígitos é 999 → 3·81 = **243**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 20 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um número feliz é um número inteiro positivo que, ao somarmos repetidamente os quadrados de seus dígitos, chegamos ao número 1. Se isso acontecer, pode-se dizer que o número é feliz. Em caso contrário, se acontecer de ser encontrado um ciclo de números que nunca chega ao número 1, então o número é infeliz. Considere-se, por exemplo, o número 13: 1² + 3² = 10; 1² + 0² = 1. Chegou-se ao número 1 e, portanto, 13 é um número feliz. Agora, considere-se o número 4: 4² = 16; 1² + 6² = 37; 3² + 7² = 58; 5² + 8² = 89; 8² + 9² = 145; 1² + 4² + 5² = 42; 4² + 2² = 20; 2² + 0² = 4. Ao voltar para 4, forma-se um ciclo (4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4) e, como o ciclo nunca chega ao 1, 4 é um número infeliz. Com base nas definições apresentadas, julgue os itens a seguir.",
+   "enunciado": "A quantidade de números felizes é finita.",
+   "gabarito": "E",
+   "explicacao": "São **infinitos**: 1, 10, 100, 1.000, ... são todos felizes (e acrescentar zeros não muda a soma dos quadrados)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 25 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Luara estava observando o céu à noite e avistou três objetos voadores não identificados que emitiam brilhos em intervalos regulares. Ela notou que o primeiro objeto brilhava a cada 6 minutos, o segundo a cada 8 minutos e o terceiro a cada 15 minutos. Com base nessa situação hipotética, e sabendo que os três objetos brilharam simultaneamente às 21h30, julgue os itens de 25 a 27.",
+   "enunciado": "O primeiro e o terceiro objeto brilharão novamente pela segunda vez às 23h.",
+   "gabarito": "E",
+   "explicacao": "1º e 3º coincidem a cada MMC(6,15) = 30 min: 22h00 (1ª vez), **22h30** (2ª vez), 23h00 (3ª). Às 23h é a terceira."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 26 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Luara estava observando o céu à noite e avistou três objetos voadores não identificados que emitiam brilhos em intervalos regulares. Ela notou que o primeiro objeto brilhava a cada 6 minutos, o segundo a cada 8 minutos e o terceiro a cada 15 minutos. Com base nessa situação hipotética, e sabendo que os três objetos brilharam simultaneamente às 21h30, julgue os itens de 25 a 27.",
+   "enunciado": "Os três objetos brilham simultaneamente a cada duas horas.",
+   "gabarito": "C",
+   "explicacao": "MMC(6, 8, 15) = 120 min = **2 horas**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 27 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Luara estava observando o céu à noite e avistou três objetos voadores não identificados que emitiam brilhos em intervalos regulares. Ela notou que o primeiro objeto brilhava a cada 6 minutos, o segundo a cada 8 minutos e o terceiro a cada 15 minutos. Com base nessa situação hipotética, e sabendo que os três objetos brilharam simultaneamente às 21h30, julgue os itens de 25 a 27.",
+   "enunciado": "Às 22h42, nenhum dos três objetos estará brilhando.",
+   "gabarito": "E",
+   "explicacao": "22h42 é 72 min depois. 72 é múltiplo de 6 e de 8: o 1º e o 2º objetos **brilham** nesse instante."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Sendo A(1,3), B(9,3) e C(1,18) os vértices de um triângulo no plano cartesiano, julgue os itens de 23 a 25.",
+   "enunciado": "A distância entre os pontos B e C é igual a 17.",
+   "gabarito": "C",
+   "explicacao": "Δx = 8, Δy = 15. d = √(64 + 225) = √289 = **17**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Sendo A(1,3), B(9,3) e C(1,18) os vértices de um triângulo no plano cartesiano, julgue os itens de 23 a 25.",
+   "enunciado": "A área do triângulo ABC é igual a 120.",
+   "gabarito": "E",
+   "explicacao": "AB é horizontal (8) e AC é vertical (15): triângulo retângulo em A. Área = 8·15/2 = **60**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 25 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Sendo A(1,3), B(9,3) e C(1,18) os vértices de um triângulo no plano cartesiano, julgue os itens de 23 a 25.",
+   "enunciado": "A razão dos volumes dos sólidos gerados pela revolução do triângulo ABC em torno dos lados AB e AC é igual a 1,75.",
+   "gabarito": "E",
+   "explicacao": "Girando em torno de AB (8): cone de raio 15 e altura 8, V = π·225·8/3 = 600π. Em torno de AC (15): raio 8 e altura 15, V = π·64·15/3 = 320π. Razão = 600/320 = **1,875**, não 1,75."
+  }
+ ]
+}

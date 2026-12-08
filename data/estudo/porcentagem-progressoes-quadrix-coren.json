@@ -1,0 +1,51 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só itens cujo assunto está no edital (Edital nº 1, de 25/11/2026). ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/ (figuras e tabelas das provas foram transcritas em texto). GABARITOS conferidos no PDF da banca indicado na origem; quando só havia o preliminar, a origem diz 'gabarito preliminar da banca'. Itens de gabarito duvidoso ficaram de fora (lista em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md). AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Porcentagem e progressões",
+  "ordem": 4
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 17",
+   "dificuldade": 1,
+   "comando": "Paula, que é advogada, está estudando um Vade Mecum com 2.616 páginas. Como costuma grifar todas as páginas que lê, ela registrou a quantidade de páginas grifadas por dia. No primeiro dia, grifou 63 páginas e, em cada dia seguinte, grifou 4 páginas a mais do que no dia anterior. Com base nessa situação hipotética e no padrão mantido até a conclusão da leitura do livro, julgue os itens a seguir.",
+   "enunciado": "No décimo dia de estudo, Paula grifará 99 páginas.",
+   "gabarito": "C",
+   "explicacao": "PA com a₁ = 63 e r = 4: a₁₀ = 63 + 9·4 = **99**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 18",
+   "dificuldade": 2,
+   "comando": "Paula, que é advogada, está estudando um Vade Mecum com 2.616 páginas. Como costuma grifar todas as páginas que lê, ela registrou a quantidade de páginas grifadas por dia. No primeiro dia, grifou 63 páginas e, em cada dia seguinte, grifou 4 páginas a mais do que no dia anterior. Com base nessa situação hipotética e no padrão mantido até a conclusão da leitura do livro, julgue os itens a seguir.",
+   "enunciado": "Ao final dos 12 primeiros dias de estudo, Paula terá grifado 1.032 páginas.",
+   "gabarito": "E",
+   "explicacao": "S₁₂ = 12·(a₁ + a₁₂)/2, com a₁₂ = 63 + 11·4 = 107. S₁₂ = 6·170 = **1.020**, não 1.032."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 19",
+   "dificuldade": 2,
+   "comando": "Paula, que é advogada, está estudando um Vade Mecum com 2.616 páginas. Como costuma grifar todas as páginas que lê, ela registrou a quantidade de páginas grifadas por dia. No primeiro dia, grifou 63 páginas e, em cada dia seguinte, grifou 4 páginas a mais do que no dia anterior. Com base nessa situação hipotética e no padrão mantido até a conclusão da leitura do livro, julgue os itens a seguir.",
+   "enunciado": "Mantido esse padrão, ao final de 24 dias, Paula terá grifado exatamente as 2.616 páginas do Vade Mecum.",
+   "gabarito": "C",
+   "explicacao": "a₂₄ = 63 + 23·4 = 155. S₂₄ = 24·(63 + 155)/2 = 12·218 = **2.616**: fecha exatamente o livro."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "A sequência C(k) = (2ᵏ − 1)² − 2, em que k ∈ ℕ, define os chamados números de Carol. Com base nessa informação, julgue os itens de 28 a 30.",
+   "enunciado": "Se C(2) e C(3) representam os extremos de uma progressão aritmética com razão 2, então essa progressão é composta de 21 termos.",
+   "gabarito": "C",
+   "explicacao": "C(2) = 3² − 2 = 7; C(3) = 7² − 2 = 47. PA de 7 a 47 com razão 2: n = (47 − 7)/2 + 1 = **21** termos."
+  }
+ ]
+}
