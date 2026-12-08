@@ -1,0 +1,141 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só itens cujo assunto está no edital (Edital nº 1, de 25/11/2026). ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/ (figuras e tabelas das provas foram transcritas em texto). GABARITOS conferidos no PDF da banca indicado na origem; quando só havia o preliminar, a origem diz 'gabarito preliminar da banca'. Itens de gabarito duvidoso ficaram de fora (lista em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md). AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "Estatística, visualização e BI",
+  "ordem": 7
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 111 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "ajuda as empresas a tomarem decisões fundamentadas em dados.",
+   "gabarito": "C",
+   "explicacao": "É o propósito do BI: decisão apoiada em dados."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 112 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "A análise descritiva é responsável por prever eventos futuros com base em dados passados.",
+   "gabarito": "E",
+   "explicacao": "A análise **descritiva** responde “o que aconteceu”. Prever o futuro é a **preditiva**; recomendar ação é a **prescritiva**; explicar por quê é a **diagnóstica**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 113 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Análises em tempo real sempre fornecem os insights mais precisos para a tomada de decisão.",
+   "gabarito": "E",
+   "explicacao": "Tempo real é útil em certos casos, mas não é “sempre” mais preciso: depende da qualidade e do contexto dos dados."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 114 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Analytics é utilizado para prever resultados futuros com base em dados passados.",
+   "gabarito": "C",
+   "explicacao": "A banca deu certo: analytics (preditiva) usa dados históricos para prever resultados. Note que o item não diz “só” isso."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 115 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "BI e analytics são eficazes independentemente da qualidade dos dados.",
+   "gabarito": "E",
+   "explicacao": "*Garbage in, garbage out*: sem qualidade de dados, BI e analytics produzem conclusões erradas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 116 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Ferramentas de BI, como power BI e tableau, facilitam a visualização de dados.",
+   "gabarito": "C",
+   "explicacao": "Power BI e Tableau são as ferramentas de visualização e self-service BI mais conhecidas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 117 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "A coleta de dados em BI pode vir de diferentes fontes, como CRM, ERP ou redes sociais.",
+   "gabarito": "C",
+   "explicacao": "BI integra fontes heterogêneas (ERP, CRM, redes sociais, planilhas) via ETL ou ELT."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 118 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Analytics e BI são utilzados para medir o desempenho de KPIs (indicadores-chave de desempenho).",
+   "gabarito": "C",
+   "explicacao": "Acompanhar KPIs em painéis é uso típico de BI e analytics."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 119 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Analytics pode ajudar a personalizar a experiência do cliente.",
+   "gabarito": "C",
+   "explicacao": "Analytics (segmentação, recomendação) permite personalizar a experiência do cliente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 111 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca do Business Intelligence, dos sistemas de suporte à decisão e gestão de conteúdo e do processamento em GRID, julgue os itens de 111 a 115.",
+   "enunciado": "O Business Intelligence envolve a coleta, a análise e a transformação de dados em informações significativas e úteis, a fim de que se apoie a tomada de decisão nas organizações.",
+   "gabarito": "C",
+   "explicacao": "BI é o processo de coletar, analisar e transformar dados em informação útil para decidir."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 112 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca do Business Intelligence, dos sistemas de suporte à decisão e gestão de conteúdo e do processamento em GRID, julgue os itens de 111 a 115.",
+   "enunciado": "Por se tratar de uma área mais gerencial, o Business Intelligence não abrange mineração de dados e análise preditiva.",
+   "gabarito": "E",
+   "explicacao": "BI moderno inclui mineração de dados e análise preditiva (além do descritivo de relatórios e OLAP)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 113 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca do Business Intelligence, dos sistemas de suporte à decisão e gestão de conteúdo e do processamento em GRID, julgue os itens de 111 a 115.",
+   "enunciado": "Os sistemas de suporte à decisão podem ser aplicados em todos os níveis organizacionais, desde o nível operacional até o nível estratégico.",
+   "gabarito": "C",
+   "explicacao": "Sistemas de apoio à decisão servem do operacional ao estratégico."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 109 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca dos Sistemas Gerenciadores de Banco de Dados (SGBD) PostgreSQL, Oracle e MySQL e da visualização e da análise exploratória de dados, julgue os itens de 106 a 110.",
+   "enunciado": "Na visualização e na análise exploratória de dados, os gráficos de dispersão são ideais para examinar a relação entre duas variáveis quantitativas e identificar possíveis correlações entre elas.",
+   "gabarito": "C",
+   "explicacao": "O gráfico de dispersão é a ferramenta da EDA para ver a relação (e a correlação) entre duas variáveis quantitativas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 110 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca dos Sistemas Gerenciadores de Banco de Dados (SGBD) PostgreSQL, Oracle e MySQL e da visualização e da análise exploratória de dados, julgue os itens de 106 a 110.",
+   "enunciado": "Os gráficos de pizza não são utilizados na visualização e na análise exploratória de dados.",
+   "gabarito": "E",
+   "explicacao": "Pizza é usada, sim, para mostrar proporções de poucas categorias, apesar de suas limitações (barras costumam ser melhores). “Não são utilizados” é absoluto."
+  }
+ ]
+}

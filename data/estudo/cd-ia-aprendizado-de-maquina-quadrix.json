@@ -1,0 +1,204 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "Preparação de dados, IA e aprendizado de máquina",
+  "ordem": 4
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 99 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que diz respeito ao Modelo Entidade‑Relacionamento (ER), ao Data Warehouse, ao Data Lake e à normalização numérica, julgue os itens seguintes.",
+   "enunciado": "A normalização numérica desempenha um papel fundamental no tratamento de dados. A razão disso é o fato de não existir perda de informações.",
+   "gabarito": "E",
+   "explicacao": "A primeira frase está certa; o item cai na **justificativa**. A normalização é importante porque põe variáveis de escalas diferentes na mesma faixa, e isso evita que a variável de maior magnitude domine algoritmos sensíveis a distância ou a gradiente (KNN, k-means, SVM, redes neurais, regressão com regularização).\n\nE dizer que “não existe perda de informação” é falso como regra. A escala original some, e o Min-Max é sensível a outlier: um valor extremo comprime todos os demais perto de zero.\n\nAtenção a outra armadilha: “normalização” aqui é a de **atributos numéricos** (pré-processamento), não a normalização de **tabelas** (1FN, 2FN, 3FN) do modelo relacional."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 100 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao Modelo Entidade‑Relacionamento (ER), ao Data Warehouse, ao Data Lake e à normalização numérica, julgue os itens seguintes.",
+   "enunciado": "Min‑Max e Z‑Score são exemplos de métodos de normalização numérica.",
+   "gabarito": "C",
+   "explicacao": "| método | fórmula | resultado |\n|---|---|---|\n| Min-Max | (x − mín) / (máx − mín) | faixa [0, 1] |\n| Z-Score (padronização) | (x − média) / desvio-padrão | média 0, desvio 1 |\n\nNo scikit-learn: `MinMaxScaler` e `StandardScaler`. Para não ter **vazamento de dados**, que o edital cita, o `fit` do normalizador é feito **só no treino** e depois aplicado (`transform`) no teste."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 39",
+   "dificuldade": 1,
+   "comando": "No que diz respeito aos conceitos de redes de computadores, ao OneDrive e à inteligência artificial, julgue os itens seguintes.",
+   "enunciado": "Sistemas de inteligência artificial fundamentados em aprendizado de máquina dependem exclusivamente de regras previamente programadas, não sendo influenciados por dados históricos.",
+   "gabarito": "E",
+   "explicacao": "É o oposto: aprendizado de máquina é **aprender padrões a partir de dados** (históricos), em vez de ter as regras escritas à mão. Regras previamente programadas descrevem os sistemas especialistas, a IA simbólica.\n\nO item 40 da mesma prova cobra o outro lado da mesma distinção."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 40",
+   "dificuldade": 1,
+   "comando": "No que diz respeito aos conceitos de redes de computadores, ao OneDrive e à inteligência artificial, julgue os itens seguintes.",
+   "enunciado": "Sistemas de inteligência artificial simbólica baseiam‑se principalmente em técnicas estatísticas e redes neurais profundas, dispensando o uso de regras explícitas.",
+   "gabarito": "E",
+   "explicacao": "Trocou as duas escolas:\n\n| abordagem | base | exemplo |\n|---|---|---|\n| **simbólica** | regras explícitas, lógica, representação do conhecimento | sistema especialista, árvore de regras SE-ENTÃO |\n| **conexionista / estatística** | aprende de dados | redes neurais, deep learning, LLMs |\n\nA simbólica é a que **depende** de regras explícitas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 106",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à inteligência artificial (IA) e à computação em nuvem, julgue os itens seguintes.",
+   "enunciado": "A utilização de serviços de IA em nuvem pressupõe que todos os dados utilizados no treinamento dos modelos sejam públicos e irrestritos.",
+   "gabarito": "E",
+   "explicacao": "Nuvem não obriga dado público. Treina-se com dado privado e sensível o tempo todo, com criptografia, controle de acesso, regiões de armazenamento e contratos de tratamento.\n\nNo setor público, o que manda é a LGPD: base legal, finalidade, minimização e, quando cabe, **anonimização ou pseudonimização** antes de treinar, todos assuntos do item 8 do edital."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 107",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à inteligência artificial (IA) e à computação em nuvem, julgue os itens seguintes.",
+   "enunciado": "Os modelos de IA implantados em ambientes de nuvem dispensam monitoramento contínuo, pois mantêm o desempenho e a acurácia constantes após o treinamento inicial.",
+   "gabarito": "E",
+   "explicacao": "Modelo em produção **degrada**, porque o mundo muda e o modelo não:\n\n- **data drift**: muda a distribuição das entradas;\n- **concept drift**: muda a relação entre entrada e saída.\n\nPor isso existe o ciclo de MLOps que o edital pede no item 7.2: versionar modelo e dados, monitorar desempenho e distribuição das entradas, detectar a mudança e **retreinar**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 108",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à inteligência artificial (IA) e à computação em nuvem, julgue os itens seguintes.",
+   "enunciado": "As arquiteturas de IA que se baseiam em nuvem frequentemente adotam pipelines distribuídos para ingestão, o processamento e a inferência de dados em tempo quase real.",
+   "gabarito": "C",
+   "explicacao": "É o desenho comum: ingestão em fila ou streaming (Kafka, Pub/Sub, Kinesis), processamento distribuído (Spark, Dataflow) e inferência servida por API ou endpoint gerenciado. Repare no “frequentemente”: a Quadrix costuma pôr o item certo com palavra moderada, e o errado com “exclusivamente”, “sempre” ou “dispensam”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 109",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à inteligência artificial (IA) e à computação em nuvem, julgue os itens seguintes.",
+   "enunciado": "A computação em nuvem viabiliza o treinamento de modelos de IA em larga escala ao permitir a alocação elástica de recursos computacionais, conforme a demanda do processo de aprendizado.",
+   "gabarito": "C",
+   "explicacao": "**Elasticidade**: alocar GPU e TPU quando o treino precisa e liberar quando acaba, pagando pelo uso. É o que tornou viável treinar em larga escala sem comprar o hardware."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 118 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Em relação ao data warehouse, ao data lake e ao tratamento de dados, julgue os itens seguintes.",
+   "enunciado": "O objetivo principal da discretização é reduzir a dimensionalidade dos dados.",
+   "gabarito": "E",
+   "explicacao": "A discretização transforma uma variável **contínua em intervalos** (faixas, bins). Não reduz a dimensionalidade (o número de variáveis), que é papel de PCA ou seleção de atributos."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 119 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação ao data warehouse, ao data lake e ao tratamento de dados, julgue os itens seguintes.",
+   "enunciado": "A imputação de valores ausentes com a média ou mediana é uma técnica comum para lidar com dados ausentes em análise de dados. Entretanto, ela pode distorcer a distribuição dos dados se a quantidade de dados ausentes for grande.",
+   "gabarito": "C",
+   "explicacao": "Imputar pela média ou mediana é simples e comum, mas reduz a variância e distorce a distribuição quando há muitos ausentes."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 120 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Em relação ao data warehouse, ao data lake e ao tratamento de dados, julgue os itens seguintes.",
+   "enunciado": "A distância de Mahalanobis é uma medida estatística que indica quantos desvios-padrão um determinado valor está da média. Ela é utilizada para identificar outliers em dados multidimensionais.",
+   "gabarito": "E",
+   "explicacao": "A banca deu **errado**: “quantos desvios-padrão um valor está da média” é a definição do **z-score** (univariado). A distância de Mahalanobis mede a distância de um ponto ao centro de uma distribuição **multivariada**, levando em conta a matriz de covariância. A segunda frase (uso para outliers multidimensionais) está correta, mas a primeira estraga o item."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 120 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Business inteligence (BI) e analytics são ferramentas que estão ajudando as empresas a entenderem melhor a dinâmica de seus próprios negócios e estão cada vez mais presentes nas preocupações dos responsáveis pela infraestrutura de TI. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Modelos de machine learning em analytics não precisam de supervisão após serem implementados.",
+   "gabarito": "E",
+   "explicacao": "Modelo em produção precisa de **monitoramento** (data drift, concept drift, queda de desempenho) e de retreino. É o MLOps, que está no seu edital."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 113",
+   "dificuldade": 1,
+   "comando": "A respeito do Data Lake, da discretização e do tratamento de outliers, julgue os itens a seguir.",
+   "enunciado": "Bins de frequência são utilizados na discretização.",
+   "gabarito": "C",
+   "explicacao": "Discretizar por *bins* de frequência (mesma quantidade de registros por faixa) ou de largura igual é a técnica clássica."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 114",
+   "dificuldade": 1,
+   "comando": "A respeito do Data Lake, da discretização e do tratamento de outliers, julgue os itens a seguir.",
+   "enunciado": "A discretização é o processo de transformar dados categóricos em dados numéricos.",
+   "gabarito": "E",
+   "explicacao": "Discretização transforma **contínuo em categórico ou faixas**. O inverso (categórico → numérico) é **codificação** (one-hot, label encoding)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 115",
+   "dificuldade": 1,
+   "comando": "A respeito do Data Lake, da discretização e do tratamento de outliers, julgue os itens a seguir.",
+   "enunciado": "Z-Score é uma técnica utilizada na remoção de outliers, que se baseia na média e no desvio-padrão.",
+   "gabarito": "C",
+   "explicacao": "z = (x − média) / desvio-padrão. Valores com |z| > 3 (ou 2,5) costumam ser tratados como outliers."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 111 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Quanto aos conceitos utilizados no tratamento de dados e na análise de dados e informações, julgue os itens de 111 a 115.",
+   "enunciado": "No tratamento de dados, a discretização pode ser definida como sendo um método que visa agrupar valores contínuos de uma variável em intervalos ou categorias distintas, simplificando a análise e o entendimento dos dados.",
+   "gabarito": "C",
+   "explicacao": "Definição de discretização: agrupar valores contínuos em intervalos ou categorias."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 111",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao modelo de referência CRISP-DM (Cross Industry Standard Process for Data Mining), julgue os itens de 111 a 115.",
+   "enunciado": "O CRISP-DM é uma metodologia abrangente de mineração de dados e um modelo de processo que fornece, para os usuários de data mining (DM), um modelo completo para a realização de um projeto de DM.",
+   "gabarito": "C",
+   "explicacao": "CRISP-DM é o modelo de processo de referência para projetos de mineração de dados (e de ciência de dados em geral)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 112",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao modelo de referência CRISP-DM (Cross Industry Standard Process for Data Mining), julgue os itens de 111 a 115.",
+   "enunciado": "A única desvantagem que impede o uso em larga escala do CRISP-DM é o seu alto custo, uma vez que os usuários somente podem utilizá-lo após a aquisição da licença.",
+   "gabarito": "E",
+   "explicacao": "CRISP-DM é um modelo **aberto e gratuito**, não exige licença."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 113",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao modelo de referência CRISP-DM (Cross Industry Standard Process for Data Mining), julgue os itens de 111 a 115.",
+   "enunciado": "Modelagem e avaliação são algumas das fases do ciclo do CRISP-DM.",
+   "gabarito": "C",
+   "explicacao": "As seis fases: entendimento do negócio, entendimento dos dados, **preparação dos dados**, **modelagem**, **avaliação** e implantação."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 114",
+   "dificuldade": 2,
+   "comando": "No que diz respeito ao modelo de referência CRISP-DM (Cross Industry Standard Process for Data Mining), julgue os itens de 111 a 115.",
+   "enunciado": "O entendimento do negócio é a fase do ciclo do CRISP-DM que exige mais tempo em mineração de dados, pois estima-se que essa etapa, geralmente, leve entre 50 e 70% do tempo e do esforço de um projeto.",
+   "gabarito": "E",
+   "explicacao": "A fase que mais consome tempo (50% a 70%, às vezes 80%) é a **preparação dos dados**, não o entendimento do negócio."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 115",
+   "dificuldade": 1,
+   "comando": "No que diz respeito ao modelo de referência CRISP-DM (Cross Industry Standard Process for Data Mining), julgue os itens de 111 a 115.",
+   "enunciado": "No ciclo do CRISP-DM, a fase de implantação é a mais simples (jamais será um processo complexo), pois se resume à execução de scripts.",
+   "gabarito": "E",
+   "explicacao": "A implantação pode ser simples (um relatório) ou complexa (integrar o modelo em produção, monitorar, retreinar). “Jamais será complexa” é absoluto e falso."
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só itens cujo assunto está no edital (Edital nº 1, de 25/11/2026). ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/ (figuras e tabelas das provas foram transcritas em texto). GABARITOS conferidos no PDF da banca indicado na origem; quando só havia o preliminar, a origem diz 'gabarito preliminar da banca'. Itens de gabarito duvidoso ficaram de fora (lista em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md). AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Estatística básica",
+  "ordem": 21
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 20",
+   "dificuldade": 1,
+   "comando": "Durante o último mês, o advogado Oswaldo registrou, em uma planilha, o número de audiências de que participou em cada semana de trabalho, conforme mostra a tabela a seguir. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A média semanal de audiências de Oswaldo, nesse período, foi superior a 7.",
+   "gabarito": "E",
+   "explicacao": "Soma = 5 + 8 + 6 + 5 + 11 = 35; média = 35/5 = **7**. Igual a 7, não superior.",
+   "texto_base": "| Semana | Número de audiências |\n|---|---|\n| 1ª | 5 |\n| 2ª | 8 |\n| 3ª | 6 |\n| 4ª | 5 |\n| 5ª | 11 |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 21",
+   "dificuldade": 1,
+   "comando": "Durante o último mês, o advogado Oswaldo registrou, em uma planilha, o número de audiências de que participou em cada semana de trabalho, conforme mostra a tabela a seguir. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A moda do número de audiências semanais é igual a 11.",
+   "gabarito": "E",
+   "explicacao": "Moda é o valor que mais se repete: **5** (aparece duas vezes). O 11 aparece uma vez só.",
+   "texto_base": "| Semana | Número de audiências |\n|---|---|\n| 1ª | 5 |\n| 2ª | 8 |\n| 3ª | 6 |\n| 4ª | 5 |\n| 5ª | 11 |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 22",
+   "dificuldade": 1,
+   "comando": "Durante o último mês, o advogado Oswaldo registrou, em uma planilha, o número de audiências de que participou em cada semana de trabalho, conforme mostra a tabela a seguir. Com base nessa situação hipotética, julgue os itens seguintes.",
+   "enunciado": "A mediana do número de audiências semanais foi igual a 6.",
+   "gabarito": "C",
+   "explicacao": "Ordenando: 5, 5, **6**, 8, 11. Com 5 valores, a mediana é o 3º, ou seja, 6.",
+   "texto_base": "| Semana | Número de audiências |\n|---|---|\n| 1ª | 5 |\n| 2ª | 8 |\n| 3ª | 6 |\n| 4ª | 5 |\n| 5ª | 11 |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 26 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um advogado especializado em direito civil está analisando as estatísticas de seus processos nos últimos 3 anos. Ele observou que: 40% dos processos são relacionados a direito de família; 30% dos processos são relacionados a direito imobiliário; 20% dos processos são relacionados a direito do consumidor; e os 10% restantes são de outras áreas. Em um levantamento sobre o tempo médio de duração (em meses) desses processos, ele obteve os seguintes dados: direito de família: 15 meses; direito imobiliário: 24 meses; direito do consumidor: 12 meses; e outras áreas: 18 meses. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se o advogado cobrou, em média, R$ 3.000 por processo de direito de família, R$ 5.000 por processo de direito imobiliário, R$ 2.500 por processo de direito do consumidor e R$ 4.000 pelos demais, então seu faturamento médio por processo foi maior que R$ 3.800.",
+   "gabarito": "E",
+   "explicacao": "Média ponderada: 0,4·3.000 + 0,3·5.000 + 0,2·2.500 + 0,1·4.000 = 1.200 + 1.500 + 500 + 400 = **R$ 3.600**, menos que 3.800."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 27 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um escritório de advocacia está analisando o tempo gasto em diferentes tipos de processos judiciais. Para um estudo estatístico, eles coletaram os tempos (em meses) para a conclusão de 10 processos similares, obtendo-se a seguinte amostra: 8, 12, 9, 15, 10, 8, 11, 14, 10, 13. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A mediana do tempo de conclusão desses processos é igual a 10,5 meses.",
+   "gabarito": "C",
+   "explicacao": "Ordenada: 8, 8, 9, 10, **10, 11**, 12, 13, 14, 15. Com n = 10, a mediana é (10 + 11)/2 = **10,5**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 28 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um escritório de advocacia está analisando o tempo gasto em diferentes tipos de processos judiciais. Para um estudo estatístico, eles coletaram os tempos (em meses) para a conclusão de 10 processos similares, obtendo-se a seguinte amostra: 8, 12, 9, 15, 10, 8, 11, 14, 10, 13. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A probabilidade de selecionar aleatoriamente um processo dessa amostra cujo tempo de conclusão seja maior que 10 meses é de 50%.",
+   "gabarito": "C",
+   "explicacao": "Maiores que 10: 11, 12, 13, 14, 15, ou seja, 5 de 10 = **50%**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um escritório de advocacia está analisando o tempo gasto em diferentes tipos de processos judiciais. Para um estudo estatístico, eles coletaram os tempos (em meses) para a conclusão de 10 processos similares, obtendo-se a seguinte amostra: 8, 12, 9, 15, 10, 8, 11, 14, 10, 13. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se for adicionado um novo processo à amostra e a média passar a ser 12 meses, então o tempo de conclusão desse novo processo foi inferior a 20 meses.",
+   "gabarito": "E",
+   "explicacao": "Soma atual = 110. Com 11 valores e média 12, a soma passa a 132, e o novo valor é 132 − 110 = **22 meses**, mais que 20."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 30 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um escritório de advocacia está analisando o tempo gasto em diferentes tipos de processos judiciais. Para um estudo estatístico, eles coletaram os tempos (em meses) para a conclusão de 10 processos similares, obtendo-se a seguinte amostra: 8, 12, 9, 15, 10, 8, 11, 14, 10, 13. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se, a todos os valores da amostra, forem somados 2 meses, então a nova média da amostra será alterada para 2 meses a mais, e o desvio padrão não será alterado.",
+   "gabarito": "C",
+   "explicacao": "Somar uma constante desloca a média pela mesma constante e **não altera** a dispersão (variância e desvio-padrão)."
+  }
+ ]
+}

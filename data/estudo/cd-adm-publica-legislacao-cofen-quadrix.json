@@ -1,0 +1,294 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "Administração pública, ética e legislação Cofen",
+  "ordem": 6
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 46",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "O Conselho Federal e os Conselhos Regionais de Enfermagem possuem natureza jurídica de autarquia federal.",
+   "gabarito": "C",
+   "explicacao": "Lei nº 5.905/1973, art. 1º: o COFEN e os COREN constituem, **em seu conjunto, uma autarquia**. O STF consolidou a natureza de autarquia federal dos conselhos de fiscalização profissional (ADI 1.717), e é por isso que exercem poder de polícia (veja o item 69) e contratam por concurso.\n\nA ressalva de prova: a lei fala em autarquia “em seu conjunto”; a jurisprudência é que trata cada conselho como autarquia federal."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 47",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "Compete exclusivamente aos Conselhos Regionais normatizar o exercício profissional da enfermagem em todo o território nacional.",
+   "gabarito": "E",
+   "explicacao": "Duas pistas de erro: “exclusivamente” e “em todo o território nacional”. Quem normatiza em âmbito nacional é o **COFEN** (Lei nº 5.905/1973, art. 8º: baixar provimentos, expedir instruções, normatizar). O **Regional** fiscaliza, disciplina e registra **na sua jurisdição** (art. 15)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 48",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "Os Conselhos de Enfermagem têm como finalidade fiscalizar e disciplinar o exercício profissional da enfermagem.",
+   "gabarito": "C",
+   "explicacao": "Lei nº 5.905/1973, art. 2º: o COFEN e os COREN são **órgãos disciplinadores do exercício da profissão** de enfermeiro e das demais profissões de enfermagem. Fiscalizar e disciplinar é a razão de existir deles."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 51",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "A Lei nº 14.133/2021 (Nova Lei de Licitações) substituiu integralmente a Lei nº 8.666/1993.",
+   "gabarito": "C",
+   "explicacao": "A 14.133 conviveu com a 8.666 num período de transição. Desde **30/12/2023** a Lei nº 8.666/1993 está revogada, e com ela a Lei do Pregão (10.520/2002) e o RDC (12.462/2011, arts. 1º a 47-A). O art. 193 da 14.133 fixou a revogação, e a Lei Complementar nº 198/2023 adiou a data para o fim de 2023.\n\nO edital do COREN-SP cobra a 14.133 em quatro pontos: **planejamento da contratação, estudo técnico preliminar, termo de referência e fiscalização do contrato**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 52",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "Entre os princípios da Nova Lei de Licitações, estão a legalidade, a eficiência e a segregação de funções.",
+   "gabarito": "C",
+   "explicacao": "Os três estão no art. 5º da Lei nº 14.133/2021, que é longo e é o que a banca explora. Além dos clássicos (legalidade, impessoalidade, moralidade, publicidade, eficiência), entram interesse público, probidade, igualdade, **planejamento**, transparência, eficácia, **segregação de funções**, motivação, vinculação ao edital, julgamento objetivo, segurança jurídica, razoabilidade, competitividade, proporcionalidade, celeridade, economicidade e desenvolvimento nacional sustentável.\n\nSegregação de funções: quem pede, quem licita e quem fiscaliza não podem ser a mesma pessoa."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 53",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "O agente público que atua em licitações responde apenas na esfera administrativa.",
+   "gabarito": "E",
+   "explicacao": "As esferas são **independentes**: o mesmo ato pode gerar responsabilidade administrativa (disciplinar), civil (ressarcir o dano), penal (os crimes em licitação, que a 14.133 levou para o Código Penal, arts. 337-E a 337-P) e por improbidade. O “apenas” é a pista."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 54",
+   "dificuldade": 1,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "O Código de Ética dos Empregados Públicos do Sistema COFEN/COREN orienta a conduta funcional fundamentada na moralidade e na legalidade.",
+   "gabarito": "C",
+   "explicacao": "A Resolução COFEN nº 507/2016 é o código de ética **dos empregados** dos conselhos, ou seja, de quem vai passar neste concurso. Não confunda com a Resolução COFEN nº 564/2017, que é o Código de Ética **dos profissionais de enfermagem** e não está no edital do cargo 400."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 69",
+   "dificuldade": 2,
+   "comando": "De acordo com a CRFB/1988, com a Lei nº 5.905/1973, com o Decreto nº 94.406/1987, com a Lei nº 14.133/2021 e com as Resoluções COFEN nº 507/2016, nº 564/2017, nº 581/2018, nº 584/2018, nº 609/2019, nº 706/2022, nº 721/2023, nº 769/2024 e nº 782/2025, julgue os itens a seguir.",
+   "enunciado": "Suponha‑se que, durante uma fiscalização realizada em estabelecimento de saúde, o COREN tenha instaurado um procedimento administrativo para apurar supostas irregularidades no exercício profissional, aplicando advertência e determinando a adequação imediata das condutas observadas, com fundamento em normas legais e regulamentares. Nesse caso, considerando a natureza jurídica e as atribuições conferidas ao Sistema COFEN/COREN, é correto afirmar que tais medidas decorrem do exercício do poder de polícia administrativa, consistente na limitação e na fiscalização do exercício profissional em prol do interesse público.",
+   "gabarito": "C",
+   "explicacao": "Poder de polícia é a Administração limitando ou condicionando a liberdade individual em favor do interesse público (CTN, art. 78). Fiscalizar profissão regulamentada é o exemplo clássico, e só é possível porque o conselho é **autarquia**, pessoa jurídica de direito público (veja o item 46). O STF já decidiu que poder de polícia não se delega a entidade privada."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 111",
+   "dificuldade": 1,
+   "comando": "Considerando ética na função pública, os princípios da Administração Pública, a moralidade administrativa, a improbidade administrativa, os deveres do administrado, a transparência e o acesso à informação e proteção de dados pessoais, julgue os itens a seguir.",
+   "enunciado": "A ética na função pública impõe ao agente o dever de agir com lealdade às instituições, mesmo quando inexistir norma legal específica que regule a conduta.",
+   "gabarito": "C",
+   "explicacao": "Ética vai **além** da legalidade estrita: o dever de lealdade às instituições vale mesmo sem regra escrita para o caso concreto. É também o sentido do princípio da moralidade: o ato pode ser legal e, ainda assim, imoral."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 112",
+   "dificuldade": 1,
+   "comando": "Considerando ética na função pública, os princípios da Administração Pública, a moralidade administrativa, a improbidade administrativa, os deveres do administrado, a transparência e o acesso à informação e proteção de dados pessoais, julgue os itens a seguir.",
+   "enunciado": "A violação de dever ético somente gera consequências quando houver, simultaneamente, dano ao erário e enriquecimento ilícito do agente público.",
+   "gabarito": "E",
+   "explicacao": "Exigir dano **e** enriquecimento, simultaneamente, é inventado. Violação ética gera consequência por si: censura, advertência e as demais penalidades do código aplicável (para os empregados do Sistema COFEN/COREN, a Resolução nº 507/2016). Mesmo na Lei de Improbidade há tipos que não exigem enriquecimento (art. 10, dano ao erário) e tipos que não exigem dano (art. 11, violação de princípios)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 113",
+   "dificuldade": 1,
+   "comando": "Considerando ética na função pública, os princípios da Administração Pública, a moralidade administrativa, a improbidade administrativa, os deveres do administrado, a transparência e o acesso à informação e proteção de dados pessoais, julgue os itens a seguir.",
+   "enunciado": "À luz do princípio da eficiência, introduzido expressamente no texto constitucional pela Emenda Constitucional nº 19/1998, a atuação da Administração Pública deve ser orientada não apenas para a observância formal da legalidade, mas também para a obtenção de resultados concretos que atendam ao interesse público, mediante a racionalização de procedimentos, a otimização do desempenho funcional e a adequada relação custo‑benefício na aplicação dos recursos públicos.",
+   "gabarito": "C",
+   "explicacao": "Correto em todas as partes. A eficiência entrou no caput do art. 37 pela **EC nº 19/1998**, a reforma administrativa gerencial, e é o último do **LIMPE**: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência.\n\nItem longo da Quadrix que é só paráfrase de doutrina costuma ser **certo**. O errado quase sempre tem uma palavra que restringe ou absolutiza."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 114",
+   "dificuldade": 2,
+   "comando": "Considerando ética na função pública, os princípios da Administração Pública, a moralidade administrativa, a improbidade administrativa, os deveres do administrado, a transparência e o acesso à informação e proteção de dados pessoais, julgue os itens a seguir.",
+   "enunciado": "A publicidade é requisito de validade de todos os atos administrativos, não se admitindo exceções legais.",
+   "gabarito": "E",
+   "explicacao": "Dois erros. (1) A publicidade tem **exceções**: o sigilo imprescindível à segurança da sociedade e do Estado e a proteção da intimidade (CF, art. 5º, XXXIII e LX; LAI, arts. 23 e 31). (2) Para a doutrina majoritária, a publicação é requisito de **eficácia** do ato, não de validade: o ato existe e é válido, mas só produz efeitos externos depois de publicado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 41 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "A respeito da ética no setor público, julgue os itens a seguir.",
+   "enunciado": "O servidor público deve facilitar a fiscalização de todos atos ou serviços por quem de direito.",
+   "gabarito": "C",
+   "explicacao": "É dever do servidor (Código de Ética do Servidor Civil Federal, Decreto nº 1.171/1994, seção II, XIV, “i”), e o mesmo espírito aparece nos deveres da Resolução COFEN nº 507/2016, a que o edital do COREN-SP manda estudar: transparência e colaboração com o controle."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 42 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "A respeito da ética no setor público, julgue os itens a seguir.",
+   "enunciado": "É vedado ao agente público utilizar informações privilegiadas obtidas no âmbito interno de seu serviço, em benefício próprio ou de terceiros, mesmo que não cause danos para a Administração.",
+   "gabarito": "C",
+   "explicacao": "A vedação não depende de dano. Usar informação privilegiada em benefício próprio ou de terceiro é falta ética em si, e configura **conflito de interesses** (Lei nº 12.813/2013, art. 5º, I). A banca põe o “mesmo que não cause danos” justamente para testar se você acha que falta ética exige prejuízo (compare com o item 112 do COREN-AC 2026)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 113 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "À luz da Lei nº 5.905/1973, julgue os itens a seguir.",
+   "enunciado": "Os Conselhos Regionais serão instalados em suas respectivas sedes, compostos de 5 a 21 membros e de outros tantos suplentes, todos eles de nacionalidade brasileira, e portadores de diploma de curso de enfermagem de nível superior.",
+   "gabarito": "E",
+   "explicacao": "Lei nº 5.905/1973, art. 11: os Regionais têm de 5 a 21 membros e outros tantos suplentes, de nacionalidade brasileira, na proporção de **três quintos de enfermeiros e dois quintos de profissionais das demais categorias** do pessoal de enfermagem. Então **nem todos** têm curso superior.\n\nO item copiou a regra do **COFEN** (art. 5º, veja o item 115), onde todos são de nível superior, e a transplantou para o Regional."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 114 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "À luz da Lei nº 5.905/1973, julgue os itens a seguir.",
+   "enunciado": "A assembleia dos presidentes dos Conselhos Regionais poderá sustar os atos praticados pelo presidente do Conselho Federal de Enfermagem (COFEN).",
+   "gabarito": "E",
+   "explicacao": "A Lei nº 5.905/1973 não dá à assembleia dos presidentes dos Regionais nenhum poder de sustar ato do presidente do COFEN. A hierarquia do sistema vai no sentido contrário: é o **COFEN** que normatiza, julga em última instância os recursos contra decisões dos Regionais e pode intervir neles (art. 8º).\n\nGabarito oficial **E**, conferido no gabarito preliminar."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 115 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "À luz da Lei nº 5.905/1973, julgue os itens a seguir.",
+   "enunciado": "O COFEN terá nove membros efetivos e igual número de suplentes, de nacionalidade brasileira, e portadores de diploma de curso de enfermagem de nível superior.",
+   "gabarito": "C",
+   "explicacao": "Literal do art. 5º da Lei nº 5.905/1973. Para fixar o contraste com o item 113:\n\n| | membros | formação |\n|---|---|---|\n| COFEN | **9** efetivos + 9 suplentes | todos de **nível superior** |\n| COREN | **5 a 21** + outros tantos suplentes | **3/5 enfermeiros**, 2/5 demais categorias |\n\nMandato de três anos, admitida uma reeleição."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 116 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no Código de Ética dos Empregados Públicos do Sistema COFEN/COREN (Resolução COFEN nº 507/2016), julgue os itens seguintes.",
+   "enunciado": "Constitui infração leve, passível de aplicação da pena de suspensão, a acumulação remunerada de cargos, empregos e funções públicas, a qual é vedada pela Constituição Federal de 1988.",
+   "gabarito": "E",
+   "explicacao": "O item é incoerente em si: infração **leve** não leva a **suspensão**, e sim a advertência. A acumulação ilícita de cargos, vedada pelo art. 37, XVI, da CF, não é infração leve.\n\nNa prova de C/E, desconfie de item que combina gravidade e pena que não casam."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 117 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no Código de Ética dos Empregados Públicos do Sistema COFEN/COREN (Resolução COFEN nº 507/2016), julgue os itens seguintes.",
+   "enunciado": "Quanto à suspensão, a ação disciplinar prescreverá em dois anos.",
+   "gabarito": "C",
+   "explicacao": "A Resolução COFEN nº 507/2016 segue a escala da Lei nº 8.112/1990, art. 142:\n\n| penalidade | prescrição |\n|---|---|\n| advertência | 180 dias |\n| suspensão | **2 anos** |\n| demissão / destituição | 5 anos |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 118 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no Código de Ética dos Empregados Públicos do Sistema COFEN/COREN (Resolução COFEN nº 507/2016), julgue os itens seguintes.",
+   "enunciado": "Os CORENs que, justificadamente, não tiverem condições de instituir comissão de processo disciplinar poderão solicitar apoio de pessoal ao COFEN.",
+   "gabarito": "C",
+   "explicacao": "Previsto na Resolução COFEN nº 507/2016: o Regional sem quadro para formar a comissão pode pedir apoio de pessoal ao Conselho Federal. Faz sentido com a estrutura do sistema: o COFEN dá suporte e uniformiza, e os Regionais executam."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 111",
+   "dificuldade": 2,
+   "comando": "A respeito da Lei nº 8.429/1992, da Lei nº 9.784/1999 e da Lei nº 13.709/2018, julgue os itens seguintes.",
+   "enunciado": "A divulgação indevida de dados sigilosos por servidor público, quando for decorrente apenas de negligência ou erro operacional, não autoriza, por si só, a responsabilização por ato de improbidade administrativa, haja vista a exigência legal de dolo para sua configuração.",
+   "gabarito": "C",
+   "explicacao": "Desde a Lei 14.230/2021, só há improbidade com **dolo** (art. 1º, §§ 1º a 3º, da Lei 8.429/1992). Negligência ou erro, que são culpa, podem gerar responsabilidade disciplinar ou civil, mas não improbidade."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 112",
+   "dificuldade": 3,
+   "comando": "A respeito da Lei nº 8.429/1992, da Lei nº 9.784/1999 e da Lei nº 13.709/2018, julgue os itens seguintes.",
+   "enunciado": "No processo administrativo, a exigência de forma específica para a prática de atos pode ser imposta pela Administração ainda que não exista previsão legal expressa, desde que a formalidade adotada favoreça a padronização do procedimento.",
+   "gabarito": "E",
+   "explicacao": "A Lei 9.784/1999 (art. 22) diz que os atos do processo **não dependem de forma determinada senão quando a lei expressamente a exigir**. A Administração não pode criar exigência de forma sem previsão legal só para padronizar."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 115",
+   "dificuldade": 2,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "Em contratações de TIC na Administração Pública, a elaboração da demanda e dos artefatos preparatórios integra a fase de planejamento; a disputa ou a seleção do particular integra a fase de seleção do fornecedor; e a execução acompanhada e fiscalizada integra a fase de gestão do contrato.",
+   "gabarito": "C",
+   "explicacao": "É a divisão das contratações de TIC (IN SGD/ME 94/2022): **planejamento da contratação** (DFD, ETP, TR), **seleção do fornecedor** e **gestão do contrato**, que inclui a execução acompanhada e fiscalizada."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 116",
+   "dificuldade": 3,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "Em respeito ao princípio da segregação de funções, as atividades de fiscalização técnica e de fiscalização administrativa de um mesmo contrato de TIC devem ser exercidas por servidores distintos.",
+   "gabarito": "C",
+   "explicacao": "A segregação de funções (art. 5º e art. 7º, § 1º, da Lei 14.133/2021) recomenda que funções suscetíveis a riscos não se concentrem na mesma pessoa. Em TIC, a IN 94/2022 prevê fiscais distintos: técnico, administrativo e requisitante. A banca deu o item como certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 117",
+   "dificuldade": 2,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "A fiscalização administrativa restringe-se ao exame formal da documentação apresentada pela contratada, não lhe cabendo atuar sobre glosas nem sobre a verificação de pressupostos para fins de pagamento.",
+   "gabarito": "E",
+   "explicacao": "O fiscal administrativo acompanha os aspectos administrativos (obrigações previdenciárias, fiscais e trabalhistas) e atua, sim, na verificação de pressupostos para pagamento e em eventuais glosas. “Restringe-se ao exame formal” é a palavra restritiva que derruba o item."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 118",
+   "dificuldade": 1,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "Incumbe ao fiscal técnico aferir a aderência da execução contratual aos parâmetros de desempenho e qualidade previstos para o objeto, bem como consignar ocorrências que possam repercutir no resultado esperado pela Administração.",
+   "gabarito": "C",
+   "explicacao": "É a definição do fiscal técnico: avalia a execução do objeto quanto à qualidade e ao desempenho previstos e registra ocorrências que afetem o resultado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 119",
+   "dificuldade": 2,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "Caso seja identificada alguma irregularidade material na execução do objeto, competirá aos fiscais técnico e administrativo decidir conclusivamente sobre a continuidade contratual e sobre a aplicação de sanções, limitando-se o gestor a formalizar o ato correspondente.",
+   "gabarito": "E",
+   "explicacao": "Os fiscais **registram e informam**; quem decide sobre continuidade e sanções, ou encaminha à autoridade competente, é o gestor do contrato ou a autoridade. O item inverte a hierarquia."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 120",
+   "dificuldade": 2,
+   "comando": "No que concerne à gestão e à fiscalização de contratos de TI, julgue os itens a seguir.",
+   "enunciado": "Compete exclusivamente ao fiscal administrativo atestar a conformidade material do objeto entregue, desde que a documentação da contratada esteja regular.",
+   "gabarito": "E",
+   "explicacao": "Atestar a conformidade **material** (técnica) do objeto é tarefa do fiscal técnico (e do requisitante, em TIC), não do fiscal administrativo. “Exclusivamente” também é sinal de erro."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 92",
+   "dificuldade": 2,
+   "comando": "Julgue o item a seguir, relativo à Instrução Normativa (IN) n.º 4/2014 (contratações de soluções de TI; hoje substituída pela IN SGD/ME n.º 94/2022, que mantém os conceitos cobrados).",
+   "enunciado": "Para fins desta IN, integrante requisitante é o servidor representante da área administrativa, o qual faz parte da equipe de planejamento da contratação e é indicado pela autoridade competente dessa área.",
+   "gabarito": "E",
+   "explicacao": "O **integrante requisitante** é o servidor da **área requisitante** da solução. O representante da área administrativa é o **integrante administrativo**. A distinção continua igual na IN SGD/ME 94/2022, que substituiu a IN 4/2014."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 94",
+   "dificuldade": 1,
+   "comando": "Julgue o item a seguir, relativo à Instrução Normativa (IN) n.º 4/2014 (contratações de soluções de TI; hoje substituída pela IN SGD/ME n.º 94/2022, que mantém os conceitos cobrados).",
+   "enunciado": "As contratações de soluções de tecnologia da informação deverão seguir quatro fases: planejamento da contratação; seleção do fornecedor; gestão do contrato; e fiscalização do contrato.",
+   "gabarito": "E",
+   "explicacao": "São **três** fases: planejamento da contratação, seleção do fornecedor e gestão do contrato. A fiscalização faz parte da gestão do contrato, não é fase autônoma. Igual na IN 94/2022."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 95",
+   "dificuldade": 1,
+   "comando": "Julgue o item a seguir, relativo à Instrução Normativa (IN) n.º 4/2014 (contratações de soluções de TI; hoje substituída pela IN SGD/ME n.º 94/2022, que mantém os conceitos cobrados).",
+   "enunciado": "A análise de riscos é uma das etapas da fase de planejamento da contratação.",
+   "gabarito": "C",
+   "explicacao": "A análise de riscos é artefato da fase de planejamento da contratação (ao lado de DFD, ETP e TR)."
+  }
+ ]
+}

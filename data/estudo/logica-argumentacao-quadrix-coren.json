@@ -1,0 +1,150 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só itens cujo assunto está no edital (Edital nº 1, de 25/11/2026). ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/ (figuras e tabelas das provas foram transcritas em texto). GABARITOS conferidos no PDF da banca indicado na origem; quando só havia o preliminar, a origem diz 'gabarito preliminar da banca'. Itens de gabarito duvidoso ficaram de fora (lista em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md). AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Lógica de argumentação",
+  "ordem": 2
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 23",
+   "dificuldade": 2,
+   "comando": "Amanda, Bárbara e Carolina são três irmãs. Sabe-se que cada uma delas sempre diz a verdade ou sempre mente. Em certa ocasião, Amanda afirmou que Bárbara estava mentindo. Em seguida, Bárbara disse que Carolina estava mentindo. Por fim, Carolina afirmou que Amanda e Bárbara estavam mentindo. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Amanda sempre diz a verdade.",
+   "gabarito": "E",
+   "explicacao": "Suponha Amanda verdadeira: Bárbara mente, então Carolina diz a verdade, mas Carolina diz que Amanda mente. Contradição. Logo **Amanda mente**, Bárbara diz a verdade e Carolina mente (e a frase de Carolina, “A e B mentem”, é de fato falsa)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 24",
+   "dificuldade": 2,
+   "comando": "Amanda, Bárbara e Carolina são três irmãs. Sabe-se que cada uma delas sempre diz a verdade ou sempre mente. Em certa ocasião, Amanda afirmou que Bárbara estava mentindo. Em seguida, Bárbara disse que Carolina estava mentindo. Por fim, Carolina afirmou que Amanda e Bárbara estavam mentindo. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Bárbara sempre diz a verdade.",
+   "gabarito": "C",
+   "explicacao": "Amanda mente, então o que ela disse (“Bárbara mente”) é falso: Bárbara diz a verdade."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 25",
+   "dificuldade": 2,
+   "comando": "Amanda, Bárbara e Carolina são três irmãs. Sabe-se que cada uma delas sempre diz a verdade ou sempre mente. Em certa ocasião, Amanda afirmou que Bárbara estava mentindo. Em seguida, Bárbara disse que Carolina estava mentindo. Por fim, Carolina afirmou que Amanda e Bárbara estavam mentindo. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Carolina sempre mente.",
+   "gabarito": "C",
+   "explicacao": "Bárbara diz a verdade, então Carolina mente. Confere: “Amanda e Bárbara mentem” é falsa porque Bárbara não mente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um escritório jurídico especializado em causas cíveis possui três advogados: Dr. Andrade; Dra. Barros; e Dr. Costa. Para otimizar o trabalho, os processos são distribuídos entre eles, de acordo com as seguintes regras lógicas.\n\nI Se um processo envolve direito do consumidor, então ou dr. Andrade ou dra. Barros deverá atendê-lo.\nII Se um processo não envolve contratos, então dr. Costa não deverá atendê-lo.\nIII Se dra. Barros atende um processo, então ele não envolverá direito de família.\n\nCom base nessa situação hipotética e considerando essas regras, julgue os itens a seguir.",
+   "enunciado": "Se um processo envolve direito do consumidor e direito de família, então o dr. Andrade deverá atendê-lo.",
+   "gabarito": "C",
+   "explicacao": "Consumidor, pela regra I, vai para Andrade ou Barros. Família, pela regra III, exclui Barros. Sobra o **dr. Andrade**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Um escritório jurídico especializado em causas cíveis possui três advogados: Dr. Andrade; Dra. Barros; e Dr. Costa. Para otimizar o trabalho, os processos são distribuídos entre eles, de acordo com as seguintes regras lógicas.\n\nI Se um processo envolve direito do consumidor, então ou dr. Andrade ou dra. Barros deverá atendê-lo.\nII Se um processo não envolve contratos, então dr. Costa não deverá atendê-lo.\nIII Se dra. Barros atende um processo, então ele não envolverá direito de família.\n\nCom base nessa situação hipotética e considerando essas regras, julgue os itens a seguir.",
+   "enunciado": "Se um processo é atendido pelo dr. Costa, então ele envolverá contratos.",
+   "gabarito": "C",
+   "explicacao": "Contrapositiva da regra II: “se não envolve contratos, Costa não atende” ≡ “se Costa atende, envolve contratos”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Um escritório jurídico especializado em causas cíveis possui três advogados: Dr. Andrade; Dra. Barros; e Dr. Costa. Para otimizar o trabalho, os processos são distribuídos entre eles, de acordo com as seguintes regras lógicas.\n\nI Se um processo envolve direito do consumidor, então ou dr. Andrade ou dra. Barros deverá atendê-lo.\nII Se um processo não envolve contratos, então dr. Costa não deverá atendê-lo.\nIII Se dra. Barros atende um processo, então ele não envolverá direito de família.\n\nCom base nessa situação hipotética e considerando essas regras, julgue os itens a seguir.",
+   "enunciado": "Se um processo não é atendido pela dra. Barros, então ele envolverá direito de família.",
+   "gabarito": "E",
+   "explicacao": "Nenhuma regra garante isso. A III diz só que o que Barros atende não é de família; o recíproco (“se não é Barros, então é família”) não decorre. Um processo de contratos atendido por Costa, sem família, satisfaz todas as regras."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 20 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Gael tem um caminhão, uma escavadeira e um ônibus de brinquedo. Sabe-se que:\n\n• se o caminhão for vermelho, então a escavadeira será laranja;\n• se a escavadeira for laranja, então o ônibus será azul;\n• ou a escavadeira não é laranja, ou o ônibus não é azul;\n• o caminhão é vermelho ou o ônibus é azul.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O caminhão é vermelho.",
+   "gabarito": "E",
+   "explicacao": "“Se a escavadeira for laranja, o ônibus é azul” junto com “não (escavadeira laranja e ônibus azul)” obriga a escavadeira a **não** ser laranja. Pela 1ª, o caminhão não é vermelho (modus tollens). Pela 4ª, o ônibus é azul."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 21 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Gael tem um caminhão, uma escavadeira e um ônibus de brinquedo. Sabe-se que:\n\n• se o caminhão for vermelho, então a escavadeira será laranja;\n• se a escavadeira for laranja, então o ônibus será azul;\n• ou a escavadeira não é laranja, ou o ônibus não é azul;\n• o caminhão é vermelho ou o ônibus é azul.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "A escavadeira é laranja.",
+   "gabarito": "E",
+   "explicacao": "Se a escavadeira fosse laranja, o ônibus seria azul (2ª), violando a 3ª. Logo **não** é laranja."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Gael tem um caminhão, uma escavadeira e um ônibus de brinquedo. Sabe-se que:\n\n• se o caminhão for vermelho, então a escavadeira será laranja;\n• se a escavadeira for laranja, então o ônibus será azul;\n• ou a escavadeira não é laranja, ou o ônibus não é azul;\n• o caminhão é vermelho ou o ônibus é azul.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "O ônibus é azul.",
+   "gabarito": "C",
+   "explicacao": "O caminhão não é vermelho, e “caminhão vermelho ou ônibus azul” é verdadeira: o ônibus **é** azul."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 17",
+   "dificuldade": 2,
+   "comando": "Gael está organizando uma viagem de carro e levará consigo mais quatro amigos. Ele tem uma lista com quatro homens (Bernardo, Enzo, Joaquim e Pedro) e três mulheres (Aurora, Maria Flor e Olívia). No entanto, antes de decidir quem vai com ele, Gael precisa respeitar as seguintes condições:\n\n• Aurora e Maria Flor são inseparáveis e só viajam juntas;\n• Bernardo só aceita viajar se Enzo também for;\n• Enzo e Olívia são namorados e só aceitam viajar juntos; e\n• Joaquim e Pedro estão brigados e só viajam se o outro não for.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se Aurora for escolhida, então Gael não poderá levar Bernardo.",
+   "gabarito": "C",
+   "explicacao": "Aurora vai, então Maria Flor vai: sobram 2 vagas. Bernardo exige Enzo, e Enzo exige Olívia: Bernardo traria 3 pessoas para 2 vagas. **Não cabe**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 18",
+   "dificuldade": 2,
+   "comando": "Gael está organizando uma viagem de carro e levará consigo mais quatro amigos. Ele tem uma lista com quatro homens (Bernardo, Enzo, Joaquim e Pedro) e três mulheres (Aurora, Maria Flor e Olívia). No entanto, antes de decidir quem vai com ele, Gael precisa respeitar as seguintes condições:\n\n• Aurora e Maria Flor são inseparáveis e só viajam juntas;\n• Bernardo só aceita viajar se Enzo também for;\n• Enzo e Olívia são namorados e só aceitam viajar juntos; e\n• Joaquim e Pedro estão brigados e só viajam se o outro não for.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se Joaquim ou Pedro forem escolhidos, então Gael não poderá levar Maria Flor.",
+   "gabarito": "C",
+   "explicacao": "Com Joaquim (ou Pedro), restam 3 vagas. Levar Maria Flor exige Aurora (já são 3 com Joaquim) e sobra 1 vaga, mas ninguém pode ir sozinho: Bernardo pede Enzo, Enzo pede Olívia, e Pedro briga com Joaquim. Logo Maria Flor **não** pode ir."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 19",
+   "dificuldade": 2,
+   "comando": "Gael está organizando uma viagem de carro e levará consigo mais quatro amigos. Ele tem uma lista com quatro homens (Bernardo, Enzo, Joaquim e Pedro) e três mulheres (Aurora, Maria Flor e Olívia). No entanto, antes de decidir quem vai com ele, Gael precisa respeitar as seguintes condições:\n\n• Aurora e Maria Flor são inseparáveis e só viajam juntas;\n• Bernardo só aceita viajar se Enzo também for;\n• Enzo e Olívia são namorados e só aceitam viajar juntos; e\n• Joaquim e Pedro estão brigados e só viajam se o outro não for.\n\nCom base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Se Enzo e Olívia forem escolhidos, então Gael poderá preencher as vagas restantes de apenas três maneiras distintas.",
+   "gabarito": "C",
+   "explicacao": "Com Enzo e Olívia, sobram 2 vagas: {Aurora, Maria Flor}, {Bernardo, Joaquim} e {Bernardo, Pedro}. {Joaquim, Pedro} é proibido. São **3 maneiras**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 21",
+   "dificuldade": 3,
+   "comando": "Três amigos fanáticos por futebol, Carlos, João e Pedro, torcem para times cariocas diferentes: Botafogo, Flamengo e Vasco. Sabe-se que:\n\n• ou Carlos é flamenguista ou João é vascaíno;\n• ou João é botafoguense ou Pedro é flamenguista;\n• ou Pedro é vascaíno ou Carlos é vascaíno.\n\nCom base nessa situação hipotética, julgue os itens de 21 a 23.",
+   "enunciado": "Carlos é botafoguense e João é flamenguista.",
+   "gabarito": "E",
+   "explicacao": "Testando Carlos flamenguista: João não é vascaíno (ou exclusivo), então João é botafoguense; com isso Pedro não é flamenguista, logo é vascaíno, e Carlos não é vascaíno. Tudo confere. (Carlos não flamenguista leva a contradição na 3ª.) Solução: **Carlos F, João B, Pedro V**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 22",
+   "dificuldade": 2,
+   "comando": "Três amigos fanáticos por futebol, Carlos, João e Pedro, torcem para times cariocas diferentes: Botafogo, Flamengo e Vasco. Sabe-se que:\n\n• ou Carlos é flamenguista ou João é vascaíno;\n• ou João é botafoguense ou Pedro é flamenguista;\n• ou Pedro é vascaíno ou Carlos é vascaíno.\n\nCom base nessa situação hipotética, julgue os itens de 21 a 23.",
+   "enunciado": "A proposição “Se Pedro é flamenguista, então João é botafoguense” é falsa.",
+   "gabarito": "E",
+   "explicacao": "Pedro é vascaíno, então o antecedente “Pedro é flamenguista” é falso e a condicional é **verdadeira**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 23",
+   "dificuldade": 2,
+   "comando": "Três amigos fanáticos por futebol, Carlos, João e Pedro, torcem para times cariocas diferentes: Botafogo, Flamengo e Vasco. Sabe-se que:\n\n• ou Carlos é flamenguista ou João é vascaíno;\n• ou João é botafoguense ou Pedro é flamenguista;\n• ou Pedro é vascaíno ou Carlos é vascaíno.\n\nCom base nessa situação hipotética, julgue os itens de 21 a 23.",
+   "enunciado": "A proposição “Carlos é botafoguense se, e somente se, João é flamenguista” é verdadeira.",
+   "gabarito": "C",
+   "explicacao": "“Carlos é botafoguense” (F) ↔ “João é flamenguista” (F): F ↔ F = **verdadeira**."
+  }
+ ]
+}

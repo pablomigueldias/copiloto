@@ -1,0 +1,239 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP",
+  "trilha": "concurso",
+  "ordem": 0
+ },
+ "topico": {
+  "nome": "Python e programação",
+  "ordem": 3
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 81 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da programação orientada a objetos (POO), da linguagem de programação Python e da linguagem JavaScript, julgue os itens a seguir.",
+   "enunciado": "O encapsulamento, na POO, é definido como a capacidade de esconder detalhes internos de implementação de uma classe.",
+   "gabarito": "C",
+   "explicacao": "Encapsular é expor uma interface (métodos públicos) e esconder o estado e a implementação.\n\nEm Python a ocultação é **por convenção**: `_atributo` sinaliza uso interno, e `__atributo` aciona o *name mangling* (vira `_Classe__atributo`). Não existe `private` de verdade como em Java, o que costuma virar item de prova."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 82 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da programação orientada a objetos (POO), da linguagem de programação Python e da linguagem JavaScript, julgue os itens a seguir.",
+   "enunciado": "Na POO, polimorfismo é a capacidade de uma classe derivada de herdar métodos e propriedades de uma classe base.",
+   "gabarito": "E",
+   "explicacao": "O enunciado descreveu **herança**. Polimorfismo é **a mesma interface com comportamentos diferentes**: chamar `animal.som()` e cada subclasse responder do seu jeito (sobrescrita), ou, em Python, qualquer objeto que tenha o método servir (*duck typing*).\n\nA Quadrix gosta de trocar a definição de um pilar da POO pela de outro. Os quatro: abstração, encapsulamento, herança e polimorfismo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 83 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da programação orientada a objetos (POO), da linguagem de programação Python e da linguagem JavaScript, julgue os itens a seguir.",
+   "enunciado": "Em Python, function não é considerada uma palavra reservada.",
+   "gabarito": "C",
+   "explicacao": "Python define função com **`def`** (e funções anônimas com `lambda`). `function` é palavra do JavaScript, e em Python é um nome comum, que você pode usar como variável.\n\nPara conferir na hora: `import keyword; keyword.kwlist`. Palavras reservadas que caem: `def`, `lambda`, `class`, `return`, `yield`, `None`, `True`, `False`, `and`, `or`, `not`, `is`, `in`, `pass`, `with`, `async`, `await`."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 84 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da programação orientada a objetos (POO), da linguagem de programação Python e da linguagem JavaScript, julgue os itens a seguir.",
+   "enunciado": "A sintaxe correta para definir uma função em Python, por exemplo, a função func_coren, que aceita um número arbitrário de argumentos posicionais está descrita a seguir.",
+   "gabarito": "E",
+   "explicacao": "O asterisco vem **antes** do nome: `def func_coren(*args):`. `args*` é erro de sintaxe.\n\n- `*args` junta os posicionais extras numa **tupla**.\n- `**kwargs` junta os nomeados extras num **dicionário**.\n\nOs nomes `args` e `kwargs` são só convenção; o que importa é o `*` e o `**`. A ordem obrigatória na assinatura é: posicionais, `*args`, nomeados, `**kwargs`.",
+   "codigo": "def func_coren(args*):\n    pass",
+   "linguagem": "python"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 92 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considerando as linguagens de programação e a análise orientada a objetos (AOO), julgue os itens a seguir.",
+   "enunciado": "Em Python, o comando getattr() retorna uma lista com os atributos e os métodos disponíveis para um objeto ou um módulo.",
+   "gabarito": "E",
+   "explicacao": "`getattr(obj, 'nome')` devolve o **valor de um atributo**. Quem lista atributos e métodos é `dir(obj)`."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 91 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Acerca da linguagem Python e dos conceitos sobre desenvolvimento web, julgue os itens a seguir.",
+   "enunciado": "Na linguagem Python, a expressão sum(x**2 for x in range(1000000)), por exemplo, utiliza um gerador (generator expression), que gera os valores sob demanda sem armazená-los em memória, tornando o processamento mais eficiente para grandes volumes de dados.",
+   "gabarito": "C",
+   "explicacao": "`sum(x**2 for x in range(...))` usa uma **generator expression**: os valores são produzidos sob demanda, sem montar a lista inteira na memória (ao contrário de `sum([x**2 for x in ...])`).",
+   "codigo": "sum(x**2 for x in range(1000000))",
+   "linguagem": "python"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 92 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Acerca da linguagem Python e dos conceitos sobre desenvolvimento web, julgue os itens a seguir.",
+   "enunciado": "Em Python, um comando destinado à manipulação eficiente de coleções de dados, por exemplo, é o comando result = map(lambda x, y: x * y, [1, 2, 3], [4, 5]), o qual gera todas as permutações possíveis dos elementos fornecidos sem erros.",
+   "gabarito": "E",
+   "explicacao": "`map` com duas listas aplica a função **par a par** e para na menor: `map(lambda x, y: x*y, [1,2,3], [4,5])` → 4, 10. Não gera permutações; quem faz isso é `itertools.permutations`.",
+   "codigo": "result = map(lambda x, y: x * y, [1, 2, 3], [4, 5])\nprint(list(result))  # [4, 10]",
+   "linguagem": "python"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 95 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca da linguagem Python e dos conceitos sobre desenvolvimento web, julgue os itens a seguir.",
+   "enunciado": "JSON é um formato de dados leve e de fácil leitura, utilizado para armazenar e transferir dados entre um servidor e uma aplicação web.",
+   "gabarito": "C",
+   "explicacao": "JSON é o formato leve e textual mais usado para trocar dados entre servidor e aplicação web (APIs REST)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 91 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os desenvolvedores dispõem de uma grande variedade de linguagens de programação, cada uma com suas vantagens e desvantagens. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Python é uma linguagem de programação de propósito geral amplamente utilizada em desenvolvimento web, automação, ciência de dados e aprendizado de máquina, e sua sintaxe clara e concisa a torna ideal para iniciantes e profissionais experientes.",
+   "gabarito": "C",
+   "explicacao": "Python é de propósito geral, com uso forte em web (Django, Flask), automação e ciência de dados e ML (pandas, scikit-learn)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 95 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os desenvolvedores dispõem de uma grande variedade de linguagens de programação, cada uma com suas vantagens e desvantagens. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "JSON, por ser um formato de dados leve e fundamentado em texto, é altamente compatível com JavaScript, mas também pode ser utilizado em diversas outras linguagens de programação, facilitando a troca de dados entre sistemas heterogêneos.",
+   "gabarito": "C",
+   "explicacao": "JSON nasceu da notação de objetos do JavaScript, mas é independente de linguagem e tem parsers em praticamente todas."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 96 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os desenvolvedores dispõem de uma grande variedade de linguagens de programação, cada uma com suas vantagens e desvantagens. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "Python não pode ser utilizado para desenvolvimento web, pois é uma linguagem voltada apenas para inteligência artificial e automação.",
+   "gabarito": "E",
+   "explicacao": "Python é muito usado em web (Django, Flask, FastAPI). “Apenas” derruba o item."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 98 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Os desenvolvedores dispõem de uma grande variedade de linguagens de programação, cada uma com suas vantagens e desvantagens. Com base nessa informação, julgue os itens a seguir.",
+   "enunciado": "XML e JSON são iguais, ambos servem apenas para armazenar dados em formato de texto sem diferenças significativas.",
+   "gabarito": "E",
+   "explicacao": "XML usa tags e aceita atributos, namespaces e validação por XSD. JSON é chave-valor, mais enxuto. São formatos diferentes."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 91",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à linguagem Python, ao JSON e aos diagramas utilizados na análise orientada a objetos, julgue os itens a seguir.",
+   "enunciado": "O comando for em Python é o correto para iterar sobre os itens de uma lista, tupla, dicionário ou qualquer outro objeto que suporte a iteração.",
+   "gabarito": "C",
+   "explicacao": "O `for` do Python percorre qualquer **iterável**: lista, tupla, dicionário (pelas chaves), string, conjunto, gerador."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 92",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à linguagem Python, ao JSON e aos diagramas utilizados na análise orientada a objetos, julgue os itens a seguir.",
+   "enunciado": "Em Python, é possível definir uma função, por exemplo, com o código a seguir.",
+   "gabarito": "E",
+   "explicacao": "Em Python, função se define com **`def`**: `def boas_vindas(): return ...`. `function` é sintaxe de JavaScript.",
+   "codigo": "function boas_vindas():\n    return \"Bom dia, Sr(a) Psicólogo(a)!\"",
+   "linguagem": "python"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 93",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à linguagem Python, ao JSON e aos diagramas utilizados na análise orientada a objetos, julgue os itens a seguir.",
+   "enunciado": "No JSON, as chaves de objetos podem ser valores numéricos ou strings sem aspas.",
+   "gabarito": "E",
+   "explicacao": "Em JSON, as chaves são **sempre strings entre aspas duplas**: `{\"1\": \"a\"}` é válido; `{1: \"a\"}` e `{chave: 1}` não são."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 93 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação aos conceitos utilizados na programação orientada a objetos (POO) e às linguagens de programação Python e JavaScript, julgue os itens de 91 a 95.",
+   "enunciado": "Em Python, a função len() retorna o comprimento de um objeto, como uma string, uma lista, uma tupla ou um dicionário.",
+   "gabarito": "C",
+   "explicacao": "`len()` devolve o tamanho de qualquer objeto com comprimento: string (caracteres), lista, tupla, dicionário (número de chaves), conjunto."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 94 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em relação aos conceitos utilizados na programação orientada a objetos (POO) e às linguagens de programação Python e JavaScript, julgue os itens de 91 a 95.",
+   "enunciado": "A função range(), em Python, é empregada, especificamente, para adicionar um item ao final de uma lista existente.",
+   "gabarito": "E",
+   "explicacao": "`range()` gera uma **sequência de inteiros** (muito usada no `for`). Para adicionar ao final de uma lista usa-se `lista.append(x)`."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 119 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que diz respeito à linguagem de programação Qlik, à HTML5 e ao JSON, julgue os itens de 116 a 120.",
+   "enunciado": "JSON é uma formatação leve de troca de dados em formato texto e completamente dependente de linguagens de programação como JavaScript e Python.",
+   "gabarito": "E",
+   "explicacao": "JSON é **independente de linguagem**: nasceu da notação do JavaScript, mas é só um formato de texto."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 91 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "No que concerne à linguagem de programação Python e à linguagem de modelagem unificada (UML), julgue os itens de 91 a 95.",
+   "enunciado": "O comando range(n), em Python, gera uma lista (implícita) com os valores de 0 até n−1.",
+   "gabarito": "C",
+   "explicacao": "`range(n)` produz 0, 1, ..., n−1. Em Python 3 é um objeto `range` preguiçoso, não uma lista materializada; a banca contornou isso com “lista (implícita)” e deu certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 92 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "No que concerne à linguagem de programação Python e à linguagem de modelagem unificada (UML), julgue os itens de 91 a 95.",
+   "enunciado": "O interpretador do Python possui várias funções e tipos embutidos que sempre estão disponíveis, e uma dessas funções é a aiter(), que é responsável por retornar True, se todos os elementos de iterable forem verdadeiros.",
+   "gabarito": "E",
+   "explicacao": "`aiter()` devolve um **iterador assíncrono**. Quem retorna True se todos os elementos forem verdadeiros é `all()`."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 93 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "No que concerne à linguagem de programação Python e à linguagem de modelagem unificada (UML), julgue os itens de 91 a 95.",
+   "enunciado": "Em Python, o argumento optimize da função compile() especifica o nível de otimização do compilador.",
+   "gabarito": "C",
+   "explicacao": "`compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)`: o argumento `optimize` define o nível de otimização (−1 = o do interpretador, 0, 1 tira asserts, 2 tira também docstrings). Item de documentação pura."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 101",
+   "dificuldade": 1,
+   "comando": "Com relação aos repositórios de código fonte, aos conceitos de Json e ao framework Entity, julgue os itens de 101 a 105.",
+   "enunciado": "Um repositório de código-fonte é um local centralizado para armazenar, versionar e compartilhar o código-fonte de um projeto de software, permitindo a colaboração e o controle de alterações.",
+   "gabarito": "C",
+   "explicacao": "Repositório de código (Git, GitHub, GitLab) centraliza, versiona e permite colaboração com histórico de alterações."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 102",
+   "dificuldade": 1,
+   "comando": "Com relação aos repositórios de código fonte, aos conceitos de Json e ao framework Entity, julgue os itens de 101 a 105.",
+   "enunciado": "O Git, um dos repositórios de código-fonte mais utilizados, não permite a realização de merge, apenas a criação de branches.",
+   "gabarito": "E",
+   "explicacao": "`git merge` (e `rebase`) existe justamente para integrar branches. Branch e merge são o fluxo básico do Git."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 103",
+   "dificuldade": 1,
+   "comando": "Com relação aos repositórios de código fonte, aos conceitos de Json e ao framework Entity, julgue os itens de 101 a 105.",
+   "enunciado": "O JSON é um formato de dados leve e de fácil leitura, que se baseia em texto, frequentemente utilizado para trocar informações entre sistemas e aplicativos.",
+   "gabarito": "C",
+   "explicacao": "JSON é texto leve, legível e usado para troca de dados entre sistemas (APIs)."
+  }
+ ]
+}

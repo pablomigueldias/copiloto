@@ -1,0 +1,234 @@
+{
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Matemática e raciocínio lógico",
+  "trilha": "concurso",
+  "ordem": 3
+ },
+ "topico": {
+  "nome": "Conjuntos, diagramas e funções",
+  "ordem": 19
+ },
+ "questoes": [
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 12",
+   "dificuldade": 1,
+   "enunciado": "Considere os conjuntos:\n\nP = {5, 4, 8, 7, 10}\nQ = {3, 4, 7, 8, 12}\n\nAssinale a alternativa que contém o conjunto R, sabendo-se que R = (P ∩ Q).",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "R = {3, 5, 10, 12}"
+    },
+    {
+     "letra": "B",
+     "texto": "R = {4, 7, 8}"
+    },
+    {
+     "letra": "C",
+     "texto": "R = {3, 4, 5, 7, 8, 10, 12}"
+    },
+    {
+     "letra": "D",
+     "texto": "R = {5, 10}"
+    },
+    {
+     "letra": "E",
+     "texto": "R = {3, 12}"
+    }
+   ],
+   "gabarito": "B",
+   "explicacao": "Interseção é o que está **nos dois**: 4, 7 e 8. A C é a união; a D é P − Q; a E é Q − P; a A é a diferença simétrica."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 15",
+   "dificuldade": 1,
+   "enunciado": "Na figura a seguir é possível visualizar um exemplo de Diagrama de Euler-Venn por meio de círculos, utilizado para representar dois conjuntos A e B. Assinale a alternativa que contém a representação do significado da área hachurada com listras, representada na figura.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "A − B"
+    },
+    {
+     "letra": "B",
+     "texto": "A∩B"
+    },
+    {
+     "letra": "C",
+     "texto": "A∪B"
+    },
+    {
+     "letra": "D",
+     "texto": "A⊃B"
+    },
+    {
+     "letra": "E",
+     "texto": "A⊂B"
+    }
+   ],
+   "gabarito": "A",
+   "explicacao": "A hachura cobre a parte de A que **não** está em B: é a diferença **A − B** (os elementos de A que não são de B). A interseção seria só a “lente” comum aos dois círculos.",
+   "imagem": "quadrix/coren-ba-2014-venn-a-menos-b.png",
+   "imagem_alt": "Dois círculos que se cruzam: B à esquerda, maior, e A à direita, em cima. Está hachurada apenas a parte do círculo A que fica fora do círculo B; a região comum aos dois fica em branco."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 16",
+   "dificuldade": 1,
+   "enunciado": "Observe os dois conjuntos R e S da figura a seguir.\n\nConsiderando-se que existe uma relação entre os conjuntos R e S, assinale a alternativa que apresenta a função que demonstra a relação entre R e S.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "S = 2R"
+    },
+    {
+     "letra": "B",
+     "texto": "S = √R"
+    },
+    {
+     "letra": "C",
+     "texto": "S = R²"
+    },
+    {
+     "letra": "D",
+     "texto": "R = √S"
+    },
+    {
+     "letra": "E",
+     "texto": "R = 2S"
+    }
+   ],
+   "gabarito": "B",
+   "explicacao": "Cada elemento de R é levado à sua **raiz quadrada** em S: 16 → 4, 49 → 7, 121 → 11, 25 → 5, 9 → 3. Logo S = √R.\n\nA C e a D descrevem a relação ao contrário (R = S², ou seja, R é o quadrado de S, e não o inverso).",
+   "imagem": "quadrix/coren-ba-2014-relacao-r-s.png",
+   "imagem_alt": "Diagrama de flechas entre dois conjuntos. R contém 16, 49, 121, 25 e 9; S contém 4, 7, 11, 5 e 3. As flechas ligam 16→4, 49→7, 121→11, 25→5 e 9→3."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 23",
+   "dificuldade": 1,
+   "enunciado": "Considere os conjuntos:\n\nF = {2, 5, 6, 9, 10}\nG = {3, 4, 7, 8, 12}\n\nSabe-se que o conjunto H é formado por uma operação realizada entre os conjuntos F e G. Assinale a alternativa que contém a operação realizada entre os conjuntos F e G, que tem como resultado o conjunto H, sendo que H = ∅.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "H = (F∪G)"
+    },
+    {
+     "letra": "B",
+     "texto": "H = (F∩G)"
+    },
+    {
+     "letra": "C",
+     "texto": "H = (F − G)"
+    },
+    {
+     "letra": "D",
+     "texto": "H = (G − F)"
+    },
+    {
+     "letra": "E",
+     "texto": "H = (G∪F)"
+    }
+   ],
+   "gabarito": "B",
+   "explicacao": "F e G **não têm elemento em comum** (são disjuntos), então a interseção é vazia. As diferenças F − G e G − F devolvem o próprio conjunto, e as uniões juntam os dez elementos."
+  },
+  {
+   "formato": "multipla_escolha",
+   "origem": "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 24",
+   "dificuldade": 1,
+   "enunciado": "Na figura a seguir é possível visualizar um exemplo de Diagrama de Euler-Venn por meio de círculos, o qual é utilizado para representar três conjuntos A, B e C. Assinale a alternativa que contém a representação do significado da área hachurada com listras na figura.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "B∩C"
+    },
+    {
+     "letra": "B",
+     "texto": "A − C"
+    },
+    {
+     "letra": "C",
+     "texto": "B∪C"
+    },
+    {
+     "letra": "D",
+     "texto": "A∪C"
+    },
+    {
+     "letra": "E",
+     "texto": "B − C"
+    }
+   ],
+   "gabarito": "A",
+   "explicacao": "A hachura é a região comum a B e C (A nem encosta em B). É a interseção **B∩C**. Se a hachura fosse a parte de B fora de C, aí seria B − C.",
+   "imagem": "quadrix/coren-ba-2014-venn-tres-conjuntos.png",
+   "imagem_alt": "Três círculos: B à esquerda, C no centro (o maior) e A à direita. B cruza C e C cruza A; A e B não se tocam. Está hachurada apenas a região onde B e C se sobrepõem."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 29 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Em um grupo de 320 pessoas fascinadas por lendas urbanas, 175 acreditam na lenda da loira do banheiro, 120 acreditam na lenda do chupa-cabra e 45 acreditam nas duas lendas urbanas. Com base nessa situação hipotética, julgue os itens a seguir.",
+   "enunciado": "Dentro desse grupo, 70 pessoas não acreditam em nenhuma das duas lendas urbanas.",
+   "gabarito": "C",
+   "explicacao": "|L ∪ C| = 175 + 120 − 45 = 250. Nenhuma das duas: 320 − 250 = **70**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 24",
+   "dificuldade": 1,
+   "comando": "Dados dois conjuntos A e B, chama-se diferença simétrica de A e B, denotada por A ∆ B, o conjunto formado pelos elementos que pertencem a A ou a B, mas não aos dois simultaneamente. Com base nessas informações, julgue os itens de 24 a 26.",
+   "enunciado": "A ∆ B = (A ∪ B) − (A ∩ B)",
+   "gabarito": "C",
+   "explicacao": "A ∆ B = (A ∪ B) − (A ∩ B): está na união e não está na interseção."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 25",
+   "dificuldade": 1,
+   "comando": "Dados dois conjuntos A e B, chama-se diferença simétrica de A e B, denotada por A ∆ B, o conjunto formado pelos elementos que pertencem a A ou a B, mas não aos dois simultaneamente. Com base nessas informações, julgue os itens de 24 a 26.",
+   "enunciado": "A ∆ B = (A − B) ∪ (B − A)",
+   "gabarito": "C",
+   "explicacao": "A ∆ B = (A − B) ∪ (B − A): o que é só de A ou só de B."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 26",
+   "dificuldade": 2,
+   "comando": "Dados dois conjuntos A e B, chama-se diferença simétrica de A e B, denotada por A ∆ B, o conjunto formado pelos elementos que pertencem a A ou a B, mas não aos dois simultaneamente. Com base nessas informações, julgue os itens de 24 a 26.",
+   "enunciado": "(A ∆ B) ∆ C = A ∆ (B ∆ C)",
+   "gabarito": "C",
+   "explicacao": "A diferença simétrica é **associativa** (equivale ao XOR das funções indicadoras): (A ∆ B) ∆ C = A ∆ (B ∆ C)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 25",
+   "dificuldade": 1,
+   "comando": "A função indicadora de um conjunto A é definida como I_A(x) = 0, se x ∉ A, e I_A(x) = 1, se x ∈ A. Por exemplo, se B = {2}, então I_B(2) = 1 e I_B(2.023) = 0, pois 2 ∈ B e 2.023 ∉ B. Considerando as definições acima apresentadas, julgue os itens de 25 a 27.",
+   "enunciado": "O conjunto formado pelos possíveis valores assumidos por I_A(x), em que A é um conjunto qualquer, é {0, 1}.",
+   "gabarito": "C",
+   "explicacao": "A função indicadora só assume 0 ou 1. A imagem possível é {0, 1}."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 26",
+   "dificuldade": 1,
+   "comando": "A função indicadora de um conjunto A é definida como I_A(x) = 0, se x ∉ A, e I_A(x) = 1, se x ∈ A. Por exemplo, se B = {2}, então I_B(2) = 1 e I_B(2.023) = 0, pois 2 ∈ B e 2.023 ∉ B. Considerando as definições acima apresentadas, julgue os itens de 25 a 27.",
+   "enunciado": "Se q é um número racional e ℝ é o conjunto dos números reais, então I_ℝ(q) = 1.",
+   "gabarito": "C",
+   "explicacao": "Todo racional é real: q ∈ ℝ, então I_ℝ(q) = 1."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 27",
+   "dificuldade": 1,
+   "comando": "A função indicadora de um conjunto A é definida como I_A(x) = 0, se x ∉ A, e I_A(x) = 1, se x ∈ A. Por exemplo, se B = {2}, então I_B(2) = 1 e I_B(2.023) = 0, pois 2 ∈ B e 2.023 ∉ B. Considerando as definições acima apresentadas, julgue os itens de 25 a 27.",
+   "enunciado": "Se ℙ é o conjunto dos números primos, então I_ℙ(1) = 1.",
+   "gabarito": "E",
+   "explicacao": "1 **não** é primo (primo tem exatamente dois divisores). Logo I_ℙ(1) = 0."
+  }
+ ]
+}
