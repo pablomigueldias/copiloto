@@ -1,0 +1,37 @@
+{
+ "_leia_me": "Itens de LÍNGUA PORTUGUESA da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027 (edital nº 1, de 25/11/2026, item 18.2.2.1). Vêm dos itens 1 a 20 de 14 provas de TI e de conselhos de 2023 a 2026 (as mesmas da matemática e do específico; detalhe em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md, seção 9). ENUNCIADOS e textos copiados do caderno em docs/quadrix/Provas/; vários itens citam \"(linha N)\" do caderno, que tinha as linhas numeradas, e o trecho citado vem sempre entre aspas no próprio item. GABARITOS conferidos no PDF da banca pelo código do cargo; a `origem` diz quando é PRELIMINAR. O texto de apoio vai REPETIDO no `texto_base` de cada item do bloco, porque o agendamento devolve cada item num dia diferente. Itens deixados de fora e o porquê estão no MD. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Língua portuguesa",
+  "trilha": "concurso",
+  "ordem": 5
+ },
+ "topico": {
+  "nome": "Figuras de linguagem",
+  "ordem": 4
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 20 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base no texto, julgue os itens a seguir.",
+   "enunciado": "No período “Além de analisar as imagens das câmeras de vídeo, que gravaram a morte do contador, a investigação quer ouvir o depoimento de testemunhas.”, o termo “investigação” passa por um processo de personificação, como é típico em contextos como o apresentado no texto.",
+   "gabarito": "C",
+   "explicacao": "\"A investigação **quer** ouvir o depoimento\": atribui-se vontade, ação humana, a uma entidade abstrata. É **personificação** (prosopopeia), muito comum em texto jornalístico (\"a polícia quer\", \"a investigação apura\").",
+   "texto_base": "Polícia de SP investiga se contador morto a tiros, sem reagir, foi vítima de latrocínio ou execução; veja vídeo\n\nA Polícia Civil investiga se um contador morto a tiros, sem reagir, foi vítima de latrocínio ou execução na Zona Sul de São Paulo. O caso ocorreu na manhã da última quarta‑feira (29) em frente a empresa de contabilidade onde ele trabalhava, e foi gravado por câmeras de segurança (veja vídeo abaixo; as cenas são fortes).\n\nJosé Horley de Sousa tinha 36 anos e foi baleado quando estava dentro de seu carro, estacionado na Rua Coronel Francisco Inácio, na região do Sacomã. Ele ainda chegou a ser socorrido e levado ao Hospital Heliópolis, onde não resistiu aos ferimentos e morreu.\n\nO criminoso é um motociclista, que fugiu após roubar o relógio e a carteira do contador e atirar ao menos quatro vezes nele.\n\nImagens gravadas por câmeras de segurança, e que circulam nas redes sociais, mostram que José não reagiu ao assalto. As cenas mostram que o carro, um Chevrolet Cruize vermelho, está parado na rua, quando um homem numa moto sobe a calçada se aproxima e aponta a arma para o veículo, que estava com os vidros escuros fechados.\n\nNo vídeo, feito por duas câmeras, ainda é possível ver o contador abrir a porta e entregar os pertences ao criminoso, que atira diversas vezes no motorista.\n\nO bandido, que usa mochila e capacete, foge em seguida na sua motocicleta.\n\nO caso foi registrado inicialmente como latrocínio, que é o roubo seguido de morte, no 95º Distrito Policial (DP), Cohab‑Heliópolis.\n\nMas segundo o delegado que investiga a morte do contador e tenta identificar o criminoso, também está sendo apurada a possibilidade de José ter sido vítima de uma execução.\n\n“O caso foi inicialmente registrado como latrocínio, mas a possibilidade de homicídio também é investigada. Estamos trabalhando com as duas vertentes”, afirmou à reportagem o delegado Carlos Miranda. De acordo com a investigação, a moto do criminoso não era roubada, mas estaria usando placa clonada. O celular do contador e um comprovante de transação bancária, no valor de R$ 50 mil, que estavam no automóvel da vítima, foram apreendidos pela polícia.\n\nAlém de analisar as imagens das câmeras de vídeo, que gravaram a morte do contador, a investigação quer ouvir o depoimento de testemunhas.",
+   "texto_base_fonte": "Internet: <www.g1.globo.com> (com adaptações)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 11 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Com base na estrutura linguística e no vocabulário empregados no texto, julgue os itens a seguir.",
+   "enunciado": "No trecho “Desde objetos domésticos a ferramentas industriais” (linhas 9 e 10), observa‑se uma gradação, a qual é evidenciada por meio da expressão “Desde...a...”.",
+   "gabarito": "C",
+   "explicacao": "\"**Desde** objetos domésticos **a** ferramentas industriais\" marca os extremos de uma escala, do mais simples ao mais complexo: **gradação**.",
+   "texto_base": "O termo Internet das Coisas, da sigla em inglês IoT (Internet of Things), pode despertar bastante curiosidade e soar complicado, mas, na verdade, representa uma tecnologia que já é utilizada por milhões de pessoas em todo o mundo, em busca de mais praticidade e conectividade no dia a dia.\n\nConectados aos mais variados objetos, sensores e outros softwares ajudam a levar dados sobre o que acontece no mundo real para a Internet. Desde objetos domésticos a ferramentas industriais, tudo e todos podem se beneficiar da tecnologia.\n\n“Por exemplo, a sua geladeira já sabe o mapeamento de produtos e que você compra leite sazonalmente. Ela nota que o seu estoque de leite está baixo dentro da geladeira e já emite um comunicado para o supermercado, encomendando o leite que depois você pode buscar ou receber em casa”, explicou Daniel Carius, CVO da Ribus e especialista em soluções de criptoativos e blockchain. Além de processos mais básicos da rotina, a Internet das Coisas pode influenciar no dia a dia de fábricas, transportadoras e hospitais, em logística, no varejo, no setor público e na segurança, por exemplo.\n\nTudo isso foi só foi possível por causa do desenvolvimento de outras tecnologias, tais como sensores, nuvem, machine learning e inteligência artificial, que ajudam a Internet das Coisas a captar, armazenar e entender comandos e dados. “Eu acredito que o impacto que vai gerar no cotidiano das pessoas é realmente um facilitador, porque as coisas já vão ter um armazenamento das informações do usuário e já vão poder, de forma automatizada, sugerir ações.”, acrescentou Carius.",
+   "texto_base_fonte": "Internet: <www.exame.com> (com adaptações)."
+  }
+ ]
+}
