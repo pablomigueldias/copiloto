@@ -1,0 +1,405 @@
+{
+ "_leia_me": "Itens de LÍNGUA INGLESA da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027 (edital nº 1, de 25/11/2026, item 18.2.2.4, exclusivo dos cargos de dados e de desenvolvimento). Vêm do bloco de inglês (itens 16 a 40, conforme a prova) de 9 provas de TI e de conselhos de 2023 a 2026; nas demais o bloco foi de informática ou de atualidades, que não estão no seu edital. ENUNCIADOS copiados do caderno em docs/quadrix/Provas/; GABARITOS conferidos no PDF da banca, e a `origem` diz quando é PRELIMINAR. O texto vai REPETIDO no `texto_base` de cada item. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Inglês técnico",
+  "trilha": "concurso",
+  "ordem": 7
+ },
+ "topico": {
+  "nome": "Gramática aplicada à leitura",
+  "ordem": 2
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 36",
+   "dificuldade": 1,
+   "comando": "According to the text, judge the following items.",
+   "enunciado": "The adverb Furthermore could replace Moreover in “Moreover, the semiconductor industry reflects the state of the global economy.”.",
+   "gabarito": "C",
+   "explicacao": "\"Moreover\" e \"furthermore\" são conectivos de **adição** (além disso). Trocam-se sem mudança de sentido.",
+   "texto_base": "Smart factories (e.g., the industrial Internet of Things (IoT), automation and artificial intelligence (AI)) are radically changing manufacturing. The smart factory revolution is currently on hold, however, due to the shortage of one of its key components, semiconductor chips. Globalization, which has been an important driver of growth and the creation of wealth for decades, has also made our world far more complex. Have we reached a point where this interconnectivity is turning into a liability?\n\nAs is so often the case, the current semiconductor crisis is not a one‑off problem that appeared out of the blue, it resulted from multiple overlapping crises that have characterized the early 2020s. They include the industry structure itself; limited capacity available to meet the global surge in demand for semiconductor chips, and rising protectionism and geopolitical instability. What is not likely to change anytime soon is the fundamental characteristic of the semiconductor industry itself. The production of semiconductor chips is not only extremely capital‑intensive, it is also a very time‑consuming process that consists of hundreds of individual steps.\n\nMoreover, the semiconductor industry reflects the state of the global economy. Optimized to maintain the lowest possible level of inventory and maximum capacity utilization, it is hardly surprising—at least in hindsight—that global supply chains are in disarray. This may be easy to say now, but warning signs were already visible prior to 2019. Globalization started crumbling amidst the often abstract discussions on protectionism materializing in the real world, export stops and stockpiling.\n\nThe impact of the semiconductor shortage on the automotive industry can only be described as dramatic. Around 11.3 million cars could not be produced in 2021 as a result of the semiconductor shortage, and a further 7 million cars are assumed to not have been produced in 2023. Forgone sales in this industry alone have run into the hundreds of billions. Given the fragility of global value chains and the expectation that the underlying conditions will not improve any time soon, questions about how this will all play out are growing.\n\nIn particular, smart factories critically depend on semiconductor chips. The Industrial Internet of Things (IIOT), which connects machines and devices and uses sensors and actuators to continuously monitor all stages of the production process, runs on semiconductor chips. Edge computing combined with 5G networks transmit data in real time, feeding into artificial intelligence (AI) control systems, also heavily dependent on semiconductor chips. With the huge volumes of data being generated, exchanged, analysed and used in real time, this demand for chips and programmable logic controllers (PLCs) is only bound to rise in the future. Especially as it is not only smart factories and the Industrial Internet of Things (IIOT) which depend on semiconductor chips, but also smartphones, personal computers and cars.\n\nThere are no quick or simple solutions. Highly complex production processes heavily rely on specialized machinery, which first need to be built; what may pose an even bigger problem is that key consumables in semiconductor production, such as neon, krypton, or argon, depend on key suppliers, in particular Ukraine and the Russian Federation. These key consumables are currently also experiencing severe shortages, and have exacerbated the semiconductor crisis even further.",
+   "texto_base_fonte": "Internet: <iap.unido.org> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 33 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "In relation to the text and its linguistics aspects, judge the following items.",
+   "enunciado": "The conjunction “whether” (third paragraph) in the extract “Specifically, we wanted to understand whether the introduction” can be correctly replaced by although.",
+   "gabarito": "E",
+   "explicacao": "\"Whether\" = **se** (introduz pergunta indireta: \"queríamos entender se a introdução...\"). \"Although\" = **embora** (concessão). A troca quebra o sentido e a estrutura.",
+   "texto_base": "In the early 2000s, when Amazon introduced its Kiva robots to automate warehouse operations, employees feared for their jobs as machines began taking over tasks previously performed by humans. Today, advances in gen AI and natural language processing, such as ChatGPT, are transforming many industries and raising similar concerns. However, unlike past automation technologies, gen AI has the unique potential to impact all job sectors, particularly given its fundamental ability to improve its capabilities over time – which promises to affect the workforce in ways that go beyond simple job replacement.\n\nIn new research, forthcoming in Management Science, we explore the impact gen AI has already had on the labor market by examining trends in demand for online freelancers. Our findings show significant short‑term job replacement after these tools were introduced, and that jobs prone to automation, like writing and coding, were the most affected by ChatGPT.\n\nOur research also examines how competition, job requirements, and employer willingness‑to‑pay have changed to better understand how the online job market is evolving with the rise of gen AI. Although still in its early stages, gen AI’s impact on online labor markets is already becoming discernible, suggesting potential shifts in long‑term labor market dynamics that could bring both challenges and opportunities.\n\nTo conduct our study, we analyzed 1.388.711 job posts from a leading global online freelancing platform from July 2021 to July 2023. Online freelancing platforms provide a good setting for examining emerging trends due to the digital, task‑oriented, and flexible nature of work on these platforms. We focus our analysis on the introduction of two types of gen AI tools: ChatGPT and image‑generating AI. Specifically, we wanted to understand whether the introduction and diffusion of these tools decreased demand for jobs on this platform and, if so, which types of jobs and skills are affected most and by how much.\n\nUsing a machine learning algorithm, we first grouped job posts into different categories based on their detailed job descriptions. These categories were then classified into three types: manual‑intensive jobs (e.g., data and office management, video services, and audio services), automation‑prone jobs (e.g., writing; software, app, and web development; engineering), and image‑generating jobs (e.g., graphic design and 3D modeling). We then examined the impact that the introduction of Gen AI tools had on demand across these different types of jobs.\n\nWe find that the introduction of ChatGPT and image‑generating tools led to nearly immediate decreases in posts for online gig workers across job types, but particularly for automation‑prone jobs. After the introduction of ChatGPT, there was a 21% decrease in the weekly number of posts in automation‑prone jobs compared to manual‑intensive jobs. Writing jobs were affected the most (30.37% decrease), followed by software, app, and web development (20.62%) and engineering (10.42%).",
+   "texto_base_fonte": "Internet: www.hbr.org (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 34 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "In relation to the text and its linguistics aspects, judge the following items.",
+   "enunciado": "The word “emerging” (third paragraph) functions as a verb.",
+   "gabarito": "E",
+   "explicacao": "Em \"examining **emerging** trends\", a forma em -ing qualifica o substantivo \"trends\": funciona como **adjetivo** (tendências emergentes), não como verbo.",
+   "texto_base": "In the early 2000s, when Amazon introduced its Kiva robots to automate warehouse operations, employees feared for their jobs as machines began taking over tasks previously performed by humans. Today, advances in gen AI and natural language processing, such as ChatGPT, are transforming many industries and raising similar concerns. However, unlike past automation technologies, gen AI has the unique potential to impact all job sectors, particularly given its fundamental ability to improve its capabilities over time – which promises to affect the workforce in ways that go beyond simple job replacement.\n\nIn new research, forthcoming in Management Science, we explore the impact gen AI has already had on the labor market by examining trends in demand for online freelancers. Our findings show significant short‑term job replacement after these tools were introduced, and that jobs prone to automation, like writing and coding, were the most affected by ChatGPT.\n\nOur research also examines how competition, job requirements, and employer willingness‑to‑pay have changed to better understand how the online job market is evolving with the rise of gen AI. Although still in its early stages, gen AI’s impact on online labor markets is already becoming discernible, suggesting potential shifts in long‑term labor market dynamics that could bring both challenges and opportunities.\n\nTo conduct our study, we analyzed 1.388.711 job posts from a leading global online freelancing platform from July 2021 to July 2023. Online freelancing platforms provide a good setting for examining emerging trends due to the digital, task‑oriented, and flexible nature of work on these platforms. We focus our analysis on the introduction of two types of gen AI tools: ChatGPT and image‑generating AI. Specifically, we wanted to understand whether the introduction and diffusion of these tools decreased demand for jobs on this platform and, if so, which types of jobs and skills are affected most and by how much.\n\nUsing a machine learning algorithm, we first grouped job posts into different categories based on their detailed job descriptions. These categories were then classified into three types: manual‑intensive jobs (e.g., data and office management, video services, and audio services), automation‑prone jobs (e.g., writing; software, app, and web development; engineering), and image‑generating jobs (e.g., graphic design and 3D modeling). We then examined the impact that the introduction of Gen AI tools had on demand across these different types of jobs.\n\nWe find that the introduction of ChatGPT and image‑generating tools led to nearly immediate decreases in posts for online gig workers across job types, but particularly for automation‑prone jobs. After the introduction of ChatGPT, there was a 21% decrease in the weekly number of posts in automation‑prone jobs compared to manual‑intensive jobs. Writing jobs were affected the most (30.37% decrease), followed by software, app, and web development (20.62%) and engineering (10.42%).",
+   "texto_base_fonte": "Internet: www.hbr.org (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 36 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "In relation to the text and its linguistics aspects, judge the following items.",
+   "enunciado": "In the second paragraph, the word “most” in “the most affected by ChatGPT.” could be replaced by more.",
+   "gabarito": "E",
+   "explicacao": "\"The most affected\" é o **superlativo** (os mais afetados entre todos). \"More\" é comparativo e não combina com \"the ... by ChatGPT\" nessa estrutura.",
+   "texto_base": "In the early 2000s, when Amazon introduced its Kiva robots to automate warehouse operations, employees feared for their jobs as machines began taking over tasks previously performed by humans. Today, advances in gen AI and natural language processing, such as ChatGPT, are transforming many industries and raising similar concerns. However, unlike past automation technologies, gen AI has the unique potential to impact all job sectors, particularly given its fundamental ability to improve its capabilities over time – which promises to affect the workforce in ways that go beyond simple job replacement.\n\nIn new research, forthcoming in Management Science, we explore the impact gen AI has already had on the labor market by examining trends in demand for online freelancers. Our findings show significant short‑term job replacement after these tools were introduced, and that jobs prone to automation, like writing and coding, were the most affected by ChatGPT.\n\nOur research also examines how competition, job requirements, and employer willingness‑to‑pay have changed to better understand how the online job market is evolving with the rise of gen AI. Although still in its early stages, gen AI’s impact on online labor markets is already becoming discernible, suggesting potential shifts in long‑term labor market dynamics that could bring both challenges and opportunities.\n\nTo conduct our study, we analyzed 1.388.711 job posts from a leading global online freelancing platform from July 2021 to July 2023. Online freelancing platforms provide a good setting for examining emerging trends due to the digital, task‑oriented, and flexible nature of work on these platforms. We focus our analysis on the introduction of two types of gen AI tools: ChatGPT and image‑generating AI. Specifically, we wanted to understand whether the introduction and diffusion of these tools decreased demand for jobs on this platform and, if so, which types of jobs and skills are affected most and by how much.\n\nUsing a machine learning algorithm, we first grouped job posts into different categories based on their detailed job descriptions. These categories were then classified into three types: manual‑intensive jobs (e.g., data and office management, video services, and audio services), automation‑prone jobs (e.g., writing; software, app, and web development; engineering), and image‑generating jobs (e.g., graphic design and 3D modeling). We then examined the impact that the introduction of Gen AI tools had on demand across these different types of jobs.\n\nWe find that the introduction of ChatGPT and image‑generating tools led to nearly immediate decreases in posts for online gig workers across job types, but particularly for automation‑prone jobs. After the introduction of ChatGPT, there was a 21% decrease in the weekly number of posts in automation‑prone jobs compared to manual‑intensive jobs. Writing jobs were affected the most (30.37% decrease), followed by software, app, and web development (20.62%) and engineering (10.42%).",
+   "texto_base_fonte": "Internet: www.hbr.org (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 36 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the text above and other aspects of English language, judge the items below.",
+   "enunciado": "The verb “have seen” in the sentence “we have seen an increase in melting ice caps” is in the present perfect tense.",
+   "gabarito": "C",
+   "explicacao": "\"Have seen\" = *have/has* + particípio passado: **present perfect**.",
+   "texto_base": "In our modern world, there are many factors that place the wellbeing of the planet in jeopardy. While some people have the opinion that environmental problems are just a natural occurrence, others believe that human beings have a huge impact on the environment. Regardless of your viewpoint, take into consideration the following factors that place our environment as well as the planet Earth in danger.\n\nGlobal warming or climate change is a major contributing factor to environmental damage. Because of global warming, we have seen an increase in melting ice caps, a rise in sea levels, and the formation of new weather patterns. These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.\n\nAir pollution is primarily caused as a result of excessive and unregulated emissions of carbon dioxide into the air. Pollutants mostly emerge from the burning of fossil fuels in addition to chemicals, toxic substances, and improper waste disposal. Air pollutants are absorbed into the atmosphere, and they can cause smog, a combination of smoke and fog, in valleys as well as produce acidic precipitation in areas far away from the pollution source.\n\nIn many areas, people and local governments do not sustainably use their natural resources. Mining for natural gases, deforestation, and even improper use of water resources can have tremendous effects on the environment. While these strategies often attempt to boost local economies, their effects can lead to oil spills, interrupted animal habitats, and droughts.\n\nUltimately, the effects of the modern world on the environment can lead to many problems. Human beings need to consider the repercussions of their actions, trying to reduce, reuse, and recycle materials while establishing environmentally sustainable habits.\n\nIf measures are not taken to protect the environment, we can potentially witness the extinction of more endangered species, worldwide pollution, and a completely uninhabitable planet.",
+   "texto_base_fonte": "Internet: <www.lingua.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 37 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considering the text above and other aspects of English language, judge the items below.",
+   "enunciado": "The word “these” in “these strategies often attempt to boost local economies” functions as a demonstrative adjective.",
+   "gabarito": "C",
+   "explicacao": "Em \"**these** strategies\", \"these\" vem antes do substantivo e o determina: é demonstrativo com função de adjetivo (determiner). Sozinho, sem substantivo, seria pronome.",
+   "texto_base": "In our modern world, there are many factors that place the wellbeing of the planet in jeopardy. While some people have the opinion that environmental problems are just a natural occurrence, others believe that human beings have a huge impact on the environment. Regardless of your viewpoint, take into consideration the following factors that place our environment as well as the planet Earth in danger.\n\nGlobal warming or climate change is a major contributing factor to environmental damage. Because of global warming, we have seen an increase in melting ice caps, a rise in sea levels, and the formation of new weather patterns. These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.\n\nAir pollution is primarily caused as a result of excessive and unregulated emissions of carbon dioxide into the air. Pollutants mostly emerge from the burning of fossil fuels in addition to chemicals, toxic substances, and improper waste disposal. Air pollutants are absorbed into the atmosphere, and they can cause smog, a combination of smoke and fog, in valleys as well as produce acidic precipitation in areas far away from the pollution source.\n\nIn many areas, people and local governments do not sustainably use their natural resources. Mining for natural gases, deforestation, and even improper use of water resources can have tremendous effects on the environment. While these strategies often attempt to boost local economies, their effects can lead to oil spills, interrupted animal habitats, and droughts.\n\nUltimately, the effects of the modern world on the environment can lead to many problems. Human beings need to consider the repercussions of their actions, trying to reduce, reuse, and recycle materials while establishing environmentally sustainable habits.\n\nIf measures are not taken to protect the environment, we can potentially witness the extinction of more endangered species, worldwide pollution, and a completely uninhabitable planet.",
+   "texto_base_fonte": "Internet: <www.lingua.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 38 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the text above and other aspects of English language, judge the items below.",
+   "enunciado": "The modal verb “can” in “can potentially witness” expresses permission.",
+   "gabarito": "E",
+   "explicacao": "\"We can potentially witness...\" expressa **possibilidade** (reforçada por \"potentially\"), não permissão.",
+   "texto_base": "In our modern world, there are many factors that place the wellbeing of the planet in jeopardy. While some people have the opinion that environmental problems are just a natural occurrence, others believe that human beings have a huge impact on the environment. Regardless of your viewpoint, take into consideration the following factors that place our environment as well as the planet Earth in danger.\n\nGlobal warming or climate change is a major contributing factor to environmental damage. Because of global warming, we have seen an increase in melting ice caps, a rise in sea levels, and the formation of new weather patterns. These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.\n\nAir pollution is primarily caused as a result of excessive and unregulated emissions of carbon dioxide into the air. Pollutants mostly emerge from the burning of fossil fuels in addition to chemicals, toxic substances, and improper waste disposal. Air pollutants are absorbed into the atmosphere, and they can cause smog, a combination of smoke and fog, in valleys as well as produce acidic precipitation in areas far away from the pollution source.\n\nIn many areas, people and local governments do not sustainably use their natural resources. Mining for natural gases, deforestation, and even improper use of water resources can have tremendous effects on the environment. While these strategies often attempt to boost local economies, their effects can lead to oil spills, interrupted animal habitats, and droughts.\n\nUltimately, the effects of the modern world on the environment can lead to many problems. Human beings need to consider the repercussions of their actions, trying to reduce, reuse, and recycle materials while establishing environmentally sustainable habits.\n\nIf measures are not taken to protect the environment, we can potentially witness the extinction of more endangered species, worldwide pollution, and a completely uninhabitable planet.",
+   "texto_base_fonte": "Internet: <www.lingua.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 39 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the text above and other aspects of English language, judge the items below.",
+   "enunciado": "The conjunction “while” in “While some people have the opinion” introduces a purpose.",
+   "gabarito": "E",
+   "explicacao": "\"While some people have the opinion..., others believe...\": \"while\" marca **contraste** (enquanto, ao passo que), não finalidade (que seria *in order to*, *so that*).",
+   "texto_base": "In our modern world, there are many factors that place the wellbeing of the planet in jeopardy. While some people have the opinion that environmental problems are just a natural occurrence, others believe that human beings have a huge impact on the environment. Regardless of your viewpoint, take into consideration the following factors that place our environment as well as the planet Earth in danger.\n\nGlobal warming or climate change is a major contributing factor to environmental damage. Because of global warming, we have seen an increase in melting ice caps, a rise in sea levels, and the formation of new weather patterns. These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.\n\nAir pollution is primarily caused as a result of excessive and unregulated emissions of carbon dioxide into the air. Pollutants mostly emerge from the burning of fossil fuels in addition to chemicals, toxic substances, and improper waste disposal. Air pollutants are absorbed into the atmosphere, and they can cause smog, a combination of smoke and fog, in valleys as well as produce acidic precipitation in areas far away from the pollution source.\n\nIn many areas, people and local governments do not sustainably use their natural resources. Mining for natural gases, deforestation, and even improper use of water resources can have tremendous effects on the environment. While these strategies often attempt to boost local economies, their effects can lead to oil spills, interrupted animal habitats, and droughts.\n\nUltimately, the effects of the modern world on the environment can lead to many problems. Human beings need to consider the repercussions of their actions, trying to reduce, reuse, and recycle materials while establishing environmentally sustainable habits.\n\nIf measures are not taken to protect the environment, we can potentially witness the extinction of more endangered species, worldwide pollution, and a completely uninhabitable planet.",
+   "texto_base_fonte": "Internet: <www.lingua.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 40 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considering the text above and other aspects of English language, judge the items below.",
+   "enunciado": "In the period “These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.” the verbs are in the past perfect and the past simple.",
+   "gabarito": "E",
+   "explicacao": "\"Have caused\" é **present perfect** (não past perfect, que seria *had caused*); \"did not occur\" é simple past. Uma das duas classificações está errada, e o item cai.",
+   "texto_base": "In our modern world, there are many factors that place the wellbeing of the planet in jeopardy. While some people have the opinion that environmental problems are just a natural occurrence, others believe that human beings have a huge impact on the environment. Regardless of your viewpoint, take into consideration the following factors that place our environment as well as the planet Earth in danger.\n\nGlobal warming or climate change is a major contributing factor to environmental damage. Because of global warming, we have seen an increase in melting ice caps, a rise in sea levels, and the formation of new weather patterns. These weather patterns have caused stronger storms, droughts, and flooding in places that they formerly did not occur.\n\nAir pollution is primarily caused as a result of excessive and unregulated emissions of carbon dioxide into the air. Pollutants mostly emerge from the burning of fossil fuels in addition to chemicals, toxic substances, and improper waste disposal. Air pollutants are absorbed into the atmosphere, and they can cause smog, a combination of smoke and fog, in valleys as well as produce acidic precipitation in areas far away from the pollution source.\n\nIn many areas, people and local governments do not sustainably use their natural resources. Mining for natural gases, deforestation, and even improper use of water resources can have tremendous effects on the environment. While these strategies often attempt to boost local economies, their effects can lead to oil spills, interrupted animal habitats, and droughts.\n\nUltimately, the effects of the modern world on the environment can lead to many problems. Human beings need to consider the repercussions of their actions, trying to reduce, reuse, and recycle materials while establishing environmentally sustainable habits.\n\nIf measures are not taken to protect the environment, we can potentially witness the extinction of more endangered species, worldwide pollution, and a completely uninhabitable planet.",
+   "texto_base_fonte": "Internet: <www.lingua.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 34 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Based on the text and general knowledge, judge the following items.",
+   "enunciado": "The infinitive “to identify” in “to identify patterns and detect abnormalities” suggests purpose, showing what AI algorithms can do.",
+   "gabarito": "C",
+   "explicacao": "\"Analyze complex data sets [...] **to identify** patterns\": o infinitivo com *to* expressa **finalidade** (para identificar).",
+   "texto_base": "Artificial intelligence is revolutionizing diagnostics in dentistry. With the power of AI algorithms, dental specialists can analyze complex data sets, such as X‑rays and patient records, to identify patterns and detect abnormalities. This technology enables early detection of oral diseases, leading to more effective and timely treatments. AI‑driven diagnostic tools not only enhance the accuracy of diagnoses but also streamline the decision‑making process for dental professionals.",
+   "texto_base_fonte": "Internet: <www.myrobstowndentistry.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 35 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Based on the text and general knowledge, judge the following items.",
+   "enunciado": "The use of the present continuous tense in “is revolutionizing” indicates that the process of revolutionizing diagnostics is not currently happening but is a completed action.",
+   "gabarito": "E",
+   "explicacao": "O **present continuous** (\"is revolutionizing\") indica processo **em andamento** agora. Ação concluída pediria o present perfect ou o simple past.",
+   "texto_base": "Artificial intelligence is revolutionizing diagnostics in dentistry. With the power of AI algorithms, dental specialists can analyze complex data sets, such as X‑rays and patient records, to identify patterns and detect abnormalities. This technology enables early detection of oral diseases, leading to more effective and timely treatments. AI‑driven diagnostic tools not only enhance the accuracy of diagnoses but also streamline the decision‑making process for dental professionals.",
+   "texto_base_fonte": "Internet: <www.myrobstowndentistry.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 38 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Based on the text and general knowledge, judge the following items.",
+   "enunciado": "The use of the phrase “not only... but also” indicates a correlative conjunction, connecting two related clauses.",
+   "gabarito": "C",
+   "explicacao": "\"Not only... but also\" é conjunção **correlativa**: liga dois elementos paralelos (\"alleviates anxiety\" / \"allows patients to make informed decisions\").",
+   "texto_base": "Augmented reality is enhancing the patient experience in dental procedures. Dentists can now use AR technology to create interactive and immersive simulations of dental treatments. Patients can visualize the entire process, from tooth restoration to orthodontic adjustments, before the actual procedure takes place. This not only alleviates anxiety but also allows patients to make informed decisions about their dental care. By incorporating AR into their practices, dentists enhance communication, build trust, and ensure a more comfortable experience for their patients.",
+   "texto_base_fonte": "Internet: <www.myrobstowndentistry.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 39 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Based on the text and general knowledge, judge the following items.",
+   "enunciado": "The adjective “comfortable” in “ensure a more comfortable experience” is in the superlative form.",
+   "gabarito": "E",
+   "explicacao": "\"More comfortable\" é **comparativo** de superioridade. O superlativo seria \"**the most** comfortable\".",
+   "texto_base": "Augmented reality is enhancing the patient experience in dental procedures. Dentists can now use AR technology to create interactive and immersive simulations of dental treatments. Patients can visualize the entire process, from tooth restoration to orthodontic adjustments, before the actual procedure takes place. This not only alleviates anxiety but also allows patients to make informed decisions about their dental care. By incorporating AR into their practices, dentists enhance communication, build trust, and ensure a more comfortable experience for their patients.",
+   "texto_base_fonte": "Internet: <www.myrobstowndentistry.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 40 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Based on the text and general knowledge, judge the following items.",
+   "enunciado": "The word “their” in “By incorporating AR into their practices” is an object pronoun and indicates that the practices belong to the dentists.",
+   "gabarito": "E",
+   "explicacao": "\"**Their** practices\" é **possessive adjective** (determinante possessivo), não object pronoun (que seria *them*). Ele de fato indica que os consultórios são dos dentistas, mas a classificação está errada.",
+   "texto_base": "Augmented reality is enhancing the patient experience in dental procedures. Dentists can now use AR technology to create interactive and immersive simulations of dental treatments. Patients can visualize the entire process, from tooth restoration to orthodontic adjustments, before the actual procedure takes place. This not only alleviates anxiety but also allows patients to make informed decisions about their dental care. By incorporating AR into their practices, dentists enhance communication, build trust, and ensure a more comfortable experience for their patients.",
+   "texto_base_fonte": "Internet: <www.myrobstowndentistry.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 38",
+   "dificuldade": 1,
+   "comando": "Considering both the aspects of the text above and general English knowledge, judge the following items.",
+   "enunciado": "The phrase “has transformed how we interact online” uses the past simple tense to indicate a completed action with relevance to the present.",
+   "gabarito": "E",
+   "explicacao": "\"Has transformed\" é **present perfect** (*has* + particípio), não past simple (*transformed*). O valor (ação passada com efeito no presente) é do present perfect.",
+   "texto_base": "How have social media algorithms changed the way we interact?\n\nSocial media algorithms, in their commonly known form, are now 15 years old.\n\nThey were born with Facebook’s introduction of ranked, personalised news feeds in 2009 and have transformed how we interact online.\n\nAnd like many teenagers, they pose a challenge to grown‑ups who hope to curb their excesses.\n\nIt’s not for want of trying. This year alone, governments around the world have attempted to limit the impacts of harmful content and disinformation on social media – effects that are amplified by algorithms.\n\nIn Brazil, authorities briefly banned X, formerly known as Twitter, until the site agreed to appoint a legal representative in the country and block a list of accounts that the authorities accused of questioning the legitimacy of the country’s last election.\n\nMeanwhile, the EU has introduced new rules threatening to fine tech firms 6% of turnover and suspend them if they fail to prevent election interference on their platforms.\n\nIn the UK, a new online safety act aims to compel social media sites to tighten content moderation.\n\nAnd in the US, a proposed law could ban TikTok if the app isn’t sold by its Chinese parent company.\n\nThe governments face accusations that they are restricting free speech and interfering with the principles of the internet as laid down in its early days.\n\nIn a 1996 essay that was republished by 500 websites – the closest you could get to going viral back then – US poet and cattle rancher John Perry Barlow argued: “Governments of the Industrial World, you weary giants of flesh and steel, I come from Cyberspace, the new home of Mind. On behalf of the future, I ask you of the past to leave us alone. You are not welcome among us. You have no sovereignty where we gather.”.\n\nAdam Candeub is a law professor and a former advisor to President Trump, who describes himself as a free speech absolutist.\n\nSocial media is “polarising, it’s fractious, it’s rude, it’s not elevating – I think it’s a terrible way to have public discourse”, he tells the BBC. “But the alternative, which I think a lot of governments are pushing for, is to make it an instrument of social and political control and I find that horrible.”.\n\nProfessor Candeub believes that, unless “there is a clear and present danger” posed by the content, “the best approach is for a marketplace of ideas and openness towards different points of view”.",
+   "texto_base_fonte": "Internet: <www.bbc.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 39",
+   "dificuldade": 1,
+   "comando": "Considering both the aspects of the text above and general English knowledge, judge the following items.",
+   "enunciado": "The pronoun “they” in “they pose a challenge to grown‑ups” refers to “governments.”",
+   "gabarito": "E",
+   "explicacao": "\"Social media algorithms [...] And like many teenagers, **they** pose a challenge to grown-ups\": \"they\" retoma os **algoritmos** (que têm 15 anos, como adolescentes), não os governos.",
+   "texto_base": "How have social media algorithms changed the way we interact?\n\nSocial media algorithms, in their commonly known form, are now 15 years old.\n\nThey were born with Facebook’s introduction of ranked, personalised news feeds in 2009 and have transformed how we interact online.\n\nAnd like many teenagers, they pose a challenge to grown‑ups who hope to curb their excesses.\n\nIt’s not for want of trying. This year alone, governments around the world have attempted to limit the impacts of harmful content and disinformation on social media – effects that are amplified by algorithms.\n\nIn Brazil, authorities briefly banned X, formerly known as Twitter, until the site agreed to appoint a legal representative in the country and block a list of accounts that the authorities accused of questioning the legitimacy of the country’s last election.\n\nMeanwhile, the EU has introduced new rules threatening to fine tech firms 6% of turnover and suspend them if they fail to prevent election interference on their platforms.\n\nIn the UK, a new online safety act aims to compel social media sites to tighten content moderation.\n\nAnd in the US, a proposed law could ban TikTok if the app isn’t sold by its Chinese parent company.\n\nThe governments face accusations that they are restricting free speech and interfering with the principles of the internet as laid down in its early days.\n\nIn a 1996 essay that was republished by 500 websites – the closest you could get to going viral back then – US poet and cattle rancher John Perry Barlow argued: “Governments of the Industrial World, you weary giants of flesh and steel, I come from Cyberspace, the new home of Mind. On behalf of the future, I ask you of the past to leave us alone. You are not welcome among us. You have no sovereignty where we gather.”.\n\nAdam Candeub is a law professor and a former advisor to President Trump, who describes himself as a free speech absolutist.\n\nSocial media is “polarising, it’s fractious, it’s rude, it’s not elevating – I think it’s a terrible way to have public discourse”, he tells the BBC. “But the alternative, which I think a lot of governments are pushing for, is to make it an instrument of social and political control and I find that horrible.”.\n\nProfessor Candeub believes that, unless “there is a clear and present danger” posed by the content, “the best approach is for a marketplace of ideas and openness towards different points of view”.",
+   "texto_base_fonte": "Internet: <www.bbc.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 36 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the English grammar rules, judge the items below.",
+   "enunciado": "The sentence “By 2030, the healthcare system will have fully integrated advanced technologies to enhance patient care.” is in the future perfect tense.",
+   "gabarito": "C",
+   "explicacao": "\"**Will have** + particípio\" (*will have integrated*) = **future perfect**: ação que estará concluída até um ponto no futuro (by 2030)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 37 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the English grammar rules, judge the items below.",
+   "enunciado": "In the sentence “Information technology is more crucial for streamlining operations today than it was a decade ago.”, the expression “more crucial” establishes a comparison between the importance of it today and its importance ten years ago.",
+   "gabarito": "C",
+   "explicacao": "\"More crucial [...] **than** it was a decade ago\": comparativo de superioridade que compara a importância hoje com a de dez anos atrás."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 38 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the English grammar rules, judge the items below.",
+   "enunciado": "In the sentence “Nurses work very careful to ensure the safety and well‑being of their patients.”, the word “careful” is an adverb that describes how nurses work.",
+   "gabarito": "E",
+   "explicacao": "\"Careful\" é **adjetivo**. Para dizer como os enfermeiros trabalham, o correto é o advérbio \"**carefully**\" (work very carefully). A frase tem erro e o item classifica mal a palavra."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 39 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "According to the English grammar rules, judge the items below.",
+   "enunciado": "There are three examples of prepositions in the sentence “Technology improves nurses’ jobs by simplifying documentation, enhancing communication with healthcare teams, and providing access to critical patient information quickly and efficiently.”.",
+   "gabarito": "C",
+   "explicacao": "As preposições da frase são três: \"**by** simplifying\", \"communication **with** healthcare teams\" e \"access **to** critical patient information\". Item certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 40 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the English grammar rules, judge the items below.",
+   "enunciado": "In the sentence “The nurses are responsible for administering medications to patients throughout their shift.”, the pronoun “their” refers to “patients”.",
+   "gabarito": "E",
+   "explicacao": "\"The nurses are responsible [...] throughout **their** shift\": o turno é **dos enfermeiros**. \"Their\" retoma \"nurses\", não \"patients\"."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 32 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Considering the ideas expressed in the text as well as general aspects of the English language, judge the following items.",
+   "enunciado": "In the sentence “Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences,” the word “that” functions as a relative pronoun, introducing a relative clause, which provides more information about the noun “knowledge.”.",
+   "gabarito": "C",
+   "explicacao": "\"A field of knowledge **that** emerged to address...\": \"that\" é pronome relativo e introduz uma relative clause. Pela gramática estrita, o antecedente é o sintagma \"a field of knowledge\" (o núcleo é \"field\"); a banca aceitou o item no gabarito preliminar.",
+   "texto_base": "Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences. In medical practice, bioethics is essential for guiding decisions that involve complex and sensitive issues, such as the beginning and end of life, patient autonomy, and justice in the distribution of health resources.\n\nOne of the fundamental principles of bioethics is respect for patient autonomy. This principle recognizes the right of individuals to make informed decisions about their own treatment. However, in practice, physicians often encounter situations where patient autonomy conflicts with other ethical principles, such as beneficence (acting in the patient’s best interest) and non‑maleficence (avoiding harm). A classic example is a case where a patient refuses a treatment that is essential to save their life. In these situations, the physician must balance respect for the patient’s decision with the responsibility to care for their health and well‑being.\n\nAdditionally, bioethics encompasses issues related to social justice in medicine. This includes the equitable distribution of health resources, access to quality treatments and care, and the fight against inequalities that affect vulnerable populations. The COVID‑19 pandemic highlighted many of these issues, such as the need to prioritize vaccines and treatments in a context of scarcity and the importance of ensuring that all people, regardless of their socioeconomic status, have access to necessary care.\n\nTherefore, bioethics is an indispensable tool for healthcare professionals. It provides a framework for reflecting on the implications of their actions, making informed and responsible decisions, and promoting a medical practice that respects dignity and human rights."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 36 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considering the ideas expressed in the text as well as general aspects of the English language, judge the following items.",
+   "enunciado": "In the sentence “One of the fundamental principles of bioethics is respect for patient autonomy,” the word “respect” functions as a noun, while the phrase “patient autonomy” functions as the object of the preposition for.",
+   "gabarito": "C",
+   "explicacao": "\"Respect\" é substantivo (núcleo do predicativo) e \"patient autonomy\" é o objeto da preposição \"for\". Análise correta.",
+   "texto_base": "Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences. In medical practice, bioethics is essential for guiding decisions that involve complex and sensitive issues, such as the beginning and end of life, patient autonomy, and justice in the distribution of health resources.\n\nOne of the fundamental principles of bioethics is respect for patient autonomy. This principle recognizes the right of individuals to make informed decisions about their own treatment. However, in practice, physicians often encounter situations where patient autonomy conflicts with other ethical principles, such as beneficence (acting in the patient’s best interest) and non‑maleficence (avoiding harm). A classic example is a case where a patient refuses a treatment that is essential to save their life. In these situations, the physician must balance respect for the patient’s decision with the responsibility to care for their health and well‑being.\n\nAdditionally, bioethics encompasses issues related to social justice in medicine. This includes the equitable distribution of health resources, access to quality treatments and care, and the fight against inequalities that affect vulnerable populations. The COVID‑19 pandemic highlighted many of these issues, such as the need to prioritize vaccines and treatments in a context of scarcity and the importance of ensuring that all people, regardless of their socioeconomic status, have access to necessary care.\n\nTherefore, bioethics is an indispensable tool for healthcare professionals. It provides a framework for reflecting on the implications of their actions, making informed and responsible decisions, and promoting a medical practice that respects dignity and human rights."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 38 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the ideas expressed in the text as well as general aspects of the English language, judge the following items.",
+   "enunciado": "The word “Additionally” in “Additionally, bioethics encompasses issues related to social justice in medicine.” expresses the idea of contrast.",
+   "gabarito": "E",
+   "explicacao": "\"Additionally\" = além disso: **adição**, não contraste (que seria *however*, *nevertheless*).",
+   "texto_base": "Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences. In medical practice, bioethics is essential for guiding decisions that involve complex and sensitive issues, such as the beginning and end of life, patient autonomy, and justice in the distribution of health resources.\n\nOne of the fundamental principles of bioethics is respect for patient autonomy. This principle recognizes the right of individuals to make informed decisions about their own treatment. However, in practice, physicians often encounter situations where patient autonomy conflicts with other ethical principles, such as beneficence (acting in the patient’s best interest) and non‑maleficence (avoiding harm). A classic example is a case where a patient refuses a treatment that is essential to save their life. In these situations, the physician must balance respect for the patient’s decision with the responsibility to care for their health and well‑being.\n\nAdditionally, bioethics encompasses issues related to social justice in medicine. This includes the equitable distribution of health resources, access to quality treatments and care, and the fight against inequalities that affect vulnerable populations. The COVID‑19 pandemic highlighted many of these issues, such as the need to prioritize vaccines and treatments in a context of scarcity and the importance of ensuring that all people, regardless of their socioeconomic status, have access to necessary care.\n\nTherefore, bioethics is an indispensable tool for healthcare professionals. It provides a framework for reflecting on the implications of their actions, making informed and responsible decisions, and promoting a medical practice that respects dignity and human rights."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 39 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the ideas expressed in the text as well as general aspects of the English language, judge the following items.",
+   "enunciado": "In the sentence “Therefore, bioethics is an indispensable tool for healthcare professionals.”, the word “therefore” can be correctly replaced by “Thus”.",
+   "gabarito": "C",
+   "explicacao": "\"Therefore\" e \"thus\" são conectivos de **conclusão** (portanto). A troca é correta.",
+   "texto_base": "Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences. In medical practice, bioethics is essential for guiding decisions that involve complex and sensitive issues, such as the beginning and end of life, patient autonomy, and justice in the distribution of health resources.\n\nOne of the fundamental principles of bioethics is respect for patient autonomy. This principle recognizes the right of individuals to make informed decisions about their own treatment. However, in practice, physicians often encounter situations where patient autonomy conflicts with other ethical principles, such as beneficence (acting in the patient’s best interest) and non‑maleficence (avoiding harm). A classic example is a case where a patient refuses a treatment that is essential to save their life. In these situations, the physician must balance respect for the patient’s decision with the responsibility to care for their health and well‑being.\n\nAdditionally, bioethics encompasses issues related to social justice in medicine. This includes the equitable distribution of health resources, access to quality treatments and care, and the fight against inequalities that affect vulnerable populations. The COVID‑19 pandemic highlighted many of these issues, such as the need to prioritize vaccines and treatments in a context of scarcity and the importance of ensuring that all people, regardless of their socioeconomic status, have access to necessary care.\n\nTherefore, bioethics is an indispensable tool for healthcare professionals. It provides a framework for reflecting on the implications of their actions, making informed and responsible decisions, and promoting a medical practice that respects dignity and human rights."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 40 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considering the ideas expressed in the text as well as general aspects of the English language, judge the following items.",
+   "enunciado": "In the last period of the text, the pronouns “it” and “their” refer to “indispensable tool” and “professionals”, respectively.",
+   "gabarito": "E",
+   "explicacao": "\"**It** provides a framework\": \"it\" retoma **bioethics**, sujeito da frase anterior, não \"indispensable tool\". \"Their\" = healthcare professionals. A primeira referência está errada.",
+   "texto_base": "Bioethics is a field of knowledge that emerged to address the ethical dilemmas that arise in the context of life and health sciences. In medical practice, bioethics is essential for guiding decisions that involve complex and sensitive issues, such as the beginning and end of life, patient autonomy, and justice in the distribution of health resources.\n\nOne of the fundamental principles of bioethics is respect for patient autonomy. This principle recognizes the right of individuals to make informed decisions about their own treatment. However, in practice, physicians often encounter situations where patient autonomy conflicts with other ethical principles, such as beneficence (acting in the patient’s best interest) and non‑maleficence (avoiding harm). A classic example is a case where a patient refuses a treatment that is essential to save their life. In these situations, the physician must balance respect for the patient’s decision with the responsibility to care for their health and well‑being.\n\nAdditionally, bioethics encompasses issues related to social justice in medicine. This includes the equitable distribution of health resources, access to quality treatments and care, and the fight against inequalities that affect vulnerable populations. The COVID‑19 pandemic highlighted many of these issues, such as the need to prioritize vaccines and treatments in a context of scarcity and the importance of ensuring that all people, regardless of their socioeconomic status, have access to necessary care.\n\nTherefore, bioethics is an indispensable tool for healthcare professionals. It provides a framework for reflecting on the implications of their actions, making informed and responsible decisions, and promoting a medical practice that respects dignity and human rights."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 37 (gabarito preliminar da banca)",
+   "dificuldade": 3,
+   "comando": "Considering the ideas presented in the texts and general English knowledge, judge the items below.",
+   "enunciado": "In text I, the suffix ‑ly was added to the adjectives wide, current and global so they could turn into adverbs of manner.",
+   "gabarito": "C",
+   "explicacao": "\"Widely\", \"currently\" e \"globally\" são adjetivos (wide, current, global) + o sufixo **-ly**, que forma advérbios. A banca (preliminar) aceitou \"adverbs of manner\" para os três, embora \"currently\" seja, a rigor, advérbio de tempo. O ponto central, -ly formando advérbio, está certo.",
+   "texto_base": "TEXT I\n\nBecause English is so widely spoken, it has often been referred to as a “world language”, the lingua franca of the modern era and while it is not an official language in most countries, it is currently the language most often taught as a foreign language.\n\nIt is, by international treaty, the official language for aeronautical and maritime communications. English is an official language of the United Nations and many other international organizations, including the International Olympic Committee.\n\nThis increasing use of the English language globally has had a large impact on many other languages, leading to language shift and even language death and to claims of linguistic imperialism. English itself has become more open to language shift as multiple regional varieties feed back into the language as a whole.\n\nTEXT II\n\nThe 21st century has witnessed a revolution in the use of Mobile phones, Emails and Internet. It has ushered in a new world where English communication has become a necessity to stand out in the world of competition. In today’s society, life becomes very difficult for anyone who is not comfortable conversing in English.\n\nIn today’s world, where we are living in a cut throat competition, it is very embarrassing not to speak English when it is most needed and it is equally disheartening when failure embraces us, in whatever form, because of that one simple reason. On the professional front also, the personality of a job seeker is not merely measured by virtue of his IQ. Instead it is measured on the basis of his effective English communication. So here the importance of acquiring proper English learning & communication skills comes in picture. Simply putting, English is the official language of air transport and shipping; the leading language of science, technology, computers, and commerce; and a major medium of education, publishing, international negotiation & business management of the world & as a consequence of, which over a billion people speak English to at least a basic level. Because of this reason, English has often been referred to as a “World language”, the lingua franca of the modern era. We must make the best use of English to develop ourselves culturally and materially so that we can compete with the best in the world of mind and matter. Simply put, English language is our window to the world.",
+   "texto_base_fonte": "Internet: <www.raijmr.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 38 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Considering the ideas presented in the texts and general English knowledge, judge the items below.",
+   "enunciado": "The expression “the best” (line 44) is the comparative adjective of good.",
+   "gabarito": "E",
+   "explicacao": "\"The best\" é o **superlativo** de *good* (good → better → the best). O comparativo é \"better\".",
+   "texto_base": "TEXT I\n\nBecause English is so widely spoken, it has often been referred to as a “world language”, the lingua franca of the modern era and while it is not an official language in most countries, it is currently the language most often taught as a foreign language.\n\nIt is, by international treaty, the official language for aeronautical and maritime communications. English is an official language of the United Nations and many other international organizations, including the International Olympic Committee.\n\nThis increasing use of the English language globally has had a large impact on many other languages, leading to language shift and even language death and to claims of linguistic imperialism. English itself has become more open to language shift as multiple regional varieties feed back into the language as a whole.\n\nTEXT II\n\nThe 21st century has witnessed a revolution in the use of Mobile phones, Emails and Internet. It has ushered in a new world where English communication has become a necessity to stand out in the world of competition. In today’s society, life becomes very difficult for anyone who is not comfortable conversing in English.\n\nIn today’s world, where we are living in a cut throat competition, it is very embarrassing not to speak English when it is most needed and it is equally disheartening when failure embraces us, in whatever form, because of that one simple reason. On the professional front also, the personality of a job seeker is not merely measured by virtue of his IQ. Instead it is measured on the basis of his effective English communication. So here the importance of acquiring proper English learning & communication skills comes in picture. Simply putting, English is the official language of air transport and shipping; the leading language of science, technology, computers, and commerce; and a major medium of education, publishing, international negotiation & business management of the world & as a consequence of, which over a billion people speak English to at least a basic level. Because of this reason, English has often been referred to as a “World language”, the lingua franca of the modern era. We must make the best use of English to develop ourselves culturally and materially so that we can compete with the best in the world of mind and matter. Simply put, English language is our window to the world.",
+   "texto_base_fonte": "Internet: <www.raijmr.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 39 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "Considering the ideas presented in the texts and general English knowledge, judge the items below.",
+   "enunciado": "In text II, the verbs “has witnessed” (line 20), “has become” (line 23) and “has ushered” (lines 21 and 22) are in the present perfect tense, as well as the sentence “Because of this reason, English has often been referred to as a ‘World language’, the lingua franca of the modern era.” (lines from 41 to 43).",
+   "gabarito": "C",
+   "explicacao": "\"Has witnessed\", \"has become\" e \"has ushered\" são present perfect (*has* + particípio). \"Has often been referred to\" é present perfect na **voz passiva**, também present perfect.",
+   "texto_base": "TEXT I\n\nBecause English is so widely spoken, it has often been referred to as a “world language”, the lingua franca of the modern era and while it is not an official language in most countries, it is currently the language most often taught as a foreign language.\n\nIt is, by international treaty, the official language for aeronautical and maritime communications. English is an official language of the United Nations and many other international organizations, including the International Olympic Committee.\n\nThis increasing use of the English language globally has had a large impact on many other languages, leading to language shift and even language death and to claims of linguistic imperialism. English itself has become more open to language shift as multiple regional varieties feed back into the language as a whole.\n\nTEXT II\n\nThe 21st century has witnessed a revolution in the use of Mobile phones, Emails and Internet. It has ushered in a new world where English communication has become a necessity to stand out in the world of competition. In today’s society, life becomes very difficult for anyone who is not comfortable conversing in English.\n\nIn today’s world, where we are living in a cut throat competition, it is very embarrassing not to speak English when it is most needed and it is equally disheartening when failure embraces us, in whatever form, because of that one simple reason. On the professional front also, the personality of a job seeker is not merely measured by virtue of his IQ. Instead it is measured on the basis of his effective English communication. So here the importance of acquiring proper English learning & communication skills comes in picture. Simply putting, English is the official language of air transport and shipping; the leading language of science, technology, computers, and commerce; and a major medium of education, publishing, international negotiation & business management of the world & as a consequence of, which over a billion people speak English to at least a basic level. Because of this reason, English has often been referred to as a “World language”, the lingua franca of the modern era. We must make the best use of English to develop ourselves culturally and materially so that we can compete with the best in the world of mind and matter. Simply put, English language is our window to the world.",
+   "texto_base_fonte": "Internet: <www.raijmr.com> (adapted)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 18 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the text, judge the items from 16 to 22.",
+   "enunciado": "In the first line of the text, the verb “to look” is conjugated in the 3rd person singular to agree with the subject “Agronomy”, which could be correctly replaced by the pronoun he.",
+   "gabarito": "E",
+   "explicacao": "\"Agronomy looks\": o verbo está mesmo na 3ª pessoa do singular, mas \"agronomy\" é coisa (uma ciência). O pronome seria **it**, não *he*.",
+   "texto_base": "Agronomy looks at agriculture from an integrated, holistic perspective. Agronomists are specialists in crop and soil science, as well as ecology. Some things they look at are:\n\n• the properties of the soil;\n\n• how the soil interacts with the growing crop;\n\n• what nutrients (fertilizers) the crop needs;\n\n• when and how to apply these nutrients;\n\n• the ways that crops grow and develop;\n\n• how climate and other environmental factors affect the crop at all stages;\n\n• how best to control weeds, insects, fungi, and other crop pests; and,\n\n• how to grow crops effectively and profitably while conserving and protecting the environment.",
+   "texto_base_fonte": "Internet: <www.agronomy.org> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 19 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the text, judge the items from 16 to 22.",
+   "enunciado": "In the last period of the text, there are two adverbs, effectively and profitably, that derives from effective and profitable, respectively.",
+   "gabarito": "C",
+   "explicacao": "\"Effectively\" e \"profitably\" = adjetivos *effective* e *profitable* + sufixo **-ly**, que forma advérbio de modo.",
+   "texto_base": "Agronomy looks at agriculture from an integrated, holistic perspective. Agronomists are specialists in crop and soil science, as well as ecology. Some things they look at are:\n\n• the properties of the soil;\n\n• how the soil interacts with the growing crop;\n\n• what nutrients (fertilizers) the crop needs;\n\n• when and how to apply these nutrients;\n\n• the ways that crops grow and develop;\n\n• how climate and other environmental factors affect the crop at all stages;\n\n• how best to control weeds, insects, fungi, and other crop pests; and,\n\n• how to grow crops effectively and profitably while conserving and protecting the environment.",
+   "texto_base_fonte": "Internet: <www.agronomy.org> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 22 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "According to the text, judge the items from 16 to 22.",
+   "enunciado": "There are five occurrences of the verb to be in the text.",
+   "gabarito": "E",
+   "explicacao": "O verbo *to be* aparece duas vezes: \"Agronomists **are** specialists\" e \"Some things they look at **are**\". Não são cinco.",
+   "texto_base": "Agronomy looks at agriculture from an integrated, holistic perspective. Agronomists are specialists in crop and soil science, as well as ecology. Some things they look at are:\n\n• the properties of the soil;\n\n• how the soil interacts with the growing crop;\n\n• what nutrients (fertilizers) the crop needs;\n\n• when and how to apply these nutrients;\n\n• the ways that crops grow and develop;\n\n• how climate and other environmental factors affect the crop at all stages;\n\n• how best to control weeds, insects, fungi, and other crop pests; and,\n\n• how to grow crops effectively and profitably while conserving and protecting the environment.",
+   "texto_base_fonte": "Internet: <www.agronomy.org> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 23 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "According to the text, judge the items from 23 to 25.",
+   "enunciado": "In the last period of the text the word “since” can be correctly replaced by the word for.",
+   "gabarito": "E",
+   "explicacao": "\"Since\" marca o **ponto de partida** (desde a invenção da agricultura). \"For\" exige **duração** (*for centuries*). \"For the invention of farming\" não tem esse sentido.",
+   "texto_base": "What is agronomy? An agronomist, or crop scientist, studies plants and how they can be grown, modified, and used to benefit society. They use science to carry out experiments that create new techniques for agriculture production. Agronomy has existed and been important for humans since the invention of farming.",
+   "texto_base_fonte": "Internet: <unity.edu> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 24 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "According to the text, judge the items from 23 to 25.",
+   "enunciado": "The last period of the text is in the present perfect tense in which “been” is the past participle of the verb to be.",
+   "gabarito": "C",
+   "explicacao": "\"Agronomy **has existed and been** important\" = *has* + particípios (*existed*, *been*): **present perfect**. *Been* é o particípio de *to be*.",
+   "texto_base": "What is agronomy? An agronomist, or crop scientist, studies plants and how they can be grown, modified, and used to benefit society. They use science to carry out experiments that create new techniques for agriculture production. Agronomy has existed and been important for humans since the invention of farming.",
+   "texto_base_fonte": "Internet: <unity.edu> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 36",
+   "dificuldade": 2,
+   "comando": "Considering the information presented on the text as well as general aspects of current technologies, judge the items from 31 to 36.",
+   "enunciado": "In “We live in a world where technology is fully integrated with how we live” (lines 3 and 4) the word where can be correctly replaced by the relative pronoun that.",
+   "gabarito": "E",
+   "explicacao": "\"A world **where** technology is fully integrated\" = um mundo **no qual**. A troca correta seria \"in which\". \"That\" sozinho exigiria a preposição (\"a world **that** technology is integrated **in**\"), então a simples troca não fica correta.",
+   "texto_base": "Artificial intelligence (AI) and machine learning (ML) are talked about as though they are in a distant future. That future is here. We live in a world where technology is fully integrated with how we live.\n\nPeople own smartphones, smart wearables, smart TVs, and so on. With the integration of technology into almost every aspect of our everyday lives, there is an ever‑growing, massive amount of data coming from each digital interaction. This data is the critical fuel powering deep enterprise insights that can be used to expand AI capabilities and infuse those capabilities into mission‑critical applications and processes to gain a competitive advantage.",
+   "texto_base_fonte": "Internet: <www.redbooks.ibm.com> (with adaptations)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 37",
+   "dificuldade": 1,
+   "comando": "Concerning the grammar aspects of the English language, judge the items 37 and 38.",
+   "enunciado": "The sentence can be correctly completed by using the preposition by.",
+   "gabarito": "C",
+   "explicacao": "Agente da passiva em inglês: \"content created **by** artificial intelligence\" (criado **pela** IA). *By* é a preposição correta.",
+   "texto_base": "Read the following sentence: “Whether it be artwork, literature, music or photography, content created ___ artificial intelligence (AI) is on the rise”."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 40",
+   "dificuldade": 2,
+   "comando": "Concerning the grammar aspects of the English language, judge the items 39 and 40.",
+   "enunciado": "The word “cities” follows the same spelling rule to form plural nouns as the words studies, series, cries and dictionaries.",
+   "gabarito": "E",
+   "explicacao": "\"Cities\", \"studies\", \"cries\" e \"dictionaries\" seguem a regra **consoante + y → ies**. \"**Series**\" não: é palavra invariável (a series / two series), sem regra de y. O item cai pela única intrusa.",
+   "texto_base": "Read the following sentence: “In the future, AI ____ play a part in many aspects of daily life in our homes and cities through to high‑end national security and even fighting wars”."
+  }
+ ]
+}

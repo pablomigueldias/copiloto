@@ -1,0 +1,87 @@
+{
+ "_leia_me": "Itens de LÍNGUA PORTUGUESA da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027 (edital nº 1, de 25/11/2026, item 18.2.2.1). Vêm dos itens 1 a 20 de 14 provas de TI e de conselhos de 2023 a 2026 (as mesmas da matemática e do específico; detalhe em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md, seção 9). ENUNCIADOS e textos copiados do caderno em docs/quadrix/Provas/; vários itens citam \"(linha N)\" do caderno, que tinha as linhas numeradas, e o trecho citado vem sempre entre aspas no próprio item. GABARITOS conferidos no PDF da banca pelo código do cargo; a `origem` diz quando é PRELIMINAR. O texto de apoio vai REPETIDO no `texto_base` de cada item do bloco, porque o agendamento devolve cada item num dia diferente. Itens deixados de fora e o porquê estão no MD. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Quadrix",
+ "modulo": {
+  "nome": "Língua portuguesa",
+  "trilha": "concurso",
+  "ordem": 5
+ },
+ "topico": {
+  "nome": "Redação oficial",
+  "ordem": 15
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 17 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens de 17 a 20, acerca da redação oficial.",
+   "enunciado": "São três os mecanismos que estabelecem a coesão e a coerência de um texto: referência; substituição; e elipse.",
+   "gabarito": "E",
+   "explicacao": "O Manual de Redação da Presidência (3ª ed., 2018) lista, entre os mecanismos de coesão, a referência, a substituição, a elipse **e o uso de conjunções** (conectores). Não são só três."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 18 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens de 17 a 20, acerca da redação oficial.",
+   "enunciado": "A impessoalidade da redação oficial decorre do princípio constitucional estabelecido no artigo 5 da Constituição Federal de 1988.",
+   "gabarito": "E",
+   "explicacao": "A impessoalidade da redação oficial decorre do princípio da impessoalidade da administração pública, no **art. 37** da Constituição Federal, não no art. 5º."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 19 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens de 17 a 20, acerca da redação oficial.",
+   "enunciado": "Quanto às formas de tratamento, no corpo do texto da redação oficial, um ministro de Estado é referido como “Vossa Excelência”.",
+   "gabarito": "C",
+   "explicacao": "Ministro de Estado recebe o tratamento de **Vossa Excelência** no corpo do texto (e \"Senhor Ministro\" no vocativo)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 20 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens de 17 a 20, acerca da redação oficial.",
+   "enunciado": "Na nova edição do Manual, estabeleceu‑se que os expedientes se diferenciam pela finalidade: ofício; aviso; e memorando.",
+   "gabarito": "E",
+   "explicacao": "A 3ª edição do MRPR fez o **contrário**: aboliu a distinção entre ofício, aviso e memorando pela finalidade e adotou o **padrão ofício** como forma única de expediente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 19 (gabarito preliminar da banca)",
+   "dificuldade": 2,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (2018), julgue os itens 19 e 20, acerca da redação oficial.",
+   "enunciado": "O padrão ofício é um tipo de expediente oficial.",
+   "gabarito": "E",
+   "explicacao": "Pelo MRPR (2018), o **padrão ofício** é a **diagramação** (o formato) única adotada para os expedientes, como o ofício. Não é um tipo de expediente."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 20 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (2018), julgue os itens 19 e 20, acerca da redação oficial.",
+   "enunciado": "Deve‑se evitar, em textos oficiais, o emprego de palavras simples e de frases curtas.",
+   "gabarito": "E",
+   "explicacao": "É o contrário: a clareza e a concisão pedem palavras simples e frases curtas. O MRPR recomenda **usar**, não evitar."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 19",
+   "dificuldade": 1,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens 19 e 20, a respeito da correspondência oficial.",
+   "enunciado": "A qualidade básica de todo texto oficial deve ser a impessoalidade.",
+   "gabarito": "E",
+   "explicacao": "Pelo MRPR, a qualidade básica de todo texto oficial é a **clareza**. A impessoalidade é um dos atributos da redação oficial, mas não é \"a qualidade básica\"."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 20",
+   "dificuldade": 1,
+   "comando": "De acordo com o Manual de Redação da Presidência da República (MRPR), julgue os itens 19 e 20, a respeito da correspondência oficial.",
+   "enunciado": "O padrão ofício diz respeito a um tipo de diagramação única para certos documentos oficiais.",
+   "gabarito": "C",
+   "explicacao": "O MRPR (3ª ed.) define o **padrão ofício** como a diagramação única adotada para os expedientes oficiais, que antes se dividiam em ofício, aviso e memorando."
+  }
+ ]
+}
