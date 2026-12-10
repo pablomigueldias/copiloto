@@ -23,6 +23,7 @@ from app.api.routers import observabilidade as observabilidade_router
 from app.api.routers import painel as painel_router
 from app.api.routers import pendencias as pendencias_router
 from app.api.routers import simulado as simulado_router
+from app.api.routers import simulado_edital as simulado_edital_router
 from app.api.routers import transcricao as transcricao_router
 from app.api.services.auth.cookie import cookie_name
 from app.api.services.auth.csrf import valido as csrf_valido
@@ -92,6 +93,7 @@ app.include_router(observabilidade_router.router)
 app.include_router(conhecimento_router.router)
 app.include_router(estudo_router.router)
 app.include_router(simulado_router.router)
+app.include_router(simulado_edital_router.router)
 app.include_router(fila_router.router)
 app.include_router(blog_router.router)
 app.include_router(candidatura_router.router)

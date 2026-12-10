@@ -32,9 +32,6 @@ import type {
   LeadDetalhe,
   EscreverResposta,
   EstadoSimulado,
-  ReforcoDetalhe,
-  ReforcoResumo,
-  RespostaReforco,
   ResultadoSimulado,
   SimuladoDetalhe,
   LeadLinha,
@@ -151,34 +148,28 @@ export const api = {
     }),
   sair: () => req<{ mensagem: string }>("/auth/logout", { method: "POST" }),
 
-  // ── simulado ──
-  simulado: () => req<EstadoSimulado>("/estudo/simulado"),
-  /** 409 enquanto houver reforço pendente: é a trava do ciclo. */
+  // ── simulado do edital ──
+  simulado: () => req<EstadoSimulado>("/estudo/simulado-edital"),
   iniciarSimulado: () =>
-    req<SimuladoDetalhe>("/estudo/simulado", { method: "POST" }),
-  caderno: (id: string) => req<SimuladoDetalhe>(`/estudo/simulado/${id}`),
-  marcar: (id: string, ordem: number, resposta: string | null) =>
+    req<SimuladoDetalhe>("/estudo/simulado-edital", { method: "POST" }),
+  caderno: (id: string) => req<SimuladoDetalhe>(`/estudo/simulado-edital/${id}`),
+  /** C, E ou null (em branco: vale 0, em vez do −1 do erro). */
+  marcar: (id: string, ordem: number, resposta: "C" | "E" | null) =>
     req<{ ordem: number; resposta: string | null; respondidas: number }>(
-      `/estudo/simulado/${id}/${ordem}`,
+      `/estudo/simulado-edital/${id}/${ordem}`,
       { method: "PUT", body: JSON.stringify({ resposta }) },
     ),
   entregar: (id: string) =>
-    req<ResultadoSimulado>(`/estudo/simulado/${id}/entregar`, {
+    req<ResultadoSimulado>(`/estudo/simulado-edital/${id}/entregar`, {
       method: "POST",
     }),
   resultado: (id: string) =>
-    req<ResultadoSimulado>(`/estudo/simulado/${id}/resultado`),
-  /** Dispara a escrita das 5 questões (leva minutos; volta na hora). */
-  gerarReforco: (id: string) =>
-    req<ReforcoResumo[]>(`/estudo/simulado/reforco/${id}/gerar`, { method: "POST" }),
-  gerarTodosReforcos: () =>
-    req<ReforcoResumo[]>("/estudo/simulado/reforcos/gerar", { method: "POST" }),
-  reforco: (id: string) =>
-    req<ReforcoDetalhe>(`/estudo/simulado/reforco/${id}`),
-  responderReforco: (id: string, ordem: number, resposta: string) =>
-    req<RespostaReforco>(`/estudo/simulado/reforco/${id}/${ordem}`, {
+    req<ResultadoSimulado>(`/estudo/simulado-edital/${id}/resultado`),
+  /** Dispara a escrita de inéditas (leva minutos; volta na hora). */
+  gerarIneditas: (topicos: string[]) =>
+    req<{ topicos: string[] }>("/estudo/simulado-edital/ineditas", {
       method: "POST",
-      body: JSON.stringify({ resposta }),
+      body: JSON.stringify({ topicos }),
     }),
 
   // ── estudo ──

@@ -5,13 +5,14 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { Dialogo } from "@/components/Dialogo";
 import { Icone } from "@/components/icones";
-import { CorpoQuestao, Opcao } from "@/components/simulado/Questao";
+import { CE, CorpoQuestao, Opcao } from "@/components/simulado/Questao";
 import { Erro } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { ItemSimulado, SimuladoDetalhe } from "@/lib/tipos";
 
-/** A prova real dá 4 h, com a discursiva dentro. */
-const DURACAO_MIN = 240;
+/** A prova real dá 4 h para os 120 itens e a discursiva: ~1,5 min por item,
+ * guardando 1 h para a discursiva. */
+const MIN_POR_ITEM = 1.5;
 
 function decorrido(desde: string, agora: number): string {
   const min = Math.max(0, Math.floor((agora - new Date(desde).getTime()) / 60_000));
@@ -19,7 +20,7 @@ function decorrido(desde: string, agora: number): string {
   return h ? `${h}h ${String(min % 60).padStart(2, "0")}min` : `${min} min`;
 }
 
-/** A folha de respostas: as 60 bolinhas, por matéria. */
+/** A folha de respostas: um quadrinho por item, por matéria. */
 function Folha({
   itens,
   atual,
@@ -50,7 +51,7 @@ function Folha({
                 key={item.ordem}
                 type="button"
                 onClick={() => irPara(i)}
-                aria-label={`Questão ${item.ordem}${item.resposta ? `, marcada ${item.resposta}` : ", em branco"}`}
+                aria-label={`Item ${item.ordem}${item.resposta ? `, marcado ${item.resposta}` : ", em branco"}`}
                 className={`tnum h-[30px] w-[38px] rounded-[6px] border text-[12px] transition-colors ${
                   item.resposta
                     ? "border-transparent bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)] text-text"
@@ -116,10 +117,10 @@ function Prova() {
   const brancas = sim ? sim.itens.filter((it) => !it.resposta).length : 0;
 
   const marcar = useCallback(
-    async (letra: string) => {
+    async (letra: "C" | "E" | null) => {
       if (!sim || !item) return;
       // Clicar na marcada desmarca — apagar a bolinha também existe no papel.
-      const nova = item.resposta === letra ? null : letra;
+      const nova = letra === null || item.resposta === letra ? null : letra;
       const antes = item.resposta;
       setSim({
         ...sim,
@@ -158,16 +159,19 @@ function Prova() {
     }
   }
 
-  // A–E marcam, ← → navegam. Prova de 60 questões feita no mouse cansa à toa.
+  // C e E marcam, B (ou Backspace) deixa em branco, ← → navegam.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (confirmando || e.metaKey || e.ctrlKey || e.altKey || !item) return;
       const alvo = e.target as HTMLElement | null;
       if (alvo && ["INPUT", "TEXTAREA"].includes(alvo.tagName)) return;
       const k = e.key.toUpperCase();
-      if (item.questao.alternativas.some((a) => a.letra === k)) {
+      if (k === "C" || k === "E") {
         e.preventDefault();
         void marcar(k);
+      } else if (k === "B" || e.key === "Backspace") {
+        e.preventDefault();
+        void marcar(null);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         irPara(i + 1);
@@ -192,6 +196,7 @@ function Prova() {
   }
 
   const passou = agora ? (agora - new Date(sim.iniciado_em).getTime()) / 60_000 : 0;
+  const prazo = Math.round(total * MIN_POR_ITEM);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -203,10 +208,10 @@ function Prova() {
         </div>
         <div className="ml-auto flex flex-none items-center gap-4">
           <span
-            className={`tnum text-[12px] ${passou > DURACAO_MIN ? "text-accent-300" : "text-neutral-500"}`}
-            title="A prova real dá 4 h, incluída a discursiva"
+            className={`tnum text-[12px] ${passou > prazo ? "text-accent-300" : "text-neutral-500"}`}
+            title="Ritmo da prova real: 120 itens em ~3 h, sobrando 1 h para a discursiva"
           >
-            {agora ? `${decorrido(sim.iniciado_em, agora)} de 4h` : "4h de prova"}
+            {agora ? `${decorrido(sim.iniciado_em, agora)} de ~${prazo} min` : `~${prazo} min`}
           </span>
           <span className="tnum text-[12px] text-neutral-500">
             {item.ordem} / {total}
@@ -216,7 +221,7 @@ function Prova() {
             onClick={() => setConfirmando(true)}
             className="btn btn-secondary px-3 py-[6px] text-[13px]"
           >
-            Entregar a prova
+            Entregar
           </button>
         </div>
       </header>
@@ -230,10 +235,10 @@ function Prova() {
 
       <div className="grid flex-1 gap-10 px-[clamp(24px,4vw,56px)] pb-16 pt-10 lg:grid-cols-[minmax(0,720px)_280px]">
         <div className="min-w-0">
-          <div className="tnum mb-3 text-[13px] text-neutral-500">Questão {item.ordem}</div>
+          <div className="tnum mb-3 text-[13px] text-neutral-500">Item {item.ordem}</div>
           <CorpoQuestao q={item.questao} />
           <div className="flex flex-col gap-2">
-            {item.questao.alternativas.map((a) => (
+            {CE.map((a) => (
               <Opcao
                 key={a.letra}
                 letra={a.letra}
@@ -254,12 +259,11 @@ function Prova() {
               </button>
             ) : (
               <button type="button" onClick={() => setConfirmando(true)} className="btn btn-primary px-[18px] py-[9px]">
-                Entregar a prova
+                Entregar
               </button>
             )}
             <span className="text-[12px] text-neutral-600">
-              teclas {item.questao.alternativas.map((a) => a.letra).join(", ")} marcam · ← → navegam · clicar
-              na marcada desmarca
+              C e E marcam · B deixa em branco · ← → navegam · clicar na marcada desmarca
             </span>
           </div>
         </div>
@@ -267,19 +271,22 @@ function Prova() {
         <aside className="lg:sticky lg:top-6 lg:self-start">
           <div className="card-kicker mb-3">Folha de respostas</div>
           <Folha itens={sim.itens} atual={i} irPara={irPara} />
-          <p className="tnum m-0 mt-4 text-[12.5px] text-muted">
-            {total - brancas} marcadas · {brancas} em branco
+          <p className="m-0 mt-3 text-[12px] leading-[1.5] text-neutral-500">
+            Certo +1, errado −1, branco 0. Na dúvida sem pista, deixar em branco não custa ponto.
+          </p>
+          <p className="tnum m-0 mt-3 text-[12.5px] text-muted">
+            {total - brancas} marcados · {brancas} em branco
           </p>
         </aside>
       </div>
 
       {confirmando && (
         <Dialogo
-          titulo="Entregar a prova?"
+          titulo="Entregar o simulado?"
           descricao={
             brancas
-              ? `${brancas} ${brancas === 1 ? "questão está" : "questões estão"} em branco, e em branco conta como erro. Depois de entregar não dá para mudar nenhuma resposta.`
-              : "Todas marcadas. Depois de entregar não dá para mudar nenhuma resposta."
+              ? `${brancas} ${brancas === 1 ? "item está" : "itens estão"} em branco (vale 0). Depois de entregar não dá para mudar nenhuma resposta.`
+              : "Todos marcados. Depois de entregar não dá para mudar nenhuma resposta."
           }
           confirmar={entregando ? "corrigindo…" : "entregar e ver a nota"}
           desabilitado={entregando}

@@ -47,11 +47,6 @@ function CardModulo({
     <article id={m.id} className="card elev-sm flex scroll-mt-6 flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <h3 className="m-0 text-[17px]">{m.nome}</h3>
-        <span
-          className={`tag flex-none ${m.hoje > 0 ? "tag-accent" : "tag-neutral"}`}
-        >
-          {m.hoje > 0 ? `${m.hoje} hoje` : quando(m.proxima_em)}
-        </span>
       </div>
 
       <div className="flex h-[3px] gap-px overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]">
@@ -122,14 +117,10 @@ function CardModulo({
               )}
             </span>
             <Link
-              href={`/revisar?topico=${t.id}`}
-              className={`tnum w-[54px] flex-none text-right text-[12px] no-underline ${
-                t.hoje > 0
-                  ? "text-accent hover:underline"
-                  : "text-neutral-600 hover:text-neutral-400"
-              }`}
+              href={`/revisar?topico=${t.id}&todas=1`}
+              className="w-[54px] flex-none text-right text-[12px] text-neutral-500 no-underline hover:text-accent"
             >
-              {t.hoje > 0 ? "hoje" : quando(t.proxima_em)}
+              fazer
             </Link>
           </div>
         ))}
@@ -147,13 +138,13 @@ function CardModulo({
               : `Ver os ${m.topicos.length} tópicos`}
           </button>
         )}
-        {/* Módulo vazio não tem o que revisar — o botão só confundiria. */}
+        {/* Módulo vazio não tem o que fazer — o botão só confundiria. */}
         {m.questoes > 0 && (
           <Link
-            href={`/revisar?modulo=${m.id}${m.hoje > 0 ? "" : "&todas=1"}`}
+            href={`/revisar?modulo=${m.id}&todas=1`}
             className="btn btn-ghost px-2 text-[12.5px]"
           >
-            {m.hoje > 0 ? "Revisar o que vence" : "Fazer o módulo"}
+            Fazer o módulo
           </Link>
         )}
         <span className="flex-1" />
@@ -355,12 +346,6 @@ function Modulos() {
               className="btn btn-primary flex-none py-[5px] text-[12.5px]"
             >
               Fazer as questões
-            </Link>
-            <Link
-              href={`/revisar?topico=${topicoAberto.id}`}
-              className="btn btn-secondary flex-none py-[5px] text-[12.5px]"
-            >
-              Só o que vence hoje
             </Link>
             <span className="h-px flex-1 bg-divider" />
             {/* O acervo é onde eu confiro o gabarito; a lista também é de onde

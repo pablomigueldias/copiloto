@@ -1,0 +1,107 @@
+{
+ "_leia_me": "Inéditas escritas por Claude no padrão Quadrix para o COREN-SP 2026 (Lógica proposicional), lote 20261209-2111-7633. Não são questões de prova.",
+ "modulo": {"nome": "Matemática e raciocínio lógico"},
+ "topico": {"nome": "Lógica proposicional"},
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 1",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "texto_base": "Ao auditar a rotina noturna do sistema de dados de um conselho profissional, um analista concluiu que a proposição “Se o backup foi concluído, então o relatório foi enviado” é falsa e que a proposição “O servidor foi reiniciado ou o relatório foi enviado” é verdadeira.",
+   "enunciado": "É correto concluir que o servidor foi reiniciado.",
+   "gabarito": "C",
+   "explicacao": "A condicional só é falsa com antecedente V e consequente F: o backup foi concluído e o relatório não foi enviado. Como a disjunção é verdadeira e “o relatório foi enviado” é falsa, “o servidor foi reiniciado” tem de ser verdadeira. Certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 2",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "texto_base": "Ao auditar a rotina noturna do sistema de dados de um conselho profissional, um analista concluiu que a proposição “Se o backup foi concluído, então o relatório foi enviado” é falsa e que a proposição “O servidor foi reiniciado ou o relatório foi enviado” é verdadeira.",
+   "enunciado": "A proposição “O backup foi concluído ou o relatório foi enviado” é falsa.",
+   "gabarito": "E",
+   "explicacao": "O backup foi concluído (V) e o relatório não foi enviado (F). A disjunção V ou F é verdadeira; só a conjunção seria falsa. Pegadinha: trocar o “ou” pelo “e”. Errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 3",
+   "dificuldade": 3,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "texto_base": "Ao auditar a rotina noturna do sistema de dados de um conselho profissional, um analista concluiu que a proposição “Se o backup foi concluído, então o relatório foi enviado” é falsa e que a proposição “O servidor foi reiniciado ou o relatório foi enviado” é verdadeira.",
+   "enunciado": "A proposição “Ou o backup foi concluído ou o servidor foi reiniciado” é verdadeira.",
+   "gabarito": "E",
+   "explicacao": "As duas partes são verdadeiras (backup concluído e servidor reiniciado). A disjunção exclusiva “ou… ou” exige exatamente uma verdadeira, então é falsa. Pegadinha: tratar o “ou… ou” como disjunção inclusiva. Errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 4",
+   "dificuldade": 3,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "texto_base": "Ao auditar a rotina noturna do sistema de dados de um conselho profissional, um analista concluiu que a proposição “Se o backup foi concluído, então o relatório foi enviado” é falsa e que a proposição “O servidor foi reiniciado ou o relatório foi enviado” é verdadeira.",
+   "enunciado": "A proposição “O relatório foi enviado se, e somente se, o backup não foi concluído” é verdadeira.",
+   "gabarito": "C",
+   "explicacao": "“O relatório foi enviado” é F e “o backup não foi concluído” também é F. A bicondicional é verdadeira quando os dois lados têm o mesmo valor, inclusive F e F. Certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 5",
+   "dificuldade": 2,
+   "comando": "Com base nessa situação hipotética, julgue os itens a seguir.",
+   "texto_base": "Ao auditar a rotina noturna do sistema de dados de um conselho profissional, um analista concluiu que a proposição “Se o backup foi concluído, então o relatório foi enviado” é falsa e que a proposição “O servidor foi reiniciado ou o relatório foi enviado” é verdadeira.",
+   "enunciado": "A negação da proposição “Se o backup foi concluído, então o relatório foi enviado” é “Se o backup não foi concluído, então o relatório não foi enviado”.",
+   "gabarito": "E",
+   "explicacao": "A negação de “se P, então Q” é “P e não Q”: “O backup foi concluído e o relatório não foi enviado”. A frase do item é a inversa da condicional, que não é negação nem equivalente. Errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 6",
+   "dificuldade": 1,
+   "comando": "Acerca de proposições e conectivos lógicos, julgue os itens a seguir.",
+   "texto_base": "",
+   "enunciado": "A sentença “Feche a porta do laboratório.” não é uma proposição, pois não pode ser julgada como verdadeira ou falsa.",
+   "gabarito": "C",
+   "explicacao": "Proposição é sentença declarativa à qual se atribui V ou F. Ordens (imperativas), perguntas e exclamações não são proposições. Certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 7",
+   "dificuldade": 2,
+   "comando": "Acerca de proposições e conectivos lógicos, julgue os itens a seguir.",
+   "texto_base": "",
+   "enunciado": "A sentença “x + 3 = 10” é uma proposição simples falsa.",
+   "gabarito": "E",
+   "explicacao": "É sentença aberta: o valor lógico depende de x (é V para x = 7 e F para os demais), por isso não é proposição. Pegadinha: chamar de proposição falsa o que nem tem valor lógico definido. Errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 8",
+   "dificuldade": 2,
+   "comando": "Acerca de proposições e conectivos lógicos, julgue os itens a seguir.",
+   "texto_base": "",
+   "enunciado": "A tabela-verdade de uma proposição composta formada por três proposições simples distintas tem 8 linhas, e a disjunção dessas três proposições é falsa em apenas uma dessas linhas.",
+   "gabarito": "C",
+   "explicacao": "São 2³ = 8 linhas. A disjunção só é falsa quando as três componentes são falsas, o que ocorre em uma única linha. Aqui a palavra “apenas” é verdadeira. Certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 9",
+   "dificuldade": 2,
+   "comando": "Acerca de proposições e conectivos lógicos, julgue os itens a seguir.",
+   "texto_base": "",
+   "enunciado": "A proposição “Ana é enfermeira ou Ana não é enfermeira” é uma tautologia. Já a proposição “Ana é enfermeira e Ana não é enfermeira” é uma contingência.",
+   "gabarito": "E",
+   "explicacao": "A primeira frase está certa (A ou não A é sempre V). A segunda estraga o item: A e não A é sempre F, portanto é contradição, não contingência. Pegadinha: segunda frase com a definição vizinha. Errado."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 10",
+   "dificuldade": 3,
+   "comando": "Acerca de proposições e conectivos lógicos, julgue os itens a seguir.",
+   "texto_base": "",
+   "enunciado": "A negação de “Lucas estuda e não é aprovado” é “Lucas não estuda ou é aprovado”, proposição logicamente equivalente a “Se Lucas estuda, então é aprovado”.",
+   "gabarito": "C",
+   "explicacao": "Por De Morgan, a negação de “E e não A” é “não E ou A”, e “não E ou A” equivale à condicional “se E, então A”. As duas partes do item estão corretas. Certo."
+  }
+ ]
+}
