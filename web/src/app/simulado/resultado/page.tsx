@@ -2,24 +2,34 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
-import { AcaoReforco, GerarTodos, useAtualizarEnquantoGera } from "@/components/simulado/GerarReforco";
-import { CorpoQuestao, Corrigida, PorQue, nota } from "@/components/simulado/Questao";
+import { CorpoQuestao, Corrigida, PorQue, liquido } from "@/components/simulado/Questao";
 import { Cabecalho, Erro, plural } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { ReforcoResumo, ResultadoSimulado } from "@/lib/tipos";
+import type { Placar, ResultadoSimulado } from "@/lib/tipos";
+
+function Placar_({ p }: { p: Placar }) {
+  return (
+    <span className="tnum text-[13px] text-muted">
+      {p.certos}C · {p.erros}E · {p.brancos} em branco
+    </span>
+  );
+}
+
+function pct(p: Placar): number {
+  return p.itens ? Math.round((100 * p.liquido) / p.itens) : 0;
+}
 
 function Resultado() {
   const id = useSearchParams().get("id") ?? "";
   const [res, setRes] = useState<ResultadoSimulado | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [todos, setTodos] = useState(false);
 
-  const carregar = useCallback(() => {
+  useEffect(() => {
     api.resultado(id).then(setRes).catch((e) => setErro(String(e.message ?? e)));
   }, [id]);
-  useEffect(carregar, [carregar]);
-  useAtualizarEnquantoGera(res?.reforcos, carregar);
 
   if (erro) {
     return (
@@ -32,16 +42,13 @@ function Resultado() {
     return <div className="px-[clamp(24px,4vw,56px)] py-[34px] text-[13px] text-neutral-500">corrigindo…</div>;
   }
 
-  // A rodada mais recente de cada assunto é a que diz onde ele está.
-  const reforco = new Map<string, ReforcoResumo>();
-  for (const r of res.reforcos) {
-    const atual = reforco.get(r.assunto);
-    if (!atual || r.rodada > atual.rodada) reforco.set(r.assunto, r);
-  }
-  const pendentes = [...reforco.values()].filter((r) => r.estado === "pronto" || r.estado === "aguardando_questoes");
+  const liq = res.liquido ?? 0;
+  const acima = liq >= res.corte;
+  const naoCertos = res.itens.filter((it) => it.acertou !== true);
+  const mostrar = todos ? res.itens : naoCertos;
 
   return (
-    <div className="max-w-[860px] px-[clamp(24px,4vw,56px)] py-[34px]">
+    <div className="max-w-[880px] px-[clamp(24px,4vw,56px)] py-[34px]">
       <Link href="/simulado" className="text-[13px] text-neutral-500 no-underline hover:text-text">
         ← Simulado
       </Link>
@@ -50,35 +57,42 @@ function Resultado() {
         <div>
           <div className="text-[12px] uppercase tracking-[0.08em] text-accent">Simulado nº {res.numero}</div>
           <div className="tnum font-heading text-[clamp(52px,7vw,76px)] font-medium leading-none tracking-[-0.03em]">
-            {nota(res.nota)}
+            {liquido(liq)}
+            <span className="text-[0.4em] font-normal text-neutral-500"> / {res.total}</span>
           </div>
         </div>
         <div className="pb-2 text-[14px] text-muted">
-          <div className={`text-[15px] ${res.habilitado ? "text-accent" : "text-text"}`}>
-            {res.habilitado ? "Habilitado na objetiva" : `Abaixo dos ${res.nota_minima} pontos`}
+          <div className={`text-[15px] ${acima ? "text-accent" : "text-text"}`}>
+            {acima ? "Acima" : "Abaixo"} do corte proporcional ({res.corte.toLocaleString("pt-BR")})
           </div>
           <div className="tnum mt-1">
-            {res.acertos} de {res.total} · P = 100/{res.total} × {res.acertos} (edital, item 12.3)
+            {res.certos} certos − {res.erros} erros = {liquido(liq)} · {res.brancos} em branco
+          </div>
+          <div className="mt-1 text-[12.5px] text-neutral-500">
+            Na prova: mínimo de {res.minimo_total} líquidos em 120 (edital, 11.4.4)
           </div>
         </div>
       </div>
 
       <section className="mb-10">
-        <Cabecalho>Por matéria</Cabecalho>
+        <Cabecalho>Por área (mínimos do edital)</Cabecalho>
         <table className="tnum w-full border-collapse text-[14px]">
           <tbody>
-            {res.por_materia.map((m) => (
-              <tr key={m.chave} className="border-b border-divider">
-                <td className="py-[10px]">{m.nome}</td>
-                <td className="w-[90px] py-[10px] text-right text-muted">
-                  {m.acertos}/{m.total}
+            {res.areas.map((a) => (
+              <tr key={a.area} className="border-b border-divider">
+                <td className="py-[10px]">
+                  {a.nome}
+                  <span className="block text-[12px] text-neutral-500">
+                    {a.itens} de {a.itens_edital} itens · na prova, mínimo {a.minimo_edital}
+                  </span>
                 </td>
-                <td className="w-[180px] py-[10px] pl-4">
-                  <div className="h-[4px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]">
-                    <div className="h-full bg-accent" style={{ width: `${m.percentual}%` }} />
-                  </div>
+                <td className="py-[10px] text-right">
+                  <Placar_ p={a} />
                 </td>
-                <td className="w-[60px] py-[10px] text-right">{Math.round(m.percentual)}%</td>
+                <td className="w-[90px] py-[10px] text-right text-[16px]">{liquido(a.liquido)}</td>
+                <td className={`w-[130px] py-[10px] text-right text-[12px] ${a.liquido >= a.corte ? "text-accent" : "text-accent-300"}`}>
+                  corte {a.corte.toLocaleString("pt-BR")}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -86,64 +100,59 @@ function Resultado() {
       </section>
 
       <section className="mb-10">
-        <Cabecalho>O que reforçar</Cabecalho>
-        {res.erros.length === 0 ? (
-          <p className="m-0 text-[14px] text-muted">Nenhum erro. O próximo simulado está liberado.</p>
-        ) : (
-          <>
-            <p className="m-0 mb-4 max-w-[62ch] text-[13.5px] text-muted">
-              Cada assunto abaixo vira um reforço de 5 questões, com aprovação em{" "}
-              {pendentes[0]?.minimo ?? 4} de 5 (75%). O próximo simulado abre quando todos passarem, e esses
-              assuntos voltam nele.
-            </p>
-            <div className="flex flex-col gap-6">
-              {res.por_materia
-                .filter((m) => m.assuntos_errados.length)
-                .map((m) => (
-                  <div key={m.chave}>
-                    <div className="mb-2 text-[12px] uppercase tracking-[0.08em] text-neutral-500">{m.nome}</div>
-                    <ul className="card m-0 list-none py-1">
-                      {m.assuntos_errados.map((a) => {
-                        const r = reforco.get(a.assunto);
-                        return (
-                          <li
-                            key={a.assunto}
-                            className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider py-3 last:border-b-0"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="text-[15px]">{a.assunto}</div>
-                              <div className="tnum mt-px text-[12px] text-neutral-500">
-                                {a.grupo} · errou {a.erros} de {a.total}
-                              </div>
-                            </div>
-                            {r && <AcaoReforco r={r} onMudou={carregar} />}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
+        <Cabecalho>Por tópico</Cabecalho>
+        <div className="flex flex-col gap-6">
+          {res.materias_resultado.map((m) => (
+            <div key={m.materia}>
+              <div className="mb-2 flex items-baseline gap-3">
+                <span className="text-[12px] uppercase tracking-[0.08em] text-neutral-500">{m.nome}</span>
+                <span className="tnum ml-auto text-[13px] text-muted">
+                  {liquido(m.liquido)} em {m.itens}
+                </span>
+              </div>
+              <ul className="card m-0 list-none py-1">
+                {m.topicos.map((t) => (
+                  <li key={t.topico} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider py-[10px] last:border-b-0">
+                    <span className="min-w-0 flex-1 text-[14.5px]">{t.topico}</span>
+                    <Placar_ p={t} />
+                    <span className={`tnum w-[64px] text-right text-[14px] ${pct(t) >= 50 ? "text-accent" : pct(t) > 0 ? "text-text" : "text-accent-300"}`}>
+                      {pct(t)}%
+                    </span>
+                  </li>
                 ))}
+              </ul>
             </div>
-            <div className="mt-4">
-              <GerarTodos reforcos={[...reforco.values()]} onMudou={carregar} />
-            </div>
-          </>
-        )}
+          ))}
+        </div>
+        <p className="m-0 mt-3 text-[12px] text-neutral-500">
+          % = (certos − erros) ÷ itens. O tópico com menor % é o que mais precisa de estudo amanhã.
+        </p>
       </section>
 
-      {res.erros.length > 0 && (
-        <section>
-          <Cabecalho>{plural(res.erros.length, "questão errada", "questões erradas")}</Cabecalho>
+      <section>
+        <div className="mb-4 flex flex-wrap items-baseline gap-3">
+          <Cabecalho>
+            {todos ? `Todos os ${res.total} itens` : plural(naoCertos.length, "item errado ou em branco", "itens errados ou em branco")}
+          </Cabecalho>
+          <button type="button" onClick={() => setTodos((v) => !v)} className="btn btn-ghost ml-auto px-2 text-[12.5px]">
+            {todos ? "só errados e em branco" : "ver todos"}
+          </button>
+        </div>
+        {mostrar.length === 0 ? (
+          <p className="m-0 text-[14px] text-muted">Nenhum erro e nenhum branco.</p>
+        ) : (
           <div className="flex flex-col gap-4">
-            {res.erros.map((it) => (
-              <details key={it.ordem} className="card group" open>
+            {mostrar.map((it) => (
+              <details key={it.ordem} className="card group" open={it.acertou !== true}>
                 <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="tnum text-[13px] text-neutral-500">Questão {it.ordem}</span>
-                  <span className="text-[15px]">{it.assunto}</span>
-                  <span className="text-[12px] text-neutral-500">{it.materia_nome}</span>
+                  <span className="tnum text-[13px] text-neutral-500">Item {it.ordem}</span>
+                  <span className="text-[15px]">{it.topico}</span>
                   {it.revisao && <span className="tag tag-outline">voltou por erro anterior</span>}
-                  <span className="tnum ml-auto text-[12.5px] text-muted">
+                  <span
+                    className={`tnum ml-auto text-[12.5px] ${it.acertou ? "text-accent" : it.resposta ? "text-accent-300" : "text-muted"}`}
+                  >
                     {it.resposta ? `marcou ${it.resposta}` : "em branco"} · gabarito {it.questao.gabarito}
+                    {it.acertou ? " · +1" : it.resposta ? " · −1" : " · 0"}
                   </span>
                 </summary>
                 <div className="mt-5">
@@ -154,8 +163,8 @@ function Resultado() {
               </details>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 }

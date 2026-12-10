@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Icone } from "@/components/icones";
-import { AcaoReforco, GerarTodos, useAtualizarEnquantoGera } from "@/components/simulado/GerarReforco";
-import { nota } from "@/components/simulado/Questao";
+import { liquido } from "@/components/simulado/Questao";
 import { Cabecalho, Erro, plural } from "@/components/ui";
 import { api, ApiErro } from "@/lib/api";
-import type { EstadoSimulado, ReforcoResumo } from "@/lib/tipos";
+import type { CelulaSemana, EstadoSimulado, TopicoQuadro } from "@/lib/tipos";
 
 function data(iso: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -20,19 +19,58 @@ function data(iso: string): string {
   }).format(new Date(iso));
 }
 
-function LinhaReforco({ r, onMudou }: { r: ReforcoResumo; onMudou: () => void }) {
+function semana(iso: string): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" }).format(
+    new Date(a, m - 1, d),
+  );
+}
+
+function duracao(s: number | null): string {
+  if (s === null) return "";
+  const min = Math.round(s / 60);
+  return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min} min`;
+}
+
+/** O estoque de um tópico: inéditas que ainda não caíram em simulado. */
+function Estoque({ t, onGerar }: { t: TopicoQuadro; onGerar: (id: string) => void }) {
+  const g = t.geracao;
+  if (g?.estado === "gerando") {
+    return <span className="text-[12px] text-accent">escrevendo inéditas…</span>;
+  }
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-divider py-3 last:border-b-0">
-      <div className="min-w-0 flex-1">
-        <div className="text-[15px]">{r.assunto}</div>
-        <div className="mt-px text-[12px] text-neutral-500">
-          {r.materia_nome}
-          {r.grupo ? ` · ${r.grupo}` : ""} · {plural(r.erros_no_simulado, "erro", "erros")} no simulado
-          {r.rodada > 1 ? ` · rodada ${r.rodada}` : ""}
-        </div>
-      </div>
-      <AcaoReforco r={r} onMudou={onMudou} />
-    </li>
+    <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[12px]">
+      <span className={t.falta > 0 ? "text-accent-300" : "text-neutral-500"}>
+        {plural(t.ineditas, "inédita", "inéditas")} de {t.questoes}
+      </span>
+      {g?.estado === "ok" && g.criadas ? (
+        <span className="text-neutral-500">+{g.criadas} escritas</span>
+      ) : null}
+      {g?.estado === "erro" && (
+        <span className="text-accent-300" title={g.erro ?? ""}>
+          a última geração falhou
+        </span>
+      )}
+      {(t.falta > 0 || g?.estado === "erro") && (
+        <button type="button" onClick={() => onGerar(t.id)} className="btn btn-ghost px-2 py-[2px] text-[12px]">
+          gerar inéditas
+        </button>
+      )}
+    </span>
+  );
+}
+
+function Celula({ c }: { c: CelulaSemana }) {
+  if (!c) return <span className="text-neutral-700">—</span>;
+  const cor =
+    c.aproveitamento >= 50 ? "text-accent" : c.aproveitamento > 0 ? "text-text" : "text-accent-300";
+  return (
+    <span title={`${c.certos} certos · ${c.erros} erros · ${c.brancos} em branco · líquido ${liquido(c.liquido)} em ${c.itens}`}>
+      <span className={`text-[14px] ${cor}`}>{Math.round(c.aproveitamento)}%</span>
+      <span className="block text-[11px] text-neutral-500">
+        {liquido(c.liquido)} em {c.itens}
+      </span>
+    </span>
   );
 }
 
@@ -46,7 +84,16 @@ export default function Page() {
     api.simulado().then(setEstado).catch((e) => setErro(String(e.message ?? e)));
   }, []);
   useEffect(carregar, [carregar]);
-  useAtualizarEnquantoGera(estado?.reforcos_pendentes, carregar);
+
+  // Enquanto alguma geração roda, a tela se atualiza sozinha.
+  const gerando = estado?.proximo.materias.some((m) =>
+    m.topicos.some((t) => t.geracao?.estado === "gerando"),
+  );
+  useEffect(() => {
+    if (!gerando) return;
+    const t = setInterval(carregar, 15_000);
+    return () => clearInterval(t);
+  }, [gerando, carregar]);
 
   async function comecar() {
     setMontando(true);
@@ -56,6 +103,15 @@ export default function Page() {
     } catch (e) {
       setErro(e instanceof ApiErro ? e.message : String(e));
       setMontando(false);
+    }
+  }
+
+  async function gerar(id: string) {
+    try {
+      await api.gerarIneditas([id]);
+      carregar();
+    } catch (e) {
+      setErro(e instanceof ApiErro ? e.message : String(e));
     }
   }
 
@@ -71,17 +127,18 @@ export default function Page() {
   }
 
   const proximo = (estado.historico[0]?.numero ?? 0) + 1;
-  const total = estado.materias.reduce((s, m) => s + Math.min(m.questoes, m.estoque), 0);
-  const aguardando = estado.reforcos_pendentes.filter((r) => r.estado === "aguardando_questoes");
+  const { itens } = estado.proximo;
+  const completo = itens === estado.total_edital;
+  const des = estado.desempenho;
 
   return (
-    <div className="max-w-[860px] px-[clamp(24px,4vw,56px)] py-[34px]">
-      <h1 className="m-0 mb-2 text-[clamp(28px,3.4vw,38px)] leading-[1.08] tracking-[-0.02em]">Simulado</h1>
-      <p className="m-0 mb-8 max-w-[62ch] text-[14.5px] text-muted">
-        A prova do Avança SP (CRECI-SP 01/2026, Analista de TI — Banco de Dados) no quadro do edital: 30 de
-        Específicos, 10 de Matemática, 10 de Português e 10 de Inglês técnico, nessa ordem, no peso em que a
-        banca costuma cobrar. Só entra assunto que está no programa do edital. Cada assunto errado vira um reforço de 5 questões, e o próximo simulado só abre
-        depois de acertar {"≥"} 75% em cada um.
+    <div className="max-w-[920px] px-[clamp(24px,4vw,56px)] py-[34px]">
+      <h1 className="m-0 mb-2 text-[clamp(28px,3.4vw,38px)] leading-[1.08] tracking-[-0.02em]">Simulado do edital</h1>
+      <p className="m-0 mb-8 max-w-[66ch] text-[14.5px] text-muted">
+        COREN-SP 2026 (Quadrix), Analista Ciências de Dados e IA: 120 itens certo/errado na prova. O simulado
+        cresce com o seu estudo: entra só a matéria em que você já fez questões em Módulos, e ela entra com a
+        quantidade de itens da prova de verdade, dividida entre os tópicos estudados pelo peso da banca. Quando
+        todas as matérias tiverem tópico estudado, é a prova completa.
       </p>
 
       {estado.em_andamento && (
@@ -91,125 +148,178 @@ export default function Page() {
             <div>
               <div className="text-[17px]">Simulado nº {estado.em_andamento.numero}</div>
               <div className="tnum mt-1 text-[13px] text-muted">
-                {estado.em_andamento.respondidas} de {estado.em_andamento.total} marcadas · começou em{" "}
+                {estado.em_andamento.respondidas} de {estado.em_andamento.total} marcados · começou em{" "}
                 {data(estado.em_andamento.iniciado_em)}
               </div>
             </div>
             <Link href={`/simulado/prova?id=${estado.em_andamento.id}`} className="btn btn-primary px-[18px] py-[10px]">
-              Continuar a prova
+              Continuar
               <Icone nome="seta" />
             </Link>
           </div>
         </section>
       )}
 
-      {estado.reforcos_pendentes.length > 0 && (
+      {!estado.em_andamento && (
         <section className="mb-10">
-          <Cabecalho>Reforço antes do próximo simulado</Cabecalho>
-          {aguardando.length > 0 && (
-            <div className="mb-4 flex flex-col gap-3">
-              <p className="m-0 max-w-[62ch] text-[13.5px] text-muted">
-                {plural(aguardando.length, "assunto ainda não tem", "assuntos ainda não têm")} questões. Elas são
-                escritas sob medida para o seu erro, fora do estoque da prova, com o gabarito conferido — por
-                isso levam alguns minutos cada.
+          <Cabecalho>
+            Simulado nº {proximo} · {itens} de {estado.total_edital} itens
+            {completo ? " (prova completa)" : ""}
+          </Cabecalho>
+          {itens === 0 ? (
+            <div className="card text-[14px] text-muted">
+              Nenhum tópico estudado ainda. Faça questões de um tópico em{" "}
+              <Link href="/modulos" className="text-accent-300 underline underline-offset-2">
+                Módulos
+              </Link>{" "}
+              e ele entra aqui.
+            </div>
+          ) : (
+            <div className="card">
+              <table className="tnum mb-5 w-full border-collapse text-[14px]">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                    <th className="pb-2 font-normal">Matéria e tópicos estudados</th>
+                    <th className="pb-2 text-right font-normal">Itens</th>
+                    <th className="pb-2 text-right font-normal">Estoque</th>
+                  </tr>
+                </thead>
+                {estado.proximo.materias.map((m) => (
+                  <tbody key={m.materia}>
+                    <tr className="border-t border-divider">
+                      <td className="pb-1 pt-3 text-[15px]">{m.nome}</td>
+                      <td className="pb-1 pt-3 text-right">
+                        {m.itens}
+                        {m.itens < m.itens_edital && (
+                          <span className="text-accent-300"> de {m.itens_edital}</span>
+                        )}
+                      </td>
+                      <td />
+                    </tr>
+                    {m.topicos.map((t) => (
+                      <tr key={t.id}>
+                        <td className="py-[3px] pl-4 text-[13.5px] text-muted">{t.nome}</td>
+                        <td className="py-[3px] text-right text-[13.5px] text-muted">{t.itens}</td>
+                        <td className="py-[3px] pl-4 text-right">
+                          <Estoque t={t} onGerar={(id) => void gerar(id)} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+              <p className="m-0 mb-5 max-w-[66ch] text-[13px] text-muted">
+                Nota da Quadrix (edital, 11.4.3): certo +1, errado −1, em branco 0. Corte proporcional deste
+                simulado: {estado.proximo.corte.toLocaleString("pt-BR")} pontos líquidos (na prova, 34 de 120). Até
+                30% dos itens de cada tópico são questões que você errou no simulado anterior; o resto, as que
+                ainda não caíram. Quando as inéditas de um tópico acabam, a entrega pede questões novas no padrão
+                Quadrix, só do que o edital cobra.
               </p>
-              <GerarTodos reforcos={estado.reforcos_pendentes} onMudou={carregar} />
+              <button
+                type="button"
+                onClick={comecar}
+                disabled={montando}
+                className="btn btn-primary px-[18px] py-[10px] text-[15px]"
+              >
+                {montando ? "montando…" : "Começar o simulado"}
+                <Icone nome="seta" />
+              </button>
             </div>
           )}
+        </section>
+      )}
+
+      {estado.faltam.length > 0 && (
+        <section className="mb-10">
+          <Cabecalho>Ainda fora do simulado</Cabecalho>
           <ul className="card m-0 list-none py-1">
-            {estado.reforcos_pendentes.map((r) => (
-              <LinhaReforco key={r.id} r={r} onMudou={carregar} />
+            {estado.faltam.map((f) => (
+              <li key={f.materia} className="flex flex-wrap items-baseline gap-x-4 border-b border-divider py-[10px] text-[14px] last:border-b-0">
+                <span className="min-w-0 flex-1">{f.nome}</span>
+                <span className="tnum text-muted">{f.itens} itens</span>
+                <span className="w-full text-[12px] text-neutral-500 sm:w-auto">
+                  {f.topicos.length
+                    ? "entra quando você fizer questões de um tópico dela"
+                    : "sem questões no acervo ainda"}
+                </span>
+              </li>
             ))}
           </ul>
         </section>
       )}
 
-      {estado.liberado && (
-        <section className="mb-10">
-          <Cabecalho>Simulado nº {proximo}</Cabecalho>
-          <div className="card">
-            <table className="tnum mb-5 w-full border-collapse text-[14px]">
+      <section className="mb-10">
+        <Cabecalho>Desempenho semanal por tópico</Cabecalho>
+        {des.topicos.length === 0 ? (
+          <p className="m-0 text-[14px] text-muted">Aparece depois do primeiro simulado entregue.</p>
+        ) : (
+          <div className="card overflow-x-auto">
+            <table className="tnum w-full border-collapse text-[13.5px]">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-neutral-500">
-                  <th className="pb-2 font-normal">Matéria</th>
-                  <th className="pb-2 text-right font-normal">No edital</th>
-                  <th className="pb-2 text-right font-normal">No estoque</th>
+                  <th className="pb-2 font-normal">Tópico</th>
+                  {des.semanas.map((s) => (
+                    <th key={s} className="whitespace-nowrap pb-2 pl-4 text-right font-normal">
+                      sem. {semana(s)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {estado.materias.map((m) => (
-                  <tr key={m.chave} className="border-t border-divider">
-                    <td className="py-2">{m.nome}</td>
-                    <td className="py-2 text-right">{m.questoes}</td>
-                    <td className={`py-2 text-right ${m.estoque < m.questoes ? "text-accent-300" : "text-muted"}`}>
-                      {m.estoque}
+                {des.topicos.map((t) => (
+                  <tr key={t.topico} className="border-t border-divider">
+                    <td className="py-2">
+                      {t.topico}
+                      <span className="block text-[11.5px] text-neutral-500">{t.materia_nome}</span>
                     </td>
+                    {t.semanas.map((c, i) => (
+                      <td key={des.semanas[i]} className="py-2 pl-4 text-right">
+                        <Celula c={c} />
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="m-0 mb-5 max-w-[62ch] text-[13px] text-muted">
-              {total} questões, sem gabarito até entregar. Nota pela fórmula do edital (item 12.3): P = 100/Q
-              × acertos; habilitado com {estado.nota_minima} ou mais (item 12.6). Em branco conta como erro. A
-              prova real dá 4 h, incluída a discursiva, que este simulado não cobre.
-              {estado.historico.length > 0 &&
-                " Os assuntos que você errou nos últimos simulados voltam em até 30% das vagas."}
+            <p className="m-0 mt-3 text-[12px] text-neutral-500">
+              Aproveitamento = (certos − erros) ÷ itens, a nota líquida da Quadrix. Abaixo de 0% o chute está
+              custando ponto: vale mais deixar em branco.
             </p>
-            <button
-              type="button"
-              onClick={comecar}
-              disabled={montando}
-              className="btn btn-primary px-[18px] py-[10px] text-[15px]"
-            >
-              {montando ? "montando…" : "Começar o simulado"}
-              <Icone nome="seta" />
-            </button>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {estado.historico.length > 0 && (
-        <section className="mb-10">
+        <section>
           <Cabecalho>Simulados feitos</Cabecalho>
           <ul className="card m-0 list-none py-1">
-            {estado.historico.map((s) => (
-              <li key={s.id} className="border-b border-divider last:border-b-0">
-                <Link
-                  href={`/simulado/resultado?id=${s.id}`}
-                  className="flex items-center gap-4 py-3 text-text no-underline hover:text-accent"
-                >
-                  <span className="w-[110px] text-[14px]">nº {s.numero}</span>
-                  <span className="tnum text-[13px] text-neutral-500">{s.finalizado_em ? data(s.finalizado_em) : ""}</span>
-                  <span className="tnum ml-auto text-[13px] text-muted">
-                    {s.acertos}/{s.total}
-                  </span>
-                  <span className="tnum w-[64px] text-right text-[16px] font-medium">{nota(s.nota)}</span>
-                  <span className={`w-[96px] text-right text-[12px] ${s.habilitado ? "text-accent" : "text-neutral-500"}`}>
-                    {s.habilitado ? "habilitado" : "abaixo de 50"}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {estado.reforcos_concluidos.length > 0 && (
-        <section>
-          <Cabecalho>Reforços concluídos</Cabecalho>
-          <ul className="card m-0 list-none py-1">
-            {estado.reforcos_concluidos.map((r) => (
-              <li key={r.id} className="flex items-center gap-4 border-b border-divider py-[10px] text-[14px] last:border-b-0">
-                <span className="min-w-0 flex-1 truncate">{r.assunto}</span>
-                <span className="text-[12px] text-neutral-500">rodada {r.rodada}</span>
-                <span className="tnum w-[40px] text-right text-muted">
-                  {r.acertos}/{r.total}
-                </span>
-                <span className={`w-[80px] text-right text-[12px] ${r.estado === "aprovado" ? "text-accent" : "text-neutral-500"}`}>
-                  {r.estado}
-                </span>
-              </li>
-            ))}
+            {estado.historico.map((s) => {
+              const passou = (s.liquido ?? 0) >= s.corte;
+              return (
+                <li key={s.id} className="border-b border-divider last:border-b-0">
+                  <Link
+                    href={`/simulado/resultado?id=${s.id}`}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-text no-underline hover:text-accent"
+                  >
+                    <span className="w-[56px] text-[14px]">nº {s.numero}</span>
+                    <span className="tnum text-[13px] text-neutral-500">
+                      {s.finalizado_em ? data(s.finalizado_em) : ""} · {duracao(s.duracao_s)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[12px] text-neutral-500">{s.materias.join(", ")}</span>
+                    <span className="tnum text-[13px] text-muted">
+                      {s.certos}C · {s.erros}E · {s.brancos} em branco
+                    </span>
+                    <span className="tnum w-[84px] text-right text-[16px] font-medium">
+                      {liquido(s.liquido ?? 0)}
+                      <span className="text-[12px] font-normal text-neutral-500">/{s.total}</span>
+                    </span>
+                    <span className={`w-[104px] text-right text-[12px] ${passou ? "text-accent" : "text-neutral-500"}`}>
+                      {passou ? "acima do corte" : "abaixo do corte"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

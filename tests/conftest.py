@@ -26,6 +26,9 @@ TEST_DB_URL = os.getenv(
 # Precisa estar no ambiente ANTES de importar app.config (Settings lê no import).
 os.environ["DATABASE_URL"] = TEST_DB_URL
 os.environ["SESSION_COOKIE_SECURE"] = "false"
+# A entrega do simulado do edital dispara a escrita de inéditas (Claude Code
+# sem cabeça). Nos testes, nunca — nem na API que a suíte de navegador sobe.
+os.environ["COPILOTO_INEDITAS"] = "desligado"
 
 TABELAS_DE_DADOS = (
     "auth.sessoes",
@@ -45,6 +48,9 @@ TABELAS_DE_DADOS = (
     "blog_post_versao",
     "blog_post",
     # Ordem importa: a limpeza é feita nesta sequência e o FK aponta para trás.
+    "estudo_geracao_inedita",
+    "estudo_simulado_edital_item",
+    "estudo_simulado_edital",
     "estudo_reforco_item",
     "estudo_reforco",
     "estudo_simulado_item",

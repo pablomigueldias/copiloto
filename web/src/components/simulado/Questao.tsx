@@ -4,15 +4,19 @@ import { Enunciado, TextoMarcado } from "@/components/Enunciado";
 import { ImagemQuestao } from "@/components/ImagemQuestao";
 import type { QuestaoProva } from "@/lib/tipos";
 
-/** "62,50" — a nota do edital tem duas casas, e é assim que ela sai no resultado. */
-export function nota(n: number | null): string {
-  return n === null
-    ? "—"
-    : n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** "+4", "−2", "0": a nota líquida da Quadrix, com sinal. */
+export function liquido(n: number): string {
+  return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0";
 }
 
+/** No julgue-o-item o par C/E é o formato, não conteúdo do banco. */
+export const CE = [
+  { letra: "C", texto: "Certo" },
+  { letra: "E", texto: "Errado" },
+] as const;
+
 /**
- * A questão do simulado — prova, correção e reforço desenham a mesma coisa.
+ * A questão do simulado — prova e correção desenham a mesma coisa.
  *
  * Mesma ordem da revisão, que é a ordem do caderno: comando, texto de apoio,
  * código, enunciado, figura, afirmações. A figura vem depois do enunciado
@@ -132,11 +136,11 @@ export function PorQue({ q }: { q: QuestaoProva }) {
   );
 }
 
-/** Correção de uma questão: alternativas travadas com gabarito e marcação. */
+/** Correção de um item C/E: gabarito e marcação, travados. */
 export function Corrigida({ q, resposta }: { q: QuestaoProva; resposta: string | null }) {
   return (
     <div className="flex flex-col gap-2">
-      {q.alternativas.map((a) => (
+      {CE.map((a) => (
         <Opcao
           key={a.letra}
           letra={a.letra}

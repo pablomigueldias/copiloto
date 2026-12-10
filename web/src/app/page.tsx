@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Icone } from "@/components/icones";
+import { liquido } from "@/components/simulado/Questao";
 import {
   Barra,
   Cabecalho,
@@ -11,21 +12,22 @@ import {
   Numero,
   Vazio,
   plural,
-  quando,
 } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { ModuloResumo, Resumo } from "@/lib/tipos";
+import type { EstadoSimulado, ModuloResumo, Resumo } from "@/lib/tipos";
 
 export default function Hoje() {
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [modulos, setModulos] = useState<ModuloResumo[] | null>(null);
+  const [simulado, setSimulado] = useState<EstadoSimulado | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.resumo(), api.modulos()])
-      .then(([r, m]) => {
+    Promise.all([api.resumo(), api.modulos(), api.simulado()])
+      .then(([r, m, s]) => {
         setResumo(r);
         setModulos(m);
+        setSimulado(s);
       })
       .catch((e) => setErro(String(e.message ?? e)));
   }, []);
@@ -36,7 +38,8 @@ export default function Hoje() {
     month: "long",
   }).format(new Date());
 
-  const vencendo = resumo?.hoje ?? 0;
+  const itens = simulado?.proximo.itens ?? 0;
+  const ultimo = simulado?.historico[0];
   const naoVistas = modulos?.every((m) => m.questoes === 0) ?? false;
 
   return (
@@ -63,83 +66,53 @@ export default function Hoje() {
       <section className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <h1 className="tnum m-0 mb-3 text-[clamp(38px,4.6vw,56px)] leading-[1.04] tracking-[-0.02em]">
-            {vencendo === 0 ? (
+            {itens === 0 ? (
               <>
-                Nada volta
+                Estude um tópico
                 <br />
-                hoje
+                e ele vira simulado
               </>
             ) : (
               <>
-                {vencendo} {vencendo === 1 ? "questão" : "questões"}
+                Simulado de hoje:
                 <br />
-                {vencendo === 1 ? "volta" : "voltam"} hoje
+                {itens} de {simulado?.total_edital ?? 120} itens
               </>
             )}
           </h1>
-          <p className="m-0 max-w-[46ch] text-[15px] text-muted">
-            {vencendo === 0
-              ? "A fila está limpa. Cadastre questão nova ou espere — o que você acertou hoje volta daqui a sete dias."
-              : `As que você errou entram primeiro — elas voltam a cada dois dias até saírem certas.`}
+          <p className="m-0 max-w-[52ch] text-[15px] text-muted">
+            {itens === 0
+              ? "Faça as questões de um tópico em Módulos. A matéria dele entra no simulado com a quantidade de itens da prova."
+              : `${simulado!.proximo.materias.map((m) => m.nome).join(", ")}. Cada matéria entra com os itens da prova do COREN-SP, e o simulado cresce conforme você estuda.`}
           </p>
-          {/* Fila vazia com acervo pausado tem uma causa específica, e ela é
-              acionável num clique. Dizer só "a fila está limpa" mandaria
-              procurar defeito onde há uma decisão. */}
-          {vencendo === 0 && (resumo?.pausadas ?? 0) > 0 && (
-            <p className="m-0 mt-2 max-w-[46ch] text-[13.5px] text-neutral-500">
-              {resumo!.pausadas} questões estão em banca pausada e por isso não
-              entram na fila.{" "}
-              <Link
-                href="/modulos"
-                className="text-accent-300 underline underline-offset-2"
-              >
-                Retomar a banca
-              </Link>{" "}
-              devolve todas, com o histórico.
-            </p>
-          )}
         </div>
         <div className="flex flex-none gap-2">
           <Link
-            href="/revisar"
+            href="/simulado"
             className="btn btn-primary px-[18px] py-[10px] text-[15px]"
-            aria-disabled={vencendo === 0}
           >
-            Começar revisão
+            {simulado?.em_andamento ? "Continuar o simulado" : "Fazer o simulado"}
             <Icone nome="seta" />
           </Link>
           <Link href="/modulos" className="btn btn-secondary px-4 py-[10px]">
-            Escolher módulo
+            Estudar um módulo
           </Link>
         </div>
       </section>
 
       <div className="my-[30px] flex flex-wrap gap-[38px]">
-        <Numero valor={resumo?.novas ?? 0} rotulo="Nunca respondidas" />
-        <Numero
-          valor={resumo?.de_erro ?? 0}
-          rotulo="Voltando de erro"
-          cor="text-accent-300"
-        />
-        <Numero
-          valor={resumo?.adiadas ?? 0}
-          rotulo="Adiadas por facilidade"
-          cor="text-neutral-400"
-        />
-        <Numero valor={resumo?.dominadas ?? 0} rotulo="Dominadas" />
-        <Numero valor={resumo?.total ?? 0} rotulo="Questões no banco" />
-        {/* Só aparece quando existe. "Questões no banco" passa a contar apenas
-            o que está em estudo no minuto em que uma banca é pausada, e sem
-            este número ao lado a queda pareceria perda de dado. */}
-        {(resumo?.pausadas ?? 0) > 0 && (
+        <Numero valor={itens} rotulo="Itens no simulado" />
+        <Numero valor={simulado?.historico.length ?? 0} rotulo="Simulados feitos" />
+        {ultimo && (
           <Numero
-            valor={resumo!.pausadas}
-            rotulo="Em banca pausada"
-            cor="text-neutral-400"
+            valor={liquido(ultimo.liquido ?? 0)}
+            rotulo={`Líquido no último (de ${ultimo.total})`}
+            cor={(ultimo.liquido ?? 0) >= ultimo.corte ? "text-accent" : "text-accent-300"}
           />
         )}
+        <Numero valor={resumo?.respondidas_hoje ?? 0} rotulo="Respondidas hoje no estudo" />
+        <Numero valor={resumo?.total ?? 0} rotulo="Questões no banco" />
       </div>
-
       <hr className="hr mb-[30px]" />
 
       <div className="grid items-start gap-[clamp(28px,4vw,64px)] lg:grid-cols-[minmax(0,7fr)_minmax(260px,3fr)]">
@@ -180,13 +153,6 @@ export default function Hoje() {
                     >
                       {m.nome}
                     </Link>
-                    <span className="tnum text-[12px] text-neutral-500">
-                      {m.hoje > 0 ? (
-                        <span className="text-accent">{m.hoje} hoje</span>
-                      ) : (
-                        quando(m.proxima_em)
-                      )}
-                    </span>
                   </div>
                   <Barra
                     dominadas={m.dominadas}
@@ -205,25 +171,26 @@ export default function Hoje() {
         </section>
 
         <section>
-          <h2 className="mb-4 mt-0 text-[20px]">Como o agendamento funciona</h2>
+          <h2 className="mb-4 mt-0 text-[20px]">Como o simulado cresce</h2>
           <div className="flex flex-col gap-[10px] text-[13.5px] text-muted">
             <p className="m-0">
-              <strong className="font-medium text-text">Acertou</strong> — volta
-              em 7 dias, e o intervalo cresce a cada acerto seguido, até 180.
+              <strong className="font-medium text-text">Estudou um tópico</strong> — ele
+              entra no simulado, e a matéria dele entra com os itens da prova: 20 de
+              Português, 10 de RLM, 10 de Inglês, 30 de Office e IA, 50 de específicos.
             </p>
             <p className="m-0">
-              <strong className="font-medium text-text">Errou</strong> — volta em
-              2 dias e a sequência <em>zera</em>. Não recua um degrau: quem errou
-              depois de 35 dias não sabia há 35 dias.
+              <strong className="font-medium text-text">Mais tópicos da matéria</strong> —
+              os itens se dividem entre eles pelo peso da Quadrix. Todas as matérias
+              estudadas: a prova completa, 120 itens.
             </p>
             <p className="m-0">
-              <strong className="font-medium text-text">Adiou</strong> — sai da
-              fila por 30 dias, e não conta como acerto. &ldquo;Está fácil&rdquo;
-              não é a mesma coisa que &ldquo;respondi certo&rdquo;.
+              <strong className="font-medium text-text">Errou</strong> — a questão volta no
+              próximo simulado (até 30% dos itens do tópico). Acabaram as questões de
+              prova: entram inéditas no padrão Quadrix, só do que o edital cobra.
             </p>
             <p className="m-0 mt-1 text-[12.5px] text-neutral-600">
-              Toda resposta vira uma linha com data e acerto. É desse histórico
-              que sai a próxima data — não de uma nota que eu me dou.
+              Nota da banca: certo +1, errado −1, branco 0. O desempenho semanal por
+              tópico fica na tela do simulado.
             </p>
           </div>
         </section>

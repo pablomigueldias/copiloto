@@ -738,9 +738,10 @@ export type PainelCrm = {
 
 export type CamposCrm = Record<string, string | number | boolean | null>;
 
-// ── simulado ──
+// ── simulado do edital (COREN-SP 2026, C/E) ──
 
-export type Materia = "pt" | "mat" | "en" | "bd";
+export type Materia = "pt" | "rlm" | "en" | "comp" | "esp";
+export type Area = "basicos" | "complementares" | "especificos";
 
 export type SimuladoResumo = {
   id: string;
@@ -748,41 +749,73 @@ export type SimuladoResumo = {
   estado: "em_andamento" | "finalizado";
   iniciado_em: string;
   finalizado_em: string | null;
+  duracao_s: number | null;
   total: number;
   respondidas: number;
-  acertos: number | null;
-  nota: number | null;
-  habilitado: boolean | null;
+  certos: number | null;
+  erros: number | null;
+  brancos: number | null;
+  /** certos − erros (edital, 11.4.3). */
+  liquido: number | null;
+  /** O mínimo de 34/120, proporcional aos itens deste simulado. */
+  corte: number;
+  materias: string[];
 };
 
-export type ReforcoResumo = {
+export type GeracaoInedita = {
+  estado: "gerando" | "ok" | "erro";
+  criadas: number | null;
+  erro: string | null;
+  em: string;
+};
+
+export type TopicoQuadro = {
   id: string;
-  simulado_id: string;
+  nome: string;
+  itens: number;
+  questoes: number;
+  ineditas: number;
+  falta: number;
+  geracao: GeracaoInedita | null;
+};
+
+export type MateriaQuadro = {
   materia: Materia;
-  materia_nome: string;
-  grupo: string | null;
-  assunto: string;
-  rodada: number;
-  estado: "aguardando_questoes" | "pronto" | "aprovado" | "reprovado";
-  erros_no_simulado: number;
-  total: number;
-  respondidas: number;
-  acertos: number | null;
-  minimo: number;
-  /** A escrita das questões pelo botão: null = ninguém pediu. */
-  geracao: "gerando" | "erro" | "ok" | null;
-  geracao_em: string | null;
-  geracao_erro: string | null;
+  nome: string;
+  area: Area;
+  itens_edital: number;
+  itens: number;
+  topicos: TopicoQuadro[];
+};
+
+export type Placar = {
+  itens: number;
+  certos: number;
+  erros: number;
+  brancos: number;
+  liquido: number;
+};
+
+export type CelulaSemana = (Placar & { aproveitamento: number }) | null;
+
+export type Desempenho = {
+  /** Segunda-feira de cada semana, ISO. */
+  semanas: string[];
+  topicos: {
+    topico: string;
+    materia: Materia;
+    materia_nome: string;
+    semanas: CelulaSemana[];
+  }[];
 };
 
 export type EstadoSimulado = {
-  liberado: boolean;
   em_andamento: SimuladoResumo | null;
-  reforcos_pendentes: ReforcoResumo[];
-  reforcos_concluidos: ReforcoResumo[];
+  proximo: { itens: number; materias: MateriaQuadro[]; corte: number };
+  faltam: { materia: Materia; nome: string; itens: number; tem_modulo: boolean; topicos: string[] }[];
+  total_edital: number;
   historico: SimuladoResumo[];
-  materias: { chave: Materia; nome: string; questoes: number; estoque: number }[];
-  nota_minima: number;
+  desempenho: Desempenho;
 };
 
 /** A questão como o simulado a manda: sem gabarito até entregar. */
@@ -809,49 +842,28 @@ export type ItemSimulado = {
   ordem: number;
   materia: Materia;
   materia_nome: string;
-  assunto: string | null;
+  topico: string | null;
   revisao: boolean | null;
-  resposta: string | null;
+  resposta: "C" | "E" | null;
   acertou: boolean | null;
   questao: QuestaoProva;
 };
 
 export type SimuladoDetalhe = SimuladoResumo & { itens: ItemSimulado[] };
 
-export type AssuntoErrado = {
-  assunto: string;
-  grupo: string | null;
-  total: number;
-  erros: number;
-};
-
 export type ResultadoSimulado = SimuladoResumo & {
-  nota_minima: number;
-  por_materia: {
-    chave: Materia;
+  areas: (Placar & {
+    area: Area;
     nome: string;
-    acertos: number;
-    total: number;
-    percentual: number;
-    assuntos_errados: AssuntoErrado[];
-  }[];
-  erros: ItemSimulado[];
-  reforcos: ReforcoResumo[];
-};
-
-export type ReforcoDetalhe = ReforcoResumo & {
-  itens: {
-    ordem: number;
-    resposta: string | null;
-    acertou: boolean | null;
-    questao: QuestaoProva;
-  }[];
-};
-
-export type RespostaReforco = {
-  ordem: number;
-  acertou: boolean;
-  gabarito: string;
-  explicacao: string | null;
-  reforco: ReforcoResumo;
+    corte: number;
+    minimo_edital: number;
+    itens_edital: number;
+  })[];
+  materias_resultado: (Placar & {
+    materia: Materia;
+    nome: string;
+    topicos: (Placar & { topico: string })[];
+  })[];
+  minimo_total: number;
+  itens: ItemSimulado[];
 };

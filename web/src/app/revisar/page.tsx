@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Enunciado, TextoMarcado } from "@/components/Enunciado";
@@ -91,6 +91,7 @@ function Alternativa({
 
 function Revisao() {
   const params = useSearchParams();
+  const router = useRouter();
   const topicoId = params.get("topico") ?? undefined;
   const moduloId = params.get("modulo") ?? undefined;
   const questaoId = params.get("questao") ?? undefined;
@@ -98,6 +99,9 @@ function Revisao() {
   // o máximo que eu posso — e abrir um tópico sem poder responder nada é a
   // tela dizendo não a quem quer estudar.
   const todas = params.get("todas") === "1";
+  // A fila geral (tudo o que "vence hoje", até o que nunca fiz) saiu: esta
+  // tela só existe para fazer as questões de um tópico ou módulo escolhido.
+  const semEscolha = !topicoId && !moduloId && !questaoId;
 
   const [fila, setFila] = useState<Questao[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -118,6 +122,10 @@ function Revisao() {
   const abertaEm = useRef(0);
 
   useEffect(() => {
+    if (semEscolha) {
+      router.replace("/modulos");
+      return;
+    }
     let vivo = true;
     abertaEm.current = Date.now();
     api
@@ -133,7 +141,7 @@ function Revisao() {
     return () => {
       vivo = false;
     };
-  }, [topicoId, moduloId, questaoId, todas]);
+  }, [topicoId, moduloId, questaoId, todas, semEscolha, router]);
 
   const q = fila?.[i];
   const alternativas = useMemo(() => (q ? alternativasDe(q) : []), [q]);
@@ -273,12 +281,12 @@ function Revisao() {
             </h1>
             <p className="m-0 mb-6 max-w-[46ch] text-[15px] text-muted">
               {certas} de {total} de primeira, {errosSessao}{" "}
-              {errosSessao === 1 ? "erro" : "erros"}. As erradas voltam em dois
-              dias — e voltam primeiro.
+              {errosSessao === 1 ? "erro" : "erros"}. Agora confira no simulado
+              se ficou: o tópico já entra nele.
             </p>
             <div className="flex gap-2">
-              <Link href="/" className="btn btn-primary px-[18px] py-[10px]">
-                Voltar ao painel
+              <Link href="/simulado" className="btn btn-primary px-[18px] py-[10px]">
+                Fazer o simulado
                 <Icone nome="seta" />
               </Link>
               <Link href="/modulos" className="btn btn-secondary py-[10px]">

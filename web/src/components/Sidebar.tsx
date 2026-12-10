@@ -15,7 +15,6 @@ type Item = { href: string; rotulo: string; icone: NomeIcone };
 const ESTUDO: Item[] = [
   { href: "/", rotulo: "Hoje", icone: "hoje" },
   { href: "/simulado", rotulo: "Simulado", icone: "simulado" },
-  { href: "/revisar", rotulo: "Revisar", icone: "revisar" },
   { href: "/modulos", rotulo: "Módulos", icone: "modulos" },
   { href: "/formatos", rotulo: "Formatos de questão", icone: "formatos" },
 ];
@@ -138,10 +137,9 @@ export function Sidebar() {
           <Link_
             key={i.href}
             item={i}
-            // O simulado tem subpáginas (prova, resultado, reforço) e o item
+            // O simulado tem subpáginas (prova e resultado) e o item
             // continua aceso nelas; "/" não pode casar com tudo.
             ativo={rota === i.href || (i.href !== "/" && rota.startsWith(`${i.href}/`))}
-            contador={i.href === "/revisar" ? resumo?.hoje : undefined}
             destaque
           />
         ))}

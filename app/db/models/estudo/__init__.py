@@ -24,6 +24,11 @@ from app.db.models.estudo.simulado import (
     Simulado,
     SimuladoItem,
 )
+from app.db.models.estudo.simulado_edital import (
+    GeracaoInedita,
+    SimuladoEdital,
+    SimuladoEditalItem,
+)
 
 __all__ = [
     "ACERTOS_PARA_DOMINAR",
@@ -37,11 +42,14 @@ __all__ = [
     "LETRAS",
     "TRILHAS",
     "Agenda",
+    "GeracaoInedita",
     "Modulo",
     "Questao",
     "Reforco",
     "ReforcoItem",
     "Simulado",
+    "SimuladoEdital",
+    "SimuladoEditalItem",
     "SimuladoItem",
     "Tentativa",
     "Topico",
