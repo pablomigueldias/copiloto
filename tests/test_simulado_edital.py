@@ -66,6 +66,33 @@ def test_itens_do_mesmo_texto_ficam_juntos():
     assert pos == list(range(pos[0], pos[0] + 4))
 
 
+def test_bloco_entra_inteiro_e_na_ordem_da_prova():
+    """O item 2 não cai sem o 1, nem antes dele."""
+    tid = uuid.uuid4()
+    bloco = [sim.Candidata(uuid.uuid4(), tid, "baralho", ordem=n) for n in (27, 24, 26, 25)]
+    soltas = [sim.Candidata(uuid.uuid4(), tid) for _ in range(10)]
+    for semente in range(20):
+        rng = random.Random(semente)
+        pegas = sim.escolher(bloco + soltas, 6, sim.Historico(), rng)
+        ids = {c.id for c, _ in pegas}
+        assert len(pegas) == 6
+        dentro = [c for c in bloco if c.id in ids]
+        assert len(dentro) in (0, 4), "o bloco vem inteiro ou não vem"
+        ordem = sim.ordenar_caderno(pegas, rng)
+        nums = [c.ordem for c, _ in ordem if c.bloco == "baralho"]
+        assert nums == sorted(nums)
+        if nums:
+            i = next(i for i, (c, _) in enumerate(ordem) if c.bloco == "baralho")
+            assert [c.ordem for c, _ in ordem[i:i + 4]] == [24, 25, 26, 27]
+
+
+def test_bloco_maior_que_a_cota_entra_pelo_comeco():
+    tid = uuid.uuid4()
+    bloco = [sim.Candidata(uuid.uuid4(), tid, "texto", ordem=n) for n in (3, 1, 2)]
+    pegas = sim.escolher(bloco, 2, sim.Historico(), random.Random(0))
+    assert sorted(c.ordem for c, _ in pegas) == [1, 2]
+
+
 # ── Com o banco ──────────────────────────────────────────────────────────
 
 

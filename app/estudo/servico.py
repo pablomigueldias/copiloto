@@ -148,16 +148,39 @@ def _pausada():
 _ITEM_NA_ORIGEM = re.compile(r"(?:item|quest(?:ão|ao))\s+(\d+)", re.IGNORECASE)
 
 
-def _bloco(q: Questao) -> tuple[uuid.UUID, str] | None:
-    """A chave que junta os itens que dividem o mesmo texto de apoio.
+_ITEM_E_RESTO = re.compile(r"\s*·?\s*(?:item|quest(?:ão|ao))\s+\d+.*$", re.IGNORECASE)
 
-    É o `texto_base` que identifica o bloco, não o `comando`: o comando se
-    repete entre provas diferentes ("julgue o item a seguir"), o texto de apoio
-    não. Vai com o tópico junto porque o mesmo trecho pode ser reaproveitado por
-    outra banca em outro tópico, e aí são dois blocos, não um.
+
+def _prova(origem: str | None) -> str:
+    """A prova de onde o item saiu: a `origem` sem o "· item N" do fim."""
+    return _ITEM_E_RESTO.sub("", origem or "").strip()
+
+
+def chave_bloco(topico_id, origem: str | None, texto_base: str | None,
+                comando: str | None) -> tuple | None:
+    """A chave que junta os itens que dividem o mesmo enunciado.
+
+    O enunciado compartilhado mora no `texto_base` quando há texto de apoio, e
+    no `comando` quando a Quadrix põe a situação no próprio comando ("Um baralho
+    comum é composto de 52 cartas... julgue os itens"). Os dois contam: só pelo
+    texto, 393 itens desses saíam soltos e o item 2 aparecia longe do 1, que é
+    de onde ele tira o sentido.
+
+    A prova entra na chave porque um comando genérico ("julgue os itens a
+    seguir") se repete entre provas diferentes, e o tópico porque o mesmo
+    trecho pode ser reaproveitado em outro tópico — aí são dois blocos.
     """
-    texto = (q.texto_base or "").strip()
-    return (q.topico_id, texto) if texto else None
+    texto = (texto_base or "").strip() or (comando or "").strip()
+    return (topico_id, _prova(origem), texto) if texto else None
+
+
+def _bloco(q: Questao) -> tuple | None:
+    return chave_bloco(q.topico_id, q.origem, q.texto_base, q.comando)
+
+
+def ordem_na_prova(origem: str | None) -> int:
+    achado = _ITEM_NA_ORIGEM.search(origem or "")
+    return int(achado.group(1)) if achado else 10**6
 
 
 def _ordem_no_bloco(q: Questao) -> tuple[int, str]:
@@ -169,13 +192,12 @@ def _ordem_no_bloco(q: Questao) -> tuple[int, str]:
     embaralha o bloco: foi o que aconteceu em 06/09/2026 com o texto do
     COREN-PR, que veio 18, 16, 17.
     """
-    achado = _ITEM_NA_ORIGEM.search(q.origem or "")
-    return (int(achado.group(1)) if achado else 10**6, q.origem or "")
+    return (ordem_na_prova(q.origem), q.origem or "")
 
 
 async def _irmaos_por_bloco(
     session, questoes: Sequence[Questao]
-) -> dict[tuple[uuid.UUID, str], list[Questao]]:
+) -> dict[tuple, list[Questao]]:
     """Todos os itens dos blocos representados em `questoes`, na ordem da prova.
 
     Traz **inclusive os que não venceram hoje**. É o ponto da coisa: reler
@@ -195,18 +217,17 @@ async def _irmaos_por_bloco(
         .join(Agenda, Agenda.questao_id == Questao.id)
         .where(
             _em_estudo(),
+            Questao.topico_id.in_({c[0] for c in chaves}),
             or_(
-                *[
-                    and_(Questao.topico_id == topico, Questao.texto_base == texto)
-                    for topico, texto in chaves
-                ]
+                func.btrim(Questao.texto_base).in_({c[2] for c in chaves}),
+                func.btrim(Questao.comando).in_({c[2] for c in chaves}),
             ),
         )
     )
-    blocos: dict[tuple[uuid.UUID, str], list[Questao]] = {}
+    blocos: dict[tuple, list[Questao]] = {}
     for q in (await session.scalars(stmt)).unique().all():
         chave = _bloco(q)
-        if chave is not None:
+        if chave in chaves:
             blocos.setdefault(chave, []).append(q)
     for itens in blocos.values():
         itens.sort(key=_ordem_no_bloco)

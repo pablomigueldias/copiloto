@@ -327,6 +327,42 @@ async def test_fila_nao_corta_bloco_no_meio():
     assert [q.id for q in fila] == [q.id for q in bloco]
 
 
+async def test_fila_junta_itens_do_mesmo_comando_sem_texto_de_apoio():
+    """Quadrix põe a situação no comando ("Um baralho comum..."), sem texto_base.
+
+    Os itens dela são um bloco igual: o 25 depende do 24. Mas um comando
+    genérico de OUTRA prova não entra junto.
+    """
+    solta = await _semear(gabarito="C")
+    async with get_session() as s:
+        topico_id = solta.topico_id
+    comando = "Um baralho comum tem 52 cartas. Com base nessa situação, julgue os itens."
+    itens = {}
+    for n, dificuldade in ((26, 1), (24, 3), (25, 3)):
+        itens[n] = await servico.criar_questao({
+            "topico_id": topico_id, "formato": "certo_errado", "comando": comando,
+            "enunciado": f"Item {n}.", "alternativas": [], "afirmacoes": [],
+            "origem": f"Quadrix 2023 · COFFITO · Analista · prova de 27/08/2023 · item {n}",
+            "gabarito": "C", "dificuldade": dificuldade,
+        })
+    outra = await servico.criar_questao({
+        "topico_id": topico_id, "formato": "certo_errado", "comando": comando,
+        "enunciado": "De outra prova.", "alternativas": [], "afirmacoes": [],
+        "origem": "Quadrix 2024 · CRA · Analista · item 3", "gabarito": "C", "dificuldade": 1,
+    })
+    async with get_session() as s:
+        for a in (await s.scalars(select(Agenda))).all():
+            if a.questao_id in {itens[24].id, itens[25].id, outra.id}:
+                a.proxima_em = servico.hoje() + timedelta(days=7)
+        await s.commit()
+
+    ids = [q.id for q in await servico.fila()]
+    esperado = [itens[24].id, itens[25].id, itens[26].id]
+    onde = ids.index(esperado[0])
+    assert ids[onde : onde + 3] == esperado
+    assert outra.id not in ids
+
+
 async def test_questao_avulsa_nao_puxa_o_bloco():
     """O botão "responder" do acervo pediu aquela questão, não a leitura toda."""
     _, bloco = await _semear_bloco()

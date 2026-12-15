@@ -53,7 +53,7 @@ from app.db.models.estudo.simulado_edital import (
 )
 from app.db.session import get_session
 from app.estudo import edital_coren as edital
-from app.estudo.servico import EstudoErro, _em_estudo
+from app.estudo.servico import EstudoErro, _em_estudo, chave_bloco, ordem_na_prova
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -79,8 +79,10 @@ class EstadoInvalido(EstudoErro):
 class Candidata:
     id: uuid.UUID
     topico_id: uuid.UUID
-    # Itens do mesmo texto (ou do mesmo comando) ficam juntos no caderno.
-    bloco: str | None = None
+    # Itens do mesmo texto (ou do mesmo comando) ficam juntos no caderno,
+    # na ordem da prova (`ordem` é o "item N" da origem).
+    bloco: object | None = None
+    ordem: int = 0
 
 
 @dataclass
@@ -135,37 +137,72 @@ def cotas(pesos: dict, vagas: int, disponivel: dict) -> dict:
     return cota
 
 
+def _blocos(cands: Sequence[Candidata]) -> dict:
+    """Cada candidata → os itens do bloco dela, na ordem da prova."""
+    por: dict = defaultdict(list)
+    for c in cands:
+        por[c.bloco if c.bloco else ("solto", c.id)].append(c)
+    for itens in por.values():
+        itens.sort(key=lambda c: (c.ordem, str(c.id)))
+    return {c.id: itens for itens in por.values() for c in itens}
+
+
 def escolher(cands: Sequence[Candidata], n: int, hist: Historico,
              rng: random.Random) -> list[tuple[Candidata, bool]]:
-    """As `n` questões de um tópico: (candidata, voltou_por_erro)."""
+    """As `n` questões de um tópico: (candidata, voltou_por_erro).
+
+    A prioridade é por item (erro recente até 30%, depois inédita, depois a que
+    caiu há mais tempo), mas o que entra é o BLOCO do item: os itens que dividem
+    o enunciado vêm juntos, na ordem da prova, porque o segundo muitas vezes só
+    faz sentido depois do primeiro. Bloco que não cabe inteiro fica para o fim,
+    e aí entra pelo começo (item 1, 2...), nunca pelo meio.
+    """
     if n <= 0:
         return []
     embaralhadas = sorted(cands, key=lambda c: rng.random())
     teto = math.floor(n * FRACAO_REVISAO)
     revisar = [c for c in embaralhadas if c.id in hist.pendentes]
     revisar.sort(key=lambda c: -hist.ultimo.get(c.id, 0))  # o erro mais recente primeiro
-    pegas = [(c, True) for c in revisar[:teto]]
-    usadas = {c.id for c, _ in pegas}
-    resto = [c for c in embaralhadas if c.id not in usadas]
+    primeiro = revisar[:teto]
+    ja = {c.id for c in primeiro}
+    resto = [c for c in embaralhadas if c.id not in ja]
     # Inédita antes de tudo; depois a que caiu há mais tempo.
     resto.sort(key=lambda c: (hist.uso[c.id] > 0, hist.ultimo.get(c.id, 0)))
-    for c in resto[: n - len(pegas)]:
-        pegas.append((c, c.id in hist.pendentes))
-    return pegas
+
+    bloco_de = _blocos(cands)
+    pegas: list[Candidata] = []
+    usadas: set = set()
+    adiados: list[list[Candidata]] = []
+    for c in primeiro + resto:
+        if len(pegas) >= n:
+            break
+        if c.id in usadas:
+            continue
+        unidade = [x for x in bloco_de[c.id] if x.id not in usadas]
+        usadas.update(x.id for x in unidade)
+        if len(unidade) <= n - len(pegas):
+            pegas += unidade
+        else:
+            adiados.append(unidade)
+    for unidade in adiados:
+        if len(pegas) >= n:
+            break
+        pegas += unidade[: n - len(pegas)]
+    return [(c, c.id in hist.pendentes) for c in pegas]
 
 
 def ordenar_caderno(pegas: list[tuple[Candidata, bool]], rng: random.Random
                     ) -> list[tuple[Candidata, bool]]:
-    """Embaralha, mas junta os itens do mesmo texto na posição do primeiro."""
-    pegas = list(pegas)
-    rng.shuffle(pegas)
-    posicao: dict = {}
-    chave = []
-    for i, (c, _) in enumerate(pegas):
-        k = c.bloco if c.bloco else ("solto", i)
-        posicao.setdefault(k, i)
-        chave.append((posicao[k], i))
-    return [pegas[i] for i in sorted(range(len(pegas)), key=chave.__getitem__)]
+    """Embaralha os blocos; dentro do bloco, a ordem da prova."""
+    grupos: dict = {}
+    for c, rev in pegas:
+        grupos.setdefault(c.bloco if c.bloco else ("solto", c.id), []).append((c, rev))
+    unidades = list(grupos.values())
+    rng.shuffle(unidades)
+    saida = []
+    for u in unidades:
+        saida += sorted(u, key=lambda p: (p[0].ordem, str(p[0].id)))
+    return saida
 
 
 # ── Leitura do banco ─────────────────────────────────────────────────────
@@ -237,13 +274,15 @@ def _quadro(tops: dict[uuid.UUID, TopicoEstudo]) -> list[dict]:
 
 async def _candidatas(session, topico_ids: Sequence[uuid.UUID]) -> dict:
     linhas = (await session.execute(
-        select(Questao.id, Questao.topico_id, Questao.texto_base, Questao.comando)
+        select(Questao.id, Questao.topico_id, Questao.texto_base, Questao.comando,
+               Questao.origem)
         .where(Questao.formato == "certo_errado", _em_estudo(),
                Questao.topico_id.in_(list(topico_ids)))
     )).all()
     por: dict[uuid.UUID, list[Candidata]] = defaultdict(list)
-    for qid, tid, texto, comando in linhas:
-        por[tid].append(Candidata(qid, tid, texto or comando))
+    for qid, tid, texto, comando, origem in linhas:
+        por[tid].append(Candidata(qid, tid, chave_bloco(tid, origem, texto, comando),
+                                  ordem_na_prova(origem)))
     return por
 
 
