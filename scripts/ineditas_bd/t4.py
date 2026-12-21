@@ -1,4 +1,4 @@
-from base import AF3, AF3b, TABELAS, Topico, confere, roda
+from base import AF3, TABELAS, Topico, confere
 
 T = Topico("SQL e programação de banco", 4, "bd-sql-programacao",
            "SQL e programação de banco: consultas, junções, stored procedures, triggers e funções")

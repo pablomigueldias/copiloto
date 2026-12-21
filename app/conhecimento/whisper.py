@@ -1,5 +1,10 @@
 """Onde o Whisper roda, e com qual precisão.
 
+**Desde 17/12/2026 não há mais LLM local**: quem reescreve é o Claude, fora da
+máquina. O texto abaixo conta por que existem dois modelos, do tempo em que a
+placa era dividida; a escolha continua boa porque o `turbo` acompanha a aula com
+folga e deixa espaço para o embedder da busca.
+
 Nasceu quando o Ollama deixou de ser o dono da placa. Antes, o Whisper estava na
 CPU **de propósito** — a 2060 inteira era do modelo de reescrita, e o `small` a
 6,6× tempo real acompanhava a aula ao vivo com folga. O preço era a qualidade da

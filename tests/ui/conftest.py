@@ -228,7 +228,7 @@ async def _ir_para(pagina, rotulo: str, marca: str):
 
 @pytest.fixture
 async def candidaturas(painel):
-    return await _ir_para(painel, "Candidaturas", 'h1:has-text("O que foi enviado")')
+    return await _ir_para(painel, "Candidaturas", 'h1:has-text("Minhas candidaturas")')
 
 
 @pytest.fixture

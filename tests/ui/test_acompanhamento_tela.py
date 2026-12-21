@@ -1,0 +1,72 @@
+"""O dia a dia da candidatura na tela, do envio à resposta."""
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from app.candidatura import vagas
+from app.candidatura.acompanhamento import CandidaturaMensagem
+from app.db.session import get_session
+
+pytestmark = pytest.mark.ui
+
+JD = "Buscamos pessoa desenvolvedora com Python e FastAPI para o time de produto."
+
+
+async def abrir(p):
+    await p.reload(wait_until="domcontentloaded")
+    await p.wait_for_selector("table tbody tr", timeout=60000)
+
+
+async def test_cobrar_retorno_pela_tela(candidaturas):
+    p = candidaturas
+    v = await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
+    await vagas.registrar_evento(
+        v.id, "enviada", ocorreu_em=datetime.now(UTC) - timedelta(days=9)
+    )
+    await abrir(p)
+    assert await p.is_visible("text=Mandar mensagem cobrando retorno (9 dias sem resposta)")
+    await p.click('button:has-text("Dev Python")')
+    await p.wait_for_selector("text=Me candidatei à vaga de Dev Python na Acme", timeout=20000)
+    await p.click('button:has-text("já mandei")')
+    await p.wait_for_selector("aside >> text=Aguardar resposta", timeout=20000)
+    assert p.erros_de_js == []
+
+
+async def test_etapa_e_proximo_passo_vindos_do_email_e_desfazer(candidaturas):
+    p = candidaturas
+    v = await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
+    await vagas.registrar_evento(v.id, "enviada")
+    ev = await vagas.registrar_evento(v.id, "entrevista", detalhe="Chamaram para conversar")
+    async with get_session() as s:
+        s.add(CandidaturaMensagem(
+            vaga_id=v.id, canal="email", remetente="rh@acme.com", assunto="Entrevista",
+            texto="Vamos conversar?", recebida_em=datetime.now(UTC), tipo="entrevista",
+            resumo="Chamaram para conversar", proximo_passo="Confirmar presença",
+            status_anterior="candidatei", evento_id=ev.id,
+        ))
+        await s.commit()
+    await abrir(p)
+    assert await p.is_visible("table >> text=Confirmar presença")
+    await p.click('button:has-text("Dev Python")')
+    await p.wait_for_selector('[aria-current="step"]:has-text("entrevista")', timeout=20000)
+    await p.click('button:has-text("entendeu errado, desfazer")')
+    await p.wait_for_selector('[aria-current="step"]:has-text("candidatei")', timeout=20000)
+    assert p.erros_de_js == []
+
+
+async def test_email_sem_vaga_pergunta_de_qual_e(candidaturas):
+    p = candidaturas
+    await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
+    async with get_session() as s:
+        s.add(CandidaturaMensagem(
+            canal="email", remetente="rh@x.com", assunto="Processo seletivo",
+            texto="Retorno", recebida_em=datetime.now(UTC),
+        ))
+        await s.commit()
+    await abrir(p)
+    await p.wait_for_selector("text=De qual vaga é este e-mail?", timeout=20000)
+    await p.click('button:has-text("não é de candidatura")')
+    await p.wait_for_selector("text=De qual vaga é este e-mail?", state="detached", timeout=20000)
+    assert p.erros_de_js == []

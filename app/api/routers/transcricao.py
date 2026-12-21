@@ -20,8 +20,9 @@ from app.api.schemas.transcricao import (
     IniciarRequest,
     NotaSalva,
     SalvarRequest,
+    YoutubeRequest,
 )
-from app.conhecimento import gravacao
+from app.conhecimento import gravacao, youtube
 from app.conhecimento import transcricao as tr
 from app.conhecimento.varredura import ingerir
 from app.db.models.auth.usuario import Usuario
@@ -59,6 +60,17 @@ async def get_destinos(_: UsuarioLogado) -> dict:
 async def post_iniciar(req: IniciarRequest, _: UsuarioLogado) -> EstadoTranscricao:
     try:
         await gravacao.iniciar(req.fonte)
+    except gravacao.GravacaoErro as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    return EstadoTranscricao(**gravacao.estado())
+
+
+@router.post("/youtube", response_model=EstadoTranscricao, summary="Vídeo do YouTube vira nota")
+async def post_youtube(req: YoutubeRequest, _: UsuarioLogado) -> EstadoTranscricao:
+    try:
+        await gravacao.iniciar_youtube(req.link)
+    except youtube.YoutubeErro as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except gravacao.GravacaoErro as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     return EstadoTranscricao(**gravacao.estado())

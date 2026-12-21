@@ -54,6 +54,7 @@ from app.db.models.estudo.simulado_edital import (
 from app.db.session import get_session
 from app.estudo import edital_coren as edital
 from app.estudo.servico import EstudoErro, _em_estudo, chave_bloco, ordem_na_prova
+from app.estudo.simulado import questao_json, questoes_por_id
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -250,6 +251,11 @@ async def _topicos(session) -> dict[uuid.UUID, TopicoEstudo]:
     return tops
 
 
+def _pai(t: TopicoEstudo) -> str:
+    sub = edital.subtopico(t.materia.modulo, t.nome)
+    return sub.pai if sub else t.nome
+
+
 def _quadro(tops: dict[uuid.UUID, TopicoEstudo]) -> list[dict]:
     """O próximo simulado: matéria a matéria, quantos itens de cada tópico."""
     quadro = []
@@ -405,7 +411,9 @@ async def estado() -> dict:
         "faltam": [
             {"materia": m.chave, "nome": m.nome, "itens": m.itens,
              "tem_modulo": any(t.materia is m for t in tops.values()),
-             "topicos": sorted(t.nome for t in tops.values() if t.materia is m and t.questoes)}
+             # O pai, não o subtópico: a frase da tela viraria uma lista de 60 nomes.
+             "topicos": sorted({_pai(t) for t in tops.values()
+                                if t.materia is m and t.questoes})}
             for m in edital.MATERIAS if m.chave not in liberadas
         ],
         "total_edital": edital.TOTAL_ITENS,
@@ -466,33 +474,15 @@ async def _carregar(session, simulado_id: uuid.UUID) -> SimuladoEdital:
 
 
 def _questao_json(q: Questao, *, com_gabarito: bool) -> dict:
-    return {
-        "id": str(q.id),
-        "formato": q.formato,
-        "comando": q.comando,
-        "enunciado": q.enunciado,
-        "texto_base": q.texto_base,
-        "texto_base_fonte": q.texto_base_fonte,
-        "codigo": q.codigo,
-        "linguagem": q.linguagem,
-        "imagem": q.imagem,
-        "imagem_alt": q.imagem_alt,
-        "alternativas": [],
-        "afirmacoes": q.afirmacoes or [],
-        "banca": None,
-        "origem": q.origem if com_gabarito else None,
-        # Durante a prova, nem gabarito nem explicação saem do servidor.
-        "gabarito": q.gabarito if com_gabarito else None,
-        "explicacao": q.explicacao if com_gabarito else None,
-    }
+    # C/E não tem alternativas nem banca; a origem também entrega a prova.
+    return {**questao_json(q, com_gabarito=com_gabarito), "alternativas": [], "banca": None,
+            "origem": q.origem if com_gabarito else None}
 
 
 async def obter(simulado_id: uuid.UUID) -> dict:
     async with get_session() as s:
         sim = await _carregar(s, simulado_id)
-        ids = [it.questao_id for it in sim.itens]
-        qs = {q.id: q for q in (await s.scalars(
-            select(Questao).where(Questao.id.in_(ids)))).unique().all()}
+        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
     fim = sim.estado == "finalizado"
     return {
         **_resumo(sim),

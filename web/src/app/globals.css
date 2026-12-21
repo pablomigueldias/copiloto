@@ -188,12 +188,12 @@ textarea.input { min-height: 90px; resize: vertical; }
 
 /* O controle segmentado — os filtros de Módulos, Fila e Candidaturas. */
 .seg {
-  display: inline-flex; overflow: hidden;
+  display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none;
   border: 1px solid var(--color-divider); border-radius: var(--radius-md);
 }
 .seg-opt {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px; font-size: 13px; cursor: pointer;
+  padding: 7px 12px; font-size: 13px; cursor: pointer; white-space: nowrap;
   background: transparent; border: 0; color: inherit;
 }
 .seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
@@ -229,6 +229,19 @@ textarea.input { min-height: 90px; resize: vertical; }
 .tag-accent-2 { background: var(--color-accent-2-800); color: var(--color-accent-2-100); }
 .tag-neutral { background: var(--color-neutral-800); color: var(--color-neutral-100); }
 .tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent); }
+
+/* Atalho da tela inicial: o número é o que chama, o rótulo diz aonde leva. */
+.atalho {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-4); border-radius: var(--radius-md);
+  color: var(--color-text); text-decoration: none;
+  background: var(--color-surface); border: 1px solid transparent;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.atalho:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+.atalho[data-chama="1"] {
+  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+}
 
 /* — tabelas —
    As réguas de linha são faixas no `tr`, não no `td`: assim o desvanecimento
@@ -275,6 +288,17 @@ textarea.input { min-height: 90px; resize: vertical; }
 }
 
 }  /* @layer components */
+
+/* Dedo não é mouse: no celular, alvo de toque maior e campo em 16px, que é o que
+   impede o iPhone de dar zoom na página ao focar. */
+@media (pointer: coarse) {
+  .btn { min-height: 40px; }
+  .seg-opt { min-height: 40px; }
+  .input { min-height: 44px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
 
 /* O brilho de acento no canto superior — assinatura das telas do sistema. */
 .ground {

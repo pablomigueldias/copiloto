@@ -7,7 +7,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import en, mat, pt, t1, t2, t3, t4, t5, t6, t7  # noqa: E401
+import en  # noqa: E401
+import mat
+import pt
+import t1
+import t2
+import t3
+import t4
+import t5
+import t6
+import t7
 
 DESTINO = Path(__file__).resolve().parents[2] / "data" / "estudo"
 MODULO_BD = {"nome": "Banco de dados — inéditas", "trilha": "concurso", "ordem": 2}

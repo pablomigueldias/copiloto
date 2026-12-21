@@ -62,7 +62,10 @@ def test_minutos_do_cron():
 
 def test_worker_registra_os_jobs():
     nomes = {f.__name__ for f in WorkerSettings.functions}
-    assert nomes == {"bater_ponto", "reindexar", "embedar_exemplos", "marcar_followup"}
+    assert nomes == {
+        "bater_ponto", "reindexar", "embedar_exemplos", "marcar_followup", "ler_emails",
+        "cadastrar_certificados",
+    }
     # A GPU é uma só: o worker nunca roda dois jobs ao mesmo tempo.
     assert WorkerSettings.max_jobs == 1
 

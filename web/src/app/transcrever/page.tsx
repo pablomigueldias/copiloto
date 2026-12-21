@@ -8,6 +8,13 @@ import { api } from "@/lib/api";
 import { useAvisos } from "@/lib/avisos";
 import type { EstadoTranscricao } from "@/lib/tipos";
 
+const ROTULO: Record<string, string> = {
+  ocioso: "Pronto para começar",
+  gravando: "Gravando",
+  processando: "Preparando a nota",
+  revisar: "Nota pronta para revisar",
+};
+
 const relogio = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -65,10 +72,10 @@ function FormularioNota({
           <option key={p} value={p} />
         ))}
       </datalist>
-      <p className="m-0 mb-3 text-[12px] text-neutral-600">
+      <p className="m-0 mb-3 text-[12px] text-neutral-500">
         {s.pasta
-          ? "Veio das notas vizinhas — o modelo viu como as irmãs se chamam antes de nomear esta."
-          : "Sem vizinho próximo no vault: assunto novo, vai para _inbox."}
+          ? "Sugerida pelas notas parecidas que você já tem."
+          : "Assunto novo: sem uma pasta escolhida, a nota vai para _inbox."}
       </p>
 
       <span className="card-kicker mb-[6px] block text-neutral-400">Tags</span>
@@ -118,8 +125,7 @@ function FormularioNota({
       )}
       {s.corrigidos.length > 0 && (
         <p className="m-0 mb-3 text-[12.5px] text-neutral-500">
-          O glossário corrigiu: {s.corrigidos.join(", ")} — vale acrescentar o
-          que faltou nele.
+          Termos corrigidos: {s.corrigidos.join(", ")}.
         </p>
       )}
 
@@ -130,10 +136,10 @@ function FormularioNota({
           onClick={() => onSalvar({ titulo, pasta, tags: escolhidas })}
           className="btn btn-primary px-4 py-[9px]"
         >
-          {salvando ? "salvando…" : "Salvar no vault"}
+          {salvando ? "Salvando…" : "Salvar no Obsidian"}
         </button>
-        <span className="tnum text-[12px] text-neutral-600">
-          {s.palavras} palavras · indexa a nota na hora
+        <span className="tnum text-[12px] text-neutral-500">
+          {s.palavras} palavras · já entra na busca
         </span>
       </div>
     </section>
@@ -150,6 +156,7 @@ export default function Transcrever() {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [link, setLink] = useState("");
   const { aviso, ok, falhou, fechar } = useAvisos();
   const fim = useRef<HTMLDivElement>(null);
 
@@ -210,12 +217,45 @@ export default function Transcrever() {
         Aula, reunião, vídeo
       </h1>
       <p className="m-0 mb-6 max-w-[62ch] text-[15px] text-muted">
-        Os blocos são reescritos durante a gravação, na GPU que ficaria ociosa.
-        O resultado não é a transcrição bem formatada — é uma nota de estudo,
-        com título e pasta vindos das notas vizinhas do vault.
+        Cole um vídeo do YouTube ou grave o que está tocando. No fim você recebe
+        uma nota de estudo organizada, para revisar e salvar no Obsidian.
       </p>
 
       {erro && <Erro>{erro}</Erro>}
+
+      {ocioso && (
+        <form
+          className="mb-4 flex flex-wrap items-stretch gap-2 sm:flex-nowrap"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void acao(
+              async () => {
+                await api.lerYoutube(link.trim());
+                setLink("");
+              },
+              "Lendo o vídeo — pode continuar usando o Copiloto",
+              "Não consegui ler o vídeo",
+            );
+          }}
+        >
+          <input
+            className="input min-h-[42px] flex-1 text-[15px]"
+            type="text"
+            inputMode="url"
+            aria-label="Link do YouTube"
+            placeholder="Cole o link de um vídeo do YouTube"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={ocupado || !link.trim()}
+            className="btn btn-primary w-full px-4 sm:w-auto"
+          >
+            Criar nota do vídeo
+          </button>
+        </form>
+      )}
 
       <div className="card elev-sm mb-6 flex flex-row flex-wrap items-center gap-4">
         <span
@@ -230,7 +270,8 @@ export default function Transcrever() {
           }`}
         />
         <span className="text-[14px]">
-          {estado?.estado ?? "…"}
+          {estado ? (ROTULO[estado.estado] ?? estado.estado) : "…"}
+          {estado?.titulo && !ocioso ? <strong className="font-medium">: {estado.titulo}</strong> : null}
           {estado?.etapa ? (
             <span className="text-neutral-500"> · {estado.etapa}</span>
           ) : null}
@@ -238,10 +279,11 @@ export default function Transcrever() {
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <span className="tnum text-[13px] text-neutral-500">
-            {estado ? relogio(estado.segundos) : "00:00"} ·{" "}
-            {estado?.palavras ?? 0} palavras
-            {estado && estado.blocos > 0
-              ? ` · bloco ${estado.bloco} de ${estado.blocos}`
+            {estado && !ocioso
+              ? `${relogio(estado.segundos)} · ${estado.palavras} palavras`
+              : ""}
+            {estado && !ocioso && estado.blocos > 0
+              ? ` · parte ${estado.bloco} de ${estado.blocos}`
               : ""}
           </span>
 
@@ -259,7 +301,7 @@ export default function Transcrever() {
                 }
                 className="btn btn-primary"
               >
-                ● gravar o sistema
+                Gravar o som
               </button>
               <button
                 type="button"
@@ -273,7 +315,7 @@ export default function Transcrever() {
                 }
                 className="btn btn-secondary"
               >
-                microfone
+                Gravar o microfone
               </button>
             </>
           )}
@@ -285,13 +327,13 @@ export default function Transcrever() {
               onClick={() =>
                 acao(
                   () => api.pararTranscricao(),
-                  "Encerrando — o fichamento é a última etapa",
+                  "Gravação encerrada. Organizando a nota",
                   "Não consegui parar",
                 )
               }
               className="btn btn-primary"
             >
-              ■ parar e organizar
+              Parar e criar a nota
             </button>
           )}
 
@@ -302,7 +344,7 @@ export default function Transcrever() {
               onClick={() => setConfirmando(true)}
               className="btn btn-ghost"
             >
-              descartar
+              Descartar
             </button>
           )}
         </div>
@@ -320,9 +362,9 @@ export default function Transcrever() {
             acao(
               async () => {
                 const r = await api.salvarNota({ ...c, nome_arquivo: null });
-                ok(`Salva em ${r.caminho} · ${r.chunks} chunks indexados`);
+                ok(`Salva em ${r.caminho}`);
               },
-              "Nota salva no vault",
+              "Nota salva no Obsidian",
               "Não consegui salvar a nota",
             )
           }
@@ -337,7 +379,7 @@ export default function Transcrever() {
               t.anuncio ? "opacity-45" : ""
             }`}
           >
-            <span className="tnum w-[46px] flex-none pt-px text-[12px] text-neutral-600">
+            <span className="tnum w-[46px] flex-none pt-px text-[12px] text-neutral-500">
               {t.relogio}
             </span>
             <span className={`min-w-0 flex-1 ${t.processado ? "text-muted" : ""}`}>
@@ -366,7 +408,7 @@ export default function Transcrever() {
                   "Não consegui cortar",
                 )
               }
-              className="flex-none text-[13px] text-neutral-700 opacity-0 transition-opacity hover:text-accent-300 group-hover:opacity-100 disabled:cursor-not-allowed disabled:hover:text-neutral-700"
+              className="flex-none text-[13px] text-neutral-500 opacity-0 transition-opacity hover:text-accent-300 group-hover:opacity-100 disabled:cursor-not-allowed disabled:hover:text-neutral-500"
             >
               ✕
             </button>
@@ -377,16 +419,16 @@ export default function Transcrever() {
 
       {ocioso && estado?.trechos.length === 0 && (
         <p className="m-0 text-[13.5px] text-neutral-500">
-          Nada gravando. <strong>gravar o sistema</strong> captura o que está
-          tocando — vídeo, reunião; <strong>microfone</strong> captura a sua voz.
-          {destinos ? ` Vault: ${destinos.vault}` : ""}
+          <strong>Gravar o som</strong> captura o que está tocando no computador,
+          como uma reunião ou aula. <strong>Gravar o microfone</strong> captura a
+          sua voz.
         </p>
       )}
 
       {confirmando && (
         <Dialogo
           titulo="Descartar esta sessão?"
-          descricao="A transcrição e o fichamento vão embora. Nada é salvo no vault."
+          descricao="A transcrição é apagada e nada é salvo no Obsidian."
           confirmar="descartar"
           perigo
           onCancelar={() => setConfirmando(false)}

@@ -1,0 +1,1186 @@
+{
+ "_leia_me": "O assunto específico de cada questão do COREN-SP, pela origem: módulo → grupo do edital (app/estudo/edital_coren.py) → tópico → origens. O importador usa este mapa no lugar do `topico` amplo do arquivo da prova; a ordem daqui é a ordem da tela. Depois de mexer, rode scripts/aplicar_topicos_coren.py.",
+ "topicos": {
+  "Matemática e raciocínio lógico": {
+   "Lógica proposicional": {
+    "Proposição: o que é e o que não é": [
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 6",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 7"
+    ],
+    "Conectivos lógicos e linguagem simbólica": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 11",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 20",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 22"
+    ],
+    "Tabela-verdade, tautologia e contradição": [
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 8",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 9",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 14",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 19"
+    ],
+    "Negação de proposições compostas": [
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 5",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 10",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 30 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 25 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 29 (gabarito preliminar da banca)"
+    ],
+    "Equivalências lógicas (contrapositiva)": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 26 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 26"
+    ],
+    "Valor lógico: descobrir o que é V ou F": [
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 1",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 2",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 3",
+     "Inédita (Claude) · padrão Quadrix · COREN-SP 2026 · Lógica proposicional · lote 20261209-2111-7633 · item 4",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 28 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 29 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 27 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 28 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 30 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 24",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 25",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 27"
+    ]
+   },
+   "Lógica de argumentação": {
+    "Dedução a partir de premissas (se... então, ou... ou)": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 20 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 23 (gabarito preliminar da banca)"
+    ],
+    "Associação lógica (quem é quem)": [
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 21",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 22",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 23"
+    ],
+    "Verdades e mentiras": [
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 23",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 24",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 25"
+    ],
+    "Escolha de grupo com restrições": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 17",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 18",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 19"
+    ]
+   },
+   "Análise combinatória e probabilidade": {
+    "Princípio multiplicativo da contagem": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 26"
+    ],
+    "Permutação e anagramas": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 20",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 21",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 22",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 24 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 21 (gabarito preliminar da banca)"
+    ],
+    "Combinação simples (formar grupos e comissões)": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 28 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 30 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 27",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 28",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 21",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 22",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 23"
+    ],
+    "Distribuição e permutação caótica (desarranjo)": [
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 23 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 24 (gabarito preliminar da banca)"
+    ],
+    "Probabilidade simples": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 21",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 24",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 28 (gabarito preliminar da banca)"
+    ],
+    "Probabilidade da união (ou) e do complementar": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 26",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 27"
+    ],
+    "Probabilidade de eventos sucessivos (regra do e)": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 18",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 23 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 27",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 28"
+    ],
+    "Probabilidade condicional": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 25",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 30 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 29",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 25 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 24 (gabarito preliminar da banca)"
+    ],
+    "Probabilidade com combinação e permutação": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 29 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 23 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 24 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 30",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 22 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 16 (gabarito preliminar da banca)"
+    ]
+   },
+   "Números e divisibilidade": {
+    "MMC e MDC": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 25 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 26 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 27 (gabarito preliminar da banca)"
+    ],
+    "Potências e soma de dígitos (números felizes)": [
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 20 (gabarito preliminar da banca)"
+    ],
+    "Números primos e números de Carol": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 28 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 30 (gabarito preliminar da banca)"
+    ],
+    "Geometria: distância, área e volume": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 23 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 24 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 25 (gabarito preliminar da banca)"
+    ]
+   },
+   "Razão e proporção": {
+    "Regra de três simples e proporção": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 23",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 24"
+    ],
+    "Velocidade média": [
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 25 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 26 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 27 (gabarito preliminar da banca)"
+    ],
+    "Regra de três composta": [
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 28",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 29",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 30"
+    ]
+   },
+   "Porcentagem e progressões": {
+    "Porcentagem de uma quantidade": [
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 24 (gabarito preliminar da banca)"
+    ],
+    "Progressão aritmética (PA)": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 29 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 17",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 18",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 19"
+    ]
+   },
+   "Sequências lógicas": {
+    "Sequências numéricas: achar o padrão": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 13",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 17"
+    ]
+   },
+   "Conjuntos, diagramas e funções": {
+    "Operações com conjuntos (união, interseção, diferença)": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 12",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 23",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 24",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 25",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 26"
+    ],
+    "Diagrama de Venn": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 15",
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 24",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 29 (gabarito preliminar da banca)"
+    ],
+    "Funções e função indicadora": [
+     "Quadrix 2014 · COREN-BA · Analista em TI · prova de 06/04/2014 · questão 16",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 25",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 26",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 27"
+    ]
+   },
+   "Estatística básica": {
+    "Média, moda e mediana": [
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 27 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 29 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 20",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 21",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 22"
+    ],
+    "Média ponderada": [
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 26 (gabarito preliminar da banca)"
+    ],
+    "Desvio-padrão: efeito de somar uma constante": [
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 30 (gabarito preliminar da banca)"
+    ]
+   }
+  },
+  "Língua portuguesa": {
+   "Interpretação de texto": {
+    "Informação explícita no texto": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 1",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 2",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 3",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 4",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 5",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 11",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 12",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 1",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 2",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 2",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 5",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 6",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 14 (gabarito preliminar da banca)"
+    ],
+    "Inferência: o que se deduz do texto": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 3",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 4",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 3 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 2",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 5",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 6"
+    ],
+    "Tipos textuais (expositivo, argumentativo, narrativo)": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 1",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 1",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 15"
+    ],
+    "Recursos de argumentação e linguagem do texto": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 3",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 3",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 7",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 20"
+    ],
+    "Tirinhas e quadrinhos": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 15 (gabarito preliminar da banca)"
+    ]
+   },
+   "Coesão e conectivos": {
+    "Pronomes e retomada: a quem o termo se refere": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 8",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 13",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 9",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 10",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 16",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 11"
+    ],
+    "Conectivos de causa, explicação e conclusão": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 5",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 8"
+    ],
+    "Conectivos de adição, oposição e alternância": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 9",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 10"
+    ],
+    "Como, conforme e segundo: comparação e conformidade": [
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 10",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 13",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 12",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 1"
+    ]
+   },
+   "Análise sintática": {
+    "Sujeito: achar e classificar": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 14",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 17",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 11 (gabarito preliminar da banca)"
+    ],
+    "Objeto direto e predicativo": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 16 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 9"
+    ],
+    "Aposto e vocativo": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 7",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 10 (gabarito preliminar da banca)"
+    ],
+    "Adjunto adnominal, adjunto adverbial e complemento nominal": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 16 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 12"
+    ],
+    "Orações subordinadas (substantivas, adjetivas e adverbiais)": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 18",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 19 (gabarito preliminar da banca)"
+    ]
+   },
+   "Sinônimos, antônimos e sentido das palavras": {
+    "Sinônimos: trocar a palavra sem mudar o sentido": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 7",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 16",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 12",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 13",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 15",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 11",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 2"
+    ],
+    "Sentido da palavra no contexto": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 16",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 14",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 5"
+    ],
+    "Denotação e conotação": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 14",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 4"
+    ]
+   },
+   "Pontuação": {
+    "Vírgula: obrigatória, facultativa ou proibida": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 17",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 18",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 10",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 14",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 19",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 6",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 9",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 14"
+    ],
+    "Vírgula com aposto e oração explicativa ou restritiva": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 20 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 16"
+    ],
+    "Ponto, ponto e vírgula, travessão e parênteses": [
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 15",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 7 (gabarito preliminar da banca)"
+    ]
+   },
+   "Reescrita de frases": {
+    "Reescrita de período inteiro": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 6",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 6",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 5 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 18 (gabarito preliminar da banca)"
+    ],
+    "Reescrita de orações reduzidas (gerúndio e infinitivo)": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 9",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 14 (gabarito preliminar da banca)"
+    ],
+    "Deslocamento de termos na frase": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 3"
+    ],
+    "Troca de verbo na frase": [
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 18",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 19",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 17",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 4"
+    ]
+   },
+   "Classes de palavras": {
+    "Funções da palavra SE": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 3 (gabarito preliminar da banca)"
+    ],
+    "Pronomes relativos: cujo, onde, em que": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 15 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 13"
+    ],
+    "Artigo e palavra substantivada": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 15 (gabarito preliminar da banca)"
+    ],
+    "Adjetivo e advérbio": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 12"
+    ]
+   },
+   "Concordância verbal e nominal": {
+    "Concordância verbal": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 4",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 20 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 14 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 11 (gabarito preliminar da banca)"
+    ],
+    "Concordância nominal": [
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 16",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 10 (gabarito preliminar da banca)"
+    ]
+   },
+   "Crase": {
+    "Crase": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 11",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 4 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 8",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 13"
+    ]
+   },
+   "Regência verbal e nominal": {
+    "Regência verbal": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 20",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 6 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 7 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 15"
+    ],
+    "Regência nominal e locuções prepositivas": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 16 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 9 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 14 (gabarito preliminar da banca)"
+    ]
+   },
+   "Verbo: tempo, modo e voz": {
+    "Verbos impessoais: haver e fazer": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 8 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 12 (gabarito preliminar da banca)",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 15",
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 11"
+    ],
+    "Emprego de tempos e modos verbais": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 10 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 16 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 1 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 2 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 7"
+    ]
+   },
+   "Redação oficial": {
+    "Redação oficial: clareza, impessoalidade e coesão": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 19",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 20 (gabarito preliminar da banca)"
+    ],
+    "Redação oficial: padrão ofício e formas de tratamento": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 20",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 20 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 19 (gabarito preliminar da banca)"
+    ]
+   },
+   "Ortografia e acentuação": {
+    "Acentuação gráfica": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 16 (gabarito preliminar da banca)"
+    ],
+    "Ortografia, hífen e divisão silábica": [
+     "Quadrix 2024 · CRO-RR · Analista de Negócios (código 401) · prova de 14/01/2024 · item 7",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 13 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 16 (gabarito preliminar da banca)"
+    ]
+   },
+   "Figuras de linguagem": {
+    "Figuras de linguagem": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 11 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 20 (gabarito preliminar da banca)"
+    ]
+   }
+  },
+  "Inglês técnico": {
+   "Compreensão de texto e vocabulário": {
+    "Ideia principal e inferência (main idea)": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 31",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 33",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 31 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 29",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 37"
+    ],
+    "Informação específica do texto (scanning)": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 32",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 33",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 34",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 16 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 20 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 21 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 25 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 34",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 35",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 36",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 37",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 31 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 32 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 34 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 31 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 32 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 34 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 31 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 34 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 37 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 32 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 36 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 37 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 31 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 32 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 34 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 32 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 37 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 40 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 30",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 33",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 34",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 38",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 40"
+    ],
+    "Vocabulário: significado da palavra no texto": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 35",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 17 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 40",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 40 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 39"
+    ],
+    "Sinônimos e expressões idiomáticas (idioms)": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 38",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 36 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 31",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 32",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 35"
+    ]
+   },
+   "Gramática aplicada à leitura": {
+    "Simple present e verbo to be": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 18 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 22 (gabarito preliminar da banca)"
+    ],
+    "Present perfect": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 24 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 38",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 36 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 40 (gabarito preliminar da banca)"
+    ],
+    "Present continuous e future perfect": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 36 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 35 (gabarito preliminar da banca)"
+    ],
+    "Comparativo e superlativo": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 37 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 36 (gabarito preliminar da banca)"
+    ],
+    "Advérbios em -ly e adjetivos": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 19 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 37 (gabarito preliminar da banca)"
+    ],
+    "Pronomes: referência e possessivos": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 39",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 40 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 40 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 40 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 37 (gabarito preliminar da banca)"
+    ],
+    "Pronomes relativos: that, where, which": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 36",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 32 (gabarito preliminar da banca)"
+    ],
+    "Preposições, since e for": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 37",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 23 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 36 (gabarito preliminar da banca)"
+    ],
+    "Conectivos em inglês (linking words)": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 39 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 33 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 36"
+    ],
+    "Verbo modal can, infinitivo e forma em -ing": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 34 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 38 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 34 (gabarito preliminar da banca)"
+    ],
+    "Plural dos substantivos": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 40"
+    ]
+   }
+  },
+  "Ciência de Dados e IA — COREN-SP": {
+   "SQL": {
+    "SELECT com JOIN e subconsulta": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 99 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 86",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 89",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 90",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 104 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 118 (gabarito preliminar da banca)"
+    ],
+    "GROUP BY, HAVING e ordem de execução": [
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 101 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 91"
+    ],
+    "Funções SQL: MAX, COUNT, DISTINCT, NVL e TRUNC": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 96 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 97 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 98 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 100 (gabarito preliminar da banca)"
+    ],
+    "INSERT, UPDATE, DELETE e MERGE": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 87",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 88",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 88 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 89 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 90 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 102 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 103 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 105 (gabarito preliminar da banca)"
+    ],
+    "CREATE TABLE e ALTER TABLE (DDL × DML)": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 94 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 95 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 101 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 104 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 87 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 94"
+    ],
+    "Chave primária, chave estrangeira e N:N em scripts": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 102 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 103 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 105 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 117 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 119 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 120 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 92"
+    ],
+    "Views e índices em SQL": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 99",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 93"
+    ]
+   },
+   "Bancos de dados, DW e integração": {
+    "Modelo entidade-relacionamento (MER)": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 96 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 86 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 86 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 87 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 88 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 89 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 90 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 83 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 84 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 100 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 102 (gabarito preliminar da banca)"
+    ],
+    "Chaves e restrições de integridade": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 96",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 97",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 98",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 100",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 88 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 85 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 86 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 105 (gabarito preliminar da banca)"
+    ],
+    "Conceito de banco de dados e SGBD": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 81 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 82 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 82 (gabarito preliminar da banca)"
+    ],
+    "Normalização, desnormalização e particionamento": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 87 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 84 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 89 (gabarito preliminar da banca)"
+    ],
+    "Índices: B-tree e bitmap": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 106",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 109 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 110 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 89 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 83 (gabarito preliminar da banca)"
+    ],
+    "Transações ACID e concorrência (MVCC)": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 88 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 81 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 103 (gabarito preliminar da banca)"
+    ],
+    "Procedures e funções (SQL Server)": [
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 101 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 104 (gabarito preliminar da banca)"
+    ],
+    "Álgebra relacional": [
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 112 (gabarito preliminar da banca)"
+    ],
+    "Backup, replicação e alta disponibilidade": [
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 86 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 88 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 90 (gabarito preliminar da banca)"
+    ],
+    "NoSQL": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 95 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 90 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 87 (gabarito preliminar da banca)"
+    ],
+    "Big data": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 116",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 117",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 118",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 119",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 120"
+    ],
+    "Data lake": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 108 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 109 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 110 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 111",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 112",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 98 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 117 (gabarito preliminar da banca)"
+    ],
+    "Data warehouse e OLAP": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 106 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 97 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 111 (gabarito preliminar da banca)"
+    ],
+    "Modelagem dimensional: fato, dimensão, estrela e floco": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 107 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 117 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 116 (gabarito preliminar da banca)"
+    ],
+    "ETL": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 94 (gabarito preliminar da banca)"
+    ],
+    "APIs: REST, SOAP e códigos HTTP": [
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 103 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 104 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 81 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 83 (gabarito preliminar da banca)"
+    ]
+   },
+   "Python e programação": {
+    "Python: características e usos": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 91 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 96 (gabarito preliminar da banca)"
+    ],
+    "Python: for, def e palavras reservadas": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 91",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 92",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 83 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 84 (gabarito preliminar da banca)"
+    ],
+    "Python: range, len, map e outras funções nativas": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 91 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 92 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 93 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 93 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 94 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 92 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 91 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 92 (gabarito preliminar da banca)"
+    ],
+    "Orientação a objetos: encapsulamento e polimorfismo": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 81 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 82 (gabarito preliminar da banca)"
+    ],
+    "JSON e XML": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 103",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 93",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 119 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 95 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 95 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 98 (gabarito preliminar da banca)"
+    ],
+    "Git e repositório de código": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 101",
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 102"
+    ]
+   },
+   "Preparação de dados, IA e aprendizado de máquina": {
+    "Discretização de dados": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 111 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 113",
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 114",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 118 (gabarito preliminar da banca)"
+    ],
+    "Outliers: z-score e distância de Mahalanobis": [
+     "Quadrix 2024 · CFP · Analista Técnico/TI/Desenvolvimento (código 407) · prova de 01/12/2024 · item 115",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 120 (gabarito preliminar da banca)",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 84"
+    ],
+    "Normalização numérica: min-max e z-score": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 99 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 100 (gabarito preliminar da banca)"
+    ],
+    "Dados ausentes e imputação": [
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 119 (gabarito preliminar da banca)"
+    ],
+    "CRISP-DM": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 111",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 112",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 113",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 114",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 115",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 109",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 112"
+    ],
+    "IA simbólica × aprendizado de máquina": [
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 39",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 40"
+    ],
+    "IA em nuvem e monitoramento de modelos": [
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 120 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 106",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 107",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 108",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 109"
+    ],
+    "Conceitos de IA e aprendizado de máquina": [
+     "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 116",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 35 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFONO-1 · Assistente Administrativo (código 200) · prova de 22/03/2026 · item 33",
+     "Quadrix 2026 · CREFONO-1 · Assistente Administrativo (código 200) · prova de 22/03/2026 · item 34",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 77",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 80"
+    ],
+    "Aprendizado supervisionado × não supervisionado": [
+     "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 117",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 34 (gabarito preliminar da banca)",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 115"
+    ],
+    "Regressão, árvore de decisão e random forest": [
+     "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 118",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 57",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 78",
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 79"
+    ],
+    "Redes neurais e deep learning": [
+     "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 119",
+     "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 120",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 87",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 88",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 89",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 118",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 120"
+    ],
+    "IA generativa: LLM, transformer e prompt": [
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 90",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 91",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 93",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 97"
+    ],
+    "Sobreajuste e subajuste (overfitting e underfitting)": [
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 116",
+     "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 117"
+    ],
+    "Variáveis categóricas: codificação one-hot": [
+     "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 86"
+    ]
+   },
+   "Estatística, visualização e BI": {
+    "BI e sistemas de apoio à decisão": [
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 111 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 112 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 111 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 117 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 118 (gabarito preliminar da banca)"
+    ],
+    "Analytics: análise descritiva × preditiva": [
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 112 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 114 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 115 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Infraestrutura (código 401) · prova de 02/02/2025 · item 119 (gabarito preliminar da banca)"
+    ],
+    "Gráficos: dispersão e pizza": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 109 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 110 (gabarito preliminar da banca)"
+    ]
+   },
+   "Governança e proteção de dados (LGPD e LAI)": {
+    "Dado, informação e conhecimento": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 112 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Sistemas (código 401) · prova de 30/03/2025 · item 108 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 101 (gabarito preliminar da banca)"
+    ],
+    "Governança de dados: conceito, papéis e qualidade": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 117 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 118 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 111 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 114 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 120 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 106 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 107 (gabarito preliminar da banca)"
+    ],
+    "Ciclo de vida e linhagem dos dados": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 114 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 115 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 112 (gabarito preliminar da banca)"
+    ],
+    "LGPD: a quem se aplica, fundamentos e dado pessoal": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 53 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 115 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 55 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 64"
+    ],
+    "LGPD: princípios (finalidade, adequação, necessidade)": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 102 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 103 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 89 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 50 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 117 (gabarito preliminar da banca)"
+    ],
+    "LGPD: consentimento e bases legais": [
+     "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 114 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 115 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 118 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 108 (gabarito preliminar da banca)"
+    ],
+    "LGPD: dados sensíveis e de crianças": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 54",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 51 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 109 (gabarito preliminar da banca)"
+    ],
+    "LGPD: controlador, operador e encarregado": [
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 53 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 55 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRC-SP · Analista de Desenvolvimento (código 403) · prova de 22/06/2025 · item 119 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 55 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 65",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 113"
+    ],
+    "LGPD: direitos do titular e transferência internacional": [
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 90 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 110 (gabarito preliminar da banca)"
+    ],
+    "LGPD: tratamento pelo poder público": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 55",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 53 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 120",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 61",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 62",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 63"
+    ],
+    "LGPD: anonimização e pseudonimização": [
+     "Quadrix 2025 · CFO · Analista de Desenvolvimento (código 400) · prova de 02/02/2025 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 114"
+    ],
+    "LGPD: boas práticas e governança": [
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 119 (gabarito preliminar da banca)",
+     "Quadrix 2023 · CREA-GO · Analista de Área – T.I. (código 404) · prova de 29/10/2023 · item 120 (gabarito preliminar da banca)"
+    ],
+    "LAI: quem é obrigado a cumprir": [
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 41 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 46 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 47 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 50 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 51 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 51 (gabarito preliminar da banca)"
+    ],
+    "LAI: conceitos (autenticidade, primariedade, sigilo)": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 52",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 44 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 48 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 53 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 55 (gabarito preliminar da banca)"
+    ],
+    "LAI: publicidade como regra e transparência ativa": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 49",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 52 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 42 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 43 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 45 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 49 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 47 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 119",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 56",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 57"
+    ],
+    "LAI: pedido de acesso, prazos, custo e recusa": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 53",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 50",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 51 (gabarito preliminar da banca)",
+     "Quadrix 2024 · CRM-RR · Administrador de Redes (código 400) · prova de 01/09/2024 · item 52 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 46 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 48 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 49 (gabarito preliminar da banca)",
+     "Quadrix 2025 · CFBio · Analista de Desenvolvimento (código 400) · prova de 30/03/2025 · item 50 (gabarito preliminar da banca)"
+    ],
+    "LAI: graus de sigilo e informação pessoal": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 50",
+     "Quadrix 2024 · CREFITO-8 · Analista de Sistemas (código 400) · prova de 19/05/2024 · item 54 (gabarito preliminar da banca)",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 58",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 59"
+    ],
+    "LAI: responsabilidade e sanções": [
+     "Quadrix 2023 · COFFITO · Analista de Tecnologia da Informação (código 403) · prova de 27/08/2023 · item 51",
+     "Quadrix 2025 · CRM-MS · Analista de Informática (código 402) · prova de 25/05/2025 · item 52 (gabarito preliminar da banca)"
+    ]
+   },
+   "Administração pública, ética e legislação Cofen": {
+    "Princípios da administração pública e poder de polícia": [
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 69",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 113",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 114"
+    ],
+    "Ética no serviço público": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 41 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 42 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 111",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 112"
+    ],
+    "Improbidade (Lei 8.429) e processo administrativo (Lei 9.784)": [
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 111",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 112"
+    ],
+    "Lei 5.905/1973: Cofen e Corens": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 113 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 114 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 115 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 46",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 47",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 48"
+    ],
+    "Resolução Cofen 507/2016: ética dos empregados": [
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 116 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 117 (gabarito preliminar da banca)",
+     "Quadrix 2024 · COREN-PR · Analista de Tecnologia da Informação (código 402) · prova de 28/07/2024 · item 118 (gabarito preliminar da banca)",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 54"
+    ],
+    "Lei 14.133/2021: licitações": [
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 51",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 52",
+     "Quadrix 2026 · COREN-AC · Técnico em TI (código 301) · prova de 15/03/2026 · item 53"
+    ],
+    "Contratação de TI: fases e planejamento": [
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 92",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 94",
+     "Quadrix 2023 · CREF3-SC · Analista de Tecnologia da Informação (código 404) · prova de 12/02/2023 · item 95",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 115"
+    ],
+    "Fiscalização de contratos de TI": [
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 116",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 117",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 118",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 119",
+     "Quadrix 2026 · CREFITO-17 · Analista de Tecnologia da Informação (código 402) · prova de 17/05/2026 · item 120"
+    ]
+   }
+  }
+ }
+}

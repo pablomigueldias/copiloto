@@ -23,7 +23,14 @@ from arq.connections import RedisSettings
 from app.config import settings
 from app.db.session import dispose_engine
 from app.utils.logger import get_logger
-from app.worker.jobs import bater_ponto, embedar_exemplos, marcar_followup, reindexar
+from app.worker.jobs import (
+    bater_ponto,
+    cadastrar_certificados,
+    embedar_exemplos,
+    ler_emails,
+    marcar_followup,
+    reindexar,
+)
 
 logger = get_logger()
 
@@ -53,7 +60,10 @@ def _minutos(intervalo: int) -> set[int]:
 
 class WorkerSettings:
     redis_settings = redis_settings()
-    functions = [bater_ponto, reindexar, embedar_exemplos, marcar_followup]
+    functions = [
+        bater_ponto, reindexar, embedar_exemplos, ler_emails, marcar_followup,
+        cadastrar_certificados,
+    ]
     cron_jobs = [
         # De minuto em minuto, para o painel notar rápido que o worker caiu. É
         # um SET no Redis: mais barato que o cron que o agenda.
@@ -63,6 +73,9 @@ class WorkerSettings:
         cron(reindexar, minute=_minutos(settings.worker_reindexar_minutos), run_at_startup=True),
         # Barato e idempotente: se não há exemplo novo, é um SELECT que volta vazio.
         cron(embedar_exemplos, minute=_minutos(5)),
+        cron(ler_emails, minute={3, 13, 23, 33, 43, 53}, run_at_startup=True),
+        # Junto com a releitura do Second Brain: soltou o PDF, em até 10 min está no perfil.
+        cron(cadastrar_certificados, minute={7, 17, 27, 37, 47, 57}, run_at_startup=True),
         # Uma vez por dia, de manhã: quem venceu o prazo aparece na lista antes
         # de eu abrir o terminal.
         cron(marcar_followup, hour={8}, minute={5}),

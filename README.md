@@ -1,10 +1,10 @@
 # Copiloto
 
-**Assistente pessoal autônomo — RAG local, transcrição na GPU, agentes com aprovação humana.**
+**Assistente pessoal autônomo — busca nas próprias notas, transcrição na GPU, agentes com aprovação humana.**
 
 Um sistema de produção de uma pessoa só: FastAPI assíncrono, PostgreSQL com
-pgvector, modelos rodando em 6 GB de VRAM e uma API externa entrando só onde eu
-medi que o local falhava. Não é um notebook de estudo nem um wrapper de chat —
+pgvector, transcrição na própria GPU e o Claude escrevendo pelo login do Claude
+Code, sem chave de API. Não é um notebook de estudo nem um wrapper de chat —
 é um serviço que roda todo dia, tem migrations versionadas, 685 testes e um
 painel Next.js na frente.
 
@@ -13,7 +13,7 @@ painel Next.js na frente.
 
 ```
 Python 3.12 · FastAPI · SQLAlchemy 2.0 async · PostgreSQL 16 + pgvector · Alembic
-Ollama (Gemma · Phi-4 · Llama 3.1 · bge-m3) · Gemini API · Redis + arq
+Claude (Claude Code) · Ollama só para o bge-m3 · Redis + arq
 faster-whisper large-v3 na GPU · Next.js 16 · TypeScript · Tailwind 4 · Playwright
 Docker Compose · systemd · pytest · ruff · ESLint
 ```
@@ -33,7 +33,7 @@ Docker Compose · systemd · pytest · ruff · ESLint
 | Competência | Onde ver, e o que exatamente |
 |---|---|
 | **RAG / busca semântica** | `app/conhecimento/` — busca híbrida (vetorial + full-text) fundida por *Reciprocal Rank Fusion*, índice HNSW no pgvector, corte de distância que faz o sistema recusar em vez de alucinar |
-| **Integração de LLMs em produção** | `app/llm/gateway.py` — roteamento por tarefa **e** por agente, retry com reprompt em JSON inválido, circuit breaker por modelo, queda automática para o modelo local, semáforo de concorrência para caber em 6 GB |
+| **Integração de LLMs em produção** | `app/llm/gateway.py` — roteamento por tarefa **e** por agente, retry com reprompt em JSON inválido, circuit breaker por modelo, observabilidade de toda chamada |
 | **API assíncrona** | `app/api/` — FastAPI + SQLAlchemy 2.0 async, autenticação por cookie httpOnly com CSRF, schemas Pydantic, 8 routers |
 | **Modelagem e migrations** | `app/db/models/`, `alembic/` — 15 tabelas de domínio, migrations escritas à mão, `ON DELETE CASCADE` onde o domínio pede |
 | **Pipelines determinísticos** | `app/candidatura/`, `app/estudo/` — máquinas de estado no Postgres; o LLM entra em nós isolados, nunca no controle de fluxo |
@@ -200,22 +200,20 @@ modelo são o combustível da arquitetura, não a falência dela.
 
 ## Decisões que valem explicação
 
-**Local por padrão, externo por medida.** A régua não é "o que é mais
-inteligente", é *"onde o modelo local falhou numa medida que eu registrei"*. Numa
-aula de lógica proposicional o `llama3.1:8b` escreveu *"a negação de P ou Q é P e
-Q"* — uma Lei de Morgan sem as negações, falsa, na seção "Para lembrar" de uma
-nota. Quatro tarefas saíram da máquina por causa disso, e o resto ficou.
+**Transcrição na máquina, escrita fora dela.** O projeto nasceu com LLM local em
+6 GB de VRAM. Em 17/12/2026 ele saiu: o computador não dava conta, e a medida já
+era contra ele — numa aula de lógica o `llama3.1:8b` escreveu *"a negação de P ou
+Q é P e Q"*, uma Lei de Morgan falsa. O Whisper e o embedding da busca continuam
+na máquina; **o texto que o LLM lê vai para a Anthropic**.
 
-**Todo LLM passa por um gateway.** Semáforo para a inferência local (duas
-concorrentes em 6 GB não ficam lentas — uma escorrega para a RAM e o tempo explode
-uma ordem de grandeza), JSON com retry e reprompt, circuit breaker por modelo,
-queda para o local quando a API não responde, e observabilidade sempre. Foi essa
+**Todo LLM passa por um gateway.** JSON com retry e reprompt, circuit breaker por modelo, e
+observabilidade sempre. Foi essa
 tabela que mostrou por que uma nota saiu pela metade: quatro blocos com latência
 de exatamente 180 014 ms, o timeout.
 
-**Sem chave, tudo roda local.** `GEMINI_API_KEY` vazio faz o roteamento externo
-ser ignorado inteiro. É o que faz a suíte e uma máquina sem internet passarem sem
-tratamento especial — e é testado.
+**Sem chave nenhuma.** O Claude entra pelo `claude -p`, com o login da assinatura
+e sem ferramenta alguma ligada: Haiku no leve, Sonnet no geral, Opus só na nota
+de aula e no currículo.
 
 **O front é Next.js porque o design pediu.** Foi HTML+CSS+JS puro por seis fases,
 e a troca não foi pela stack: foi por um design system de nove telas com escala
@@ -251,19 +249,16 @@ cd web && npm install && cd ..    # uma vez só
 Painel em **http://localhost:3010** — a API fica na 8010, e a raiz dela redireciona
 para cá.
 
-### Modelos locais
+### Modelos
 
 ```bash
-ollama pull phi4-mini    # classificar / extrair → JSON (caminho sem chave)
-ollama pull gemma4:e4b   # redigir / resumir (vencedor do bake-off)
-ollama pull llama3.1:8b  # compreender texto longo (queda do fichamento)
-ollama pull bge-m3       # embeddings (1024 dimensões) — sempre local
+claude                   # uma vez, para fazer login — é quem escreve tudo
+ollama pull bge-m3       # embedding da busca (1024 dimensões); não é LLM
 ```
 
 ### Opcionais
 
 ```bash
-GEMINI_API_KEY=...                    # vazio = tudo local, sem tratamento especial
 pip install -e ".[transcricao]"       # + sudo apt install ffmpeg
 pip install -e ".[transcricao-gpu]"   # cuBLAS + cuDNN, para o Whisper na GPU
 ```
@@ -282,7 +277,6 @@ python scripts/vaga.py --gerar <id>              # currículo adaptado + PDF
 python scripts/reprocessar_nota.py "<nota>"      # passa a nota pelo pipeline atual
 python scripts/importar_questoes.py "<json>"     # acervo de questões (idempotente)
 python scripts/avaliar_pergunta.py               # as 12 perguntas de avaliação
-python scripts/bakeoff.py                        # compara modelos às cegas
 python scripts/importar_mdx.py --todos           # traz os rascunhos do blog para a redação
 ```
 

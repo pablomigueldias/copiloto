@@ -1,4 +1,4 @@
-"""Rascunho gerado pelo Gemini, na voz de post, medido pela régua das camadas.
+"""Rascunho gerado pelo Claude, na voz de post, medido pela régua das camadas.
 
 O que torna isto diferente de colar a nota no chat:
 
@@ -19,31 +19,22 @@ O que torna isto diferente de colar a nota no chat:
 Só a matéria-prima lida da `origem` — nota de pasta liberada do vault, ou doc
 do próprio Copiloto — passada pelo `higienizar`, mais os posts **já publicados**
 (que são públicos). Nunca o campo `notas` do post, nunca o perfil.
-
-## Dinheiro
-
-Chave própria (`GEMINI_API_KEY_BLOG`) e teto do mês conferido **antes** de cada
-chamada, somando `ai_calls` dos agentes `blog.*`.
 """
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
 from pathlib import PurePosixPath
 from uuid import UUID
-
-from sqlalchemy import func, select
 
 from app.blog import camadas as camadas_mod
 from app.blog import servico, vault
 from app.config import BASE_DIR, settings
 from app.conhecimento.fontes import _frontmatter
-from app.db.models.ai_call import AiCall
 from app.db.models.blog import BlogPost
 from app.db.observability import registrar_evento
-from app.db.session import get_session
 from app.llm import gateway
 from app.llm import voz as voz_mod
+from app.llm.providers.claude_cli import ClaudeCliProvider
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -58,47 +49,18 @@ MAX_EXEMPLO_PALAVRAS = 900
 
 
 class GeracaoErro(servico.BlogErro):
-    """Falta chave, estourou o teto, ou não há matéria-prima."""
-
-
-# ── Dinheiro ──────────────────────────────────────────────────────
-
-
-async def gasto_do_mes() -> float:
-    """O que os agentes `blog.*` gastaram desde o dia 1º, em US$."""
-    inicio = datetime.now(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    async with get_session() as session:
-        total = await session.scalar(
-            select(func.coalesce(func.sum(AiCall.custo_usd), 0)).where(
-                AiCall.agente.like("blog.%"), AiCall.created_at >= inicio
-            )
-        )
-    return float(total or 0)
+    """Claude não instalado, ou não há matéria-prima."""
 
 
 async def situacao() -> dict:
     """O que o painel mostra ao lado dos botões de gerar."""
-    gasto = await gasto_do_mes()
-    teto = settings.blog_gemini_teto_usd_mes
-    if not settings.gemini_api_key_blog:
-        motivo = "falta a GEMINI_API_KEY_BLOG no .env do Copiloto"
-    elif gasto >= teto:
-        motivo = f"o teto do mês (US$ {teto:.2f}) foi atingido"
-    else:
-        motivo = None
+    livre = gateway.usa_livre("blog.rascunho")
+    disponivel = livre or await ClaudeCliProvider().disponivel()
     return {
-        "disponivel": motivo is None,
-        "motivo": motivo,
-        "gasto_usd": round(gasto, 4),
-        "teto_usd": teto,
-        "modelo": settings.blog_gemini_modelo,
+        "disponivel": disponivel,
+        "motivo": None if disponivel else "o Claude Code não está instalado",
+        "modelo": "gratuito" if livre else gateway.rota("redigir", "blog.rascunho").modelo,
     }
-
-
-async def _exigir_orcamento() -> None:
-    s = await situacao()
-    if not s["disponivel"]:
-        raise GeracaoErro(s["motivo"])
 
 
 # ── O que o modelo recebe ─────────────────────────────────────────
@@ -313,7 +275,6 @@ async def gerar_rascunho(post_id: UUID) -> dict:
     materia = materia_prima(post)
     if not materia:
         raise GeracaoErro("sem matéria-prima: preencha a origem (nota do vault ou doc do Copiloto)")
-    await _exigir_orcamento()
 
     r = await gateway.gerar(
         _prompt(post, materia), tarefa="redigir", agente="blog.rascunho", alvo_ref=str(post.id)
@@ -322,7 +283,6 @@ async def gerar_rascunho(post_id: UUID) -> dict:
     rodadas = 1
     problemas = _problemas(post, corpo, descricao)
     while problemas and rodadas < RODADAS:
-        await _exigir_orcamento()
         r = await gateway.gerar(
             _revisao(corpo, descricao, problemas, post.pilar),
             tarefa="redigir",
@@ -346,7 +306,6 @@ async def gerar_rascunho(post_id: UUID) -> dict:
         "pendentes": problemas,
         "faltas": camadas_mod.faltas(corpo),
         "palavras": camadas_mod.palavras(corpo),
-        "gasto_usd": round(await gasto_do_mes(), 4),
     }
 
 

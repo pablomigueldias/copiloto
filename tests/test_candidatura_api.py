@@ -93,6 +93,7 @@ def _csrf(client) -> dict[str, str]:
 
 async def test_tudo_exige_sessao(client):
     assert (await client.get("/api/vagas")).status_code == 401
+    assert (await client.get("/api/vagas/certificado?nome=x")).status_code == 401
     assert (await client.post("/api/vagas", json={"descricao": JD * 2})).status_code == 401
     assert (await client.get("/api/vagas/metricas")).status_code == 401
 

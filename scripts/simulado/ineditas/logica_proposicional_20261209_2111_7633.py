@@ -1,9 +1,13 @@
 """Confere os gabaritos do lote 20261209-2111-7633 (Lógica proposicional)."""
 from itertools import product
 
-imp = lambda a, b: (not a) or b
-iff = lambda a, b: a == b
-xor = lambda a, b: a != b
+
+def imp(a, b):
+    return (not a) or b
+def iff(a, b):
+    return a == b
+def xor(a, b):
+    return a != b
 B = [True, False]
 
 # Bloco 1: P (backup concluído), Q (servidor reiniciado), R (relatório enviado)

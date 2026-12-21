@@ -73,6 +73,9 @@ class Vaga(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     curriculo_json: Mapped[dict | None] = mapped_column(JSONB)
     curriculo_gerado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # {piso, teto, pedir, pedir_pj, cargo_usado, fontes, na_vaga, em}. Ver `salario.py`.
+    salario_json: Mapped[dict | None] = mapped_column(JSONB)
+
     emails: Mapped[list[CandidaturaEmail]] = relationship(
         back_populates="vaga",
         cascade="all, delete-orphan",

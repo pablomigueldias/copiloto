@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 
 import { Icone } from "@/components/icones";
 import { liquido } from "@/components/simulado/Questao";
@@ -14,9 +15,114 @@ import {
   plural,
 } from "@/components/ui";
 import { api } from "@/lib/api";
+import { useAtualizar } from "@/lib/atualizar";
+import { ehYoutube } from "@/lib/youtube";
 import type { EstadoSimulado, ModuloResumo, Resumo } from "@/lib/tipos";
 
+function Atalho({
+  href,
+  valor,
+  titulo,
+  detalhe,
+  chama = false,
+}: {
+  href: string;
+  valor: number | null;
+  titulo: string;
+  detalhe: string;
+  chama?: boolean;
+}) {
+  return (
+    <Link href={href} className="atalho" data-chama={chama ? "1" : undefined}>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-[14px] font-medium">{titulo}</span>
+        <span className={`tnum text-[20px] leading-none ${chama ? "text-accent-300" : "text-neutral-400"}`}>
+          {valor ?? "–"}
+        </span>
+      </span>
+      <span className="text-[12.5px] text-neutral-400">{detalhe}</span>
+    </Link>
+  );
+}
+
+/** O que está esperando por mim. Cada contador falha sozinho e vira "–". */
+function MeuDia() {
+  const [dia, setDia] = useState<{
+    vencendo: number | null;
+    fila: number | null;
+    rascunhos: number | null;
+    followup: number | null;
+  }>({ vencendo: null, fila: null, rascunhos: null, followup: null });
+
+  const carregar = useCallback(() => {
+    api
+      .pendencias()
+      .then((q) => {
+        const limite = Date.now() + 7 * 86_400_000;
+        const vencendo = q.itens.filter(
+          (p) =>
+            p.coluna !== "feito" &&
+            p.prazo &&
+            new Date(`${p.prazo}T23:59:59`).getTime() <= limite,
+        ).length;
+        setDia((d) => ({ ...d, vencendo }));
+      })
+      .catch(() => {});
+    api
+      .filaAprovacao()
+      .then((f) => setDia((d) => ({ ...d, fila: f.total })))
+      .catch(() => {});
+    api
+      .posts()
+      .then((p) => setDia((d) => ({ ...d, rascunhos: p.por_estado?.rascunho ?? 0 })))
+      .catch(() => {});
+    api
+      .metricasVagas()
+      .then((m) => setDia((d) => ({ ...d, followup: m.para_fazer ?? 0 })))
+      .catch(() => {});
+  }, []);
+
+  useEffect(carregar, [carregar]);
+  useAtualizar(carregar);
+
+  return (
+    <section className="mb-9" aria-label="Meu dia">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Atalho
+          href="/pendencias"
+          titulo="Pendências"
+          valor={dia.vencendo}
+          detalhe="vencem em até 7 dias"
+          chama={!!dia.vencendo}
+        />
+        <Atalho
+          href="/fila"
+          titulo="Para aprovar"
+          valor={dia.fila}
+          detalhe="textos esperando seu sim"
+          chama={!!dia.fila}
+        />
+        <Atalho
+          href="/candidaturas"
+          titulo="Candidaturas"
+          valor={dia.followup}
+          detalhe="esperando algo de você"
+          chama={!!dia.followup}
+        />
+        <Atalho
+          href="/posts"
+          titulo="Rascunhos"
+          valor={dia.rascunhos}
+          detalhe="posts começados"
+        />
+      </div>
+    </section>
+  );
+}
+
 export default function Hoje() {
+  const router = useRouter();
+  const [entrada, setEntrada] = useState("");
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [modulos, setModulos] = useState<ModuloResumo[] | null>(null);
   const [simulado, setSimulado] = useState<EstadoSimulado | null>(null);
@@ -47,19 +153,36 @@ export default function Hoje() {
       <Cabecalho>{hoje}</Cabecalho>
 
       <form
-        action="/conhecimento"
-        className="mb-[30px] flex max-w-[620px] items-stretch gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const t = entrada.trim();
+          if (!t) return;
+          if (!ehYoutube(t)) {
+            router.push(`/conhecimento?q=${encodeURIComponent(t)}`);
+            return;
+          }
+          setErro(null);
+          api
+            .lerYoutube(t)
+            .then(() => router.push("/transcrever"))
+            .catch((x) => setErro(String(x.message ?? x)));
+        }}
+        className="mb-6 flex max-w-[720px] items-stretch gap-2"
       >
         <input
           className="input min-h-[40px] flex-1 text-[15px]"
-          name="q"
-          placeholder="o que eu estudei sobre…?"
+          aria-label="Perguntar às notas ou colar um link do YouTube"
+          value={entrada}
+          onChange={(e) => setEntrada(e.target.value)}
+          placeholder="Pergunte às suas notas ou cole um link do YouTube"
           autoComplete="off"
         />
         <button type="submit" className="btn btn-secondary px-4 py-[9px]">
-          perguntar
+          {ehYoutube(entrada) ? "Criar nota" : "Perguntar"}
         </button>
       </form>
+
+      <MeuDia />
 
       {erro && <Erro>{erro}</Erro>}
 
@@ -86,7 +209,7 @@ export default function Hoje() {
               : `${simulado!.proximo.materias.map((m) => m.nome).join(", ")}. Cada matéria entra com os itens da prova do COREN-SP, e o simulado cresce conforme você estuda.`}
           </p>
         </div>
-        <div className="flex flex-none gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/simulado"
             className="btn btn-primary px-[18px] py-[10px] text-[15px]"
@@ -115,7 +238,7 @@ export default function Hoje() {
       </div>
       <hr className="hr mb-[30px]" />
 
-      <div className="grid items-start gap-[clamp(28px,4vw,64px)] lg:grid-cols-[minmax(0,7fr)_minmax(260px,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-[clamp(28px,4vw,64px)] lg:grid-cols-[minmax(0,7fr)_minmax(260px,3fr)]">
         <section>
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 className="m-0 text-[20px]">Progresso por módulo</h2>
@@ -188,7 +311,7 @@ export default function Hoje() {
               próximo simulado (até 30% dos itens do tópico). Acabaram as questões de
               prova: entram inéditas no padrão Quadrix, só do que o edital cobra.
             </p>
-            <p className="m-0 mt-1 text-[12.5px] text-neutral-600">
+            <p className="m-0 mt-1 text-[12.5px] text-neutral-500">
               Nota da banca: certo +1, errado −1, branco 0. O desempenho semanal por
               tópico fica na tela do simulado.
             </p>

@@ -1,6 +1,6 @@
 """Descrição de vaga → requisitos estruturados.
 
-Tarefa de **entender**, não de gerar: rota `extrair` (phi4-mini, temperatura
+Tarefa de **entender**, não de gerar: rota `extrair` (Haiku, temperatura
 baixa, JSON com schema). O gateway da F1 já cuida do retry com reprompt, que
 aqui não é luxo — descrição de vaga vem com bullet, emoji, tabela e três idiomas
 misturados, e é onde modelo pequeno mais erra JSON.
@@ -50,6 +50,8 @@ Regras:
 - "stack": só nomes de tecnologia, ferramenta ou linguagem citados (Python, AWS,
   Docker). Sem frase, sem verbo.
 - "senioridade": junior | pleno | senior | estagio | nao_informado.
+- Se a vaga separa os requisitos por nível (Júnior, Pleno, Sênior), use só os do
+  nível {nivel}, e marque "senioridade" com ele. Os dos outros níveis não entram.
 - "modelo": remoto | hibrido | presencial | nao_informado.
 - "resumo": uma frase dizendo o que a pessoa vai fazer no dia a dia.
 - Não invente requisito que não está no texto. Se a vaga não diz, deixe a lista vazia.
@@ -174,14 +176,16 @@ def _lista_de_textos(bruto) -> list[str]:
     return saida
 
 
-async def extrair(descricao: str, *, alvo_ref: str | None = None) -> Requisitos:
+async def extrair(
+    descricao: str, *, alvo_ref: str | None = None, nivel: str = "júnior"
+) -> Requisitos:
     """Chama o modelo de extração e devolve requisitos já normalizados."""
     descricao = (descricao or "").strip()[:MAX_CHARS]
     if not descricao:
         return Requisitos()
 
     r = await gateway.gerar(
-        PROMPT.format(descricao=descricao),
+        PROMPT.format(descricao=descricao, nivel=nivel),
         tarefa="extrair",
         agente="candidatura.extrator",
         json_schema=SCHEMA,

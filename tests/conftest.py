@@ -29,6 +29,11 @@ os.environ["SESSION_COOKIE_SECURE"] = "false"
 # A entrega do simulado do edital dispara a escrita de inéditas (Claude Code
 # sem cabeça). Nos testes, nunca — nem na API que a suíte de navegador sobe.
 os.environ["COPILOTO_INEDITAS"] = "desligado"
+# Teste nunca chama o Claude de verdade: gastaria o limite da assinatura.
+os.environ["CLAUDE_BIN"] = "/inexistente/claude"
+# Nem para os modelos gratuitos: quem os testa liga a chave e usa rede falsa.
+os.environ["LIVRE_CHAVE"] = ""
+os.environ["EMAIL_SENHA"] = ""
 
 TABELAS_DE_DADOS = (
     "auth.sessoes",
@@ -37,6 +42,7 @@ TABELAS_DE_DADOS = (
     "ai_calls",
     "pipeline_events",
     "agente_eventos",
+    "candidatura_mensagem",
     "candidatura_evento",
     "pessoal_candidatura_emails",
     "pessoal_vagas",

@@ -2,8 +2,74 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
+
+
+class Passo(BaseModel):
+    texto: str
+    acao: str
+    em: datetime | None = None
+    hoje: bool = False
+
+
+class MensagemRequest(BaseModel):
+    texto: str = Field(min_length=5, max_length=20_000)
+    canal: Literal["whatsapp", "email"] = "whatsapp"
+
+
+class VincularRequest(BaseModel):
+    vaga_id: UUID | None = None
+
+
+class MensagemResponse(BaseModel):
+    id: str
+    canal: str
+    remetente: str | None = None
+    assunto: str | None = None
+    texto: str
+    recebida_em: datetime
+    tipo: str | None = None
+    resumo: str | None = None
+    prazo: datetime | None = None
+    ignorada: bool = False
+
+
+class EmailSituacao(BaseModel):
+    configurado: bool
+    usuario: str | None = None
+    novas: int = 0
+
+
+class Certificado(BaseModel):
+    nome: str
+    instituicao: str | None = None
+    ano: int | None = None
+    carga: str | None = None
+    tem_arquivo: bool = False
+
+
+class SalarioFonte(BaseModel):
+    site: str
+    url: str
+    cargo: str
+    minimo: int
+    maximo: int
+
+
+class Salario(BaseModel):
+    piso: int
+    teto: int
+    pedir: int
+    pedir_pj: int
+    cargo_usado: str
+    nivel: str | None = None
+    nivel_suposto: bool = False
+    fontes: list[SalarioFonte]
+    na_vaga: str | None = None
+    em: datetime
 
 
 class VagaRequest(BaseModel):
@@ -101,6 +167,7 @@ class VagaLinha(BaseModel):
     senioridade: str | None = None
     # `bool` em vez dos 4 KB de `curriculo_json`: a tabela só mostra um ✓.
     tem_curriculo: bool = False
+    proximo: Passo | None = None
     curriculo_gerado_em: datetime | None = None
     created_at: datetime
 
@@ -119,6 +186,12 @@ class EventoResponse(BaseModel):
 class VagaDetalheResponse(VagaResponse):
     descricao: str
     historico: list[EventoResponse] = []
+    proximo: Passo
+    mensagens: list[MensagemResponse] = []
+    texto_followup: str
+    salario: Salario | None = None
+    sites: list[str] = []
+    certificados: list[Certificado] = []
 
 
 class GeracaoResponse(BaseModel):
@@ -141,6 +214,7 @@ class MetricasResponse(BaseModel):
     taxa_resposta: float | None = None
     dias_ate_resposta: float | None = None
     followup_vencido: int
+    para_fazer: int = 0
     paradas: list[dict] = []
     gaps_frequentes: list[dict] = []
     score_medio: float | None = None

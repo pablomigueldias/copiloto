@@ -179,6 +179,7 @@ async def _candidaturas() -> dict:
         "taxa_resposta": m.taxa_resposta,
         "dias_ate_resposta": m.dias_ate_resposta,
         "followup_vencido": m.followup_vencido,
+        "para_fazer": m.para_fazer,
         "score_medio": m.score_medio,
         "paradas": m.paradas[:5],
         "gaps_frequentes": m.gaps_frequentes[:8],

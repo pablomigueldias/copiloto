@@ -14,6 +14,7 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
+from app.blog import aberturas as aberturas_mod
 from app.blog import geracao, servico
 from app.config import settings
 from app.db.models.blog import BlogPost
@@ -37,8 +38,23 @@ def proxima_data(publicado: date) -> date:
     return publicado + timedelta(days=dias)
 
 
-def checar(texto: str, *, slug: str) -> list[str]:
-    """A régua do LinkedIn: tamanho, link, voz. Lista vazia = passou."""
+def _voz(texto: str) -> list[str]:
+    """Frase proibida e emoji: vale para o texto e para cada abertura."""
+    problemas: list[str] = []
+    baixo = texto.lower()
+    for padrao, rotulo in voz_mod.FRASES_PROIBIDAS:
+        if achado := re.search(padrao, baixo):
+            problemas.append(f"frase proibida ({rotulo}): {achado.group(0)!r}")
+    if voz_mod._EMOJI.search(texto):
+        problemas.append("tem emoji")
+    return problemas
+
+
+def checar(texto: str, *, slug: str, fonte: str | None = None) -> list[str]:
+    """A régua do LinkedIn: tamanho, link, voz, número. Lista vazia = passou.
+
+    Com a `fonte` (título e corpo do post), número que não está nela reprova.
+    """
     problemas: list[str] = []
     palavras = len(texto.split())
     if palavras > MAX_PALAVRAS:
@@ -49,22 +65,21 @@ def checar(texto: str, *, slug: str) -> list[str]:
         problemas.append("tem bloco de código — no LinkedIn, só o resultado")
     if len(_HASHTAG.findall(texto)) > MAX_HASHTAGS:
         problemas.append(f"mais de {MAX_HASHTAGS} hashtags")
-    baixo = texto.lower()
-    for padrao, rotulo in voz_mod.FRASES_PROIBIDAS:
-        if achado := re.search(padrao, baixo):
-            problemas.append(f"frase proibida ({rotulo}): {achado.group(0)!r}")
-    if voz_mod._EMOJI.search(texto):
-        problemas.append("tem emoji")
+    problemas += _voz(texto)
+    if fonte is not None and (novos := aberturas_mod.numeros_inventados(texto, fonte)):
+        problemas.append(f"número que não está no post: {', '.join(novos)}")
     return problemas
 
 
 def _prompt(titulo: str, corpo: str, url: str) -> str:
     proibidas = "\n".join(f"- {rotulo}" for _, rotulo in voz_mod.FRASES_PROIBIDAS)
+    formulas = aberturas_mod.para_prompt(aberturas_mod.permitidas(f"{titulo}\n{corpo}"))
     return f"""Escreva o post do LinkedIn que divulga o post do blog abaixo.
 
 Quem lê no LinkedIn é recrutador e cliente, rolando a tela. A ordem:
 
-1. A cena da abertura do post, em uma ou duas frases. Nunca "Novo post no blog!".
+1. A abertura, sozinha no primeiro parágrafo: uma ou duas frases curtas, porque o
+   feed corta o resto. Nunca "Novo post no blog!".
 2. O número do resultado, com unidade (antes e depois, se houver).
 3. Uma frase do que eu aprendi ou faria diferente — opinião, não resumo.
 4. O link, sozinho na última linha: {url}
@@ -78,13 +93,29 @@ Regras:
 Frases proibidas:
 {proibidas}
 
+## A abertura
+
+Antes do texto, proponha {aberturas_mod.QUANTAS} aberturas de fórmulas diferentes, cada uma em uma
+linha, e escolha a que melhor serve a este post. Use só fórmula que os fatos do
+post sustentam: cena, fala, erro ou número que não está nele é invenção.
+
+{formulas}
+
 ## O post
 
 Título: {titulo}
 
 {geracao.higienizar(corpo)}
 
-Devolva só o texto do LinkedIn, sem título e sem aspas em volta.
+Devolva exatamente neste formato, sem mais nada:
+
+ABERTURAS
+<número da fórmula> | <abertura>
+<número da fórmula> | <abertura>
+<número da fórmula> | <abertura>
+ESCOLHIDA: <número da fórmula> | <por que esta, em uma frase>
+---
+<o texto completo do LinkedIn, começando pela abertura escolhida>
 """
 
 
@@ -95,19 +126,19 @@ async def gerar_linkedin(post_id: UUID) -> dict:
         raise geracao.GeracaoErro("o LinkedIn sai de post pronto ou publicado")
     if not post.slug:
         raise geracao.GeracaoErro("o post precisa de slug: é o link do LinkedIn")
-    await geracao._exigir_orcamento()
 
     url = url_do_post(post.slug)
+    fonte = f"{post.titulo}\n{post.corpo or ''}"
     r = await gateway.gerar(
         _prompt(post.titulo, post.corpo or "", url),
         tarefa="redigir",
         agente="blog.linkedin",
         alvo_ref=str(post.id),
     )
-    texto = r.texto.strip().strip('"')
-    problemas = checar(texto, slug=post.slug)
+    saida = aberturas_mod.ler_saida(r.texto)
+    texto = saida.texto
+    problemas = checar(texto, slug=post.slug, fonte=fonte)
     if problemas:
-        await geracao._exigir_orcamento()
         lista = "\n".join(f"- {p}" for p in problemas)
         r = await gateway.gerar(
             f"Corrija só isto no texto abaixo e devolva o texto inteiro:\n{lista}\n\n"
@@ -116,8 +147,8 @@ async def gerar_linkedin(post_id: UUID) -> dict:
             agente="blog.linkedin",
             alvo_ref=str(post.id),
         )
-        texto = r.texto.strip().strip('"')
-        problemas = checar(texto, slug=post.slug)
+        texto = aberturas_mod.ler_saida(r.texto).texto
+        problemas = checar(texto, slug=post.slug, fonte=fonte)
 
     campos: dict = {"linkedin_texto": texto}
     if post.linkedin_em is None:
@@ -126,7 +157,12 @@ async def gerar_linkedin(post_id: UUID) -> dict:
     await servico.salvar(post.id, campos)
 
     await registrar_evento("blog.linkedin_gerado", status="ok", detalhe=post.slug)
-    return {"texto": texto, "pendentes": problemas, "gasto_usd": await geracao.gasto_do_mes()}
+    return {
+        "texto": texto,
+        "pendentes": problemas,
+        "aberturas": aberturas_mod.montar(saida, texto, fonte, recusar=_voz),
+        "motivo": saida.motivo,
+    }
 
 
 async def marcar_postado(post_id: UUID) -> BlogPost:

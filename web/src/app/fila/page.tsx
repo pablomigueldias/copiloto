@@ -73,7 +73,7 @@ function Cartao({
         <span className="card-kicker">
           {acao.agente} · {acao.tipo}
         </span>
-        <span className="tnum ml-auto text-[11.5px] text-neutral-600">
+        <span className="tnum ml-auto text-[11.5px] text-neutral-500">
           {haQuanto(acao.criada_em)}
         </span>
       </div>
@@ -252,7 +252,7 @@ export default function Fila() {
             >
               {s}
               {porStatus[s] ? (
-                <span className="tnum ml-[6px] text-neutral-600">
+                <span className="tnum ml-[6px] text-neutral-500">
                   {porStatus[s]}
                 </span>
               ) : null}

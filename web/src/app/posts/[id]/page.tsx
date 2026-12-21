@@ -23,6 +23,7 @@ import { Cabecalho, Erro } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAvisos } from "@/lib/avisos";
 import type {
+  Abertura,
   Camada,
   EstadoPost,
   Parecido,
@@ -127,7 +128,7 @@ function diferenca(form: Form, post: PostDetalhe): Record<string, unknown> {
 function Contador({ n, min, max }: { n: number; min: number; max: number }) {
   const ok = n >= min && n <= max;
   return (
-    <span className={`tnum text-[11px] ${ok ? "text-neutral-600" : "text-accent-300"}`}>
+    <span className={`tnum text-[11px] ${ok ? "text-neutral-500" : "text-accent-300"}`}>
       {n}/{max}
       {n < min ? ` (mín. ${min})` : ""}
     </span>
@@ -144,7 +145,7 @@ function CamadaCartao({ camada }: { camada: Camada }) {
         <span className="text-[13.5px]">{camada.rotulo}</span>
         <span className="card-kicker ml-auto">{PUBLICO[camada.publico]}</span>
       </div>
-      <p className="m-0 text-[12px] italic text-neutral-600">{camada.pergunta}</p>
+      <p className="m-0 text-[12px] italic text-neutral-500">{camada.pergunta}</p>
       <ul className="m-0 flex list-none flex-col gap-[5px] p-0">
         {camada.sinais.map((s, i) => (
           <li key={i} className="text-[12px]">
@@ -152,7 +153,7 @@ function CamadaCartao({ camada }: { camada: Camada }) {
               {s.ok ? "✓" : "✗"} {s.texto}
             </span>
             {!s.ok && s.dica && (
-              <div className="mt-[3px] pl-[14px] text-[11.5px] leading-[1.5] text-neutral-600">
+              <div className="mt-[3px] pl-[14px] text-[11.5px] leading-[1.5] text-neutral-500">
                 {s.dica}
               </div>
             )}
@@ -178,6 +179,8 @@ export default function Editor() {
   const [gerar, setGerar] = useState<SituacaoGeracao | null>(null);
   const [gerando, setGerando] = useState<"rascunho" | "linkedin" | null>(null);
   const [pendentes, setPendentes] = useState<string[]>([]);
+  const [aberturas, setAberturas] = useState<Abertura[]>([]);
+  const [motivoAbertura, setMotivoAbertura] = useState("");
   const [fonte, setFonte] = useState<TrechoFonte[] | null>(null);
   const [parecidos, setParecidos] = useState<Parecido[]>([]);
   const corpoRef = useRef<HTMLTextAreaElement>(null);
@@ -403,11 +406,15 @@ export default function Editor() {
   const gerarLinkedin = async (f: Form, p: PostDetalhe) => {
     await salvar(f, p);
     setGerando("linkedin");
+    setAberturas([]);
     try {
       const r = await api.gerarLinkedin(id);
       const novo = await api.post(id);
       setPost(novo);
       setForm({ ...f, linkedin_texto: novo.linkedin_texto ?? "", linkedin_em: novo.linkedin_em ?? "" });
+      // Só depois do texto: um clique antes disso seria desfeito pelo `setForm`.
+      setAberturas(r.aberturas);
+      setMotivoAbertura(r.motivo);
       api.situacaoGeracao().then(setGerar).catch(() => {});
       if (r.pendentes.length) falhou(`Gerado, mas revise: ${r.pendentes.join("; ")}`);
       else ok("Texto do LinkedIn pronto — edite à vontade");
@@ -416,6 +423,12 @@ export default function Editor() {
     } finally {
       setGerando(null);
     }
+  };
+
+  /** A abertura é o primeiro parágrafo: troca só ele, o resto do texto fica. */
+  const trocarAbertura = (texto: string, abertura: string) => {
+    const [, ...resto] = texto.split(/\n\s*\n/);
+    mudar("linkedin_texto", [abertura, ...resto].join("\n\n"));
   };
 
   const copiarLinkedin = async (texto: string) => {
@@ -508,7 +521,7 @@ export default function Editor() {
                       ? "border-[color-mix(in_srgb,var(--color-accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] text-accent-200"
                       : feito
                         ? "border-divider text-neutral-400"
-                        : "border-divider text-neutral-600"
+                        : "border-divider text-neutral-500"
                   }`}
                 >
                   {feito ? "✓ " : ""}
@@ -542,7 +555,7 @@ export default function Editor() {
             placeholder="título do post"
           />
 
-          <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-neutral-600">
+          <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-neutral-500">
             <span className="tnum">{d.palavras} palavras</span>
             <span className="tnum">{d.minutos} min de leitura</span>
             <span>
@@ -586,7 +599,7 @@ export default function Editor() {
               "Abra com uma cena concreta, não com \"neste post vou falar\".\n\n## O problema\n\n…"
             }
           />
-          <p className="m-0 -mt-2 text-[11px] text-neutral-600">
+          <p className="m-0 -mt-2 text-[11px] text-neutral-500">
             Ctrl+B negrito · Ctrl+I itálico · Ctrl+E código · Ctrl+K link · Ctrl+S salvar
           </p>
 
@@ -631,7 +644,7 @@ export default function Editor() {
                   {x.titulo} ↗
                 </a>
               ))}
-              <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-600">
+              <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-500">
                 Linke o antigo em vez de repetir — e diga o que este acrescenta.
               </p>
             </div>
@@ -640,12 +653,7 @@ export default function Editor() {
           {(post.estado === "pauta" || post.estado === "rascunho") && (
             <div className="card flex flex-col gap-3">
               <div className="flex items-baseline gap-2">
-                <span className="card-kicker">rascunho no Gemini</span>
-                {gerar && (
-                  <span className="tnum ml-auto text-[11px] text-neutral-600">
-                    US$ {gerar.gasto_usd.toFixed(2)} de {gerar.teto_usd.toFixed(2)} no mês
-                  </span>
-                )}
+                <span className="card-kicker">rascunho automático</span>
               </div>
               <p className="m-0 text-[12px] leading-[1.55] text-neutral-500">
                 Lê a <strong>origem</strong>, escreve na voz de post, mede nas cinco camadas e
@@ -706,7 +714,7 @@ export default function Editor() {
                 {d.camadas_ok ? "fechadas" : `${d.falta.length} pendente(s)`}
               </span>
             </div>
-            <p className="m-0 mb-3 text-[12px] leading-[1.5] text-neutral-600">
+            <p className="m-0 mb-3 text-[12px] leading-[1.5] text-neutral-500">
               Uma por público que chega ao blog. Todo sinal é medido no texto —
               nenhum depende de eu me julgar honestamente às 23h.
             </p>
@@ -782,7 +790,7 @@ export default function Editor() {
             <div className="flex flex-col gap-[6px] text-[12px] text-neutral-500">
               <span>
                 tags{" "}
-                <span className="tnum text-[11px] text-neutral-600">
+                <span className="tnum text-[11px] text-neutral-500">
                   {form.tags.length}/{vocab?.tags_max ?? 5}
                 </span>
               </span>
@@ -932,7 +940,7 @@ export default function Editor() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="m-0 text-[12px] text-neutral-600">
+                    <p className="m-0 text-[12px] text-neutral-500">
                       {pr ? "o CI ainda não começou" : "consultando…"}
                     </p>
                   )}
@@ -1018,8 +1026,40 @@ export default function Editor() {
                 onChange={(e) => mudar("linkedin_texto", e.target.value)}
                 placeholder="gere ou escreva aqui"
               />
+              {aberturas.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <span className="text-[12px] text-neutral-500">
+                    Aberturas — clique para trocar o primeiro parágrafo
+                  </span>
+                  {aberturas.map((a) => {
+                    const emUso = form.linkedin_texto.split(/\n\s*\n/)[0].trim() === a.texto;
+                    return (
+                      <button
+                        key={a.formula}
+                        type="button"
+                        className="flex cursor-pointer flex-col items-start gap-1 rounded-md border bg-transparent p-2 text-left"
+                        style={{ borderColor: emUso ? "var(--color-accent)" : "var(--color-divider)" }}
+                        aria-pressed={emUso}
+                        onClick={() => trocarAbertura(form.linkedin_texto, a.texto)}
+                      >
+                        <span className="text-[11px] text-neutral-500">
+                          {a.nome}
+                          {a.escolhida && " · recomendada"}
+                          {emUso && " · em uso"}
+                        </span>
+                        <span className="text-[12.5px] leading-[1.5]">{a.texto}</span>
+                      </button>
+                    );
+                  })}
+                  {motivoAbertura && (
+                    <p className="m-0 text-[12px] leading-[1.55] text-neutral-500">
+                      Por que a recomendada: {motivoAbertura}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="tnum text-[11px] text-neutral-600">
+                <span className="tnum text-[11px] text-neutral-500">
                   {form.linkedin_texto.split(/\s+/).filter(Boolean).length}/220 palavras
                 </span>
                 <label className="ml-auto flex items-center gap-2 text-[12px] text-neutral-500">
@@ -1121,7 +1161,7 @@ export default function Editor() {
           </div>
 
           {post.exportado_em && !post.pr_numero && (
-            <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-600">
+            <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-500">
               Exportado à mão: o arquivo está no working tree do repo do blog, e
               o commit é seu. Pelo botão de publicar, nada disso é necessário —
               ele commita numa branch própria sem tocar na sua árvore.

@@ -12,7 +12,7 @@ O que acontece, na ordem:
    aparecendo na tela;
 3. `Ctrl+C` (ou Enter) encerra;
 4. **aí** vem a tela perguntando o título, a pasta e as tags — com o que o
-   modelo local sugeriu já preenchido, bastando `Enter` para aceitar;
+   Claude sugeriu já preenchido, bastando `Enter` para aceitar;
 5. a nota vai para o vault, formatada, e entra no índice do Copiloto.
 
 ## Por que perguntar o nome só no fim
@@ -25,8 +25,8 @@ volto para corrigir — e nome ruim de nota é o que faz a busca não achar depo
 
 Reunião de trabalho e aula com dados de cliente não saem desta máquina. E desde
 que o Whisper foi para a GPU, "local" deixou de custar qualidade: `--arquivo`
-usa o `large-v3` inteiro, e a gravação ao vivo usa o `turbo`, que divide a placa
-com o Ollama sem atrasar. `--modelo` e `--dispositivo` forçam outra escolha numa
+usa o `large-v3` inteiro, e a gravação ao vivo usa o `turbo`, que acompanha
+a aula com folga. `--modelo` e `--dispositivo` forçam outra escolha numa
 rodada, para medir uma contra a outra sem editar o `.env`.
 """
 from __future__ import annotations
@@ -34,7 +34,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import shutil
-import signal
 import subprocess
 import sys
 import threading
@@ -43,6 +42,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config import settings
+from app.conhecimento import captura
 from app.conhecimento import transcricao as tr
 from app.conhecimento import whisper as wh
 from app.conhecimento.varredura import ingerir
@@ -64,20 +64,7 @@ def _vault() -> Path:
     return Path.home() / "Documentos" / "Notas"
 
 
-def _exige(programa: str) -> None:
-    if not shutil.which(programa):
-        sys.exit(f"'{programa}' não está instalado. Rode: sudo apt install {programa}")
-
-
 # ── captura ───────────────────────────────────────────────────────
-
-
-def dispositivo(fonte: str) -> str:
-    """`sistema` = o monitor da saída (o que eu estou ouvindo). `mic` = a entrada."""
-    if fonte == "sistema":
-        sink = subprocess.check_output(["pactl", "get-default-sink"], text=True).strip()
-        return f"{sink}.monitor"
-    return subprocess.check_output(["pactl", "get-default-source"], text=True).strip()
 
 
 def listar_fontes() -> None:
@@ -86,14 +73,14 @@ def listar_fontes() -> None:
     print(f"\n{NEGRITO}entradas (microfones){FIM}")
     subprocess.run(["pactl", "list", "short", "sources"], check=False)
     for rotulo, fonte in (("sistema", "sistema"), ("mic", "mic")):
-        print(f"\n{rotulo:<8} → {dispositivo(fonte)}")
+        print(f"\n{rotulo:<8} → {captura.dispositivo(fonte)}")
 
 
 class Whisper:
     """O modelo, carregado uma vez, pela mesma regra que o painel usa.
 
     `folgado` diz se alguém mais está na GPU: transcrever um arquivo tem a placa
-    inteira e leva o `large-v3`; gravar ao vivo divide com o Ollama e leva o
+    inteira e leva o `large-v3`; gravar ao vivo leva o
     `turbo` quantizado. A regra mora em `app/conhecimento/whisper.py`.
     """
 
@@ -124,25 +111,16 @@ class Whisper:
 
 def gravar_ao_vivo(motor: Whisper, fonte: str, pasta: Path) -> tuple[str, float]:
     """Grava e transcreve em paralelo até eu mandar parar. Devolve texto e minutos."""
-    _exige("ffmpeg")
-    _exige("pactl")
-    device = dispositivo(fonte)
-    pasta.mkdir(parents=True, exist_ok=True)
+    try:
+        device = captura.dispositivo(fonte)
+        gravador = captura.abrir(fonte, pasta, SEGUNDOS_POR_PEDACO)
+    except captura.CapturaErro as e:
+        sys.exit(str(e))
 
     rotulo = "áudio do sistema (vídeo/reunião)" if fonte == "sistema" else "microfone"
     print(f"\n{NEGRITO}🎙  gravando: {rotulo}{FIM}  {CINZA}[{device}]{FIM}")
     print(f"{CINZA}o texto aparece aqui a cada {SEGUNDOS_POR_PEDACO}s{FIM}")
     print(f"{AMARELO}▶ pode dar play. Enter (ou Ctrl+C) encerra.{FIM}\n")
-
-    # 16 kHz mono é exatamente o que o Whisper consome; converter aqui evita
-    # que ele reamostre cada pedaço depois.
-    ffmpeg = subprocess.Popen(
-        ["ffmpeg", "-loglevel", "error", "-f", "pulse", "-i", device,
-         "-ac", "1", "-ar", "16000",
-         "-f", "segment", "-segment_time", str(SEGUNDOS_POR_PEDACO),
-         "-reset_timestamps", "1", str(pasta / "p%05d.wav")],
-        stdin=subprocess.DEVNULL,
-    )
 
     parar = threading.Event()
     trechos: list[str] = []
@@ -177,11 +155,7 @@ def gravar_ao_vivo(motor: Whisper, fonte: str, pasta: Path) -> tuple[str, float]
         pass
     finally:
         print(f"\n{CINZA}encerrando e transcrevendo o que sobrou…{FIM}")
-        ffmpeg.send_signal(signal.SIGINT)
-        try:
-            ffmpeg.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            ffmpeg.kill()
+        gravador.parar()
         time.sleep(1.0)          # o último segmento ainda está fechando
         parar.set()
         thread.join(timeout=300)
@@ -261,13 +235,13 @@ async def executar(args: argparse.Namespace) -> int:
         sys.exit("Nada foi transcrito. Confira a fonte com --fontes.")
 
     # Rede de segurança: o bruto vai para o disco antes de qualquer LLM. Se o
-    # Ollama estiver fora ou eu fechar o terminal, a transcrição não se perde.
+    # Claude estiver fora ou eu fechar o terminal, a transcrição não se perde.
     rascunho = vault / "_inbox" / f"bruto-{datetime.now(UTC):%Y-%m-%d-%H%M}.md"
     rascunho.parent.mkdir(parents=True, exist_ok=True)
     rascunho.write_text(bruto, encoding="utf-8")
     print(f"{CINZA}bruto salvo em {rascunho}{FIM}")
 
-    print(f"{CINZA}o modelo local está organizando a transcrição…{FIM}")
+    print(f"{CINZA}o Claude está organizando a transcrição…{FIM}")
     nota = await tr.processar(
         bruto,
         tema=args.tema or "transcrição",

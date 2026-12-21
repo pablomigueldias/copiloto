@@ -12,7 +12,7 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime
 
-from app.candidatura import vagas
+from app.candidatura import caixa, certificados, vagas
 from app.conhecimento import varredura
 from app.db.observability import registrar_evento
 from app.fila import exemplos
@@ -71,6 +71,29 @@ async def reindexar(ctx: dict, *, forcar: bool = False) -> dict:
 async def embedar_exemplos(ctx: dict) -> int:
     """Preenche o vetor dos exemplos aprovados desde a última passada."""
     return await exemplos.embedar_pendentes()
+
+
+async def ler_emails(ctx: dict) -> int:
+    """As respostas das empresas entram sozinhas nas candidaturas."""
+    try:
+        novas = await caixa.verificar()
+    except caixa.EmailErro as e:
+        await registrar_evento("worker.email", status="erro", detalhe=str(e))
+        logger.warning(f"E-mail: {e}")
+        return 0
+    if novas:
+        await registrar_evento("worker.email", status="ok", detalhe=f"{novas} mensagem(ns)")
+    return novas
+
+
+async def cadastrar_certificados(ctx: dict) -> int:
+    """PDF novo em data/certificados entra sozinho no perfil."""
+    entraram = await certificados.cadastrar_novos()
+    if entraram:
+        await registrar_evento(
+            "worker.certificados", status="ok", detalhe=", ".join(entraram)[:300]
+        )
+    return len(entraram)
 
 
 async def marcar_followup(ctx: dict) -> int:

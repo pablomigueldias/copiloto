@@ -1,10 +1,10 @@
-# O Ollama com as variáveis de VRAM que fazem dois modelos caberem em 6 GB.
+# O Ollama, que hoje só serve o bge-m3 (embedding da busca). Não há LLM local.
 #
 # Não use o unit que vem com o pacote: ele roda como usuário `ollama`, sem as
 # variáveis deste projeto, e editá-lo exige sudo. Este roda como eu.
 
 [Unit]
-Description=Copiloto — Ollama (modelos locais)
+Description=Copiloto — Ollama (embedding da busca)
 
 [Service]
 Type=simple

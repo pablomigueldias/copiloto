@@ -84,7 +84,7 @@ cmd_up() {
       || { falta "postgres não subiu"; return 1; }
   fi
 
-  echo "${CINZA}modelo local${FIM}"
+  echo "${CINZA}embedding da busca${FIM}"
   subir_em_fundo ollama "$PORTA_OLLAMA" "$RAIZ/scripts/ollama-serve.sh" || true
 
   echo "${CINZA}migrations${FIM}"

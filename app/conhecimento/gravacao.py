@@ -11,6 +11,9 @@ e nesse momento eu estou no navegador, não num terminal. Um passo a mais entre
                             │                                   │
                             └──────────── descartar ────────────┘
 
+Link do YouTube entra direto em `processando` (`iniciar_youtube`): não há o que
+gravar, e dali em diante o caminho é o mesmo da aula gravada.
+
 `processando` existe separado porque é onde o LLM ficha a transcrição. Se isso
 acontecesse dentro do `parar`, a requisição estouraria o timeout e eu perderia a
 gravação por causa da etapa cosmética.
@@ -27,40 +30,37 @@ rodando. Ao apertar parar sobra um bloco (o último, incompleto) e o fichamento:
 ~1 min em vez de 3 min 30. Ver docs/fase-transcricao.md §P1.
 
 São duas tarefas, e a separação é o ponto: `_consumir` transcreve
-(faster-whisper) e `_reescrever_ao_vivo` reescreve (Ollama). Se a inferência
+(faster-whisper) e `_reescrever_ao_vivo` reescreve (Claude). Se a inferência
 rodasse dentro do laço de transcrição, o texto na tela congelaria 30 s a cada 4
 minutos — justo o retorno que me faz notar que a fonte de áudio está errada.
 
-As duas dividem a mesma placa desde que o Whisper saiu da CPU, e é por isso que
-a gravação carrega o modelo pequeno (`turbo` quantizado, 1.217 MiB medidos) e o
-caminho de arquivo carrega o `large-v3` inteiro (3.905 MiB, que só cabem quando
-ninguém mais está lá) — ver `app/conhecimento/whisper.py`.
+Só o Whisper usa a placa. Ele vai de `turbo` quantizado ao vivo e de `large-v3`
+inteiro no caminho de arquivo — ver `app/conhecimento/whisper.py`.
 
 ## Uma sessão por vez
 
-É deliberado. A GPU é uma só — e agora o Whisper também está nela —, e não
+É deliberado. A GPU é uma só, e não
 existe caso real de gravar duas reuniões ao mesmo tempo. Estado em memória de processo, sem tabela:
 uma gravação não sobrevive a um restart do servidor de propósito — o áudio já
 teria sido perdido junto.
 
 **O bruto vai para o disco assim que a captura termina**, antes de qualquer
-LLM. Se o Ollama estiver fora ou eu fechar a aba, a transcrição não se perde.
+LLM. Se o Claude estiver fora ou eu fechar a aba, a transcrição não se perde.
 """
 from __future__ import annotations
 
 import asyncio
 import re
 import shutil
-import signal
-import subprocess
+import tempfile
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config import DATA_DIR, settings
+from app.conhecimento import captura, whisper, youtube
 from app.conhecimento import transcricao as tr
-from app.conhecimento import whisper
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -112,6 +112,11 @@ class Sessao:
     # ficar 3 minutos em "organizando…": transcrevendo | reescrevendo | fichando.
     etapa: str | None = None
     fonte: str = "sistema"
+    # Só no YouTube: o título dá o assunto, que na gravação não se conhece; a
+    # origem é o link que vai no frontmatter, para eu voltar ao vídeo depois.
+    tema: str = TEMA
+    origem: str | None = None
+    idioma: str | None = None
     trechos: list[Trecho] = field(default_factory=list)
     comecou_em: float | None = None
     # Congelado no `parar`. Sem isto o cronômetro corria durante o
@@ -138,7 +143,7 @@ class Sessao:
     nota: tr.Nota | None = None
     bruto_em: Path | None = None
 
-    ffmpeg: subprocess.Popen | None = None
+    captura: captura.Captura | None = None
     pasta_audio: Path | None = None
     tarefa: asyncio.Task | None = None
     # A fila entre as duas tarefas, e a tarefa que a drena. `None` fora de uma
@@ -180,31 +185,10 @@ _modelo = None
 _lock = asyncio.Lock()
 
 
-# ── dispositivos de áudio ─────────────────────────────────────────
-
-
-def dispositivo(fonte: str) -> str:
-    """`sistema` = o monitor da saída (o que eu estou ouvindo). `mic` = a entrada."""
-    try:
-        if fonte == "sistema":
-            sink = subprocess.check_output(["pactl", "get-default-sink"], text=True).strip()
-            return f"{sink}.monitor"
-        return subprocess.check_output(["pactl", "get-default-source"], text=True).strip()
-    except (subprocess.SubprocessError, FileNotFoundError) as e:
-        raise GravacaoErro(f"Não achei o dispositivo de áudio: {e}") from e
-
-
-def _exige(programa: str) -> None:
-    if not shutil.which(programa):
-        raise GravacaoErro(f"'{programa}' não está instalado (sudo apt install {programa}).")
-
-
 def _carregar_whisper():
     """Carrega o Whisper uma vez, na configuração de gravação ao vivo.
 
-    `folgado=False` porque aqui a GPU é dividida: o `_reescrever_ao_vivo` está
-    mandando bloco para o Ollama enquanto este laço transcreve. Ver
-    `app/conhecimento/whisper.py`.
+    `folgado=False`: ao vivo vale o `turbo`. Ver `app/conhecimento/whisper.py`.
     """
     global _modelo
     if _modelo is None:
@@ -215,11 +199,11 @@ def _carregar_whisper():
     return _modelo
 
 
-def _transcrever(caminho: Path) -> str:
+def _transcrever(caminho: Path, idioma: str | None = None) -> str:
     modelo = _carregar_whisper()
     segmentos, _ = modelo.transcribe(
         str(caminho),
-        language=whisper.idioma(),
+        language=idioma or whisper.idioma(),
         vad_filter=True,      # corta silêncio: menos alucinação em pausa longa
         beam_size=5,
     )
@@ -245,7 +229,8 @@ async def _consumir(sessao: Sessao) -> None:
             try:
                 # `to_thread` porque o Whisper é C++ com GIL solto: sem isto, o
                 # painel inteiro congela por 3 s a cada pedaço transcrito.
-                texto = await asyncio.to_thread(_transcrever, atual)
+                extra = (sessao.idioma,) if sessao.idioma else ()
+                texto = await asyncio.to_thread(_transcrever, atual, *extra)
                 if texto:
                     sessao.trechos.append(
                         Trecho(indice=i, segundo=i * SEGUNDOS_POR_PEDACO, texto=texto)
@@ -300,6 +285,16 @@ async def _fechar_bloco(sessao: Sessao) -> None:
     )
 
 
+def _tema_do_bloco(sessao: Sessao) -> str:
+    """Vídeo em outra língua vira nota em português: é nela que eu pergunto depois."""
+    if sessao.idioma in (None, "pt"):
+        return sessao.tema
+    return (
+        f"{sessao.tema} (a fala está em outro idioma: escreva em português do Brasil, "
+        "fiel ao que foi dito, mantendo no original só os termos técnicos)"
+    )
+
+
 async def _reescrever_ao_vivo(sessao: Sessao) -> None:
     """Drena a fila de blocos fechados e reescreve cada um, na ordem.
 
@@ -334,7 +329,7 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
         sessao.limpo.append(texto)
         try:
             reescrito = await tr.reescrever_um(
-                texto, tema=TEMA, indice=indice, anterior=anterior
+                texto, tema=_tema_do_bloco(sessao), indice=indice, anterior=anterior
             )
         except Exception as e:  # noqa: BLE001 — um bloco cru é melhor que a sessão morta
             logger.warning(f"Bloco {indice} não foi reescrito ({type(e).__name__}: {e}).")
@@ -365,24 +360,13 @@ async def iniciar(fonte: str = "sistema") -> Sessao:
         if _sessao.estado != "ocioso":
             raise GravacaoErro(f"Já existe uma sessão em '{_sessao.estado}'.")
 
-        _exige("ffmpeg")
-        _exige("pactl")
-        device = dispositivo(fonte)
-
         pasta = Path("/tmp") / f"copiloto-gravacao-{datetime.now(UTC):%H%M%S}"
-        pasta.mkdir(parents=True, exist_ok=True)
-
-        # 16 kHz mono é exatamente o que o Whisper consome; converter aqui evita
-        # que ele reamostre cada pedaço depois.
-        ffmpeg = subprocess.Popen(
-            ["ffmpeg", "-loglevel", "error", "-f", "pulse", "-i", device,
-             "-ac", "1", "-ar", "16000",
-             "-f", "segment", "-segment_time", str(SEGUNDOS_POR_PEDACO),
-             "-reset_timestamps", "1", str(pasta / "p%05d.wav")],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-        )
+        try:
+            device = captura.dispositivo(fonte)
+            # `to_thread`: no WSL, abrir o som do Windows leva uns 2 s.
+            aberta = await asyncio.to_thread(captura.abrir, fonte, pasta, SEGUNDOS_POR_PEDACO)
+        except captura.CapturaErro as e:
+            raise GravacaoErro(str(e)) from e
 
         # Sessão anterior que morreu sem passar pelo `descartar` (o `parar` que
         # não achou texto, por exemplo) pode ter deixado a reescrita esperando.
@@ -397,7 +381,7 @@ async def iniciar(fonte: str = "sistema") -> Sessao:
         _sessao.etapa = "transcrevendo"
         _sessao.fonte = fonte
         _sessao.comecou_em = time.monotonic()
-        _sessao.ffmpeg = ffmpeg
+        _sessao.captura = aberta
         _sessao.pasta_audio = pasta
         _sessao.fila = asyncio.Queue()
         _sessao.tarefa = asyncio.create_task(_consumir(_sessao))
@@ -405,6 +389,85 @@ async def iniciar(fonte: str = "sistema") -> Sessao:
 
         logger.info(f"Gravando de {fonte} ({device})")
         return _sessao
+
+
+async def iniciar_youtube(link: str) -> Sessao:
+    """Vídeo do YouTube → a mesma revisão da aula gravada. Volta na hora."""
+    async with _lock:
+        if _sessao.estado != "ocioso":
+            raise GravacaoErro(f"Já existe uma sessão em '{_sessao.estado}'.")
+        youtube.extrair_id(link)      # link errado falha aqui, antes de abrir sessão
+
+        _encerrar_tarefas(_sessao)
+        _sessao.__init__()
+        _sessao.estado = "processando"
+        _sessao.etapa = "lendo o vídeo"
+        _sessao.fonte = "youtube"
+        _sessao.fila = asyncio.Queue()
+        _sessao.tarefa_llm = asyncio.create_task(_reescrever_ao_vivo(_sessao))
+        _sessao.tarefa = asyncio.create_task(_ler_youtube(_sessao, link))
+        return _sessao
+
+
+async def _ler_youtube(sessao: Sessao, link: str) -> None:
+    """Legenda se houver, áudio se não; depois, o mesmo fim da gravação.
+
+    Falha aqui volta para `ocioso` com a mensagem: ainda não há nada para revisar.
+    """
+    pasta = Path(tempfile.mkdtemp(prefix="copiloto-youtube-"))
+    sessao.pasta_audio = pasta
+    try:
+        video = await youtube.consultar(link)
+        sessao.tema = " ".join(video.titulo.split())
+        sessao.origem = video.url
+        sessao.idioma = video.idioma
+        # A duração é a do vídeo, não a do download: é ela que vai na nota.
+        sessao.parou_em = time.monotonic()
+        sessao.comecou_em = sessao.parou_em - video.duracao
+
+        sessao.etapa = "baixando a legenda"
+        try:
+            falas = await youtube.baixar_legenda(video, pasta)
+        except youtube.YoutubeErro as e:
+            logger.warning(f"Legenda não veio ({e}); tentando o áudio.")
+            falas = []
+
+        if falas:
+            for i, (segundo, texto) in enumerate(falas):
+                sessao.trechos.append(Trecho(indice=i, segundo=segundo, texto=texto))
+                await _fechar_bloco_se_cheio(sessao)
+        else:
+            sessao.etapa = "baixando o áudio"
+            await youtube.baixar_audio(video, pasta, segundos=SEGUNDOS_POR_PEDACO)
+            sessao.etapa = "transcrevendo"
+            await _consumir(sessao)
+
+        if not sessao.texto:
+            raise youtube.YoutubeErro("Não encontrei fala neste vídeo.")
+        _guardar_bruto(sessao)
+        sessao.etapa = "reescrevendo"
+        await _organizar(sessao)
+    except Exception as e:  # noqa: BLE001 — a tela precisa saber, e a sessão não pode travar
+        if not isinstance(e, youtube.YoutubeErro):
+            logger.exception("Leitura do YouTube falhou")
+        if sessao.tarefa_llm:
+            sessao.tarefa_llm.cancel()
+        sessao.trechos = []
+        sessao.erro = (
+            str(e) if isinstance(e, youtube.YoutubeErro)
+            else "Algo falhou ao ler o vídeo. O detalhe está em logs/api.log."
+        )
+        sessao.etapa = None
+        sessao.estado = "ocioso"
+    finally:
+        shutil.rmtree(pasta, ignore_errors=True)
+
+
+def _guardar_bruto(sessao: Sessao) -> None:
+    """O bruto no disco antes de qualquer LLM: se o Claude cair, a aula não se perde."""
+    PASTA_BRUTOS.mkdir(parents=True, exist_ok=True)
+    sessao.bruto_em = PASTA_BRUTOS / f"bruto-{datetime.now(UTC):%Y-%m-%d-%H%M}.txt"
+    sessao.bruto_em.write_text(sessao.texto, encoding="utf-8")
 
 
 async def parar() -> Sessao:
@@ -419,12 +482,8 @@ async def parar() -> Sessao:
     _sessao.estado = "processando"
     _sessao.etapa = "reescrevendo"
     _sessao.parou_em = time.monotonic()
-    if _sessao.ffmpeg:
-        _sessao.ffmpeg.send_signal(signal.SIGINT)
-        try:
-            _sessao.ffmpeg.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            _sessao.ffmpeg.kill()
+    if _sessao.captura:
+        await asyncio.to_thread(_sessao.captura.parar)
     await asyncio.sleep(1.0)      # o último segmento ainda está fechando
 
     if _sessao.tarefa:
@@ -443,11 +502,7 @@ async def parar() -> Sessao:
         _sessao.etapa = None
         raise GravacaoErro("Nada foi transcrito — confira a fonte de áudio.")
 
-    # Rede de segurança: o bruto no disco antes de qualquer LLM. Se o Ollama
-    # estiver fora ou eu fechar a aba, a gravação não se perde.
-    PASTA_BRUTOS.mkdir(parents=True, exist_ok=True)
-    _sessao.bruto_em = PASTA_BRUTOS / f"bruto-{datetime.now(UTC):%Y-%m-%d-%H%M}.txt"
-    _sessao.bruto_em.write_text(_sessao.texto, encoding="utf-8")
+    _guardar_bruto(_sessao)
     logger.info(
         f"Bruto salvo: {_sessao.bruto_em} ({len(_sessao.texto.split())} palavras, "
         f"{_sessao.blocos_fechados} bloco(s) já reescrito(s), "
@@ -478,7 +533,7 @@ async def _organizar(sessao: Sessao) -> None:
         sessao.etapa = "fichando"
         sessao.nota = await tr.catalogar(
             corpo,
-            tema=TEMA,
+            tema=sessao.tema,
             raiz_vault=vault(),
             # A vizinhança sai do texto limpo, não do reescrito — e ele já está
             # acumulado bloco a bloco desde o começo da aula.
@@ -524,7 +579,7 @@ async def salvar(*, titulo: str, pasta: str, tags: list[str], nome: str | None =
     destino = tr.salvar(
         _sessao.nota,
         raiz=vault(),
-        fonte=f"gravação ({_sessao.fonte})",
+        fonte=_sessao.origem or f"gravação ({_sessao.fonte})",
         duracao_min=_sessao.segundos / 60 or None,
         nome=nome,
     )
@@ -539,8 +594,8 @@ async def salvar(*, titulo: str, pasta: str, tags: list[str], nome: str | None =
 
 async def descartar() -> None:
     """Joga fora a sessão — inclusive uma gravação em andamento."""
-    if _sessao.ffmpeg and _sessao.ffmpeg.poll() is None:
-        _sessao.ffmpeg.kill()
+    if _sessao.captura:
+        _sessao.captura.matar()
     _encerrar_tarefas(_sessao)
     if _sessao.pasta_audio:
         shutil.rmtree(_sessao.pasta_audio, ignore_errors=True)
@@ -608,6 +663,7 @@ def estado() -> dict:
         "estado": _sessao.estado,
         "etapa": _sessao.etapa,
         "fonte": _sessao.fonte,
+        "titulo": _sessao.tema if _sessao.origem else None,
         "segundos": _sessao.segundos,
         "palavras": len(_sessao.texto.split()),
         "bloco": len(_sessao.blocos),

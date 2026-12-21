@@ -48,7 +48,6 @@ rótulo e PDF de imagem. E há uma novidade que não existia há três anos:
 """
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import asdict, dataclass, field
 
@@ -255,8 +254,10 @@ def verificar(texto: str, fatos: Fatos, *, extras: frozenset[str] = frozenset())
     `extras` libera termos que são verdade mas não vêm do perfil — o nome da
     empresa da vaga, por exemplo, que pode aparecer legitimamente no resumo.
     """
+    # "Analista" é o meu cargo, não tecnologia: citá-lo derrubava o resumo todo.
+    cargos = {p for e in fatos.experiencias for p in normalizar(e.get("cargo", "")).split()}
     for termo in sorted(tecnologias_citadas(texto)):
-        if termo in extras or fatos.conheco(termo):
+        if termo in extras or termo in cargos or fatos.conheco(termo):
             continue
         # Escrever a sigla por extenso não é inventar: é a mesma coisa que o
         # `expansor()` faz, e por regra do próprio ATS (§2.2).
@@ -324,7 +325,24 @@ _PALAVRAS_DE_PROCESSO = frozenset({
     "performance", "processos", "projeto", "projetos", "qualidade", "realizar",
     "sistema", "sistemas", "solucao", "solucoes", "tecnologias", "time",
     "trabalhar", "vivencia",
+    "aplicacao", "aplicacoes", "aplicada", "pratica", "praticas", "basicos",
+    "basicas", "conhecimentos", "nocoes", "fundamentos", "introducao",
 })
+
+
+def _horas(c: dict) -> float:
+    """"33h30" → 33.5. Sem carga informada, zero."""
+    m = re.match(r"(\d+)\s*h\s*(\d+)?", str(c.get("carga") or ""))
+    return int(m[1]) + int(m[2] or 0) / 60 if m else 0.0
+
+
+def certificacoes_da_vaga(fatos: Fatos, analise: dict | None) -> list[dict]:
+    """Quais certificados informar nesta vaga, do mais para o menos importante."""
+    if not analise:
+        return []
+    campos = {k: v for k, v in analise.items() if k in ("stack", "obrigatorios", "desejaveis")}
+    # A folha do currículo só comporta seis; a tela, não.
+    return _selecionar_certificacoes(fatos, Requisitos(**campos), n=8)
 
 
 def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 6) -> list[dict]:
@@ -341,6 +359,18 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
     # Nome próprio de tecnologia que a vaga cita. Vale mais que palavra de
     # assunto: "Bedrock" só aparece se o curso for daquilo.
     forte = {t for t in (normalizar(x) for x in requisitos.stack) if t}
+    # A vaga escreve "IA" e o certificado, "Inteligência Artificial".
+    tudo = normalizar(" ; ".join(
+        (*requisitos.stack, *requisitos.obrigatorios, *requisitos.desejaveis)
+    ))
+    if ats.contem_termo("machine learning", tudo):
+        forte.add("machine learning")
+        pedido.add("machine learning")
+        pedido -= {"machine", "learning"}
+    if any(ats.contem_termo(t, tudo) for t in ("ia", "inteligencia artificial")):
+        forte.add("inteligencia artificial")
+        pedido.add("inteligencia artificial")
+        pedido -= {"inteligencia", "artificial"}  # o mesmo termo não conta três vezes
 
     def pontos(c: dict) -> tuple[int, int]:
         """(termos da stack que casaram, termos de assunto que casaram).
@@ -381,14 +411,26 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
         casava dois termos do assunto da vaga.
         """
         stack_casada, total = pontos(c)
-        return 2 * stack_casada + total
+        # Curso de até duas horas é apresentação do assunto, não domínio dele.
+        curto = 0 < _horas(c) <= 2
+        return 2 * stack_casada + total - (2 if curto else 0)
 
     # `"mostrar": false` no perfil tira a certificação de qualquer currículo. É
     # decisão minha, caso a caso ("Python 3 - Mundo 1" é introdutório; "Fundamentos
     # de SOC" não é segurança em cloud), e não uma regra que o casador adivinha.
     candidatas = [c for c in fatos.certificacoes if c.get("mostrar", True) is not False]
+    # "Boas-vindas ao Bootcamp X" é a aula de abertura do "Bootcamp X".
+    nomes = [normalizar(c.get("nome", "")) for c in candidatas if c.get("nome")]
+    candidatas = [
+        c for c in candidatas
+        if not normalizar(c.get("nome", "")).startswith("boas-vindas")
+        or not any(
+            x != normalizar(c["nome"]) and x in normalizar(c["nome"]) for x in nomes
+        )
+    ]
+    # No empate, o curso mais longo: 18 horas dizem mais que uma.
     ordenadas = sorted(
-        candidatas, key=lambda c: (-forca(c), normalizar(c.get("nome", "")))
+        candidatas, key=lambda c: (-forca(c), -_horas(c), normalizar(c.get("nome", "")))
     )
     relevantes = [c for c in ordenadas if entra(c)]
     # Sem nenhuma relevante, vale mostrar as que existem — currículo sem seção
@@ -498,6 +540,26 @@ async def _chamar(prompt: str, schema: dict, etapa: str) -> dict:
         return {}
 
 
+_NIVEIS = r"(?:j[uú]nior|jr\.?|pleno|pl\.?|s[eê]nior|sr\.?)"
+_VARIOS_NIVEIS = re.compile(rf"\b{_NIVEIS}(?:\s*(?:,|/|\be\b|\bou\b)\s*{_NIVEIS})+", re.I)
+_NOME_DO_NIVEL = {"junior": "Júnior", "pleno": "Pleno", "senior": "Sênior", "estagio": "Estágio"}
+
+
+def titulo_de_um_nivel(titulo: str | None, senioridade: str | None) -> str:
+    """"Cientista de Dados Júnior, Pleno e Sênior" → "Cientista de Dados Júnior".
+
+    O título continua o do anúncio, mas o currículo é de uma pessoa, com um nível.
+    """
+    titulo = str(titulo or "").strip()
+    m = _VARIOS_NIVEIS.search(titulo)
+    if not m:
+        return titulo
+    nivel = _NOME_DO_NIVEL.get(normalizar(senioridade or ""))
+    if not nivel:
+        nivel = re.match(_NIVEIS, m[0], re.I)[0]
+    return re.sub(r"\s+", " ", titulo[: m.start()] + nivel + titulo[m.end():]).strip()
+
+
 async def gerar(
     *,
     fatos: Fatos,
@@ -534,7 +596,7 @@ async def gerar(
         # que o cargo é. "Desenvolvedor de IA" e "Engenheiro de IA" são a mesma
         # vaga para mim e strings diferentes para o filtro, e quem decide qual
         # das duas ranqueia é quem escreveu o anúncio.
-        titulo=str(titulo_vaga or "").strip()[:120],
+        titulo=titulo_de_um_nivel(titulo_vaga, requisitos.senioridade)[:120],
         formacao=[_com_periodo(f) for f in fatos.perfil.formacao or []],
         certificacoes=_selecionar_certificacoes(fatos, requisitos),
     )
@@ -791,12 +853,30 @@ def _itens_aprovados(bruto, fatos: Fatos) -> list[str]:
     return list(escolhidos.values())
 
 
+def _estudados_que_a_vaga_pede(fatos: Fatos, requisitos: Requisitos, ja: list[str]) -> list[str]:
+    """Temas do Second Brain que a vaga cita pelo nome — conhecimento, não experiência.
+
+    Só entram aqui, na lista de competências, e só se a vaga pede: o bullet
+    continua restrito ao Perfil Mestre, que é onde mora o que eu de fato fiz.
+    """
+    pedido = normalizar(" ; ".join(
+        (*requisitos.stack, *requisitos.obrigatorios, *requisitos.desejaveis)
+    ))
+    tenho = [normalizar(n) for n in ja]
+    return [
+        tema for tema in fatos.estudos.temas
+        if ats.contem_termo(normalizar(tema), pedido)
+        and not any(_mesmo_termo(normalizar(tema), t) for t in tenho)
+    ][:4]
+
+
 def _competencias_limpas(bruto, fatos: Fatos, requisitos: Requisitos) -> list[dict]:
     """A seção de competências: itens do modelo, categorias do código."""
     if not isinstance(bruto, list) or not bruto:
         return _agrupar_por_padrao(fatos, requisitos)
 
     nomes = _itens_aprovados(bruto, fatos)
+    nomes += _estudados_que_a_vaga_pede(fatos, requisitos, nomes)
     return _agrupar_por_taxonomia(nomes, requisitos) or _agrupar_por_padrao(fatos, requisitos)
 
 
@@ -997,10 +1077,6 @@ def como_texto(c: Curriculo, fatos: Fatos) -> str:
             for cert in c.certificacoes
         ]
     return "\n".join(linhas)
-
-
-def como_json_texto(c: Curriculo) -> str:
-    return json.dumps(c.como_json(), ensure_ascii=False, indent=2)
 
 
 # ── O caminho de volta: o que eu editei vira o documento ──────────

@@ -3,7 +3,7 @@
 Hoje, o eco do passo 1 (`docs/bot-comercial/07`): prova que o caminho inteiro
 funciona (WhatsApp → Chatwoot → Copiloto → Chatwoot) antes de pôr LLM no meio.
 O passo 3 tira a resposta daqui do request e a leva para a fila, com debounce
-e a barreira de envio; o passo 4 troca o eco pelo Gemini.
+e a barreira de envio; o passo 4 troca o eco pelo Claude.
 """
 from __future__ import annotations
 

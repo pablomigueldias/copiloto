@@ -67,7 +67,7 @@ LOG.mc(
 _sols = []
 for cg in permutations(["DBA", "desenvolvedor", "gerente"]):
     for cd in permutations(["Santos", "Campinas", "Sorocaba"]):
-        c, d = dict(zip(["Ana", "Bruno", "Carla"], cg)), dict(zip(["Ana", "Bruno", "Carla"], cd))
+        c, d = dict(zip(["Ana", "Bruno", "Carla"], cg, strict=True)), dict(zip(["Ana", "Bruno", "Carla"], cd, strict=True))
         if any(c[p] == "DBA" and d[p] != "Santos" for p in c):
             continue
         if d["Bruno"] == "Santos" or c["Bruno"] == "gerente" or d["Carla"] != "Sorocaba" or c["Ana"] == "desenvolvedor":

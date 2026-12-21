@@ -931,9 +931,9 @@ def test_secoes_de_estudo_somem_quando_vazias():
     texto = "\n".join(so_teste)
     assert "## Teste-se" in texto
     assert "## Mapa da aula" not in texto
-    # A resposta fica atrás do `<details>`: pergunta com gabarito à vista não
+    # A resposta fica numa caixa fechada: pergunta com gabarito à vista não
     # é recall, é leitura.
-    assert "<details><summary>p?</summary>" in texto
+    assert "> [!question]- p?\n> r." in texto
 
 
 def test_pipe_na_definicao_nao_quebra_a_tabela():
@@ -984,3 +984,46 @@ def test_corpo_da_caixa_nao_vira_citacao_dentro_da_caixa():
     # Fora de caixa, `> >` é citação dentro de citação e não é da nossa conta.
     fora = "> citação comum\n> > aninhada de verdade\n"
     assert tr._consertar_caixas(fora) == fora
+
+
+def test_comentario_em_bloco_de_codigo_nao_vira_titulo():
+    texto = "## Laço\n\n```python\n# soma\nx = 1\n```\n\n## Fim"
+    assert tr._aninhar_titulos(texto) == "### Laço\n\n```python\n# soma\nx = 1\n```\n\n### Fim"
+
+
+def test_nota_salva_sem_marcacao_de_tempo():
+    nota = tr.Nota(
+        fichamento=tr.Fichamento(titulo="Aula"),
+        corpo="`⏱ 00:00`\n\nUm.\n\n`⏱ 02:00`\n\n### Dois\n\nTexto.",
+        estudo=tr.Estudo(mapa=[{"tempo": "02:00", "assunto": "Dois", "peso": "▪▪"}]),
+    )
+    md = tr.montar_markdown(nota, fonte="x")
+    assert "⏱" not in md and "02:00" not in md
+    assert "Um.\n\n### Dois" in md and "| Dois | ▪▪ |" in md
+
+
+def test_conceito_com_virgula_nao_se_parte_no_frontmatter():
+    nota = tr.Nota(
+        fichamento=tr.Fichamento(titulo="Aula", conceitos=["SELECT", "AND, OR e NOT"]),
+        corpo="Texto.",
+    )
+    md = tr.montar_markdown(nota, fonte="x")
+    assert 'conceitos: [SELECT, "AND, OR e NOT"]' in md
+
+
+def test_operador_sql_nao_quebra_a_formatacao_da_nota():
+    nota = tr.Nota(
+        fichamento=tr.Fichamento(titulo="Aula"),
+        corpo="Texto.",
+        ruido=["Deixa o like."],
+        estudo=tr.Estudo(teste=[{"pergunta": "E o <=?", "resposta": "Use <> ou [UAI].\n\n`a <> b` e [[nota]]"}]),
+    )
+    md = tr.montar_markdown(nota, fonte="x")
+    assert "<details>" not in md and "</details>" not in md
+    assert "> [!question]- E o \\<=?\n> Use \\<> ou \\[UAI].\n>\n> `a <> b` e [[nota]]\n" in md
+    assert "> - Deixa o like." in md
+
+
+def test_prompt_nao_pede_marca_de_inaudivel():
+    assert "escreva `[inaudível]`" not in tr.PROMPT_BLOCO
+    assert "não deixe marca" in tr.PROMPT_BLOCO

@@ -18,20 +18,29 @@ from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.candidatura import (
     CurriculoTexto,
     CurriculoTextoResponse,
+    EmailSituacao,
     EventoRequest,
     GeracaoResponse,
+    MensagemRequest,
+    MensagemResponse,
     MetricasResponse,
     PaginaVagas,
+    Salario,
     VagaDetalheResponse,
     VagaLinha,
     VagaPatch,
     VagaRequest,
     VagaResponse,
+    VincularRequest,
 )
+from app.candidatura import acompanhamento, caixa, curriculo, perfil, salario, servico, vagas
 from app.candidatura import metricas as painel
-from app.candidatura import perfil, servico, vagas
+from app.config import settings
 from app.db.models.auth.usuario import Usuario
 from app.db.models.pessoal.vaga import STATUS_VAGA
+from app.llm.tipos import LLMErro
+
+SEM_LEITURA = "O Claude não respondeu agora. A mensagem não foi registrada; tente de novo."
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 
@@ -42,16 +51,17 @@ def _json(v) -> dict:
     return {**{c: getattr(v, c) for c in VagaResponse.model_fields if c != "id"}, "id": str(v.id)}
 
 
-def _linha(v) -> VagaLinha:
+def _linha(v, proximo: dict | None = None) -> VagaLinha:
     """A vaga enxuta da listagem. Ver `VagaLinha` para o porquê."""
     return VagaLinha(
         **{
             c: getattr(v, c)
             for c in VagaLinha.model_fields
-            if c not in ("id", "tem_curriculo")
+            if c not in ("id", "tem_curriculo", "proximo")
         },
         id=str(v.id),
         tem_curriculo=v.curriculo_json is not None,
+        proximo=proximo,
     )
 
 
@@ -74,12 +84,98 @@ async def get_vagas(
     if status and status not in STATUS_VAGA:
         raise HTTPException(status_code=422, detail=f"status inválido: {status}")
     total, itens = await vagas.listar(status=status, limite=limite, offset=offset)
-    return PaginaVagas(total=total, itens=[_linha(v) for v in itens])
+    passos = await acompanhamento.passos(itens)
+    return PaginaVagas(total=total, itens=[_linha(v, passos[v.id]) for v in itens])
 
 
 @router.get("/metricas", response_model=MetricasResponse, summary="Funil, gaps e follow-up")
 async def get_metricas(_: UsuarioLogado) -> MetricasResponse:
     return MetricasResponse(**(await painel.calcular()).como_json())
+
+
+def _mensagem(m) -> MensagemResponse:
+    campos = {c: getattr(m, c) for c in MensagemResponse.model_fields if c != "id"}
+    return MensagemResponse(id=str(m.id), **campos)
+
+
+@router.get("/email", response_model=EmailSituacao, summary="A caixa está conectada?")
+async def get_email(_: UsuarioLogado) -> EmailSituacao:
+    ligado = caixa.configurado()
+    return EmailSituacao(
+        configurado=ligado, usuario=settings.email_usuario if ligado else None
+    )
+
+
+@router.post("/email", response_model=EmailSituacao, summary="Lê os e-mails novos agora")
+async def post_email(_: UsuarioLogado) -> EmailSituacao:
+    try:
+        novas = await caixa.verificar()
+    except caixa.EmailErro as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+    return EmailSituacao(
+        configurado=caixa.configurado(), usuario=settings.email_usuario or None, novas=novas
+    )
+
+
+@router.get(
+    "/mensagens", response_model=list[MensagemResponse], summary="Respostas sem vaga definida"
+)
+async def get_mensagens(_: UsuarioLogado) -> list[MensagemResponse]:
+    return [_mensagem(m) for m in await acompanhamento.sem_vaga()]
+
+
+@router.post(
+    "/mensagens/{mensagem_id}/vaga", status_code=204, response_model=None,
+    response_class=Response, summary="Diz de qual vaga é a mensagem",
+)
+async def post_vincular(mensagem_id: UUID, req: VincularRequest, _: UsuarioLogado) -> None:
+    try:
+        await acompanhamento.vincular(mensagem_id, req.vaga_id)
+    except (vagas.VagaNaoEncontrada, acompanhamento.MensagemNaoEncontrada) as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except vagas.VagaErro as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except LLMErro as e:
+        raise HTTPException(status_code=503, detail=SEM_LEITURA) from e
+
+
+@router.post(
+    "/mensagens/{mensagem_id}/desfazer", status_code=204, response_model=None,
+    response_class=Response, summary="Desfaz o que a mensagem mudou",
+)
+async def post_desfazer(mensagem_id: UUID, _: UsuarioLogado) -> None:
+    try:
+        await acompanhamento.desfazer(mensagem_id)
+    except acompanhamento.MensagemNaoEncontrada as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@router.post(
+    "/{vaga_id}/mensagem", response_model=MensagemResponse, status_code=201,
+    summary="Cola uma resposta da empresa",
+)
+async def post_mensagem(
+    vaga_id: UUID, req: MensagemRequest, _: UsuarioLogado
+) -> MensagemResponse:
+    try:
+        vaga = await vagas.obter(vaga_id)
+        m = await acompanhamento.receber(vaga, req.texto, canal=req.canal)
+    except vagas.VagaNaoEncontrada as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except LLMErro as e:
+        raise HTTPException(status_code=503, detail=SEM_LEITURA) from e
+    return _mensagem(m)
+
+
+@router.get("/certificado", response_class=FileResponse, summary="Baixa um certificado meu")
+async def get_certificado(nome: str, _: UsuarioLogado) -> FileResponse:
+    try:
+        achado = perfil.arquivo_do_certificado(await perfil.carregar(), nome)
+    except perfil.PerfilAusente as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    if achado is None:
+        raise HTTPException(status_code=404, detail="Não achei o arquivo deste certificado.")
+    return FileResponse(achado[0], filename=achado[1])
 
 
 @router.get("/{vaga_id}", response_model=VagaDetalheResponse, summary="Uma vaga, com histórico")
@@ -89,6 +185,15 @@ async def get_vaga(vaga_id: UUID, _: UsuarioLogado) -> VagaDetalheResponse:
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     historico = await vagas.historico(vaga_id)
+    mensagens = await acompanhamento.mensagens_da_vaga(vaga_id)
+    try:
+        fatos = await perfil.carregar()
+        certificados = [
+            {**c, "tem_arquivo": perfil.arquivo_do_certificado(fatos, c["nome"]) is not None}
+            for c in curriculo.certificacoes_da_vaga(fatos, vaga.analise_json)
+        ]
+    except perfil.PerfilAusente:
+        certificados = []
     return VagaDetalheResponse(
         **_json(vaga),
         descricao=vaga.descricao,
@@ -96,7 +201,27 @@ async def get_vaga(vaga_id: UUID, _: UsuarioLogado) -> VagaDetalheResponse:
             {"evento": e.evento, "detalhe": e.detalhe, "ocorreu_em": e.ocorreu_em}
             for e in historico
         ],
+        proximo=acompanhamento.proximo_passo(vaga, historico, mensagens),
+        mensagens=[_mensagem(m) for m in mensagens],
+        texto_followup=acompanhamento.texto_followup(vaga, historico),
+        salario=vaga.salario_json,
+        sites=caixa.sites_da_vaga(vaga),
+        certificados=certificados,
     )
+
+
+@router.post("/{vaga_id}/salario", response_model=Salario, summary="Pesquisa quanto pedir")
+async def post_salario(vaga_id: UUID, _: UsuarioLogado) -> Salario:
+    try:
+        return Salario(**await salario.pesquisar(vaga_id))
+    except vagas.VagaNaoEncontrada as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except salario.SemDados as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except LLMErro as e:
+        raise HTTPException(
+            status_code=503, detail="O Claude não conseguiu pesquisar agora. Tente de novo."
+        ) from e
 
 
 @router.patch("/{vaga_id}", response_model=VagaResponse, summary="Corrige campos da vaga")

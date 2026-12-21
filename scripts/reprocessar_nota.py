@@ -94,7 +94,7 @@ async def reprocessar(
         sys.exit("Não achei o conteúdo da nota (falta a seção '## Conteúdo'?).")
 
     print(f"{NEGRITO}{caminho.name}{FIM}  {CINZA}{len(corpo.split())} palavras{FIM}")
-    print(f"{CINZA}o modelo local está reprocessando…{FIM}\n")
+    print(f"{CINZA}o Claude está reprocessando…{FIM}\n")
 
     marcas = marcas_do_corpo(corpo)
     if marcas:

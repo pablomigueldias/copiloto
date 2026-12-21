@@ -7,6 +7,8 @@ Você vai escrever {quantidade} questões INÉDITAS de certo/errado (C/E) no pad
 - tópico do acervo: {topico}
 - o que o edital cobra aqui (use SÓ isto): {edital}
 
+O tópico do acervo é um assunto específico dentro desse subitem: todas as questões são sobre "{topico}", nunca sobre outro assunto do mesmo subitem.
+
 Nunca saia do subitem do edital acima. Se um assunto não está escrito nele, não escreva questão sobre ele. O edital completo está em `docs/quadrix/edital-coren-sp-2026.pdf` (item 18.2) e a análise da banca em `docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md` (seções 5 e 11) — leia as seções 5.1 e a da matéria antes de escrever.
 
 ## Como a Quadrix escreve (siga)

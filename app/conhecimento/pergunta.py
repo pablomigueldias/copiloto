@@ -188,7 +188,7 @@ async def perguntar(
         await registrar_evento("conhecimento.pergunta", status="erro", detalhe=str(e)[:300])
         return Resposta(
             pergunta=pergunta,
-            texto="O modelo local não respondeu agora.",
+            texto="O Claude não respondeu agora.",
             trechos=list(trechos),
             respondeu=False,
             motivo="erro_llm",

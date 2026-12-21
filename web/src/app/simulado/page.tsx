@@ -61,7 +61,7 @@ function Estoque({ t, onGerar }: { t: TopicoQuadro; onGerar: (id: string) => voi
 }
 
 function Celula({ c }: { c: CelulaSemana }) {
-  if (!c) return <span className="text-neutral-700">—</span>;
+  if (!c) return <span className="text-neutral-500">—</span>;
   const cor =
     c.aproveitamento >= 50 ? "text-accent" : c.aproveitamento > 0 ? "text-text" : "text-accent-300";
   return (
@@ -175,7 +175,7 @@ export default function Page() {
               e ele entra aqui.
             </div>
           ) : (
-            <div className="card">
+            <div className="card overflow-x-auto">
               <table className="tnum mb-5 w-full border-collapse text-[14px]">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-neutral-500">

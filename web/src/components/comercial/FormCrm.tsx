@@ -342,7 +342,7 @@ export function FormCrm({
         <div className="h-40 animate-pulse rounded-[10px] bg-surface" />
       ) : (
         <form onSubmit={salvar} className="flex flex-col gap-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {defs.map((d) => (
               <CampoForm
                 key={d.campo}

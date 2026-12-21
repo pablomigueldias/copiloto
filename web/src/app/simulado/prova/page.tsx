@@ -203,7 +203,7 @@ function Prova() {
       <header className="flex flex-wrap items-center gap-x-[18px] gap-y-2 px-[clamp(24px,4vw,56px)] pt-5">
         <div className="flex min-w-0 items-baseline gap-2 text-[12px] uppercase tracking-[0.06em]">
           <span className="text-accent">Simulado nº {sim.numero}</span>
-          <span className="text-neutral-700">/</span>
+          <span className="text-neutral-500">/</span>
           <span className="truncate text-neutral-500">{item.materia_nome}</span>
         </div>
         <div className="ml-auto flex flex-none items-center gap-4">
@@ -233,7 +233,7 @@ function Prova() {
         />
       </div>
 
-      <div className="grid flex-1 gap-10 px-[clamp(24px,4vw,56px)] pb-16 pt-10 lg:grid-cols-[minmax(0,720px)_280px]">
+      <div className="grid grid-cols-1 flex-1 gap-10 px-[clamp(24px,4vw,56px)] pb-16 pt-10 lg:grid-cols-[minmax(0,720px)_280px]">
         <div className="min-w-0">
           <div className="tnum mb-3 text-[13px] text-neutral-500">Item {item.ordem}</div>
           <CorpoQuestao q={item.questao} />
@@ -262,7 +262,7 @@ function Prova() {
                 Entregar
               </button>
             )}
-            <span className="text-[12px] text-neutral-600">
+            <span className="text-[12px] text-neutral-500">
               C e E marcam · B deixa em branco · ← → navegam · clicar na marcada desmarca
             </span>
           </div>

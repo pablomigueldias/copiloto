@@ -35,6 +35,7 @@ from app.db.models.estudo.questao import (
 )
 from app.db.session import get_session
 from app.estudo import agendamento
+from app.estudo import edital_coren as edital
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -421,6 +422,10 @@ async def modulos() -> list[dict]:
                     func.count(Questao.id).filter(ativa, Agenda.total_erros > 0),
                     func.min(Agenda.proxima_em).filter(ativa),
                     func.count(Questao.id).filter(_pausada()),
+                    # Feita = respondida ao menos uma vez, certo ou errado.
+                    func.count(Questao.id).filter(
+                        ativa, Questao.id.in_(select(Tentativa.questao_id))
+                    ),
                 )
                 .select_from(Topico)
                 .outerjoin(Questao, Questao.topico_id == Topico.id)
@@ -436,8 +441,9 @@ async def modulos() -> list[dict]:
                 "com_erro": erradas,
                 "proxima_em": prox,
                 "pausadas": paradas,
+                "feitas": feitas,
             }
-            for tid, n, venc, dom, erradas, prox, paradas in linhas
+            for tid, n, venc, dom, erradas, prox, paradas, feitas in linhas
         }
 
         saida = []
@@ -445,11 +451,17 @@ async def modulos() -> list[dict]:
             topicos = []
             for t in sorted(m.topicos, key=lambda t: (t.ordem, t.nome)):
                 d = por_topico.get(t.id, {})
+                sub = edital.subtopico(m.nome, t.nome)
+                materia = edital.POR_MODULO.get(m.nome)
                 topicos.append(
                     {
                         "id": str(t.id),
                         "nome": t.nome,
+                        # O tópico do edital a que este subtópico pertence.
+                        "pai": sub.pai if sub else None,
+                        "edital": materia.edital_de(t.nome) if sub and materia else None,
                         "questoes": d.get("questoes", 0),
+                        "feitas": d.get("feitas", 0),
                         "hoje": d.get("hoje", 0),
                         "dominadas": d.get("dominadas", 0),
                         "com_erro": d.get("com_erro", 0),

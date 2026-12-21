@@ -62,10 +62,8 @@ function Busca() {
         O que eu já estudei
       </h1>
       <p className="m-0 mb-6 max-w-[62ch] text-[15px] text-muted">
-        Busca híbrida — vetorial e full-text fundidos por Reciprocal Rank
-        Fusion — sobre as notas, PDFs e READMEs indexados. Quando o melhor
-        trecho passa do corte de distância, a resposta é &ldquo;não está nas
-        minhas notas&rdquo;, e isso é resultado, não falha.
+        Procura nas suas notas, PDFs e projetos, pelo assunto e pelas palavras.
+        Se não houver nada sobre o tema, ele diz isso em vez de inventar.
       </p>
 
       <form
@@ -79,23 +77,24 @@ function Busca() {
           className="input min-h-[40px] flex-1 text-[15px]"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="o que eu estudei sobre…?"
+          aria-label="O que procurar"
+          placeholder="Ex.: como funciona um índice B-tree"
         />
         <button
           type="submit"
           disabled={buscando}
           className="btn btn-primary px-4 py-[9px]"
         >
-          {buscando ? "…" : "buscar"}
+          {buscando ? "Buscando…" : "Buscar"}
         </button>
       </form>
 
       {erro && <Erro>{erro}</Erro>}
 
       {trechos?.length === 0 && (
-        <Vazio titulo="Nada no índice para isso">
-          Nenhum trecho passou do corte. Se o assunto deveria estar lá, o índice
-          pode estar desatualizado — rode a ingestão.
+        <Vazio titulo="Não está nas suas notas">
+          Tente outras palavras. Nota criada há poucos minutos pode ainda não ter
+          entrado na busca.
         </Vazio>
       )}
 
@@ -107,7 +106,7 @@ function Busca() {
               <span className="text-[13.5px] text-accent-300">
                 {t.titulo ?? t.fonte_ref}
               </span>
-              <span className="tnum ml-auto text-[11.5px] text-neutral-600">
+              <span className="tnum ml-auto text-[11.5px] text-neutral-500">
                 {t.origem}
                 {t.distancia !== null
                   ? ` · distância ${t.distancia.toFixed(3)}`

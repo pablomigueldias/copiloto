@@ -38,6 +38,7 @@ class LLMResult:
     # Modelo com "thinking" gasta token raciocinando antes de escrever. Não vai
     # para `texto`, mas é token pago em tempo de GPU — então é medido.
     thinking_chars: int = 0
+    links: list[str] = field(default_factory=list)  # o que a busca na web trouxe
 
 
 @dataclass(slots=True)
@@ -50,15 +51,12 @@ class RespostaCrua:
     tokens_output: int | None = None
     finish_reason: str | None = None
     thinking: str = ""
+    links: list[str] = field(default_factory=list)
 
 
 @runtime_checkable
 class Provider(Protocol):
-    """Implementado hoje só pelo Ollama.
-
-    O escape para API externa da §10 do plano (gerar dados de treino) entra
-    como outra implementação deste Protocol, na fase em que houver fila de
-    aprovação para produzir os pares — não antes.
+    """Implementado pelo Claude (texto) e pelo Ollama (embedding).
     """
 
     nome: str
@@ -79,14 +77,9 @@ class Provider(Protocol):
 @dataclass(slots=True)
 class Rota:
     """Para onde vai cada tarefa.
-
-    `provider` nasceu quando `compreender` saiu da máquina: a tarefa continua a
-    mesma, o modelo e o servidor é que mudam. Quem chama o gateway não sabe —
-    e não deve saber — se a resposta veio da GPU ou de uma API.
     """
 
     modelo: str
     json_mode: bool = False
     temperatura: float | None = None
     opcoes: dict = field(default_factory=dict)
-    provider: str = "ollama"

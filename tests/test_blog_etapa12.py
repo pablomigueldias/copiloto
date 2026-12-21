@@ -1,6 +1,6 @@
-"""Etapa 12 do blog: vault → pauta, rascunho no Gemini, LinkedIn e o painel.
+"""Etapa 12 do blog: vault → pauta, rascunho no Claude, LinkedIn e o painel.
 
-**Nenhum teste aqui fala com o Gemini.** O provider é trocado por um falso que
+**Nenhum teste aqui fala com o Claude.** O provider é trocado por um falso que
 registra o prompt — porque o que precisa ser verdade não é "o modelo escreveu
 bem", é *o que saiu da máquina* e *o que o sistema fez com a resposta*.
 
@@ -18,10 +18,9 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from app.blog import distribuicao, fluxo, geracao, painel, servico, vault
+from app.blog import aberturas, distribuicao, fluxo, geracao, painel, servico, vault
 from app.config import settings
 from app.conhecimento.fontes import ler_posts_blog
-from app.db.observability import AiCallRecord, registrar_ai_call
 from app.llm import gateway
 from app.llm.tipos import RespostaCrua
 from tests.test_blog import CORPO_BOM, DESCRICAO
@@ -71,10 +70,10 @@ def blog_repo(tmp_path, monkeypatch):
 # ── o provider falso ───────────────────────────────────────────────
 
 
-class Gemini:
-    """Responde em sequência e guarda cada prompt. `nome` não é local: custa."""
+class Falso:
+    """Responde em sequência e guarda cada prompt."""
 
-    nome = "gemini"
+    nome = "falso"
 
     def __init__(self, *respostas: str) -> None:
         self.respostas = list(respostas)
@@ -87,12 +86,6 @@ class Gemini:
 
     async def embedar(self, textos, *, modelo):
         return [[0.01] * 1024 for _ in textos]
-
-
-@pytest.fixture
-def chave(monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key_blog", "chave-de-teste")
-    monkeypatch.setattr(settings, "blog_gemini_teto_usd_mes", 1.0)
 
 
 @pytest.fixture(autouse=True)
@@ -221,13 +214,13 @@ def test_do_copiloto_so_docs_e_readme(rel, ok):
     assert geracao._copiloto_liberado(rel) is ok
 
 
-async def test_prompt_nao_leva_notas_privadas_nem_caminho(cofre, blog_repo, chave):
+async def test_prompt_nao_leva_notas_privadas_nem_caminho(cofre, blog_repo):
     rel = "Pessoal/Machine Learning/Redes/Generalizacao.md"
     _nota(cofre, rel, corpo="Rodei no /home/pablo/lab. Medi 94% de acurácia.")
     post = await vault.importar(rel)
     await servico.salvar(post.id, {"notas": "o cliente ACME pagou R$ 9.000"})
 
-    falso = Gemini(BOA)
+    falso = Falso(BOA)
     gateway.usar_provider(falso)
     await geracao.gerar_rascunho(post.id)
 
@@ -242,48 +235,9 @@ async def test_prompt_nao_leva_notas_privadas_nem_caminho(cofre, blog_repo, chav
 # ── 4. a geração ──────────────────────────────────────────────────
 
 
-async def test_sem_chave_recusa_sem_chamar(cofre, monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key_blog", "")
+async def test_rascunho_bom_passa_numa_rodada_e_vai_para_o_corpo(cofre, blog_repo):
     post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    falso = Gemini(BOA)
-    gateway.usar_provider(falso)
-    with pytest.raises(geracao.GeracaoErro, match="GEMINI_API_KEY_BLOG"):
-        await geracao.gerar_rascunho(post.id)
-    assert falso.prompts == []
-
-
-async def test_teto_do_mes_recusa_antes_de_chamar(cofre, chave):
-    await registrar_ai_call(
-        AiCallRecord(
-            agente="blog.rascunho", tarefa="redigir", provider="gemini",
-            modelo="gemini-2.5-pro", prompt="x", resposta="y",
-            tokens_input=100_000, tokens_output=100_000, latencia_ms=1, sucesso=True,
-        )
-    )
-    assert await geracao.gasto_do_mes() >= 1.0
-
-    post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    falso = Gemini(BOA)
-    gateway.usar_provider(falso)
-    with pytest.raises(geracao.GeracaoErro, match="teto"):
-        await geracao.gerar_rascunho(post.id)
-    assert falso.prompts == []
-
-
-async def test_gasto_de_outro_agente_nao_conta_no_teto(chave):
-    await registrar_ai_call(
-        AiCallRecord(
-            agente="candidatura.curriculo", tarefa="redigir", provider="gemini",
-            modelo="gemini-2.5-pro", prompt="x", resposta="y",
-            tokens_input=100_000, tokens_output=100_000, latencia_ms=1, sucesso=True,
-        )
-    )
-    assert await geracao.gasto_do_mes() == 0
-
-
-async def test_rascunho_bom_passa_numa_rodada_e_vai_para_o_corpo(cofre, blog_repo, chave):
-    post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    falso = Gemini(BOA)
+    falso = Falso(BOA)
     gateway.usar_provider(falso)
 
     r = await geracao.gerar_rascunho(post.id)
@@ -296,10 +250,10 @@ async def test_rascunho_bom_passa_numa_rodada_e_vai_para_o_corpo(cofre, blog_rep
     assert depois.descricao == DESCRICAO
 
 
-async def test_rascunho_ruim_volta_ao_modelo_com_o_que_falta(cofre, blog_repo, chave):
+async def test_rascunho_ruim_volta_ao_modelo_com_o_que_falta(cofre, blog_repo):
     ruim = "DESCRICAO: curta\n---\nNeste post vou falar de redes neurais. É muito bom."
     post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    falso = Gemini(ruim, BOA)
+    falso = Falso(ruim, BOA)
     gateway.usar_provider(falso)
 
     r = await geracao.gerar_rascunho(post.id)
@@ -311,10 +265,10 @@ async def test_rascunho_ruim_volta_ao_modelo_com_o_que_falta(cofre, blog_repo, c
     assert "abertura" in revisao.lower()  # e a lista do que falta
 
 
-async def test_rodadas_tem_limite(cofre, blog_repo, chave):
+async def test_rodadas_tem_limite(cofre, blog_repo):
     ruim = "DESCRICAO: curta\n---\nNeste post vou falar de redes neurais."
     post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    falso = Gemini(ruim)
+    falso = Falso(ruim)
     gateway.usar_provider(falso)
 
     r = await geracao.gerar_rascunho(post.id)
@@ -324,10 +278,10 @@ async def test_rodadas_tem_limite(cofre, blog_repo, chave):
     assert r["pendentes"]  # o que sobrou vermelho vai para mim
 
 
-async def test_gerar_guarda_a_versao_anterior(cofre, blog_repo, chave):
+async def test_gerar_guarda_a_versao_anterior(cofre, blog_repo):
     post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
     await servico.salvar(post.id, {"corpo": "o que eu tinha escrito à mão"})
-    gateway.usar_provider(Gemini(BOA))
+    gateway.usar_provider(Falso(BOA))
 
     await geracao.gerar_rascunho(post.id)
 
@@ -335,29 +289,11 @@ async def test_gerar_guarda_a_versao_anterior(cofre, blog_repo, chave):
     assert versoes[0].corpo == "o que eu tinha escrito à mão"
 
 
-async def test_gerar_recusa_post_publicado(chave):
+async def test_gerar_recusa_post_publicado():
     post = await servico.criar(titulo="Já no ar", origem=[{"copiloto": "README.md"}])
     await servico.mudar_estado(post.id, "publicado")
     with pytest.raises(geracao.GeracaoErro, match="publicado"):
         await geracao.gerar_rascunho(post.id)
-
-
-def test_gateway_manda_o_blog_para_a_chave_do_blog(monkeypatch):
-    outros = [("redigir", "conhecimento.transcricao.bloco1"), ("compreender", "x")]
-    antes = [gateway.rota(t, a) for t, a in outros]
-
-    monkeypatch.setattr(settings, "gemini_api_key_blog", "chave-de-teste")
-    r = gateway.rota("redigir", "blog.rascunho")
-    assert r.provider == "gemini_blog"
-    assert r.modelo == settings.blog_gemini_modelo
-    # O resto do Copiloto não muda de rota por causa da chave do blog.
-    assert [gateway.rota(t, a) for t, a in outros] == antes
-
-
-def test_sem_chave_do_blog_o_blog_nao_usa_a_outra(monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key_blog", "")
-    monkeypatch.setattr(settings, "gemini_api_key", "chave-do-copiloto")
-    assert gateway.rota("redigir", "blog.rascunho").provider == "ollama"
 
 
 # ── 5. {{FALTA}} ──────────────────────────────────────────────────
@@ -416,8 +352,8 @@ def test_regua_do_linkedin():
         assert esperado in problemas
 
 
-async def test_gerar_linkedin_grava_texto_e_data(no_ar, chave):
-    gateway.usar_provider(Gemini(LINKEDIN_BOM))
+async def test_gerar_linkedin_grava_texto_e_data(no_ar):
+    gateway.usar_provider(Falso(LINKEDIN_BOM))
     r = await distribuicao.gerar_linkedin(no_ar.id)
 
     assert r["pendentes"] == []
@@ -426,7 +362,60 @@ async def test_gerar_linkedin_grava_texto_e_data(no_ar, chave):
     assert post.linkedin_em is not None
 
 
-async def test_linkedin_nao_sai_de_rascunho(chave):
+LINKEDIN_COM_ABERTURAS = (
+    "ABERTURAS\n"
+    "17 | A recusa levava 12 s. Agora leva 0,2 s.\n"
+    "9 | Perguntei ao meu assistente sobre figuras de linguagem.\n"
+    "10 | 97% das respostas certas depois do corte.\n"
+    "ESCOLHIDA: 9 | É a cena que abre o post.\n"
+    "---\n" + LINKEDIN_BOM
+)
+
+
+async def test_linkedin_devolve_aberturas_e_descarta_numero_inventado(no_ar):
+    falso = Falso(LINKEDIN_COM_ABERTURAS)
+    gateway.usar_provider(falso)
+    r = await distribuicao.gerar_linkedin(no_ar.id)
+
+    assert r["texto"] == LINKEDIN_BOM  # o cabeçalho não vaza para o texto
+    assert [a["formula"] for a in r["aberturas"]] == [17, 9]  # o 97% não está no post
+    escolhida = next(a for a in r["aberturas"] if a["escolhida"])
+    assert escolhida["texto"] == LINKEDIN_BOM.split("\n\n")[0]
+    assert r["motivo"] == "É a cena que abre o post."
+    assert "Âncora de tempo" in falso.prompts[0]
+
+
+async def test_linkedin_com_numero_inventado_volta_ao_modelo(no_ar):
+    falso = Falso(LINKEDIN_COM_ABERTURAS.replace("contra 12 s", "contra 45 s"), LINKEDIN_BOM)
+    gateway.usar_provider(falso)
+    r = await distribuicao.gerar_linkedin(no_ar.id)
+
+    assert "número que não está no post: 45" in falso.prompts[1]
+    assert r["texto"] == LINKEDIN_BOM
+    assert r["pendentes"] == []
+
+
+def test_aberturas_sao_21_e_sem_numero_no_post_somem_as_que_dependem_dele():
+    assert [f.id for f in aberturas.FORMULAS] == list(range(1, 22))
+    so_no_codigo = "Um post sem medida.\n```py\nx = 3\n```"
+    assert all(not f.exige_numero for f in aberturas.permitidas(so_no_codigo))
+    assert len(aberturas.permitidas("caiu para 0,2 s")) == 21
+
+
+def test_abertura_com_fala_nao_perde_a_aspa():
+    fala = '"Quais são as figuras?", perguntei.'
+    s = aberturas.ler_saida(f"ABERTURAS\n9 | {fala}\nESCOLHIDA: 9 | x\n---\n{fala}\n\nFim.")
+    assert s.propostas == [(9, fala)]
+    assert s.texto.startswith(fala)
+    assert aberturas.ler_saida('"Tudo embrulhado."').texto == "Tudo embrulhado."
+
+
+def test_numero_por_extenso_e_link_nao_sao_invencao():
+    assert aberturas.numeros_inventados("3 trechos https://x.dev/blog/top-10", "Trouxe três") == []
+    assert aberturas.numeros_inventados("caiu 80%", "caiu muito") == ["80"]
+
+
+async def test_linkedin_nao_sai_de_rascunho():
     post = await servico.criar(titulo="x")
     with pytest.raises(geracao.GeracaoErro):
         await distribuicao.gerar_linkedin(post.id)
@@ -468,7 +457,7 @@ async def test_pr_aberto_vem_antes_de_tudo(monkeypatch, tmp_path):
     assert r["proximos"][0]["post_id"] == str(pronto.id)
 
 
-async def test_pauta_com_fonte_e_chave_sugere_gerar(cofre, chave):
+async def test_pauta_com_fonte_e_chave_sugere_gerar(cofre):
     await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
     r = await painel.resumo(hoje=date(2026, 9, 23))
     assert "gerar" in [p["tipo"] for p in r["proximos"]]

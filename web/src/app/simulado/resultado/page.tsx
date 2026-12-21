@@ -76,27 +76,29 @@ function Resultado() {
 
       <section className="mb-10">
         <Cabecalho>Por área (mínimos do edital)</Cabecalho>
-        <table className="tnum w-full border-collapse text-[14px]">
-          <tbody>
-            {res.areas.map((a) => (
-              <tr key={a.area} className="border-b border-divider">
-                <td className="py-[10px]">
-                  {a.nome}
-                  <span className="block text-[12px] text-neutral-500">
-                    {a.itens} de {a.itens_edital} itens · na prova, mínimo {a.minimo_edital}
-                  </span>
-                </td>
-                <td className="py-[10px] text-right">
-                  <Placar_ p={a} />
-                </td>
-                <td className="w-[90px] py-[10px] text-right text-[16px]">{liquido(a.liquido)}</td>
-                <td className={`w-[130px] py-[10px] text-right text-[12px] ${a.liquido >= a.corte ? "text-accent" : "text-accent-300"}`}>
-                  corte {a.corte.toLocaleString("pt-BR")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto">
+          <table className="tnum w-full border-collapse text-[14px]">
+            <tbody>
+              {res.areas.map((a) => (
+                <tr key={a.area} className="border-b border-divider">
+                  <td className="py-[10px]">
+                    {a.nome}
+                    <span className="block text-[12px] text-neutral-500">
+                      {a.itens} de {a.itens_edital} itens · na prova, mínimo {a.minimo_edital}
+                    </span>
+                  </td>
+                  <td className="py-[10px] text-right">
+                    <Placar_ p={a} />
+                  </td>
+                  <td className="w-[90px] py-[10px] text-right text-[16px]">{liquido(a.liquido)}</td>
+                  <td className={`w-[130px] py-[10px] text-right text-[12px] ${a.liquido >= a.corte ? "text-accent" : "text-accent-300"}`}>
+                    corte {a.corte.toLocaleString("pt-BR")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="mb-10">

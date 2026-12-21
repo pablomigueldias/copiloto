@@ -14,12 +14,63 @@ O simulado do edital (`simulado_edital.py`) sai inteiro daqui:
 - **edital** — o subitem do edital que o tópico cobre. É o que a geração de
   questões inéditas recebe, para não escrever nada fora dele.
 
+Cada tópico daqui é o **pai** na tela de Módulos. As questões moram nos
+subtópicos dele ("MMC e MDC" dentro de "Números e divisibilidade"), que são
+linhas de `estudo_topico` e vêm de `data/estudo/topicos-coren.json`: "estude
+números e divisibilidade" não diz o que pesquisar, "MMC e MDC" diz. O peso do
+pai é dividido entre os subtópicos pela quantidade de questões de prova.
+
 Os mínimos (item do edital): básicos ≥ 10, complementares ≥ 8, específicos ≥ 12
 e total ≥ 34, sempre em nota líquida (certo +1, errado −1, branco 0).
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from functools import cache
+
+from app.config import BASE_DIR
+
+MAPA = BASE_DIR / "data" / "estudo" / "topicos-coren.json"
+
+
+@dataclass(frozen=True)
+class Subtopico:
+    nome: str
+    pai: str
+    ordem: int
+    # Fração do peso do pai.
+    fracao: float
+
+
+@cache
+def _mapa() -> tuple[dict[tuple[str, str], Subtopico], dict[str, tuple[str, str]]]:
+    """(módulo, subtópico) → Subtopico, e origem da questão → (módulo, subtópico)."""
+    subs: dict[tuple[str, str], Subtopico] = {}
+    origens: dict[str, tuple[str, str]] = {}
+    for modulo, pais in json.loads(MAPA.read_text(encoding="utf-8"))["topicos"].items():
+        ordem = 0
+        for pai, filhos in pais.items():
+            # Só questão de prova pesa. O mínimo de 1 é para o subtópico que só
+            # tem inéditas não ficar com peso zero, fora do simulado.
+            n = {f: max(1, sum(not o.startswith("Inédita") for o in os))
+                 for f, os in filhos.items()}
+            for nome, os in filhos.items():
+                ordem += 1
+                subs[modulo, nome] = Subtopico(nome, pai, ordem, n[nome] / sum(n.values()))
+                for o in os:
+                    origens[o] = (modulo, nome)
+    return subs, origens
+
+
+def subtopico(modulo: str, nome: str) -> Subtopico | None:
+    return _mapa()[0].get((modulo, nome))
+
+
+def subtopico_da_origem(modulo: str, origem: str) -> Subtopico | None:
+    """O subtópico em que a questão de prova mora, se o mapa a conhece."""
+    destino = _mapa()[1].get(origem)
+    return subtopico(*destino) if destino and destino[0] == modulo else None
 
 
 @dataclass(frozen=True)
@@ -39,17 +90,18 @@ class Materia:
     itens: int
     topicos: tuple[Topico, ...]
 
+    def _pai(self, topico: str) -> tuple[Topico | None, float]:
+        sub = subtopico(self.modulo, topico)
+        nome, fracao = (sub.pai, sub.fracao) if sub else (topico, 1.0)
+        return next((t for t in self.topicos if t.nome == nome), None), fracao
+
     def peso(self, topico: str) -> float:
-        for t in self.topicos:
-            if t.nome == topico:
-                return t.peso
-        return PESO_TOPICO_NOVO
+        pai, fracao = self._pai(topico)
+        return pai.peso * fracao if pai else PESO_TOPICO_NOVO
 
     def edital_de(self, topico: str) -> str:
-        for t in self.topicos:
-            if t.nome == topico:
-                return t.edital
-        return self.nome
+        pai, _ = self._pai(topico)
+        return pai.edital if pai else self.nome
 
 
 PESO_TOPICO_NOVO = 1.0

@@ -83,8 +83,14 @@ export type Banca = {
 export type TopicoResumo = {
   id: string;
   nome: string;
+  /** O tópico do edital de que este é subtópico; `null` = tópico solto. */
+  pai: string | null;
+  /** O texto do edital que o pai cobre. */
+  edital: string | null;
   /** Só as em estudo — banca ou tópico pausado vão para `pausadas`. */
   questoes: number;
+  /** Respondidas ao menos uma vez, certo ou errado. */
+  feitas: number;
   hoje: number;
   dominadas: number;
   com_erro: number;
@@ -152,6 +158,31 @@ export type Acao = {
   decidida_em: string | null;
 };
 
+// ── perfil do LinkedIn ──
+
+export type PerfilLinkedin = {
+  titulo: string;
+  sobre: string;
+  cargo_atual: string;
+  historico: string;
+  foco: "vaga" | "cliente";
+  destaques: number;
+  recomendacoes: number;
+  ativo: boolean;
+  banner: boolean;
+  foto: boolean;
+  competencias: boolean;
+  contato: boolean;
+};
+
+export type AvaliacaoLinkedin = {
+  total: number;
+  /** Já vem na ordem do conserto: o que mais perde ponto primeiro. */
+  notas: { id: string; rotulo: string; pontos: number; maximo: number; motivo: string }[];
+  reescritas: { campo: string; rotulo: string; texto: string; avisos: string[]; faltas: number }[];
+  usou_perfil_mestre: boolean;
+};
+
 // ── candidaturas ──
 
 export const STATUS_VAGA = [
@@ -162,14 +193,87 @@ export const STATUS_VAGA = [
   "fim",
 ] as const;
 
-export const EVENTOS = [
-  "enviada",
-  "visualizada",
-  "respondida",
-  "entrevista",
-  "recusada",
-  "sem_retorno",
-] as const;
+export const ROTULO_STATUS: Record<string, string> = {
+  quero_candidatar: "quero me candidatar",
+  candidatei: "candidatei",
+  respondeu: "empresa respondeu",
+  entrevista: "entrevista",
+  fim: "encerrada",
+};
+
+export const ROTULO_EVENTO: Record<string, string> = {
+  salva: "vaga salva",
+  editada: "dados corrigidos",
+  analisada: "vaga analisada",
+  gerada: "currículo gerado",
+  enviada: "candidatura enviada",
+  visualizada: "empresa visualizou",
+  respondida: "empresa respondeu",
+  entrevista: "entrevista",
+  recusada: "não segui no processo",
+  followup: "cobrei retorno",
+  feito: "fiz o que pediram",
+  encerrada: "parei de acompanhar",
+  sem_retorno: "sem retorno no prazo",
+};
+
+/** O que falta eu fazer nesta candidatura — calculado a cada abertura. */
+export type PassoVaga = {
+  texto: string;
+  /** gerar | enviar | aguardar | followup | responder | entrevista | decidir | nenhuma */
+  acao: string;
+  em: string | null;
+  /** `true` = depende de mim agora; `false` = é só esperar. */
+  hoje: boolean;
+};
+
+export type Certificado = {
+  nome: string;
+  instituicao: string | null;
+  ano: number | null;
+  carga: string | null;
+  tem_arquivo: boolean;
+};
+
+export type Salario = {
+  piso: number;
+  teto: number;
+  pedir: number;
+  pedir_pj: number;
+  cargo_usado: string;
+  nivel: string | null;
+  /** A vaga não diz o nível; usei o meu tempo de experiência. */
+  nivel_suposto: boolean;
+  fontes: {
+    site: string;
+    url: string;
+    cargo: string;
+    minimo: number;
+    maximo: number;
+  }[];
+  /** A linha em que a própria vaga fala de salário. */
+  na_vaga: string | null;
+  em: string;
+};
+
+export type MensagemVaga = {
+  id: string;
+  canal: string;
+  remetente: string | null;
+  assunto: string | null;
+  texto: string;
+  recebida_em: string;
+  tipo: string | null;
+  resumo: string | null;
+  prazo: string | null;
+  ignorada: boolean;
+};
+
+export type EmailSituacao = {
+  configurado: boolean;
+  usuario: string | null;
+  novas: number;
+};
 
 export type VagaLinha = {
   id: string;
@@ -181,6 +285,7 @@ export type VagaLinha = {
   localizacao: string | null;
   senioridade: string | null;
   tem_curriculo: boolean;
+  proximo: PassoVaga | null;
   curriculo_gerado_em: string | null;
   created_at: string;
 };
@@ -201,6 +306,13 @@ export type VagaDetalhe = VagaLinha & {
   match_json: Record<string, unknown> | null;
   curriculo_json: Record<string, unknown> | null;
   historico: EventoVaga[];
+  mensagens: MensagemVaga[];
+  texto_followup: string;
+  salario: Salario | null;
+  /** Sites que podem mandar e-mail desta vaga, além da empresa. */
+  sites: string[];
+  /** Os meus certificados que combinam com esta vaga, o melhor primeiro. */
+  certificados: Certificado[];
 };
 
 export type Geracao = {
@@ -220,7 +332,8 @@ export type Metricas = {
   dias_ate_resposta: number | null;
   followup_vencido: number;
   paradas: Record<string, unknown>[];
-  gaps_frequentes: { requisito?: string; n?: number }[];
+  gaps_frequentes: { requisito?: string; vezes?: number }[];
+  para_fazer: number;
   score_medio: number | null;
 };
 
@@ -254,6 +367,8 @@ export type EstadoTranscricao = {
   estado: string;
   etapa: string | null;
   fonte: string;
+  /** O título do vídeo, quando veio de um link do YouTube. */
+  titulo?: string | null;
   segundos: number;
   palavras: number;
   bloco: number;
@@ -381,8 +496,6 @@ export type SituacaoGeracao = {
   disponivel: boolean;
   /** Por que não dá para gerar agora (sem chave, teto do mês). */
   motivo: string | null;
-  gasto_usd: number;
-  teto_usd: number;
   modelo: string;
 };
 
@@ -392,10 +505,16 @@ export type RascunhoGerado = {
   pendentes: string[];
   faltas: string[];
   palavras: number;
-  gasto_usd: number;
 };
 
-export type LinkedinGerado = { texto: string; pendentes: string[]; gasto_usd: number };
+export type Abertura = { formula: number; nome: string; texto: string; escolhida: boolean };
+
+export type LinkedinGerado = {
+  texto: string;
+  pendentes: string[];
+  aberturas: Abertura[];
+  motivo: string;
+};
 
 export type TrechoFonte = { rotulo: string; texto: string };
 

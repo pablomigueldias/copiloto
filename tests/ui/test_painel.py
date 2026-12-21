@@ -395,7 +395,7 @@ async def test_sessao_atravessa_a_navegacao_entre_telas(painel):
     for rotulo, marca in (
         ("Módulos", 'h1:has-text("Módulos")'),
         ("Formatos", 'h1:has-text("Formatos de questão")'),
-        ("Candidaturas", 'h1:has-text("O que foi enviado")'),
+        ("Candidaturas", 'h1:has-text("Minhas candidaturas")'),
         ("Hoje", "text=Progresso por módulo"),
     ):
         await painel.click(f'aside nav a:has-text("{rotulo}")')

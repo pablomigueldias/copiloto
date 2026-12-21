@@ -82,7 +82,7 @@ function Cartao({ post }: { post: PostLinha }) {
       <div className="flex flex-wrap items-baseline gap-3">
         <span className="text-[15px] text-text">{post.titulo}</span>
         {post.pilar && <span className="card-kicker">{post.pilar}</span>}
-        <span className="tnum ml-auto text-[11.5px] text-neutral-600">
+        <span className="tnum ml-auto text-[11.5px] text-neutral-500">
           {post.data_publicacao ? `sai ${diaMes(post.data_publicacao)} · ` : ""}
           {haQuanto(post.updated_at)}
         </span>
@@ -92,7 +92,7 @@ function Cartao({ post }: { post: PostLinha }) {
         <p className="m-0 max-w-[70ch] text-[13px] text-neutral-500">{post.descricao}</p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-neutral-600">
+      <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-neutral-500">
         <span className="tnum">{plural(post.palavras, "palavra", "palavras")}</span>
         {post.tags.length > 0 && <span>{post.tags.join(" · ")}</span>}
         <span className={post.camadas_ok ? "text-accent" : "text-neutral-500"}>
@@ -156,7 +156,7 @@ function Calendario({ semanas }: { semanas: PainelBlog["calendario"] }) {
             {diaMes(s.terca)}
           </span>
           {s.posts.length === 0 ? (
-            <span className="text-[13px] text-neutral-600">
+            <span className="text-[13px] text-neutral-500">
               {i === 0 ? "nada marcado para esta terça" : "—"}
             </span>
           ) : (
@@ -189,7 +189,7 @@ function Vault({
     <section id="vault" className="card flex flex-col gap-3">
       <div className="flex items-baseline gap-2">
         <span className="card-kicker">do vault</span>
-        <span className="tnum ml-auto text-[11.5px] text-neutral-600">{novas.length}</span>
+        <span className="tnum ml-auto text-[11.5px] text-neutral-500">{novas.length}</span>
       </div>
       {notas === null ? (
         <p className="m-0 text-[12.5px] text-neutral-500">lendo o vault…</p>
@@ -204,7 +204,7 @@ function Vault({
           {novas.map((n) => (
             <li key={n.caminho} className="flex flex-col gap-1">
               <span className="text-[13.5px] text-text">{n.titulo}</span>
-              <span className="truncate text-[11px] text-neutral-600" title={n.caminho}>
+              <span className="truncate text-[11px] text-neutral-500" title={n.caminho}>
                 {n.caminho.replace(/^Pessoal\//, "")} · {n.palavras} palavras
               </span>
               <button
@@ -328,11 +328,6 @@ export default function Posts() {
               valor={painel.funil.pauta + painel.funil.rascunho + painel.funil.pronto}
               rotulo="Na fila"
             />
-            <Numero
-              valor={`US$ ${painel.gerar.gasto_usd.toFixed(2)}`}
-              rotulo={`Gemini do mês · teto ${painel.gerar.teto_usd.toFixed(2)}`}
-              cor={painel.gerar.disponivel ? "text-neutral-400" : "text-accent-300"}
-            />
           </div>
 
           <MetaM4 m4={painel.m4} />
@@ -341,7 +336,7 @@ export default function Posts() {
 
       <hr className="hr my-[30px]" />
 
-      <div className="grid items-start gap-[clamp(28px,4vw,56px)] lg:grid-cols-[minmax(0,7fr)_minmax(270px,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-[clamp(28px,4vw,56px)] lg:grid-cols-[minmax(0,7fr)_minmax(270px,3fr)]">
         {/* ── coluna principal ─────────────────────────────────── */}
         <div className="flex min-w-0 flex-col gap-9">
           {resto.length > 0 && (
@@ -354,7 +349,7 @@ export default function Posts() {
                       href={destino(p)}
                       className="card flex items-baseline gap-3 py-[11px] no-underline transition-colors hover:border-[color-mix(in_srgb,var(--color-accent)_35%,transparent)]"
                     >
-                      <span className="tnum w-[18px] flex-none text-[12px] text-neutral-600">
+                      <span className="tnum w-[18px] flex-none text-[12px] text-neutral-500">
                         {i + 2}
                       </span>
                       <span className="flex min-w-0 flex-col gap-[3px]">
@@ -374,7 +369,7 @@ export default function Posts() {
           <section>
             <div className="mb-3 flex items-baseline gap-3">
               <h2 className="m-0 text-[18px]">Os posts</h2>
-              <span className="text-[12.5px] text-neutral-600">
+              <span className="text-[12.5px] text-neutral-500">
                 agrupados pelo que falta, não pela data
               </span>
             </div>
@@ -417,10 +412,10 @@ export default function Posts() {
                   <section key={estado}>
                     <div className="mb-3 flex items-baseline gap-3">
                       <h3 className="m-0 text-[15px]">{rotulo}</h3>
-                      <span className="tnum text-[12px] text-neutral-600">
+                      <span className="tnum text-[12px] text-neutral-500">
                         {porEstado[estado] ?? doGrupo.length}
                       </span>
-                      <span className="text-[12.5px] text-neutral-600">{explica}</span>
+                      <span className="text-[12.5px] text-neutral-500">{explica}</span>
                     </div>
                     <div className="flex flex-col gap-3">
                       {doGrupo.map((p) => (
@@ -440,7 +435,7 @@ export default function Posts() {
             <section id="calendario" className="card">
               <div className="mb-1 flex items-baseline gap-2">
                 <span className="card-kicker">próximas terças</span>
-                <span className="ml-auto text-[11px] text-neutral-600">1 post por semana</span>
+                <span className="ml-auto text-[11px] text-neutral-500">1 post por semana</span>
               </div>
               <Calendario semanas={painel.calendario} />
             </section>
@@ -461,7 +456,7 @@ export default function Posts() {
                     className={`text-[11.5px] ${
                       p.dias_sem_post === null || p.dias_sem_post > 30
                         ? "text-accent-300"
-                        : "text-neutral-600"
+                        : "text-neutral-500"
                     }`}
                   >
                     {p.dias_sem_post === null
@@ -491,15 +486,9 @@ export default function Posts() {
 
           {painel && !painel.gerar.disponivel && (
             <section className="card flex flex-col gap-2">
-              <span className="card-kicker">rascunho no Gemini</span>
+              <span className="card-kicker">rascunho automático</span>
               <p className="m-0 text-[12.5px] leading-[1.55] text-neutral-500">
-                Desligado: {painel.gerar.motivo}.{" "}
-                {painel.gerar.motivo?.includes("GEMINI_API_KEY_BLOG") && (
-                  <>
-                    Crie uma chave só para o blog no Google AI Studio, ponha em{" "}
-                    <code>GEMINI_API_KEY_BLOG=</code> no <code>.env</code> e reinicie a API.
-                  </>
-                )}
+                Desligado: {painel.gerar.motivo}.
               </p>
             </section>
           )}

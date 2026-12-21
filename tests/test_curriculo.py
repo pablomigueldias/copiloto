@@ -804,3 +804,60 @@ def test_certificacao_com_mostrar_false_nunca_entra():
     )
     escolhidas = _selecionar_certificacoes(montar_fatos(perfil), Requisitos(stack=["Python"]))
     assert [c["nome"] for c in escolhidas] == ["Python para dados"]
+
+
+def test_cargo_e_termo_comum_nao_sao_tecnologia_inventada():
+    """Derrubavam o resumo inteiro por citar o meu próprio cargo."""
+    fatos = montar_fatos(PerfilMestre(
+        nome="x", experiencias=[{"empresa": "Sechat", "cargo": "Analista de Sistemas"}],
+        habilidades=[{"nome": "Python"}, {"nome": "IA"}],
+    ))
+    texto = "Atuei como Analista no Back-end em Python com IA Generativa"
+    assert cur.verificar(texto, fatos) is None
+    assert cur.verificar("Atuei com Kubernetes no Back-end", fatos) == "kubernetes"
+
+
+def test_certificado_de_abertura_sai_e_o_mais_longo_vem_antes():
+    fatos = montar_fatos(PerfilMestre(nome="x", certificacoes=[
+        {"nome": "Boas-vindas ao Bootcamp AWS", "carga": "1h"},
+        {"nome": "Bootcamp AWS", "carga": "18h"},
+        {"nome": "AWS em uma hora", "carga": "1h14"},
+        {"nome": "Introdução à Inteligência Artificial", "carga": "1h"},
+        {"nome": "Formação em Inteligência Artificial", "carga": "33h30"},
+        {"nome": "CSS3", "carga": "40h"},
+    ]))
+    nomes = [c["nome"] for c in cur.certificacoes_da_vaga(
+        fatos, {"stack": ["AWS"], "desejaveis": ["Noções de IA"], "resumo": "x"}
+    )]
+    assert nomes == [
+        "Formação em Inteligência Artificial", "Bootcamp AWS", "AWS em uma hora",
+        "Introdução à Inteligência Artificial",
+    ]
+    assert cur.certificacoes_da_vaga(fatos, None) == []
+
+
+def test_baixar_certificado_so_da_pasta_e_com_nome_limpo(tmp_path, monkeypatch):
+    from app.candidatura import perfil
+
+    monkeypatch.setattr(perfil, "BASE_DIR", tmp_path)
+    monkeypatch.setattr(perfil, "DATA_DIR", tmp_path / "data")
+    (tmp_path / "data/certificados").mkdir(parents=True)
+    (tmp_path / "data/certificados/Programação.pdf").write_bytes(b"%PDF")
+    (tmp_path / ".env").write_text("SEGREDO")
+    fatos = montar_fatos(PerfilMestre(nome="x", certificacoes=[
+        {"nome": "Programação & SQL", "prova": "data/certificados/Programação.pdf"},
+        {"nome": "Fora", "prova": "data/certificados/../../.env"},
+        {"nome": "Sumiu", "prova": "data/certificados/nada.pdf"},
+        {"nome": "Sem arquivo"},
+    ]))
+    caminho, nome = perfil.arquivo_do_certificado(fatos, "Programação & SQL")
+    assert caminho.read_bytes() == b"%PDF" and nome == "certificado-programacao-sql.pdf"
+    for n in ("Fora", "Sumiu", "Sem arquivo", "não existe"):
+        assert perfil.arquivo_do_certificado(fatos, n) is None
+
+
+def test_titulo_de_varios_niveis_vira_um():
+    t = cur.titulo_de_um_nivel
+    assert t("Cientista de Dados Júnior, Pleno e Sênior", "junior") == "Cientista de Dados Júnior"
+    assert t("Dev Pleno/Sênior Python", None) == "Dev Pleno Python"
+    assert t("Desenvolvedor Full Stack - Junior", "junior") == "Desenvolvedor Full Stack - Junior"

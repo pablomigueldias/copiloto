@@ -156,3 +156,9 @@ def test_prompt_manda_ignorar_beneficio():
     # A primeira linha de defesa: o modelo pequeno copia a forma da lista de
     # bullets, e a seção de benefícios tem a mesma cara da de requisitos.
     assert "Benefício NÃO é requisito" in PROMPT
+
+
+async def test_vaga_de_varios_niveis_pede_so_o_meu():
+    p = usar(COMPLETA)
+    await extrair(JD, nivel="júnior")
+    assert "use só os do\n  nível júnior" in p.prompts[0]

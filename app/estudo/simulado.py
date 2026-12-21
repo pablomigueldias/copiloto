@@ -410,12 +410,12 @@ async def _carregar(session, simulado_id: uuid.UUID) -> Simulado:
     return sim
 
 
-async def _questoes(session, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, Questao]:
+async def questoes_por_id(session, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, Questao]:
     qs = (await session.scalars(select(Questao).where(Questao.id.in_(ids)))).unique().all()
     return {q.id: q for q in qs}
 
 
-def _questao_json(q: Questao, *, com_gabarito: bool) -> dict:
+def questao_json(q: Questao, *, com_gabarito: bool) -> dict:
     return {
         "id": str(q.id),
         "formato": q.formato,
@@ -441,7 +441,7 @@ def _questao_json(q: Questao, *, com_gabarito: bool) -> dict:
 async def obter(simulado_id: uuid.UUID) -> dict:
     async with get_session() as s:
         sim = await _carregar(s, simulado_id)
-        qs = await _questoes(s, [it.questao_id for it in sim.itens])
+        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
     fim = sim.estado == "finalizado"
     return {
         **_resumo_simulado(sim),
@@ -456,7 +456,7 @@ async def obter(simulado_id: uuid.UUID) -> dict:
                 "revisao": it.revisao if fim else None,
                 "resposta": it.resposta,
                 "acertou": it.acertou,
-                "questao": _questao_json(qs[it.questao_id], com_gabarito=fim),
+                "questao": questao_json(qs[it.questao_id], com_gabarito=fim),
             }
             for it in sim.itens
         ],
@@ -490,7 +490,7 @@ async def finalizar(simulado_id: uuid.UUID) -> dict:
         sim = await _carregar(s, simulado_id)
         if sim.estado != "em_andamento":
             raise EstadoInvalido("O simulado já foi entregue.")
-        qs = await _questoes(s, [it.questao_id for it in sim.itens])
+        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
         erros: Counter = Counter()
         materia_de: dict[str, str] = {}
         for it in sim.itens:
@@ -570,7 +570,7 @@ async def _carregar_reforco(session, reforco_id: uuid.UUID) -> Reforco:
 async def obter_reforco(reforco_id: uuid.UUID) -> dict:
     async with get_session() as s:
         r = await _carregar_reforco(s, reforco_id)
-        qs = await _questoes(s, [it.questao_id for it in r.itens])
+        qs = await questoes_por_id(s, [it.questao_id for it in r.itens])
     return {
         **_resumo_reforco(r),
         "itens": [
@@ -579,7 +579,7 @@ async def obter_reforco(reforco_id: uuid.UUID) -> dict:
                 "resposta": it.resposta,
                 "acertou": it.acertou,
                 # Aqui a correção é imediata: a respondida já mostra o porquê.
-                "questao": _questao_json(qs[it.questao_id], com_gabarito=it.resposta is not None),
+                "questao": questao_json(qs[it.questao_id], com_gabarito=it.resposta is not None),
             }
             for it in r.itens
         ],
@@ -725,7 +725,7 @@ async def para_escrever() -> list[dict]:
             errados_reforco = [(a.rodada, it) for a in anteriores for it in a.itens
                                if not it.acertou]
             ids = [it.questao_id for it in errados] + [it.questao_id for _, it in errados_reforco]
-            qs = await _questoes(s, ids)
+            qs = await questoes_por_id(s, ids)
             ja_usadas = [q.origem for a in anteriores for it in a.itens
                          if (q := await s.get(Questao, it.questao_id)) is not None]
             saida.append({

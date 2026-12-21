@@ -99,7 +99,7 @@ export function GavetaQuestao({
         <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-divider bg-bg px-6 py-4">
           <div className="min-w-0 text-[11px] uppercase tracking-[0.08em]">
             <span className="text-accent">{questao.modulo}</span>
-            <span className="mx-1 text-neutral-700">/</span>
+            <span className="mx-1 text-neutral-500">/</span>
             <span className="text-neutral-500">{questao.topico}</span>
           </div>
           <button
@@ -127,7 +127,7 @@ export function GavetaQuestao({
                 className="text-[14px] leading-[1.6] text-muted"
               />
               {questao.texto_base_fonte && (
-                <p className="m-0 mt-1 text-[12px] text-neutral-600">
+                <p className="m-0 mt-1 text-[12px] text-neutral-500">
                   {questao.texto_base_fonte}
                 </p>
               )}
@@ -171,7 +171,7 @@ export function GavetaQuestao({
           </div>
 
           {questao.origem && (
-            <p className="m-0 text-[12px] leading-[1.5] text-neutral-600">
+            <p className="m-0 text-[12px] leading-[1.5] text-neutral-500">
               {questao.origem}
             </p>
           )}
@@ -192,7 +192,7 @@ export function GavetaQuestao({
               onChange={(e) => setExplicacao(e.target.value)}
               placeholder="Por que a correta está correta e, quando ajuda, por que a mais tentadora não está."
             />
-            <p className="m-0 mt-2 text-[12px] leading-[1.5] text-neutral-600">
+            <p className="m-0 mt-2 text-[12px] leading-[1.5] text-neutral-500">
               Veio vazia de propósito: a banca publicou o gabarito, não a razão.
               Esta explicação é sua.
             </p>
@@ -223,9 +223,9 @@ export function GavetaQuestao({
               </div>
             )}
             {!historico ? (
-              <p className="m-0 text-[13px] text-neutral-600">carregando…</p>
+              <p className="m-0 text-[13px] text-neutral-500">carregando…</p>
             ) : historico.length === 0 ? (
-              <p className="m-0 text-[13px] text-neutral-600">
+              <p className="m-0 text-[13px] text-neutral-500">
                 Sem tentativas ainda.
               </p>
             ) : (
@@ -254,7 +254,7 @@ export function GavetaQuestao({
                     >
                       {t.acertou ? "certo" : "errado"}
                     </span>
-                    <span className="text-neutral-600">
+                    <span className="text-neutral-500">
                       marcou {t.resposta}
                       {t.tentativa_n > 1 ? ` · ${t.tentativa_n}ª tentativa` : ""}
                     </span>
@@ -272,7 +272,7 @@ export function GavetaQuestao({
             >
               apagar esta questão
             </button>
-            <p className="m-0 mt-2 text-[12px] leading-[1.5] text-neutral-600">
+            <p className="m-0 mt-2 text-[12px] leading-[1.5] text-neutral-500">
               Para a questão que não devia estar no acervo. Enunciado cortado
               pelo OCR ou gabarito que a banca mudou se resolvem reimportando —
               o import casa pela origem e não encosta no agendamento.

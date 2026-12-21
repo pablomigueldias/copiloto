@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Enunciado, TextoMarcado } from "@/components/Enunciado";
+import { Explicacao } from "@/components/Explicacao";
 import { Icone } from "@/components/icones";
 import { ImagemQuestao } from "@/components/ImagemQuestao";
 import { Erro, Vazio, dataLonga } from "@/components/ui";
@@ -306,13 +307,13 @@ function Revisao() {
       <header className="flex items-center gap-[18px] px-[clamp(24px,4vw,56px)] pt-5">
         <div className="flex min-w-0 items-baseline gap-2 text-[12px] uppercase tracking-[0.06em]">
           <span className="text-accent">{q!.modulo}</span>
-          <span className="text-neutral-700">/</span>
+          <span className="text-neutral-500">/</span>
           <span className="truncate text-neutral-500">{q!.topico}</span>
           {/* A banca muda o estilo da pergunta antes de mudar o assunto dela.
               Saber de quem é a questão enquanto se responde é parte do treino. */}
           {q!.banca && (
             <>
-              <span className="text-neutral-700">/</span>
+              <span className="text-neutral-500">/</span>
               <span className="flex-none truncate text-neutral-500">{q!.banca}</span>
             </>
           )}
@@ -359,7 +360,7 @@ function Revisao() {
                 className="text-[15px] leading-[1.6] text-muted"
               />
               {q!.texto_base_fonte && (
-                <p className="m-0 mt-1 text-[12px] text-neutral-600">
+                <p className="m-0 mt-1 text-[12px] text-neutral-500">
                   {q!.texto_base_fonte}
                 </p>
               )}
@@ -414,15 +415,10 @@ function Revisao() {
           </div>
 
           {(fase === "revelado" || fase === "certo") && (
-            <div className="mt-5 rounded-[10px] border border-divider bg-surface p-4">
-              <div className="card-kicker mb-[6px]">Por quê</div>
+            <div className="mt-5 rounded-[10px] border border-divider bg-surface p-5">
+              <div className="card-kicker mb-3">Por quê</div>
               {resultado?.explicacao ? (
-                // Mesmo renderizador do enunciado: a explicação de tabela-verdade
-                // vem em linhas, e uma delas costuma ser a própria tabela.
-                <Enunciado
-                  texto={resultado.explicacao}
-                  className="text-[14.5px] leading-[1.6] text-muted"
-                />
+                <Explicacao texto={resultado.explicacao} />
               ) : (
                 <p className="m-0 text-[14px] leading-[1.6] text-neutral-500">
                   Esta questão ainda não tem explicação. A banca publica
@@ -437,7 +433,7 @@ function Revisao() {
                 </p>
               )}
               {q!.origem && (
-                <p className="m-0 mt-3 text-[12px] text-neutral-600">
+                <p className="m-0 mt-3 text-[12px] text-neutral-500">
                   Fonte: {q!.origem}
                 </p>
               )}
@@ -463,7 +459,7 @@ function Revisao() {
                 >
                   Adiar por um mês
                 </button>
-                <span className="text-[12px] text-neutral-600">
+                <span className="text-[12px] text-neutral-500">
                   {escolhida
                     ? `Alternativa ${escolhida} escolhida · Enter responde`
                     : "Escolha uma alternativa · teclas " +

@@ -19,6 +19,7 @@ from app.api.routers import comercial_bot as comercial_bot_router
 from app.api.routers import conhecimento as conhecimento_router
 from app.api.routers import estudo as estudo_router
 from app.api.routers import fila as fila_router
+from app.api.routers import linkedin as linkedin_router
 from app.api.routers import observabilidade as observabilidade_router
 from app.api.routers import painel as painel_router
 from app.api.routers import pendencias as pendencias_router
@@ -97,6 +98,7 @@ app.include_router(simulado_edital_router.router)
 app.include_router(fila_router.router)
 app.include_router(blog_router.router)
 app.include_router(candidatura_router.router)
+app.include_router(linkedin_router.router)
 app.include_router(painel_router.router)
 app.include_router(transcricao_router.router)
 app.include_router(pendencias_router.router)

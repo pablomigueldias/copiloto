@@ -18,7 +18,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Copiloto",
-  description: "Assistente pessoal autônomo — local por padrão, externo por medida.",
+  description: "Assistente pessoal autônomo — transcrição na máquina, escrita pelo Claude.",
 };
 
 export default function RootLayout({

@@ -29,6 +29,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
+from app.config import settings  # noqa: E402
 from app.db.models.estudo.simulado import Reforco  # noqa: E402
 from app.db.session import dispose_engine, get_session  # noqa: E402
 from app.estudo import simulado  # noqa: E402
@@ -134,6 +135,7 @@ async def gerar_um(reforco_id: uuid.UUID, vaga: asyncio.Semaphore) -> str:
         LOGS.mkdir(parents=True, exist_ok=True)
         caminho_log = LOGS / f"{reforco_id}.log"
         cmd = [claude_bin(), "-p", montar_prompt(insumo, nome),
+               "--model", settings.claude_modelo,
                "--allowedTools", *FERRAMENTAS,
                "--output-format", "text", "--no-session-persistence"]
         with caminho_log.open("w", encoding="utf-8") as saida:

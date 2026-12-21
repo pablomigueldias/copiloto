@@ -37,6 +37,7 @@ from app.db.models.estudo.questao import (
 )
 from app.db.session import dispose_engine, get_session
 from app.estudo import agendamento, assuntos, servico
+from app.estudo import edital_coren as edital
 
 CAMPOS = (
     "formato", "comando", "enunciado", "texto_base", "texto_base_fonte",
@@ -173,18 +174,29 @@ async def _importar(caminho: Path) -> int:
         elif "ordem" in m:
             modulo.ordem = m["ordem"]
 
-        t = dados["topico"]
-        topico = await session.scalar(
-            select(Topico).where(Topico.modulo_id == modulo.id, Topico.nome == t["nome"])
-        )
-        if topico is None:
-            topico = Topico(modulo_id=modulo.id, nome=t["nome"], ordem=t.get("ordem", 0))
-            session.add(topico)
-            await session.flush()
-        elif "ordem" in t:
-            topico.ordem = t["ordem"]
+        # O `topico` do arquivo é o pai do edital ("Números e divisibilidade");
+        # a questão que está no mapa vai para o subtópico dela ("MMC e MDC").
+        topicos: dict[str, Topico] = {}
+
+        async def topico_de(q: dict) -> Topico:
+            sub = edital.subtopico_da_origem(modulo.nome, q["origem"])
+            t = {"nome": sub.nome, "ordem": sub.ordem} if sub else dados["topico"]
+            if t["nome"] in topicos:
+                return topicos[t["nome"]]
+            topico = await session.scalar(
+                select(Topico).where(Topico.modulo_id == modulo.id, Topico.nome == t["nome"])
+            )
+            if topico is None:
+                topico = Topico(modulo_id=modulo.id, nome=t["nome"], ordem=t.get("ordem", 0))
+                session.add(topico)
+                await session.flush()
+            elif "ordem" in t:
+                topico.ordem = t["ordem"]
+            topicos[t["nome"]] = topico
+            return topico
 
         for q in questoes:
+            topico = await topico_de(q)
             campos = {k: q.get(k) for k in CAMPOS if k in q}
             campos.setdefault("alternativas", [])
             campos.setdefault("afirmacoes", [])
@@ -227,7 +239,7 @@ async def _importar(caminho: Path) -> int:
 
         await session.commit()
 
-    etiqueta = f"{modulo.nome} / {topico.nome}"
+    etiqueta = f"{modulo.nome} / {', '.join(topicos)}"
     if banca is not None:
         etiqueta += f" [{banca.nome}{'' if banca.ativa else ' — pausada'}]"
     print(f"{etiqueta}: {novas} nova(s), {atualizadas} atualizada(s).")

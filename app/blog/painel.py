@@ -9,7 +9,7 @@ duas perguntas que eu fazia ao Claude no terminal:
 2. **Como vai o blog?** — cadência, meta do M4, cobertura por pilar, calendário
    das próximas terças, o que está parado.
 
-Tudo sai do banco da redação. Nada aqui chama o GitHub ou a API do Gemini: a
+Tudo sai do banco da redação. Nada aqui chama o GitHub ou o Claude: a
 tela abre em milissegundos, e o que depende de rede (checks do PR) continua no
 editor de cada post.
 
@@ -192,7 +192,7 @@ def proximos_passos(
                 Passo(
                     "gerar",
                     f"Gerar o rascunho de “{p.titulo}”",
-                    "A matéria-prima está ligada. O Gemini escreve, a régua mede, e o que "
+                    "A matéria-prima está ligada. O Claude escreve, a régua mede, e o que "
                     "faltar vira {{FALTA}}.",
                     str(p.id),
                     "gerar rascunho",
@@ -215,7 +215,9 @@ def proximos_passos(
             passos.append(
                 Passo(
                     "pauta",
-                    f"Importar uma pauta do vault ({candidatas} nota(s) marcada(s))",
+                    "Importar uma pauta do vault (" + (
+                        "1 nota marcada" if candidatas == 1 else f"{candidatas} notas marcadas"
+                    ) + ")",
                     "As notas com `blog: ideia` estão na aba do vault, logo abaixo.",
                     None,
                     None,

@@ -1,0 +1,201 @@
+{
+ "_leia_me": "Itens do Cebraspe (não da Quadrix) sobre IA e aprendizado de máquina, para os subitens 6 e 7 do 18.2.4.2 do edital do COREN-SP 2026 que as provas da Quadrix quase não cobrem. ENUNCIADOS transcritos dos cadernos; GABARITOS conferidos nos DEFINITIVOS da banca (ANM cargo 24; FUNPRESP-EXE cargo 8). Fora de propósito: ANM 92, 94, 95 e 96 (anulados); ANM 119 (dado como certo, mas cita identificação de fraude como regressão) e FUNPRESP 85 (dado como errado sem erro claro). No comando do bloco 77–80 da FUNPRESP o caderno traz 'machine leaning'; corrigi. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA.",
+ "banca": "Cebraspe",
+ "modulo": {
+  "nome": "Ciência de Dados e IA — COREN-SP"
+ },
+ "topico": {
+  "nome": "Preparação de dados, IA e aprendizado de máquina"
+ },
+ "questoes": [
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 87",
+   "dificuldade": 2,
+   "comando": "Julgue os itens a seguir, relativos a redes neurais artificiais.",
+   "enunciado": "Nas redes neurais multicamadas, quando se aumenta significativamente a dimensão da rede neural, o esforço computacional para sua implementação tem um aumento insignificante.",
+   "gabarito": "E",
+   "explicacao": "É o contrário: mais camadas e mais neurônios significam mais **pesos** para calcular e ajustar. Entre duas camadas totalmente conectadas, o número de pesos é o produto dos neurônios: de 100 × 100 para 1.000 × 1.000, passa de 10 mil para 1 milhão. Por isso se usam GPUs e TPUs."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 88",
+   "dificuldade": 3,
+   "comando": "Julgue os itens a seguir, relativos a redes neurais artificiais.",
+   "enunciado": "Uma rede neural feedforward se distingue das demais pela presença de uma ou mais camadas ocultas, cujos nós de computação são chamados de neurônios ocultos ou unidades ocultas, devido ao fato de que essa parte da rede neural não é vista diretamente da entrada ou saída da rede.",
+   "gabarito": "E",
+   "explicacao": "A explicação de “camada oculta” está certa; o erro é a característica usada para distinguir a rede. O que define a **feedforward** é o sinal andar num só sentido, da entrada para a saída, **sem ciclos**. Ela pode nem ter camada oculta (perceptron de camada única), e as redes recorrentes também podem ter.\n\nCamada oculta distingue a rede **multicamadas** da de camada única."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 89",
+   "dificuldade": 3,
+   "comando": "Julgue os itens a seguir, relativos a redes neurais artificiais.",
+   "enunciado": "Os nós de origem na camada de entrada da rede neural, isto é, na primeira camada oculta, fornecem os respectivos elementos do padrão de ativação (vetor de entrada), que constituem os sinais de entrada aplicados aos neurônios (nós de computação) na segunda camada.",
+   "gabarito": "E",
+   "explicacao": "O “isto é” igualou duas camadas diferentes. A **camada de entrada** só recebe e repassa os dados; a **primeira camada oculta** é a seguinte, e é nela que começam os neurônios que calculam. Sem esse aposto, a frase estaria certa."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 90",
+   "dificuldade": 3,
+   "comando": "No que se refere a inteligências artificiais (IAs) generativas e discriminativas, julgue os itens seguintes.",
+   "enunciado": "Para aplicações do mundo real, como geração de imagens, as distribuições são extremamente complexas, e o aprendizado profundo não conseguiu melhorar o desempenho dos modelos generativos, por isso se tem optado por investir em uma classe importante de modelos de linguagem de grande escala (LLMs — large language models) autorregressivos baseados em transformadores.",
+   "gabarito": "E",
+   "explicacao": "O erro é dizer que o aprendizado profundo **não** melhorou os modelos generativos. Foi ele que os viabilizou: GANs, VAEs, modelos de difusão e os próprios LLMs são redes neurais profundas.\n\nO final (LLMs autorregressivos baseados em transformer) está correto e serve de isca. Autorregressivo é o modelo que gera um token por vez, com base nos anteriores."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 91",
+   "dificuldade": 1,
+   "comando": "No que se refere a inteligências artificiais (IAs) generativas e discriminativas, julgue os itens seguintes.",
+   "enunciado": "Um prompt é um conjunto de instruções que o modelo generativo utiliza para prever a resposta desejada.",
+   "gabarito": "C",
+   "explicacao": "Prompt é a entrada que orienta o modelo. O verbo “prever” é proposital: o modelo gera a resposta **prevendo** a continuação mais provável, não consultando uma base de verdades. É daí que vem a alucinação.\n\nO edital pede os três elementos de um bom prompt: **objetivo, contexto e formato**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 93",
+   "dificuldade": 3,
+   "comando": "No que se refere a inteligências artificiais (IAs) generativas e discriminativas, julgue os itens seguintes.",
+   "enunciado": "Uma IA generativa cujo aprendizado é realizado a partir da distribuição de probabilidade conjunta p(x,y), em que x é o dado de entrada e y é o rótulo que se queira classificar, pode gerar mais amostras por si só artificialmente, com base em suposições a respeito da distribuição de dados.",
+   "gabarito": "C",
+   "explicacao": "| modelo | aprende | serve para |\n|---|---|---|\n| **generativo** | p(x, y), a distribuição conjunta | gerar amostras novas e também classificar |\n| **discriminativo** | p(y \\| x), o rótulo dado a entrada | separar classes |\n\nQuem conhece como os dados se distribuem consegue **sortear** exemplos novos dessa distribuição. Regressão logística é discriminativa; Naive Bayes é generativo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 97",
+   "dificuldade": 2,
+   "comando": "No que se refere a inteligências artificiais (IAs) generativas e discriminativas, julgue os itens seguintes.",
+   "enunciado": "O ChatGPT e o DeepSeek são plataformas de IA generativas baseadas em modelos de linguagem de grande escala (LLMs — large language models) e o princípio tecnológico dessas plataformas é a arquitetura transformer, que ajuda o modelo a aprender as relações entre palavras e frases em longos trechos de texto.",
+   "gabarito": "C",
+   "explicacao": "A peça central do **transformer** é o mecanismo de **atenção**: ele pesa a relação de cada token com os outros do contexto, mesmo distantes. As redes recorrentes (RNN), que leem em sequência, perdem informação em textos longos.\n\nVale também para Gemini, Copilot e Claude, citados no edital: todos se apoiam em LLMs."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 109",
+   "dificuldade": 2,
+   "comando": "Julgue os itens a seguir, relativos às tecnologias CSV e JSON, à Linguagem SQL e ao modelo CRISP-DM.",
+   "enunciado": "Durante a fase de data preparation (preparação dos dados) do modelo CRISP-DM, é necessário que todos os dados sejam normalizados e transformados em variáveis numéricas, independentemente de sua natureza original, para facilitar a análise posterior.",
+   "gabarito": "E",
+   "explicacao": "Generalização: “todos”, “independentemente”. Na preparação se seleciona, limpa, integra e formata os dados **conforme o que a técnica de modelagem exige**. Há algoritmos que aceitam variável categórica, e árvores de decisão dispensam normalização."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 112",
+   "dificuldade": 2,
+   "comando": "Julgue os itens a seguir, relativos às tecnologias CSV e JSON, à Linguagem SQL e ao modelo CRISP-DM.",
+   "enunciado": "No modelo CRISP-DM, durante a fase de evaluation (avaliação), os resultados do modelo são comparados com os objetivos do negócio para determinar sua eficácia e adequação.",
+   "gabarito": "C",
+   "explicacao": "É o papel da **avaliação**: ver se o modelo atende ao objetivo definido na primeira fase. A qualidade técnica (acurácia, por exemplo) é verificada antes, dentro da **modelagem**.\n\nOrdem: entendimento do negócio → entendimento dos dados → preparação → modelagem → avaliação → implantação."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 115",
+   "dificuldade": 2,
+   "comando": "A respeito de overfitting e underfitting, de deep learning e de métodos de data mining, julgue os itens que se seguem.",
+   "enunciado": "Para reconhecer padrões de ocorrência que se repetem em determinados conjuntos de dados, como, por exemplo, padrões de consumo, é usado o método de data mining denominado associação.",
+   "gabarito": "C",
+   "explicacao": "Associação acha itens que **ocorrem juntos**: “quem compra X também compra Y” (cesta de compras, algoritmo Apriori). É **não supervisionada**.\n\nNão confunda com **agrupamento** (junta registros parecidos) nem com **classificação** (atribui um rótulo já conhecido)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 116",
+   "dificuldade": 1,
+   "comando": "A respeito de overfitting e underfitting, de deep learning e de métodos de data mining, julgue os itens que se seguem.",
+   "enunciado": "O overfitting ocorre quando um modelo de machine learning tem alta precisão nos dados de treinamento, mas apresenta desempenho significativamente pior em novos dados.",
+   "gabarito": "C",
+   "explicacao": "Definição exata de **sobreajuste**: o modelo decorou o treino, inclusive o ruído, e não generaliza.\n\n| | treino | dados novos |\n|---|---|---|\n| **sobreajuste** | bom | ruim |\n| **subajuste** | ruim | ruim |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 117",
+   "dificuldade": 2,
+   "comando": "A respeito de overfitting e underfitting, de deep learning e de métodos de data mining, julgue os itens que se seguem.",
+   "enunciado": "A única maneira de se evitar o underfitting em um modelo de machine learning é reduzir a quantidade de dados de entrada, pois isso impede que o modelo fique sobrecarregado de informações irrelevantes.",
+   "gabarito": "E",
+   "explicacao": "Dois erros. “A única maneira” é absoluto, e reduzir dados não resolve: **subajuste** é modelo simples demais para o padrão. Corrige-se com modelo mais complexo, variáveis melhores, mais treino ou menos regularização.\n\nCom menos dados, o risco que cresce é o oposto, o **sobreajuste**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 118",
+   "dificuldade": 1,
+   "comando": "A respeito de overfitting e underfitting, de deep learning e de métodos de data mining, julgue os itens que se seguem.",
+   "enunciado": "O uso de GPUs e TPUs acelera os cálculos necessários para operações matriciais e retropropagação em modelos de deep learning.",
+   "gabarito": "C",
+   "explicacao": "Treinar rede neural é, na prática, multiplicar matrizes muitas vezes, e GPUs e TPUs fazem isso **em paralelo**. A **retropropagação** calcula quanto cada peso contribuiu para o erro, da saída para a entrada, para que os pesos sejam ajustados."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · ANM · Especialista em Recursos Minerais – TI, Ciência de Dados (cargo 24) · prova de 16/02/2025 · item 120",
+   "dificuldade": 2,
+   "comando": "A respeito de overfitting e underfitting, de deep learning e de métodos de data mining, julgue os itens que se seguem.",
+   "enunciado": "O deep learning elimina completamente a necessidade de pré-processamento de dados, pois as redes neurais são capazes de aprender todas as características automaticamente.",
+   "gabarito": "E",
+   "explicacao": "“Elimina completamente” e “todas” entregam o item. A rede **reduz** a engenharia manual de características, mas continua sendo preciso limpar, normalizar, tokenizar texto, redimensionar imagem e tratar dados ausentes.\n\nO extremo oposto também é falso: dizer que o pré-processamento é “imprescindível” foi dado como errado pela Quadrix (CRA-PR 2022)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 57",
+   "dificuldade": 2,
+   "comando": "No que se refere a modelagem estatística de dados, julgue os itens subsecutivos.",
+   "enunciado": "O modelo de árvore de decisão é utilizado quando a resposta é binária, como, por exemplo, prever se um cliente fará ou não determinada compra com base em seu histórico de compras.",
+   "gabarito": "E",
+   "explicacao": "A árvore de decisão não se limita a resposta binária: ela atende classificação com **várias classes** e também **regressão** (valor numérico). O modelo associado por definição à resposta binária é a **regressão logística**; o item trocou um pelo outro."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 77",
+   "dificuldade": 1,
+   "comando": "Julgue os próximos itens, a respeito de machine learning.",
+   "enunciado": "Grandes volumes de dados frequentemente revelam padrões e tendências que são valiosos para análises preditivas e tomadas de decisão, facilitando a antecipação de comportamentos futuros e permitindo melhor alocação de recursos e planejamento.",
+   "gabarito": "C",
+   "explicacao": "Afirmação ampla e bem modulada (“frequentemente”, “facilitando”), sem promessa absoluta. É a razão de usar aprendizado de máquina com grandes volumes: achar padrão no histórico e usá-lo para **antecipar** e planejar."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 78",
+   "dificuldade": 2,
+   "comando": "Julgue os próximos itens, a respeito de machine learning.",
+   "enunciado": "Os algoritmos de regressão linear, por minimizarem a soma dos resíduos quadrados para ajustar os coeficientes, são sensíveis a outliers, que podem distorcer os coeficientes e comprometer a previsão do modelo.",
+   "gabarito": "C",
+   "explicacao": "O motivo está no **quadrado**: um resíduo de 10 pesa 100 e um de 2 pesa 4. O ponto extremo puxa a reta para perto de si.\n\nMesma lógica nas métricas: o **RMSE** (com quadrado) sente mais o outlier do que o **MAE** (com valor absoluto)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 79",
+   "dificuldade": 2,
+   "comando": "Julgue os próximos itens, a respeito de machine learning.",
+   "enunciado": "Árvores de decisão são técnicas de modelagem preditiva que particionam iterativamente os dados em subconjuntos homogêneos baseados em variáveis explicativas.",
+   "gabarito": "C",
+   "explicacao": "A cada nó, a árvore escolhe a variável e o corte que deixam os grupos **mais homogêneos**, medidos por entropia ou índice de Gini na classificação e por variância na regressão. Repete até um critério de parada. Sem limite de profundidade, tende ao **sobreajuste**."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 80",
+   "dificuldade": 2,
+   "comando": "Julgue os próximos itens, a respeito de machine learning.",
+   "enunciado": "A biblioteca Scikit-learn é amplamente utilizada para aprendizado de máquina em Python, mas não é especializada em processamento de linguagem natural nem oferece suporte robusto para redes neurais profundas.",
+   "gabarito": "C",
+   "explicacao": "Cada biblioteca no seu lugar:\n\n| biblioteca | uso |\n|---|---|\n| **Scikit-learn** | aprendizado de máquina clássico: regressão, árvores, k-means, validação |\n| **TensorFlow, Keras, PyTorch** | redes neurais profundas |\n| **NLTK, spaCy, Transformers** | linguagem natural |\n\nEla tem uma rede neural simples (MLP) e extração de características de texto, o que não chega a ser “suporte robusto” nem especialização."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 84",
+   "dificuldade": 3,
+   "comando": "Em relação a manipulação e limpeza de dados, julgue os itens a seguir.",
+   "enunciado": "Local outlier factor é uma técnica de detecção de outliers que mede a anomalia de um dado com base na densidade local dos seus vizinhos.",
+   "gabarito": "C",
+   "explicacao": "O **LOF** compara a densidade em volta do ponto com a densidade em volta dos vizinhos. Se o ponto está numa região bem mais rala que a deles, é anômalo.\n\nDiferença para o **z-score**, que mede a distância até a média **global**: o LOF enxerga outlier **local**, que seria normal olhando o conjunto inteiro."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Cebraspe 2025 · FUNPRESP-EXE · Analista, Área 8: Estatística, Ciência de Dados e Inovação (cargo 8) · prova de 09/02/2025 · item 86",
+   "dificuldade": 2,
+   "comando": "Em relação a manipulação e limpeza de dados, julgue os itens a seguir.",
+   "enunciado": "A transformação de dados categóricos utilizando codificação one-hot sempre reduz a dimensionalidade do conjunto de dados.",
+   "gabarito": "E",
+   "explicacao": "É o contrário: a one-hot cria **uma coluna de 0 e 1 para cada categoria**. “UF” é uma coluna e vira 27, o que em geral **aumenta** a dimensionalidade.\n\nQuem reduz dimensionalidade é o **PCA** e a seleção de variáveis."
+  }
+ ]
+}

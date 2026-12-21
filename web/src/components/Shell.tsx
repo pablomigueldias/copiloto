@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { api, ApiErro } from "@/lib/api";
 
+import { Icone } from "./icones";
 import { Sidebar } from "./Sidebar";
 
 /**
@@ -20,6 +21,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [sessao, setSessao] = useState<"checando" | "dentro" | "fora">(
     "checando",
   );
+
+  // Só vale no celular: no computador o menu está sempre na tela.
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    if (!menu) return;
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [menu]);
 
   const ehLogin = rota === "/login";
 
@@ -59,8 +70,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="ground flex min-h-screen">
-      <Sidebar />
+    <div className="ground min-h-screen md:flex">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-divider bg-bg px-3 py-2 md:hidden">
+        <button
+          type="button"
+          className="btn btn-icon"
+          aria-label="Abrir o menu"
+          aria-expanded={menu}
+          onClick={() => setMenu(true)}
+        >
+          <Icone nome="menu" tamanho={20} />
+        </button>
+        <span className="font-heading text-[16px] font-medium">Copiloto</span>
+      </header>
+      {menu && (
+        <button
+          type="button"
+          aria-label="Fechar o menu"
+          className="fixed inset-0 z-40 cursor-default border-0 bg-black/55 md:hidden"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <Sidebar aberta={menu} onFechar={() => setMenu(false)} />
       <main className="min-w-0 flex-1">{children}</main>
     </div>
   );

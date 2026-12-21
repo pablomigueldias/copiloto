@@ -1,22 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Aviso } from "@/components/Dialogo";
 import { Cabecalho, Erro, Numero, Vazio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAvisos } from "@/lib/avisos";
-import { STATUS_VAGA, type Metricas, type VagaLinha } from "@/lib/tipos";
+import {
+  ROTULO_STATUS as ROTULO,
+  STATUS_VAGA,
+  type EmailSituacao,
+  type MensagemVaga,
+  type Metricas,
+  type VagaLinha,
+} from "@/lib/tipos";
 
 import { GavetaVaga } from "./GavetaVaga";
-
-const ROTULO: Record<string, string> = {
-  quero_candidatar: "quero me candidatar",
-  candidatei: "candidatei",
-  respondeu: "respondeu",
-  entrevista: "entrevista",
-  fim: "encerrada",
-};
 
 function ColarVaga({
   onCriada,
@@ -100,13 +100,13 @@ function ColarVaga({
         onChange={(e) => setDescricao(e.target.value)}
         placeholder="O texto do anúncio, como veio. É daqui que saem os requisitos, a senioridade e o cruzamento com o Perfil Mestre."
       />
-      <p className="m-0 mb-3 text-[12px] text-neutral-600">
+      <p className="m-0 mb-3 text-[12px] text-neutral-500">
         {curta
           ? `faltam ${faltam} caracteres — abaixo de 50 não dá para extrair requisitos`
           : `${descricao.trim().length} caracteres`}
       </p>
 
-      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className={rotulo} htmlFor="nova-titulo">
             Título
@@ -173,11 +173,74 @@ function ColarVaga({
         >
           {enviando === "salvar" ? "salvando…" : "só salvar"}
         </button>
-        <span className="text-[12px] text-neutral-600">
+        <span className="text-[12px] text-neutral-500">
           Analisar chama o extrator e o cruzamento — leva alguns segundos.
         </span>
       </div>
     </div>
+  );
+}
+
+/** Resposta que chegou no e-mail e o Copiloto não soube de qual vaga é. */
+function SemVaga({
+  mensagens,
+  vagas,
+  onEscolher,
+}: {
+  mensagens: MensagemVaga[];
+  vagas: VagaLinha[];
+  onEscolher: (mensagem: string, vaga: string | null) => Promise<void>;
+}) {
+  const [ocupada, setOcupada] = useState<string | null>(null);
+  const escolher = async (m: string, v: string | null) => {
+    setOcupada(m);
+    await onEscolher(m, v);
+    setOcupada(null);
+  };
+  return (
+    <section className="mb-8">
+      <h2 className="m-0 mb-3 text-[19px]">De qual vaga é este e-mail?</h2>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {mensagens.map((m) => (
+          <li key={m.id} className="card">
+            <div className="text-[14px] [overflow-wrap:anywhere]">
+              {m.assunto || "(sem assunto)"}
+            </div>
+            <div className="text-[12px] text-neutral-500 [overflow-wrap:anywhere]">
+              {m.remetente}
+            </div>
+            <p className="m-0 line-clamp-2 text-[13px] text-muted">{m.texto}</p>
+            <div className="flex flex-wrap gap-2">
+              <select
+                className="input max-w-[300px]"
+                aria-label={`Vaga do e-mail ${m.assunto ?? ""}`}
+                value=""
+                disabled={ocupada !== null}
+                onChange={(e) => void escolher(m.id, e.target.value)}
+              >
+                <option value="" disabled>
+                  {ocupada === m.id ? "lendo…" : "escolher a vaga"}
+                </option>
+                {vagas.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.titulo}
+                    {v.empresa ? ` — ${v.empresa}` : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={ocupada !== null}
+                onClick={() => void escolher(m.id, null)}
+              >
+                não é de candidatura
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -188,22 +251,62 @@ export default function Candidaturas() {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<string>("");
   const [aberta, setAberta] = useState<string | null>(null);
+  const [analisando, setAnalisando] = useState<string | null>(null);
+  const [soltas, setSoltas] = useState<MensagemVaga[]>([]);
+  const [email, setEmail] = useState<EmailSituacao | null>(null);
+  const [lendo, setLendo] = useState(false);
   const { aviso, ok, falhou, fechar } = useAvisos();
 
   const carregar = useCallback(
     (): Promise<void> =>
-      Promise.all([api.vagas({ limite: 200 }), api.metricasVagas()])
-        .then(([v, m]) => {
+      Promise.all([
+        api.vagas({ limite: 200 }),
+        api.metricasVagas(),
+        api.mensagensSemVaga(),
+      ])
+        .then(([v, m, s]) => {
           setVagas(v.itens);
           setMetricas(m);
+          setSoltas(s);
         })
         .catch((e: Error) => setErro(String(e.message ?? e))),
     [],
   );
 
+  const lerEmail = useCallback(
+    async (avisar: boolean) => {
+      setLendo(true);
+      try {
+        const e = await api.lerEmail();
+        setEmail(e);
+        if (e.novas) {
+          ok(
+            e.novas === 1
+              ? "1 resposta nova no e-mail"
+              : `${e.novas} respostas novas no e-mail`,
+          );
+          await carregar();
+        } else if (avisar) ok("Nenhuma resposta nova no e-mail");
+      } catch (e) {
+        falhou("Não consegui ler o e-mail", e);
+      } finally {
+        setLendo(false);
+      }
+    },
+    [carregar, ok, falhou],
+  );
+
+  // A lista aparece na hora; o e-mail é lido em seguida e atualiza o que mudou.
   useEffect(() => {
     void carregar();
-  }, [carregar]);
+    api
+      .situacaoEmail()
+      .then((e) => {
+        setEmail(e);
+        if (e.configurado) void lerEmail(false);
+      })
+      .catch(() => {});
+  }, [carregar, lerEmail]);
 
   const filtradas = useMemo(() => {
     if (!vagas) return null;
@@ -214,29 +317,63 @@ export default function Candidaturas() {
         (!alvo ||
           v.titulo.toLowerCase().includes(alvo) ||
           (v.empresa ?? "").toLowerCase().includes(alvo)),
-    );
+    )
+      // O que depende de mim primeiro; encerrada por último.
+      .sort(
+        (a, b) =>
+          Number(a.status === "fim") - Number(b.status === "fim") ||
+          Number(b.proximo?.hoje ?? false) - Number(a.proximo?.hoje ?? false),
+      );
   }, [vagas, busca, filtro]);
 
   return (
     <div className="max-w-[1180px] px-[clamp(24px,4vw,56px)] pb-14 pt-[34px]">
       <Cabecalho>Candidaturas</Cabecalho>
       <h1 className="m-0 mb-3 text-[clamp(32px,3.6vw,42px)]">
-        O que foi enviado
+        Minhas candidaturas
       </h1>
       <p className="m-0 mb-7 max-w-[62ch] text-[15px] text-muted">
-        O que respondeu, o que sumiu, e o que precisa de follow-up hoje. A
-        métrica mais útil está embaixo: os requisitos que mais se repetem nas
-        vagas e que eu não tenho — trinta candidaturas viram uma lista de estudo.
+        Em que etapa cada uma está e o que você precisa fazer agora. Quem
+        depende de você aparece primeiro.
       </p>
+      <div className="mb-7 flex flex-wrap items-center gap-3">
+        <Link href="/candidaturas/linkedin" className="btn btn-secondary">
+          Nota do meu LinkedIn
+        </Link>
+        {email?.configurado ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={lendo}
+              onClick={() => void lerEmail(true)}
+            >
+              {lendo ? "lendo e-mail…" : "Ler e-mail agora"}
+            </button>
+            <span className="text-[12.5px] text-neutral-500 [overflow-wrap:anywhere]">
+              Respostas em {email.usuario} entram sozinhas.
+            </span>
+          </>
+        ) : email ? (
+          <span className="text-[12.5px] text-neutral-500">
+            E-mail ainda não conectado: registre as respostas abrindo a vaga.
+          </span>
+        ) : null}
+      </div>
 
       {erro && <Erro>{erro}</Erro>}
 
       <div className="mb-8 flex flex-wrap gap-[38px]">
+        <Numero
+          valor={metricas?.para_fazer ?? 0}
+          rotulo="Esperando você"
+          cor="text-accent-300"
+        />
         <Numero valor={vagas?.length ?? 0} rotulo="Vagas" />
         <Numero
           valor={
             metricas?.taxa_resposta != null
-              ? `${Math.round(metricas.taxa_resposta * 100)}%`
+              ? `${Math.round(metricas.taxa_resposta)}%`
               : "—"
           }
           rotulo="Taxa de resposta"
@@ -250,11 +387,6 @@ export default function Candidaturas() {
           rotulo="Dias até responder"
         />
         <Numero
-          valor={metricas?.followup_vencido ?? 0}
-          rotulo="Follow-up vencido"
-          cor="text-accent-300"
-        />
-        <Numero
           valor={
             metricas?.score_medio != null
               ? Math.round(metricas.score_medio)
@@ -263,6 +395,22 @@ export default function Candidaturas() {
           rotulo="Aderência média"
         />
       </div>
+
+      {soltas.length > 0 && (
+        <SemVaga
+          mensagens={soltas}
+          vagas={vagas ?? []}
+          onEscolher={async (m, v) => {
+            try {
+              await api.vincularMensagem(m, v);
+              ok(v ? "E-mail registrado na vaga" : "E-mail descartado");
+            } catch (e) {
+              falhou("Não consegui registrar", e);
+            }
+            await carregar();
+          }}
+        />
+      )}
 
       <div className="mb-5 flex flex-wrap items-start gap-3">
         <input
@@ -297,7 +445,7 @@ export default function Candidaturas() {
             >
               {ROTULO[s]}
               {metricas?.por_status?.[s] ? (
-                <span className="tnum ml-[6px] text-neutral-600">
+                <span className="tnum ml-[6px] text-neutral-500">
                   {metricas.por_status[s]}
                 </span>
               ) : null}
@@ -315,19 +463,21 @@ export default function Candidaturas() {
                 return;
               }
               ok("Vaga salva — extraindo os requisitos…");
+              setAnalisando(id);
               try {
                 await api.analisarVaga(id);
                 ok("Requisitos extraídos e aderência calculada");
               } catch (e) {
                 falhou("Salvei, mas a análise falhou", e);
               }
+              setAnalisando(null);
               void carregar();
             }}
           />
         </div>
       </div>
 
-      <div className="grid items-start gap-[clamp(28px,4vw,56px)] lg:grid-cols-[minmax(0,7fr)_minmax(240px,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-[clamp(28px,4vw,56px)] lg:grid-cols-[minmax(0,7fr)_minmax(240px,3fr)]">
         <section>
           {!vagas && <p className="text-[13px] text-neutral-500">carregando…</p>}
           {vagas?.length === 0 && (
@@ -339,14 +489,13 @@ export default function Candidaturas() {
 
           {filtradas && filtradas.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="table min-w-[640px]">
+              <table className="table min-w-[680px]">
                 <thead>
                   <tr>
                     <th>Vaga</th>
-                    <th className="w-[130px]">Status</th>
-                    <th className="w-[70px]">Match</th>
-                    <th className="w-[60px]">CV</th>
-                    <th className="w-[80px]">Entrou</th>
+                    <th className="w-[150px]">Etapa</th>
+                    <th>Próximo passo</th>
+                    <th className="w-[80px]">Aderência</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -357,7 +506,12 @@ export default function Candidaturas() {
                       className="cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-text)_4%,transparent)]"
                     >
                       <td>
-                        <div className="text-[14px]">{v.titulo}</div>
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-left text-[14px] text-text"
+                        >
+                          {v.titulo}
+                        </button>
                         <div className="text-[12px] text-neutral-500">
                           {[v.empresa, v.senioridade, v.localizacao]
                             .filter(Boolean)
@@ -369,17 +523,16 @@ export default function Candidaturas() {
                           {ROTULO[v.status] ?? v.status}
                         </span>
                       </td>
+                      <td className="text-[13px]">
+                        {v.proximo?.hoje && (
+                          <span className="mr-2 inline-block h-[7px] w-[7px] rounded-full bg-accent" />
+                        )}
+                        <span className={v.proximo?.hoje ? "" : "text-neutral-500"}>
+                          {v.proximo?.texto}
+                        </span>
+                      </td>
                       <td className="tnum text-[13px] text-accent-300">
                         {v.match_score ?? "—"}
-                      </td>
-                      <td className="text-[13px] text-neutral-400">
-                        {v.tem_curriculo ? "✓" : "—"}
-                      </td>
-                      <td className="tnum text-[12.5px] text-neutral-500">
-                        {new Intl.DateTimeFormat("pt-BR", {
-                          day: "2-digit",
-                          month: "2-digit",
-                        }).format(new Date(v.created_at))}
                       </td>
                     </tr>
                   ))}
@@ -401,7 +554,7 @@ export default function Candidaturas() {
                   <span className="text-muted">
                     {g.requisito ?? JSON.stringify(g)}
                   </span>
-                  <span className="tnum flex-none text-neutral-600">{g.n}</span>
+                  <span className="tnum flex-none text-neutral-500">{g.vezes}</span>
                 </li>
               ))}
             </ul>
@@ -416,8 +569,9 @@ export default function Candidaturas() {
 
       {aberta && (
         <GavetaVaga
-          key={aberta}
+          key={`${aberta}-${analisando === aberta}`}
           vagaId={aberta}
+          analisando={analisando === aberta}
           onFechar={() => setAberta(null)}
           onMudou={() => void carregar()}
           onOk={ok}

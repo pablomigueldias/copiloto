@@ -1,6 +1,7 @@
 "use client";
 
 import { Enunciado, TextoMarcado } from "@/components/Enunciado";
+import { Explicacao } from "@/components/Explicacao";
 import { ImagemQuestao } from "@/components/ImagemQuestao";
 import type { QuestaoProva } from "@/lib/tipos";
 
@@ -32,7 +33,7 @@ export function CorpoQuestao({ q }: { q: QuestaoProva }) {
         <div className="mb-4 max-h-[46vh] overflow-y-auto border-l-2 border-[color-mix(in_srgb,var(--color-accent)_45%,transparent)] pl-4">
           <Enunciado texto={q.texto_base} className="text-[15px] leading-[1.6] text-muted" />
           {q.texto_base_fonte && (
-            <p className="m-0 mt-1 text-[12px] text-neutral-600">{q.texto_base_fonte}</p>
+            <p className="m-0 mt-1 text-[12px] text-neutral-500">{q.texto_base_fonte}</p>
           )}
         </div>
       )}
@@ -122,16 +123,16 @@ export function Opcao({
 /** A explicação depois de corrigir — mesma caixa da revisão. */
 export function PorQue({ q }: { q: QuestaoProva }) {
   return (
-    <div className="mt-5 rounded-[10px] border border-divider bg-surface p-4">
-      <div className="card-kicker mb-[6px]">Por quê</div>
+    <div className="mt-5 rounded-[10px] border border-divider bg-surface p-5">
+      <div className="card-kicker mb-3">Por quê</div>
       {q.explicacao ? (
-        <Enunciado texto={q.explicacao} className="text-[14.5px] leading-[1.6] text-muted" />
+        <Explicacao texto={q.explicacao} />
       ) : (
         <p className="m-0 text-[14px] leading-[1.6] text-neutral-500">
           Esta questão não tem explicação: a banca publica gabarito, não justificativa.
         </p>
       )}
-      {q.origem && <p className="m-0 mt-3 text-[12px] text-neutral-600">Fonte: {q.origem}</p>}
+      {q.origem && <p className="m-0 mt-3 text-[12px] text-neutral-500">Fonte: {q.origem}</p>}
     </div>
   );
 }

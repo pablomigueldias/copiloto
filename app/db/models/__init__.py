@@ -36,6 +36,7 @@ from app.db.models.pendencia import Pendencia
 from app.db.models.pessoal import (
     CandidaturaEmail,
     CandidaturaEvento,
+    CandidaturaMensagem,
     PerfilMestre,
     Vaga,
 )
@@ -51,6 +52,7 @@ __all__ = [
     "BlogPostVersao",
     "CandidaturaEmail",
     "CandidaturaEvento",
+    "CandidaturaMensagem",
     "Canal",
     "ConhecimentoChunk",
     "Estabelecimento",

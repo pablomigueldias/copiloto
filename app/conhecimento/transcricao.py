@@ -126,7 +126,7 @@ class Estudo:
     # apagados, pela mesma razão dos destaques suspeitos.
     pegadinhas_suspeitas: list[str] = field(default_factory=list)
     # `{pergunta, resposta}` — recall ativo. A resposta fica atrás de
-    # `<details>` para a pergunta não vir com o gabarito colado.
+    # caixa fechada para a pergunta não vir com o gabarito colado.
     teste: list[dict] = field(default_factory=list)
 
 
@@ -394,14 +394,28 @@ PROMPT_BLOCO = """\
 Abaixo está um trecho de TRANSCRIÇÃO AUTOMÁTICA de um vídeo/aula sobre "{tema}".
 Ela veio sem pontuação confiável e com marcas de fala.
 
-Sua tarefa é DIAGRAMAR PARA ESTUDO, não resumir. O mesmo conteúdo, no formato de
-quem vai reler isto daqui a três meses sem o vídeo do lado.
+Sua tarefa é transformar a fala em MATERIAL DE ESTUDO no Obsidian: didático,
+bonito e completo. Escreva como um bom livro-texto ensinaria o MESMO conteúdo a
+quem vai ler daqui a três meses, sem o vídeo do lado. Não é resumo e também não
+é transcrição: é a explicação do professor, bem escrita.
+
+DIDÁTICA:
+- abra cada assunto dizendo em uma frase o que é e para que serve, quando a aula
+  disser isso; depois o detalhe, depois o exemplo;
+- troque a narração de tela ("vou clicar aqui", "aperto F5", "olha ali") pelo que
+  ela mostra: o passo, o comando e o resultado obtido;
+- ligue as ideias ("por isso", "já o", "ao contrário de") para o texto ensinar em
+  sequência, e não virar frases soltas.
 
 FORMA:
-- pontue e separe em parágrafos curtos;
+- separe em parágrafos curtos;
 - crie subtítulos `##` quando o assunto virar;
 - transforme enumeração falada ("primeiro... segundo...") em lista com `-`;
 - coloque `código`, comandos e nomes de arquivo em crase;
+- comando ou código que a aula escreve vai em bloco cercado com a linguagem
+  (```sql, ```python), uma instrução por linha, só com o que foi dito;
+- PROCESSO com etapas ou decisão vira diagrama ```mermaid simples (`flowchart LR`,
+  até 7 nós, rótulo entre aspas) quando o desenho ajudar mais que a lista;
 - tire a muleta de fala: "né", "então", "pessoal", "entenderam?", "joia?",
   "reparou?", "beleza?", a repetição e a correção de fala.
 
@@ -423,14 +437,16 @@ ESTUDO — aplique quando o trecho pedir, nunca à força:
 
 REGRAS DURAS:
 - NÃO resuma, NÃO corte exemplo, NÃO encurte explicação. Exercício resolvido,
-  definição e macete ficam INTEIROS. O texto de saída tem que ter tamanho
-  parecido com o de entrada.
+  definição e macete ficam INTEIROS. Só podem sumir a muleta, a repetição e a
+  narração de tela; toda informação da aula continua no texto.
 - Caixa e tabela REORGANIZAM o que foi dito — não são resumo. Nada pode sumir
   do texto por ter virado caixa ou tabela.
 - No máximo 3 caixas neste trecho. Caixa em tudo destaca tanto quanto caixa em
   nada, e a tabela só vale quando as linhas realmente se comparam.
-- NÃO acrescente informação que não está no trecho. Se algo ficou incompreensível,
-  escreva `[inaudível]` e siga.
+- NÃO acrescente informação que não está no trecho. Se uma palavra ou
+  trecho ficou incompreensível, reescreva a frase sem ele, ou deixe a frase de
+  fora se ela perder o sentido. Não adivinhe o que foi dito e não deixe marca
+  no texto ("[inaudível]", "trecho incompreensível"): a nota é para revisão.
 - NÃO invente número, nome de biblioteca nem versão.
 - Responda só com o texto reescrito, sem comentário seu.
 {contexto}
@@ -581,7 +597,10 @@ def _aninhar_titulos(texto: str) -> str:
     aula como irmãos das seções da nota, e uma aula com dez subtítulos vira uma
     lista chapada de treze itens sem hierarquia.
     """
-    return _TITULO_MD.sub(r"\1#\2", texto)
+    # Pedaço ímpar é bloco cercado: lá dentro `# x` é comentário, não título.
+    partes = texto.split("```")
+    partes[::2] = [_TITULO_MD.sub(r"\1#\2", p) for p in partes[::2]]
+    return "```".join(partes)
 
 
 async def reescrever_um(
@@ -613,10 +632,10 @@ async def reescrever_um(
         logger.warning(f"Bloco {indice} sem LLM ({type(e).__name__}); fica cru.")
         return trecho
 
-    # O guarda que importa: um 4B que resume em vez de diagramar devolve 20% do
-    # tamanho. Nesse caso o bruto é melhor — perder formatação é reversível,
-    # perder conteúdo não.
-    if len(texto.split()) < len(trecho.split()) * 0.55:
+    # O guarda que importa: modelo que resume devolve 20% do tamanho, e aí o bruto
+    # é melhor — perder formatação é reversível, perder conteúdo não. A folga até
+    # 40% é porque tirar narração de tela encurta muito uma aula prática.
+    if len(texto.split()) < len(trecho.split()) * 0.40:
         logger.warning(
             f"Bloco {indice}: o modelo resumiu ({len(texto.split())} de "
             f"{len(trecho.split())} palavras); mantendo o texto original."
@@ -1282,6 +1301,26 @@ def nome_de_arquivo(titulo: str) -> str:
     return (nu[:80] or "transcricao") + ".md"
 
 
+def escapar(texto: str) -> str:
+    """Escapa `<` e `[` soltos, fora de crase; `[[link]]` fica como está.
+
+    Na aula de SELECT (18/12/2026), o `<>` e o `<=` das respostas fizeram o editor
+    do Obsidian perder a formatação do resto da nota, e `[UAI]` virou link.
+    """
+    partes = re.split(r"(`[^`]*`|\[\[[^\]]*\]\])", texto)
+    partes[::2] = [re.sub(r"(?<!\\)([<\[])", r"\\\1", p) for p in partes[::2]]
+    return "".join(partes)
+
+
+def caixa_dobravel(tipo: str, titulo: str, corpo: str) -> list[str]:
+    """Caixa fechada do Obsidian. `<details>` aparece como tag crua na edição."""
+    return [
+        f"> [!{tipo}]- {' '.join(titulo.split())}",
+        *[f"> {linha}".rstrip() for linha in corpo.strip().split("\n")],
+        "",
+    ]
+
+
 def _secoes_de_estudo(e: Estudo | None) -> list[str]:
     """Mapa, definições, pegadinhas e teste — a superfície de revisão.
 
@@ -1298,9 +1337,9 @@ def _secoes_de_estudo(e: Estudo | None) -> list[str]:
         p += [
             "## Mapa da aula",
             "",
-            "| ⏱ | Assunto | Prova |",
-            "|---|---|---|",
-            *[f"| `{i['tempo']}` | {i['assunto']} | {i['peso']} |" for i in e.mapa],
+            "| Assunto | Prova |",
+            "|---|---|",
+            *[f"| {escapar(i['assunto'])} | {i['peso']} |" for i in e.mapa],
             "",
             "> [!nota] `▪▪▪` a aula disse que cai · `▪▪` dá para cobrar · `▪` contexto",
             "",
@@ -1314,7 +1353,8 @@ def _secoes_de_estudo(e: Estudo | None) -> list[str]:
             "|---|---|",
             # O pipe dentro da célula fecharia a coluna no meio da definição.
             *[
-                f"| **{d['termo'].replace('|', '/')}** | {d['definicao'].replace('|', '/')} |"
+                f"| **{escapar(d['termo']).replace('|', '/')}** "
+                f"| {escapar(d['definicao']).replace('|', '/')} |"
                 for d in e.definicoes
             ],
             "",
@@ -1322,26 +1362,26 @@ def _secoes_de_estudo(e: Estudo | None) -> list[str]:
 
     if e.pegadinhas or e.pegadinhas_suspeitas:
         p += ["## Pegadinhas", ""]
-        p += [f"- {x}" for x in e.pegadinhas]
-        p += [f"- ⚠ {x}" for x in e.pegadinhas_suspeitas]
+        p += [f"- {escapar(x)}" for x in e.pegadinhas]
+        p += [f"- ⚠ {escapar(x)}" for x in e.pegadinhas_suspeitas]
         p.append("")
 
     if e.teste:
-        # `<details>` porque pergunta com a resposta à vista não é recall, é
-        # leitura. A linha em branco dentro do bloco é o que faz o Obsidian
-        # renderizar o Markdown da resposta em vez de cuspir o texto cru.
+        # Fechada porque pergunta com a resposta à vista não é recall, é leitura.
         p += ["## Teste-se", ""]
         for t in e.teste:
-            p += [
-                f"<details><summary>{t['pergunta']}</summary>",
-                "",
-                t["resposta"],
-                "",
-                "</details>",
-                "",
-            ]
+            p += caixa_dobravel("question", escapar(t["pergunta"]), escapar(t["resposta"]))
 
     return p
+
+
+_LINHA_CARIMBO = re.compile(r"^`⏱ \d+:\d\d`[ \t]*\n*", re.MULTILINE)
+
+
+def sem_carimbos(texto: str) -> str:
+    """Tira os `⏱ 08:20`. Eles servem por dentro, para ordenar o mapa da aula; na
+    nota, o Pablo pediu para não aparecerem (17/12/2026)."""
+    return _LINHA_CARIMBO.sub("", texto)
 
 
 def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None) -> str:
@@ -1362,7 +1402,12 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
     if duracao_min:
         fm.append(f"duracao_min: {duracao_min:.0f}")
     if f.conceitos:
-        fm.append(f"conceitos: [{', '.join(f.conceitos)}]")
+        # Vírgula dentro do conceito ("AND, OR e NOT") partiria o item em dois.
+        itens = [
+            '"' + c.replace('"', "'") + '"' if re.search(r"[,:#\[\]{}\"]", c) else c
+            for c in f.conceitos
+        ]
+        fm.append(f"conceitos: [{', '.join(itens)}]")
     fm.append("---")
 
     partes = ["\n".join(fm), "", f"# {f.titulo}", ""]
@@ -1373,13 +1418,13 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
     if f.destaques or f.suspeitos:
         partes += ["## Para lembrar", ""]
         partes += [f"- **{d}**" if d.endswith((".", "!", "?")) else f"- **{d}.**"
-                   for d in f.destaques]
+                   for d in map(escapar, f.destaques)]
         # Marcados, não escondidos: o modelo pode estar certo e o corpo
         # incompleto. O `⚠` é o que me faz conferir só estes, em vez de reler
         # os cinco — ou, pior, confiar nos cinco.
         partes += [
             f"- ⚠ **{d}**" if d.endswith((".", "!", "?")) else f"- ⚠ **{d}.**"
-            for d in f.suspeitos
+            for d in map(escapar, f.suspeitos)
         ]
         if f.suspeitos:
             partes += [
@@ -1393,7 +1438,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
 
     if f.perguntas:
         partes += ["## O que esta nota responde", ""]
-        partes += [f"- {p}" for p in f.perguntas]
+        partes += [f"- {escapar(p)}" for p in f.perguntas]
         partes.append("")
 
     if f.conceitos:
@@ -1406,7 +1451,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
 
     partes += _secoes_de_estudo(nota.estudo)
 
-    partes += ["## Conteúdo", "", nota.corpo.strip(), ""]
+    partes += ["## Conteúdo", "", sem_carimbos(nota.corpo).strip(), ""]
 
     # Os wikilinks entram no corpo, não no frontmatter: é assim que o Obsidian
     # monta o grafo e mostra "mencionada em" na nota do outro lado.
@@ -1430,13 +1475,12 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
     if nota.ruido:
         # Filtro que apaga em silêncio é filtro em que não dá para confiar: um
         # dia ele vai comer uma explicação que começava com "no próximo vídeo".
-        partes += [
-            f"<details><summary>{len(nota.ruido)} frase(s) descartadas como ruído "
-            "de vídeo (inscrição, saudação, despedida)</summary>",
-            "",
-        ]
-        partes += [f"- {r}" for r in nota.ruido]
-        partes += ["", "</details>", ""]
+        partes += caixa_dobravel(
+            "quote",
+            f"{len(nota.ruido)} frase(s) descartadas como ruído de vídeo "
+            "(inscrição, saudação, despedida)",
+            "\n".join(f"- {escapar(r)}" for r in nota.ruido),
+        )
 
     return "\n".join(partes)
 

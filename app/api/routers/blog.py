@@ -110,7 +110,7 @@ async def get_painel(_: UsuarioLogado) -> PainelBlog:
     return PainelBlog(**await painel.resumo())
 
 
-@router.get("/geracao", response_model=SituacaoGeracao, summary="Chave, gasto e teto do Gemini")
+@router.get("/geracao", response_model=SituacaoGeracao, summary="Se dá para gerar, e com qual modelo")
 async def get_geracao(_: UsuarioLogado) -> SituacaoGeracao:
     return SituacaoGeracao(**await geracao.situacao())
 
@@ -305,16 +305,15 @@ async def post_exportar(post_id: UUID, _: UsuarioLogado) -> ExportacaoResponse:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
 
-# ── Geração e distribuição (Gemini, chave e teto do blog) ─────────
+# ── Geração e distribuição (Claude) ─────────
 
 
 def _erro_de_geracao(e: Exception) -> HTTPException:
     if isinstance(e, servico.PostNaoEncontrado):
         return HTTPException(status_code=404, detail=str(e))
     if isinstance(e, LLMErro):
-        # A API não respondeu. Sem queda para o modelo local, de propósito
-        # (`gateway.gerar`): o botão diz, e eu tento de novo.
-        return HTTPException(status_code=502, detail=f"o Gemini não respondeu: {e}")
+        # O botão diz, e eu tento de novo.
+        return HTTPException(status_code=502, detail=f"o Claude não respondeu: {e}")
     return HTTPException(status_code=422, detail=str(e))
 
 

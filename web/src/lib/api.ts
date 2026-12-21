@@ -56,8 +56,13 @@ import type {
   Usuario,
   VagaDetalhe,
   VagaLinha,
+  EmailSituacao,
+  Salario,
+  MensagemVaga,
   VersaoPost,
   VocabularioBlog,
+  AvaliacaoLinkedin,
+  PerfilLinkedin,
 } from "./tipos";
 
 /**
@@ -400,6 +405,9 @@ export const api = {
       body: JSON.stringify(corpo),
     }),
 
+  avaliarLinkedin: (corpo: PerfilLinkedin) =>
+    req<AvaliacaoLinkedin>("/linkedin/perfil", { method: "POST", body: JSON.stringify(corpo) }),
+
   // ── candidaturas (o router tem prefixo `/api/vagas`: a vaga é a entidade,
   //    a candidatura é o que eu faço com ela) ──
   vagas: (p: Record<string, string | number | undefined> = {}) =>
@@ -436,8 +444,27 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ evento, detalhe: detalhe ?? null }),
     }),
+  pesquisarSalario: (id: string) =>
+    req<Salario>(`/vagas/${id}/salario`, { method: "POST" }),
+  colarMensagem: (id: string, texto: string) =>
+    req<MensagemVaga>(`/vagas/${id}/mensagem`, {
+      method: "POST",
+      body: JSON.stringify({ texto, canal: "whatsapp" }),
+    }),
+  mensagensSemVaga: () => req<MensagemVaga[]>("/vagas/mensagens"),
+  vincularMensagem: (id: string, vaga_id: string | null) =>
+    req<void>(`/vagas/mensagens/${id}/vaga`, {
+      method: "POST",
+      body: JSON.stringify({ vaga_id }),
+    }),
+  desfazerMensagem: (id: string) =>
+    req<void>(`/vagas/mensagens/${id}/desfazer`, { method: "POST" }),
+  situacaoEmail: () => req<EmailSituacao>("/vagas/email"),
+  lerEmail: () => req<EmailSituacao>("/vagas/email", { method: "POST" }),
   metricasVagas: () => req<Metricas>("/vagas/metricas"),
   /** O PDF é `GET` e abre no visualizador — o mesmo arquivo que o ATS lê. */
+  urlCertificado: (nome: string) =>
+    `/api/vagas/certificado?nome=${encodeURIComponent(nome)}`,
   urlCurriculoPdf: (id: string) => `/api/vagas/${id}/curriculo.pdf`,
 
   // ── a redação (posts do blog) ──
@@ -537,6 +564,11 @@ export const api = {
     req<EstadoTranscricao>("/transcricao/iniciar", {
       method: "POST",
       body: JSON.stringify({ fonte }),
+    }),
+  lerYoutube: (link: string) =>
+    req<EstadoTranscricao>("/transcricao/youtube", {
+      method: "POST",
+      body: JSON.stringify({ link }),
     }),
   pararTranscricao: () =>
     req<EstadoTranscricao>("/transcricao/parar", { method: "POST" }),

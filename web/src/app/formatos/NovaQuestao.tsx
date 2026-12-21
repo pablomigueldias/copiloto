@@ -262,7 +262,7 @@ export function NovaQuestao({
                   />
                 </div>
               ))}
-              <p className="m-0 text-[12px] text-neutral-600">
+              <p className="m-0 text-[12px] text-neutral-500">
                 A letra acesa é o gabarito.
               </p>
             </div>
@@ -339,7 +339,7 @@ export function NovaQuestao({
             >
               {enviando ? "salvando…" : "Cadastrar"}
             </button>
-            <span className="text-[12px] text-neutral-600">
+            <span className="text-[12px] text-neutral-500">
               Ela entra na fila de hoje — não daqui a uma semana.
             </span>
           </div>

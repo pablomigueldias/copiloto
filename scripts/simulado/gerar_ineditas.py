@@ -148,7 +148,8 @@ async def gerar_um(geracao_id: uuid.UUID, vaga: asyncio.Semaphore) -> str:
         prompt, _ = await montar_prompt(g)
         LOGS.mkdir(parents=True, exist_ok=True)
         caminho_log = LOGS / f"{geracao_id}.log"
-        cmd = [claude_bin(), "-p", prompt, "--allowedTools", *FERRAMENTAS,
+        cmd = [claude_bin(), "-p", prompt, "--model", settings.claude_modelo,
+               "--allowedTools", *FERRAMENTAS,
                "--output-format", "text", "--no-session-persistence"]
         with caminho_log.open("w", encoding="utf-8") as saida:
             try:

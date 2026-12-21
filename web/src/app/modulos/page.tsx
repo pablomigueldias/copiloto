@@ -28,19 +28,120 @@ const TRILHAS: { chave: string; titulo: string }[] = [
   { chave: "especializacao", titulo: "Especialização" },
 ];
 
+/** Junta os subtópicos sob o tópico do edital, na ordem em que vieram. */
+function porPai(topicos: TopicoResumo[]) {
+  const grupos: { pai: string | null; filhos: TopicoResumo[] }[] = [];
+  for (const t of topicos) {
+    const g = t.pai ? grupos.find((x) => x.pai === t.pai) : undefined;
+    if (g) g.filhos.push(t);
+    else grupos.push({ pai: t.pai, filhos: [t] });
+  }
+  return grupos;
+}
+
+/** Os três estados de um assunto. Cor e palavra juntas: só o número não dizia
+ *  de relance o que já estudei. */
+function situacao(feitas: number, total: number) {
+  if (total > 0 && feitas >= total)
+    return { icone: "✓", texto: `Feito · ${feitas} de ${total}`, cor: "#5fd39a" };
+  if (feitas > 0)
+    return {
+      icone: "◐",
+      texto: `Incompleto · ${feitas} de ${total}, ${total - feitas === 1 ? "falta" : "faltam"} ${total - feitas}`,
+      cor: "#e6b450",
+    };
+  return {
+    icone: "○",
+    texto: total > 0 ? `Não feito · ${plural(total, "questão", "questões")}` : "Sem questões",
+    cor: "var(--color-neutral-500)",
+  };
+}
+
+function Feitas({ feitas, total }: { feitas: number; total: number }) {
+  const s = situacao(feitas, total);
+  return (
+    <span className="tnum block text-[12px] font-medium" style={{ color: s.cor }}>
+      <span aria-hidden className="mr-1">
+        {s.icone}
+      </span>
+      {s.texto}
+    </span>
+  );
+}
+
+function LinhaTopico({
+  t,
+  onAbrirTopico,
+  onPausarTopico,
+}: {
+  t: TopicoResumo;
+  onAbrirTopico: (id: string, nome: string) => void;
+  onPausarTopico: (t: TopicoResumo) => void;
+}) {
+  return (
+    <div
+      className="flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--color-text)_7%,transparent)] py-[7px] text-[13.5px] first:border-t-0"
+    >
+      <button
+        type="button"
+        onClick={() => onAbrirTopico(t.id, t.nome)}
+        className={`min-w-0 flex-1 text-left hover:text-accent ${
+          t.ativo ? "text-text" : "text-neutral-500 line-through"
+        }`}
+      >
+        {t.nome}
+        <Feitas feitas={t.feitas} total={t.questoes} />
+      </button>
+      {/* Pausar é para o assunto que o edital não cobra: sai da fila, o
+          acervo e o histórico ficam. Não pergunta nada porque desfaz
+          no mesmo clique. */}
+      <button
+        type="button"
+        onClick={() => onPausarTopico(t)}
+        title={t.ativo ? "Tirar da fila (fora do edital)" : "Voltar para a fila"}
+        className="flex-none text-[11.5px] text-neutral-500 hover:text-accent"
+      >
+        {t.ativo ? "pausar" : "retomar"}
+      </button>
+      {t.pausadas > 0 && (
+        <span className="tnum flex-none text-[12px] text-neutral-500">
+          {t.pausadas} pausadas
+        </span>
+      )}
+      <Link
+        href={`/revisar?topico=${t.id}&todas=1`}
+        className="w-[54px] flex-none text-right text-[12px] text-neutral-500 no-underline hover:text-accent"
+      >
+        fazer
+      </Link>
+    </div>
+  );
+}
+
 function CardModulo({
   m,
+  expandir,
   onAbrirTopico,
   onPausarTopico,
   onModo,
 }: {
   m: ModuloResumo;
+  /** Busca ou filtro ligado: o que sobrou aparece sem precisar abrir o pai. */
+  expandir: boolean;
   onAbrirTopico: (id: string, nome: string) => void;
   onPausarTopico: (t: TopicoResumo) => void;
   onModo: (modo: Modo) => void;
 }) {
   const [todos, setTodos] = useState(false);
-  const topicos = todos ? m.topicos : m.topicos.slice(0, 5);
+  const [abertos, setAbertos] = useState<Set<string>>(new Set());
+  const grupos = porPai(m.topicos);
+  const visiveis = todos || expandir ? grupos : grupos.slice(0, 5);
+  const alternar = (pai: string) =>
+    setAbertos((v) => {
+      const n = new Set(v);
+      if (!n.delete(pai)) n.add(pai);
+      return n;
+    });
   const t = Math.max(m.questoes, 1);
 
   return (
@@ -62,12 +163,12 @@ function CardModulo({
 
       <div className="tnum text-[12px] text-neutral-500">
         {plural(m.questoes, "questão", "questões")} ·{" "}
-        {plural(m.topicos.length, "tópico", "tópicos")} · {m.dominadas} dominadas
+        {plural(grupos.length, "tópico", "tópicos")} · {m.dominadas} dominadas
         · {m.com_erro} com erro
         {/* Sem este número, pausar a banca faria as questões evaporarem do card
             e a primeira suspeita seria a de que o acervo sumiu. */}
         {m.pausadas > 0 && (
-          <span className="text-neutral-600"> · {m.pausadas} pausadas</span>
+          <span className="text-neutral-500"> · {m.pausadas} pausadas</span>
         )}
       </div>
 
@@ -85,49 +186,68 @@ function CardModulo({
       )}
 
       <div className="flex flex-col">
-        {topicos.map((t) => (
-          <div
-            key={t.id}
-            className="flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--color-text)_7%,transparent)] py-[7px] text-[13.5px] first:border-t-0"
-          >
-            <button
-              type="button"
-              onClick={() => onAbrirTopico(t.id, t.nome)}
-              className={`min-w-0 flex-1 truncate text-left hover:text-accent ${
-                t.ativo ? "text-text" : "text-neutral-600 line-through"
-              }`}
+        {visiveis.map((g) => {
+          // Pai com um filho de mesmo nome ("Crase") não precisa de dois níveis.
+          if (!g.pai || (g.filhos.length === 1 && g.filhos[0].nome === g.pai))
+            return g.filhos.map((t) => (
+              <LinhaTopico
+                key={t.id}
+                t={t}
+                onAbrirTopico={onAbrirTopico}
+                onPausarTopico={onPausarTopico}
+              />
+            ));
+          const pai = g.pai;
+          const aberto = expandir || abertos.has(pai);
+          return (
+            <div
+              key={pai}
+              className="border-t border-[color-mix(in_srgb,var(--color-text)_7%,transparent)] first:border-t-0"
             >
-              {t.nome}
-            </button>
-            {/* Pausar é para o assunto que o edital não cobra: sai da fila, o
-                acervo e o histórico ficam. Não pergunta nada porque desfaz
-                no mesmo clique. */}
-            <button
-              type="button"
-              onClick={() => onPausarTopico(t)}
-              title={t.ativo ? "Tirar da fila (fora do edital)" : "Voltar para a fila"}
-              className="flex-none text-[11.5px] text-neutral-600 hover:text-accent"
-            >
-              {t.ativo ? "pausar" : "retomar"}
-            </button>
-            <span className="tnum flex-none text-[12px] text-neutral-600">
-              {t.questoes}
-              {t.pausadas > 0 && (
-                <span className="text-neutral-700"> +{t.pausadas}</span>
+              <button
+                type="button"
+                aria-expanded={aberto}
+                onClick={() => alternar(pai)}
+                className="flex w-full items-center gap-2 py-[7px] text-left text-[13.5px] font-medium text-text hover:text-accent"
+              >
+                <span aria-hidden className="w-3 flex-none text-neutral-500">
+                  {aberto ? "▾" : "▸"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  {pai}
+                  <Feitas
+                    feitas={g.filhos.reduce((s, t) => s + t.feitas, 0)}
+                    total={g.filhos.reduce((s, t) => s + t.questoes, 0)}
+                  />
+                </span>
+                <span className="tnum flex-none text-[12px] font-normal text-neutral-500">
+                  {plural(g.filhos.length, "subtópico", "subtópicos")}
+                </span>
+              </button>
+              {aberto && (
+                <div className="mb-2 ml-[5px] border-l border-divider pl-3">
+                  {g.filhos[0].edital && (
+                    <p className="m-0 pb-1 text-[11.5px] leading-[1.5] text-neutral-500">
+                      Edital: {g.filhos[0].edital}
+                    </p>
+                  )}
+                  {g.filhos.map((t) => (
+                    <LinhaTopico
+                      key={t.id}
+                      t={t}
+                      onAbrirTopico={onAbrirTopico}
+                      onPausarTopico={onPausarTopico}
+                    />
+                  ))}
+                </div>
               )}
-            </span>
-            <Link
-              href={`/revisar?topico=${t.id}&todas=1`}
-              className="w-[54px] flex-none text-right text-[12px] text-neutral-500 no-underline hover:text-accent"
-            >
-              fazer
-            </Link>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {m.topicos.length > 5 && (
+        {grupos.length > 5 && !expandir && (
           <button
             type="button"
             onClick={() => setTodos((v) => !v)}
@@ -135,7 +255,7 @@ function CardModulo({
           >
             {todos
               ? "Mostrar menos"
-              : `Ver os ${m.topicos.length} tópicos`}
+              : `Ver os ${grupos.length} tópicos`}
           </button>
         )}
         {/* Módulo vazio não tem o que fazer — o botão só confundiria. */}
@@ -224,7 +344,7 @@ function Modulos() {
       .map((m) => ({
         ...m,
         topicos: m.topicos.filter((t) => {
-          if (alvo && !t.nome.toLowerCase().includes(alvo) && !m.nome.toLowerCase().includes(alvo))
+          if (alvo && !t.nome.toLowerCase().includes(alvo) && !t.pai?.toLowerCase().includes(alvo) && !m.nome.toLowerCase().includes(alvo))
             return false;
           if (filtro === "hoje") return t.hoje > 0;
           if (filtro === "erradas") return t.com_erro > 0;
@@ -322,11 +442,12 @@ function Modulos() {
                 {plural(total, "questão", "questões")}
               </span>
             </div>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {doGrupo.map((m) => (
                 <CardModulo
                   key={m.id}
                   m={m}
+                  expandir={busca.trim() !== "" || filtro !== "todos"}
                   onAbrirTopico={abrirTopico}
                   onPausarTopico={pausarTopico}
                   onModo={setModo}
@@ -428,7 +549,7 @@ function Modulos() {
                           {semTabelas(q.enunciado)}
                         </div>
                         {!q.explicacao && (
-                          <span className="mt-1 inline-block text-[11px] text-neutral-600">
+                          <span className="mt-1 inline-block text-[11px] text-neutral-500">
                             sem explicação
                           </span>
                         )}

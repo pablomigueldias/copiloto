@@ -109,7 +109,7 @@ export default function VisaoGeral() {
             </div>
           </Secao>
 
-          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr]">
             <Secao titulo="Atividades">
               <div className="card grid grid-cols-3 gap-6">
                 <Numero valor={p.tarefas_abertas} rotulo="abertas" />

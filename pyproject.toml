@@ -39,6 +39,12 @@ dev = [
 # depende disto — só o passo de virar áudio em letra.
 transcricao = [
     "faster-whisper==1.2.1",
+    # O 1.2.1 pede só `av>=11`, mas passa `metadata_errors` ao `av.open`, que o
+    # 19 não aceita mais: toda transcrição quebrava com TypeError.
+    "av>=11,<18",
+    # Link do YouTube → legenda ou áudio. Sem teto de versão: ele acompanha o
+    # site, e versão velha é a causa mais comum de vídeo que não abre.
+    "yt-dlp[default]>=2026.12.12",
 ]
 # O Whisper na GPU. Separado de `transcricao` porque são ~1,1 GB de bibliotecas
 # e porque o caminho de CPU continua funcionando sem elas — máquina sem NVIDIA

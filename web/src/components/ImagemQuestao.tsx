@@ -55,7 +55,7 @@ export function ImagemQuestao({
         <p className="m-0 text-[14px] leading-[1.6] text-muted">
           {alt ?? "Sem descrição — o arquivo é a única fonte."}
         </p>
-        <p className="m-0 mt-2 text-[11.5px] leading-[1.5] text-neutral-600">
+        <p className="m-0 mt-2 text-[11.5px] leading-[1.5] text-neutral-500">
           {arquivo ? (
             <span className="font-mono">data/estudo/imagens/{arquivo}</span>
           ) : (

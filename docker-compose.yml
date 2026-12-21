@@ -44,6 +44,24 @@ services:
       timeout: 3s
       retries: 10
 
+  # Modelos gratuitos para currículo e texto (`app/llm/providers/livre.py`).
+  # Painel em http://localhost:3001, onde entram as chaves de cada serviço.
+  # Só nesta máquina, e versão fixa: ele guarda chaves, então atualizar é
+  # decisão, não efeito colateral de um `pull`.
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:v0.16.79@sha256:29ef249e26b2096dc2e62fccef051ef54846c50834fd729fd226aa06a1c3d44f
+    container_name: copiloto-freellmapi
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      ENCRYPTION_KEY: ${FREELLMAPI_ENCRYPTION_KEY:-}
+      FREELLMAPI_HOST_BIND: 127.0.0.1
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - copiloto_freellmapi_data:/app/server/data
+
   # A caixa de entrada do bot comercial (`docs/bot-comercial/07`, passo 1).
   # Só sobe de propósito:  python scripts/comercial/chatwoot.py subir
   #
@@ -98,3 +116,5 @@ volumes:
     name: copiloto_redis_data
   copiloto_chatwoot_storage:
     name: copiloto_chatwoot_storage
+  copiloto_freellmapi_data:
+    name: copiloto_freellmapi_data

@@ -182,7 +182,7 @@ export function Bancas({
                 )}
               </>
             ) : (
-              <span className="text-[11.5px] text-neutral-600">sempre ativas</span>
+              <span className="text-[11.5px] text-neutral-500">sempre ativas</span>
             )}
           </div>
         ))}

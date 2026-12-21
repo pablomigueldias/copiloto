@@ -114,14 +114,3 @@ async def revogar_outras(
     res = await session.execute(stmt.values(revogada=True))
     await session.flush()
     return res.rowcount or 0
-
-
-async def revogar_todas(session: AsyncSession, usuario_id: uuid.UUID) -> int:
-    """Revoga TODAS as sessões ativas do usuário ('sair de todos os dispositivos')."""
-    res = await session.execute(
-        update(Sessao)
-        .where(Sessao.usuario_id == usuario_id, Sessao.revogada.is_(False))
-        .values(revogada=True)
-    )
-    await session.flush()
-    return res.rowcount or 0

@@ -9,11 +9,6 @@ from pydantic import BaseModel, Field
 from app.blog import taxonomia
 
 
-class OrigemItem(BaseModel):
-    vault: str | None = None
-    copiloto: str | None = None
-
-
 class PostLinha(BaseModel):
     """O que a lista mostra. Sem `corpo`: a lista de 40 posts não precisa
     carregar 40 textos inteiros para desenhar 40 cards."""
@@ -209,8 +204,6 @@ class ImportarNota(BaseModel):
 class SituacaoGeracao(BaseModel):
     disponivel: bool
     motivo: str | None = None
-    gasto_usd: float
-    teto_usd: float
     modelo: str
 
 
@@ -219,13 +212,21 @@ class RascunhoGerado(BaseModel):
     pendentes: list[str]
     faltas: list[str]
     palavras: int
-    gasto_usd: float
+
+
+class Abertura(BaseModel):
+    formula: int
+    nome: str
+    texto: str
+    escolhida: bool
 
 
 class LinkedinGerado(BaseModel):
     texto: str
     pendentes: list[str]
-    gasto_usd: float
+    # Não vão para o banco: servem para trocar a abertura logo depois de gerar.
+    aberturas: list[Abertura] = []
+    motivo: str = ""
 
 
 class TrechoFonte(BaseModel):

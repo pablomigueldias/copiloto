@@ -1,5 +1,5 @@
 {
- "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP.",
+ "_leia_me": "Itens da Quadrix escolhidos para o COREN-SP 2026, cargo Analista Ciências de Dados e IA (código 400), prova em 07/03/2027. Entraram só os itens cujo assunto está no edital (Edital nº 1, de 25/11/2026, itens 18.2.2.2 e 18.2.4.2); o resto das provas ficou de fora, e o porquê está em docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md. ENUNCIADOS transcritos dos cadernos em docs/quadrix/Provas/. GABARITOS: COREN-AC 2026 conferido no gabarito DEFINITIVO da banca (bloco Técnico em TI, código 301); COREN-PR 2024 conferido no gabarito PRELIMINAR (bloco Analista de TI, código 402) — o definitivo não estava na pasta, e é por isso que a origem diz 'preliminar'; COREN-BA 2014 conferido no gabarito DEFINITIVO (bloco Analista em TI). Os itens 21–27, 91 e 92 do COREN-PR 2024 já estavam no acervo e não foram repetidos. AS EXPLICAÇÕES SÃO MINHAS, NÃO DA BANCA. Módulo próprio ('Ciência de Dados e IA — COREN-SP') para o específico do cargo 400 poder ser estudado separado do acervo de TI genérico do Avança SP. EM 16/12/2026 entraram 9 itens de IA: CRA-PR 2022 (gabarito DEFINITIVO, código 402), CRQ-12 2024 (PRELIMINAR, código 403) e CREFONO-1 2026 (DEFINITIVO, código 200).",
  "banca": "Quadrix",
  "modulo": {
   "nome": "Ciência de Dados e IA — COREN-SP",
@@ -199,6 +199,87 @@
    "enunciado": "No ciclo do CRISP-DM, a fase de implantação é a mais simples (jamais será um processo complexo), pois se resume à execução de scripts.",
    "gabarito": "E",
    "explicacao": "A implantação pode ser simples (um relatório) ou complexa (integrar o modelo em produção, monitorar, retreinar). “Jamais será complexa” é absoluto e falso."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 116",
+   "dificuldade": 1,
+   "comando": "Com relação aos conceitos de machine learning e deep learning, julgue os itens de 116 a 120.",
+   "enunciado": "Os sistemas de machine learning podem ser empregados em situações em que os softwares tradicionais não conseguem resolver os problemas ou que suas soluções não são consideradas como satisfatórias.",
+   "gabarito": "C",
+   "explicacao": "É o caso de uso clássico: problemas em que escrever as regras à mão é inviável ou dá resultado ruim, como reconhecer imagem, filtrar spam ou detectar fraude. O modelo aprende o padrão **a partir dos dados**.\n\nNote o verbo “podem”: item que fala em possibilidade costuma ser certo."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 117",
+   "dificuldade": 2,
+   "comando": "Com relação aos conceitos de machine learning e deep learning, julgue os itens de 116 a 120.",
+   "enunciado": "Um dos tipos de sistema machine learning é a aprendizagem supervisionada, que é caracterizada pela aprendizagem de padrões com base na entrada (dados de treinamento) e que não apresenta um feedback explícito quanto a esse aprendizado.",
+   "gabarito": "E",
+   "explicacao": "Trocou a definição pela vizinha. Aprender padrões só da entrada, sem feedback explícito, é a aprendizagem **não supervisionada**.\n\n| tipo | feedback |\n|---|---|\n| **supervisionada** | rótulo: a resposta certa de cada exemplo |\n| **não supervisionada** | nenhum |\n| **por reforço** | recompensa ou punição |"
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 118",
+   "dificuldade": 2,
+   "comando": "Com relação aos conceitos de machine learning e deep learning, julgue os itens de 116 a 120.",
+   "enunciado": "Entre as técnicas de machine learning, a random forest é capaz de solucionar problemas de classificação e de regressão, por meio da construção e dos treinamentos de árvores de decisão.",
+   "gabarito": "C",
+   "explicacao": "A random forest treina **várias árvores de decisão**, cada uma com uma amostra dos dados e das variáveis, e combina as respostas: **votação** na classificação e **média** na regressão. Juntar muitas árvores reduz o sobreajuste que uma árvore sozinha costuma ter."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 119",
+   "dificuldade": 2,
+   "comando": "Com relação aos conceitos de machine learning e deep learning, julgue os itens de 116 a 120.",
+   "enunciado": "Para que os algoritmos de deep learning sejam capazes de analisar dados não estruturados, é imprescindível que haja algum tipo de pré-processamento do conjunto de dados a ser analisado.",
+   "gabarito": "E",
+   "explicacao": "A palavra que derruba é **imprescindível**. O deep learning consegue extrair as características de dados não estruturados (texto, imagem), o que reduz a dependência do pré-processamento exigido pelo aprendizado de máquina clássico.\n\nCuidado com o exagero contrário: dizer que o deep learning **elimina completamente** o pré-processamento também é errado. Os dois extremos caem."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2022 · CRA-PR · Analista de Sistemas I (código 402) · prova de 29/05/2022 · item 120",
+   "dificuldade": 2,
+   "comando": "Com relação aos conceitos de machine learning e deep learning, julgue os itens de 116 a 120.",
+   "enunciado": "O deep learning pode ser definido como sendo a aplicação de uma quantidade massiva de camadas de processamento em um algoritmo de rede neural.",
+   "gabarito": "C",
+   "explicacao": "O “profundo” do nome é a **quantidade de camadas** da rede neural. Cada camada aprende uma representação mais abstrata que a anterior: em imagem, bordas, depois formas, depois objetos.\n\nA hierarquia é: IA ⊃ aprendizado de máquina ⊃ deep learning."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 34 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca dos tipos de computadores, do Microsoft Word 2016 e do aprendizado de máquina, julgue os itens de 31 a 35.",
+   "enunciado": "O aprendizado não supervisionado é uma área da inteligência artificial que envolve o uso de algoritmos para encontrar padrões ocultos em conjuntos de dados rotulados.",
+   "gabarito": "E",
+   "explicacao": "O item começa certo e a última palavra estraga: o não supervisionado trabalha com dados **não rotulados**. Dado rotulado é do aprendizado **supervisionado**.\n\nExemplos de não supervisionado: agrupamento (k-means), regras de associação e redução de dimensionalidade (PCA)."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2024 · CRQ-12 · Analista de T.I. (código 403) · prova de 18/02/2024 · item 35 (gabarito preliminar da banca)",
+   "dificuldade": 1,
+   "comando": "Acerca dos tipos de computadores, do Microsoft Word 2016 e do aprendizado de máquina, julgue os itens de 31 a 35.",
+   "enunciado": "O aprendizado de máquina pode ser definido como uma técnica de ciência de dados que permite que os computadores usem os dados existentes para prever futuros comportamentos, resultados e tendências.",
+   "gabarito": "C",
+   "explicacao": "Definição correta: o modelo aprende com **dados existentes** e generaliza para casos novos. Previsão não é o único uso (há também agrupamento, por exemplo), mas o item não disse que era."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFONO-1 · Assistente Administrativo (código 200) · prova de 22/03/2026 · item 33",
+   "dificuldade": 2,
+   "comando": "Soluções de inteligência artificial vêm sendo utilizadas para automatizar tarefas e apoiar a tomada de decisão em diferentes setores. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "Um sistema que executa tarefas administrativas com alto desempenho deve ser classificado como agente inteligente, independentemente de utilizar inferência ou aprendizado.",
+   "gabarito": "E",
+   "explicacao": "Alto desempenho não é inteligência. Uma macro ou um script executa tarefa administrativa muito rápido e só segue passos fixos: é **automação**. O que aproxima um sistema da IA é perceber o contexto e decidir por **inferência ou aprendizado**, exatamente o que o item dispensa."
+  },
+  {
+   "formato": "certo_errado",
+   "origem": "Quadrix 2026 · CREFONO-1 · Assistente Administrativo (código 200) · prova de 22/03/2026 · item 34",
+   "dificuldade": 1,
+   "comando": "Soluções de inteligência artificial vêm sendo utilizadas para automatizar tarefas e apoiar a tomada de decisão em diferentes setores. Com base nessa informação, julgue os itens seguintes.",
+   "enunciado": "A inteligência artificial é uma área restrita exclusivamente ao desenvolvimento de robôs físicos.",
+   "gabarito": "E",
+   "explicacao": "Palavra absoluta em dobro: “restrita exclusivamente”. A maior parte da IA é **software**: assistentes de texto, recomendação, visão computacional, detecção de fraude. A robótica é só uma das áreas em que ela é aplicada."
   }
  ]
 }

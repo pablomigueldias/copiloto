@@ -51,7 +51,15 @@ async def analisar(vaga_id: UUID, *, forcar: bool = False) -> Analise:
             if k in extrator.Requisitos.__slots__
         })
     else:
-        requisitos = await extrator.extrair(vaga.descricao, alvo_ref=f"vaga:{vaga.id}")
+        from datetime import UTC, datetime
+
+        from app.candidatura.salario import nivel_por_experiencia
+
+        # Vaga de "Júnior, Pleno e Sênior": vale a lista do meu nível.
+        nivel = nivel_por_experiencia(fatos.experiencias, datetime.now(UTC))
+        requisitos = await extrator.extrair(
+            vaga.descricao, alvo_ref=f"vaga:{vaga.id}", nivel=nivel
+        )
 
     resultado = await match.calcular(requisitos, fatos)
 

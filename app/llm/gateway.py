@@ -1,44 +1,40 @@
 """O ponto único de LLM do sistema.
 
-Nenhum agente fala com o Ollama direto: todo mundo passa por `gerar()`. Foi a
+Nenhum agente fala com um modelo direto: todo mundo passa por `gerar()`. Foi a
 ausência disso no repo antigo que produziu quatro caminhos diferentes de
 chamada, dos quais só um gravava observabilidade — justamente o pago, deixando
 cego o caminho que mais erra.
 
-Seis responsabilidades, nesta ordem:
+Quatro responsabilidades, nesta ordem:
 
 1. roteamento por tarefa      — o modelo certo, sem o chamador saber o nome dele
-2. semáforo global            — uma inferência LOCAL por vez nos 6 GB da 2060
-3. JSON com retry e reprompt  — devolve dict válido ou erro explícito
-4. circuit breaker por modelo — Ollama caído não vira 200 timeouts em fila
-5. queda para o local         — API fora do ar não faz perder a nota da aula
-6. observabilidade sempre     — sucesso e falha, um registro por destino
+2. JSON com retry e reprompt  — devolve dict válido ou erro explícito
+3. circuit breaker por modelo — serviço caído não vira 200 timeouts em fila
+4. observabilidade sempre     — sucesso e falha, um registro por chamada
 
-## Sobre a §5, que é nova
+## Quem atende
 
-O escape para API externa que o `tipos.py` previa desde a Fase 1 chegou, e
-chegou pequeno: **uma tarefa**. `compreender` — o fichamento da transcrição — é
-onde o modelo local não chegou, e a medida é de aula real (17/08/2026): mesmo
-corpo, mesmo prompt, o llama3.1:8b enunciou "a negação de P ou Q é P e Q", uma
-Lei de Morgan sem as negações. O resto continua na máquina, e sem chave no
-`.env` **tudo** continua na máquina.
+O Claude, pelo `claude -p` (login da assinatura, sem chave): Haiku no leve,
+Sonnet no geral, Opus só nos agentes de `CLAUDE_DETALHADO`. O Ollama ficou só
+com o embedding da busca. LLM local e Gemini saíram em 17/12/2026.
 
-O chamador não sabe de nada disso. `gerar(tarefa="compreender")` é a mesma
-linha de antes; o que mudou é para onde o gateway a leva, e para onde ele a
-leva de volta quando a API responde 503.
+Currículo e texto (`LIVRE_AGENTES`) tentam antes os modelos gratuitos do
+FreeLLMAPI, para poupar o limite do Claude, que fica de reserva.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import time
-from contextlib import nullcontext
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from app.config import settings
 from app.db.observability import AiCallRecord, registrar_ai_call
 from app.llm.json_extract import extrair_json
+from app.llm.providers.claude_cli import ClaudeCliProvider
+from app.llm.providers.livre import LivreProvider
 from app.llm.providers.ollama import OllamaProvider
 from app.llm.tipos import (
     JSONInvalido,
@@ -54,137 +50,64 @@ from app.utils.logger import get_logger
 
 logger = get_logger()
 
-# Uma inferência **local** por vez. Duas chamadas concorrentes em 6 GB não ficam
-# lentas: uma delas escorrega para a RAM e o tempo explode uma ordem de
-# grandeza. O semáforo é de processo — quando o worker da F4 chegar, o limite
-# continua valendo porque a GPU é uma só (daí NUM_PARALLEL=1 no servidor também).
-#
-# Chamada de API **não** entra aqui: ela não disputa VRAM, e prendê-la no mesmo
-# semáforo faria o fichamento de 9 s bloquear a reescrita do bloco seguinte —
-# exatamente o que a Fase T desfez ao mover o trabalho para dentro da aula.
+# Um lote de embedding por vez: é o único modelo que ainda disputa a placa, e
+# com o Whisper. Chamada de API não entra aqui — não usa VRAM.
 _semaforo = asyncio.Semaphore(1)
 
-_providers: dict[str, Provider] = {"ollama": OllamaProvider()}
+_providers: dict[str, Provider] = {
+    "ollama": OllamaProvider(),
+    "claude": ClaudeCliProvider(),
+    "livre": LivreProvider(),
+}
 _forcado: Provider | None = None
 
 
 def usar_provider(p: Provider | None) -> None:
     """Manda tudo para este provider — usado pelos testes e pelo bake-off.
 
-    `None` devolve o roteamento normal. É um martelo de propósito: um teste que
-    troca o provider quer que **nenhuma** chamada escape para a rede, inclusive
-    a que a rota mandaria para fora.
+    `None` devolve o normal. Um teste que troca o provider quer que **nenhuma**
+    chamada escape para a rede.
     """
     global _forcado
     _forcado = p
 
 
 def _obter(nome: str) -> Provider:
-    if _forcado is not None:
-        return _forcado
-    if nome not in _providers:
-        from app.llm.providers.gemini import GeminiProvider
-
-        # `gemini_blog` é o mesmo provider com a chave só do blog: revogar uma
-        # não derruba o fichamento das aulas, e o custo sai separado.
-        chave = settings.gemini_api_key_blog if nome == "gemini_blog" else None
-        _providers[nome] = GeminiProvider(chave=chave)
-    return _providers[nome]
-
-
-def _casa(tarefa: Tarefa, agente: str | None, regras: list[str]) -> bool:
-    """A regra bate pela tarefa exata ou por prefixo do agente.
-
-    Dois critérios porque um não basta. `redigir` é a mesma tarefa em
-    `conhecimento.transcricao.bloco3` (8× por aula, tem que ficar na GPU que a
-    Fase T liberou) e em `candidatura.curriculo.experiencias` (o texto que vai
-    para uma entrevista). O agente é o que os separa.
-    """
-    if tarefa in regras:
-        return True
-    return bool(agente) and any(agente.startswith(p) for p in regras)
-
-
-def _sai_da_maquina(tarefa: Tarefa, agente: str | None) -> bool:
-    """Só com chave configurada. Sem ela, o `.env` pode pedir o que quiser."""
-    if not settings.gemini_api_key:
-        return False
-    return _casa(tarefa, agente, settings.gemini_tarefas_list) or _casa(
-        tarefa, agente, settings.gemini_agentes_list
-    )
-
-
-def _modelo_de_fora(tarefa: Tarefa, agente: str | None) -> str:
-    """Pesado onde errar custa caro; o padrão no resto."""
-    if _casa(tarefa, agente, settings.gemini_pesado_list):
-        return settings.gemini_model_pesado
-    return settings.gemini_model
+    return _forcado if _forcado is not None else _providers[nome]
 
 
 def rota(tarefa: Tarefa, agente: str | None = None) -> Rota:
-    """Qual modelo atende cada tarefa.
+    """Qual modelo do Claude atende cada tarefa, e em que forma ela responde.
 
-    Tabela lida do settings a cada chamada, e não congelada no import: trocar
-    de modelo é editar o `.env` e reiniciar, nunca mexer em código.
-
-    A forma da tarefa (JSON ou não, temperatura) é decidida primeiro e vale para
-    os dois providers — é propriedade da tarefa, não do servidor. Só depois o
-    destino muda, se o `.env` mandar.
+    Lida do settings a cada chamada, e não congelada no import: trocar de modelo
+    é editar o `.env` e reiniciar, nunca mexer em código.
     """
     if tarefa in ("classificar", "extrair"):
         # Saída estruturada, temperatura baixa: aqui criatividade é defeito.
-        r = Rota(modelo=settings.ollama_model_extracao, json_mode=True, temperatura=0.1)
+        r = Rota(modelo=settings.claude_modelo_extracao, json_mode=True, temperatura=0.1)
     elif tarefa == "compreender":
-        # Também devolve JSON, mas a semelhança para aí: "extrair" é achar o que
-        # está escrito, e isto é **ler 3.000 palavras e dizer do que elas
-        # tratam**. É a tarefa onde o modelo local não chegou: na aula de
-        # 17/08/2026 o llama3.1:8b enunciou uma Lei de Morgan falsa. Ver
-        # `settings.gemini_tarefas`.
-        r = Rota(modelo=settings.ollama_model_pesado, json_mode=True, temperatura=0.1)
+        # Também devolve JSON, mas "extrair" é achar o que está escrito, e isto
+        # é ler 3.000 palavras e dizer do que elas tratam: leva o modelo maior.
+        r = Rota(modelo=settings.claude_modelo, json_mode=True, temperatura=0.1)
     else:
-        r = Rota(modelo=settings.ollama_model_redacao, temperatura=0.7)
+        r = Rota(modelo=settings.claude_modelo, temperatura=0.7)
 
-    # O blog tem chave e teto próprios (`app/blog/geracao.py`). Sem a chave do
-    # blog, o agente não usa a do resto do Copiloto: quem chama recusa antes.
-    if agente and agente.startswith("blog.") and settings.gemini_api_key_blog:
-        return replace(r, modelo=settings.blog_gemini_modelo, provider="gemini_blog")
-    if _sai_da_maquina(tarefa, agente):
-        return replace(r, modelo=_modelo_de_fora(tarefa, agente), provider="gemini")
+    # O agente entra porque a tarefa sozinha não separa: `redigir` é tanto o
+    # bloco da aula quanto uma mensagem curta de prospecção.
+    if agente and any(agente.startswith(p) for p in settings.claude_detalhado_list):
+        r.modelo = settings.claude_modelo_detalhado
     return r
 
 
-def rota_local(tarefa: Tarefa, agente: str | None = None) -> Rota:
-    """A rota que valeria sem chave nenhuma — o destino da queda.
-
-    **`compreender` NÃO cai no `ollama_model_pesado`, e isso custou uma nota.**
-    Medido em 17/08/2026, na primeira gravação depois de o Whisper ir para a
-    GPU: o `llama3.1:8b` estourou o timeout de 180 s e o fichamento se perdeu
-    inteiro. Não foi bug de código, foi VRAM — a placa tinha o Whisper
-    `large-v3-turbo` (1,2 GB) e o `gemma4:e4b` residente da reescrita ao vivo
-    (~4,3 GB), e os 4,9 GB do 8B não cabem em cima disso. O Ollama escorrega
-    para a RAM e a inferência nunca termina.
-
-    A queda usa o modelo que **já está carregado** na hora em que ela acontece.
-    Vale menos que o 8B na tarefa, e vale infinitamente mais que um timeout: o
-    trabalho da queda é ter nota, não ter a melhor nota.
-
-    O `ollama_model_pesado` continua certo para `scripts/reprocessar_nota.py` e
-    para o caminho de arquivo, onde nada mais está na placa.
-    """
-    r = rota(tarefa, agente)
-    if r.provider == "ollama":
-        return r
-    local = {
-        "classificar": settings.ollama_model_extracao,
-        "extrair": settings.ollama_model_extracao,
-    }.get(tarefa, settings.ollama_model_redacao)
-    return replace(r, modelo=local, provider="ollama")
+def usa_livre(agente: str) -> bool:
+    """Se este agente tenta o modelo gratuito antes do Claude."""
+    return bool(settings.livre_chave) and any(
+        agente.startswith(p) for p in settings.livre_agentes_list
+    )
 
 
 # ── Circuit breaker ───────────────────────────────────────────────
-# Generaliza o `_bloquear_gemini_hoje()` do repo antigo. Lá o bloqueio durava o
-# dia porque a causa era cota de API. Aqui a causa é Ollama derrubado ou OOM de
-# VRAM — some em minutos, então o circuito também.
+# Por minutos, e não pelo dia: rede que piscou não justifica mais que isso.
 
 
 @dataclass(slots=True)
@@ -297,6 +220,7 @@ def _reprompt(prompt: str, saida: str, queixa: str, schema: dict | None) -> str:
 class _Tentativa:
     texto: str = ""
     queixa: str = ""
+    modelo: str = ""
     campos: dict = field(default_factory=dict)
 
 
@@ -304,6 +228,7 @@ async def _tentar(
     prompt: str,
     *,
     r: Rota,
+    destino: str,
     modelo_usado: str,
     agente: str,
     tarefa: Tarefa,
@@ -311,12 +236,7 @@ async def _tentar(
     tentativas_max: int,
     temperatura: float | None,
 ) -> tuple[LLMResult | None, Exception | None, _Tentativa]:
-    """O laço de tentativas contra **um** destino. Não grava observabilidade.
-
-    Separado de `gerar` porque agora existem dois destinos possíveis para a
-    mesma chamada, e cada um precisa do seu próprio registro no `ai_calls` —
-    uma falha da API que aparecesse no painel como sucesso do modelo local
-    esconderia justamente o que se quer saber.
+    """O laço de tentativas. Não grava observabilidade: quem grava é `gerar`.
     """
     quer_json = json_schema is not None
     t0 = time.perf_counter()
@@ -325,77 +245,76 @@ async def _tentar(
     erro: Exception | None = None
     tentativa = 0
     prompt_atual = prompt
-    provider = _obter(r.provider)
+    provider = _obter(destino)
 
-    # Só o que disputa VRAM entra na fila. Ver o comentário do `_semaforo`.
-    porteiro = _semaforo if r.provider == "ollama" else nullcontext()
-
-    async with porteiro:
-        while tentativa < tentativas_max:
-            tentativa += 1
-            base = temperatura if temperatura is not None else r.temperatura
-            try:
-                cru = await provider.gerar(
-                    prompt_atual,
-                    modelo=modelo_usado,
-                    json_mode=quer_json or r.json_mode,
-                    # Sobe a cada retentativa: com temperatura 0.1 o modelo
-                    # devolve exatamente a mesma resposta errada, e o retry vira
-                    # três vezes o mesmo custo pelo mesmo erro.
-                    temperatura=(
-                        None if base is None else min(base + 0.2 * (tentativa - 1), 0.9)
-                    ),
-                    opcoes=r.opcoes or None,
-                )
-            except LLMIndisponivel as e:
-                # Servidor fora não melhora com reprompt: falha na hora.
-                erro = e
-                break
-
-            ultimo = _Tentativa(
-                texto=cru.texto,
-                campos={
-                    "tokens_input": cru.tokens_input,
-                    "tokens_output": cru.tokens_output,
-                    "finish_reason": cru.finish_reason,
-                    "thinking_chars": len(cru.thinking),
-                },
+    while tentativa < tentativas_max:
+        tentativa += 1
+        base = temperatura if temperatura is not None else r.temperatura
+        try:
+            cru = await provider.gerar(
+                prompt_atual,
+                modelo=modelo_usado,
+                json_mode=quer_json or r.json_mode,
+                # Sobe a cada retentativa: com temperatura 0.1 o modelo
+                # devolve exatamente a mesma resposta errada, e o retry vira
+                # três vezes o mesmo custo pelo mesmo erro.
+                temperatura=(
+                    None if base is None else min(base + 0.2 * (tentativa - 1), 0.9)
+                ),
+                opcoes=r.opcoes or None,
             )
+        except LLMIndisponivel as e:
+            # Servidor fora não melhora com reprompt: falha na hora.
+            erro = e
+            break
 
-            if not quer_json:
-                if not cru.texto.strip():
-                    ultimo.queixa = "resposta vazia"
-                    continue
-                resultado = LLMResult(
-                    texto=cru.texto,
-                    modelo=modelo_usado,
-                    latencia_ms=int((time.perf_counter() - t0) * 1000),
-                    tentativas=tentativa,
-                    **ultimo.campos,
-                )
-                break
+        ultimo = _Tentativa(
+            texto=cru.texto,
+            campos={
+                "tokens_input": cru.tokens_input,
+                "tokens_output": cru.tokens_output,
+                "finish_reason": cru.finish_reason,
+                "thinking_chars": len(cru.thinking),
+                "links": cru.links,
+            },
+        )
+        if destino == "livre":
+            modelo_usado = ultimo.modelo = cru.modelo
 
-            dado = extrair_json(cru.texto)
-            if dado is not None:
-                dado = _desembrulhar(dado, json_schema)
-            queixa = "não veio JSON válido" if dado is None else _validar_schema(dado, json_schema)
-            if queixa:
-                ultimo.queixa = queixa
-                logger.warning(
-                    f"[{agente}/{tarefa}] JSON rejeitado na tentativa {tentativa}: {queixa}"
-                )
-                prompt_atual = _reprompt(prompt, cru.texto, queixa, json_schema)
+        if not quer_json:
+            if not cru.texto.strip():
+                ultimo.queixa = "resposta vazia"
                 continue
-
             resultado = LLMResult(
                 texto=cru.texto,
-                json=dado,
                 modelo=modelo_usado,
                 latencia_ms=int((time.perf_counter() - t0) * 1000),
                 tentativas=tentativa,
                 **ultimo.campos,
             )
             break
+
+        dado = extrair_json(cru.texto)
+        if dado is not None:
+            dado = _desembrulhar(dado, json_schema)
+        queixa = "não veio JSON válido" if dado is None else _validar_schema(dado, json_schema)
+        if queixa:
+            ultimo.queixa = queixa
+            logger.warning(
+                f"[{agente}/{tarefa}] JSON rejeitado na tentativa {tentativa}: {queixa}"
+            )
+            prompt_atual = _reprompt(prompt, cru.texto, queixa, json_schema)
+            continue
+
+        resultado = LLMResult(
+            texto=cru.texto,
+            json=dado,
+            modelo=modelo_usado,
+            latencia_ms=int((time.perf_counter() - t0) * 1000),
+            tentativas=tentativa,
+            **ultimo.campos,
+        )
+        break
 
     if resultado is None and erro is None:
         erro = JSONInvalido(
@@ -418,6 +337,8 @@ async def gerar(
     alvo_ref: str | None = None,
     modelo: str | None = None,
     temperatura: float | None = None,
+    web: bool = False,
+    arquivo: Path | None = None,
 ) -> LLMResult:
     """Gera texto (ou JSON) com o modelo da tarefa.
 
@@ -425,89 +346,107 @@ async def gerar(
     reprompts, e `LLMIndisponivel` se nenhum destino respondeu. Nunca devolve
     resultado meio-válido: quem chama trata a exceção ou confia no retorno.
 
-    **A queda para o local.** Quando a rota manda para fora, o modelo local
-    entra como segundo destino se a API não responder. O 503 "high demand" do
-    Gemini apareceu no primeiro teste desta integração — uma nota de aula não
-    pode se perder porque um servidor de terceiro teve pico. A queda é só para
-    `LLMIndisponivel`: JSON fora do schema é problema de prompt, e o modelo
-    local erraria igual, mais devagar.
+    `web` deixa o Claude pesquisar na internet. Só para prompt montado aqui: texto
+    de terceiro não entra numa chamada que fala com a rede.
+
+    `arquivo` deixa o Claude ler aquele arquivo (um PDF, por exemplo), e só ele.
+    O modelo gratuito não lê arquivo, por isso a chamada vai direto ao Claude.
+
+    Os agentes de `LIVRE_AGENTES` tentam o modelo gratuito e, se ele falhar, o
+    Claude. Depois do Claude não há outro destino: a exceção sobe e quem chamou
+    decide (a transcrição, por exemplo, guarda o texto limpo).
     """
+    # Antes de tudo: o texto de um agente bloqueado não chega a processo nenhum.
+    # Com provider forçado (teste) nada sai da máquina, então não há o que barrar.
+    if _forcado is None and any(agente.startswith(p) for p in settings.claude_bloqueado_list):
+        raise LLMIndisponivel(f"'{agente}' não usa o Claude: dados de clientes (CLAUDE_BLOQUEADO)")
+
     r = rota(tarefa, agente)
-    tentativas_max = max_tentativas or settings.llm_max_tentativas
+    if web:
+        r.opcoes = {**(r.opcoes or {}), "web": True}
+    if arquivo:
+        r.opcoes = {**(r.opcoes or {}), "arquivo": str(arquivo)}
+    pedido = {
+        "prompt": prompt, "r": r, "agente": agente, "tarefa": tarefa,
+        "json_schema": json_schema, "temperatura": temperatura, "alvo_ref": alvo_ref,
+    }
+    tentativas = max_tentativas or settings.llm_max_tentativas
 
-    destinos = [r]
-    # `modelo=` explícito é o bake-off pedindo um modelo por nome. Cair para
-    # outro seria medir a coisa errada.
-    #
-    # O blog (`gemini_blog`) não cai: um post de 800 palavras escrito pelo 4B
-    # local seria a queda silenciosa de qualidade que o `gemini.py` descreve —
-    # melhor o botão dizer "a API não respondeu" e eu tentar de novo.
-    if r.provider == "gemini" and modelo is None:
-        destinos.append(rota_local(tarefa, agente))
-
-    erro_final: Exception | None = None
-    for i, destino in enumerate(destinos):
-        alvo = modelo or destino.modelo
+    # Modelo pedido pelo nome, ou provider forçado por teste: um destino só.
+    if modelo is None and _forcado is None and not arquivo and usa_livre(agente):
         try:
-            _checar_breaker(alvo)
-        except LLMCircuitoAberto as e:
-            # Circuito aberto não é motivo para desistir: é motivo para usar o
-            # outro destino, que é justamente o que ele existe para permitir.
-            erro_final = e
-            continue
+            return await _chamar(
+                destino="livre",
+                alvo=settings.livre_modelo,
+                # Uma correção e chega: insistir custa mais que passar ao Claude.
+                tentativas_max=min(tentativas, 2),
+                **pedido,
+            )
+        except LLMErro as e:
+            logger.warning(f"[{agente}] modelo gratuito falhou, vai ao Claude: {e}")
 
-        t0 = time.perf_counter()
-        resultado, erro, ultimo = await _tentar(
-            prompt,
-            r=destino,
-            modelo_usado=alvo,
+    return await _chamar(
+        destino="claude", alvo=modelo or r.modelo, tentativas_max=tentativas, **pedido
+    )
+
+
+async def _chamar(
+    *,
+    destino: str,
+    alvo: str,
+    prompt: str,
+    r: Rota,
+    agente: str,
+    tarefa: Tarefa,
+    json_schema: dict | None,
+    tentativas_max: int,
+    temperatura: float | None,
+    alvo_ref: str | None,
+) -> LLMResult:
+    """Uma ida a um destino, com breaker e registro."""
+    _checar_breaker(alvo)
+
+    t0 = time.perf_counter()
+    resultado, erro, ultimo = await _tentar(
+        prompt,
+        r=r,
+        destino=destino,
+        modelo_usado=alvo,
+        agente=agente,
+        tarefa=tarefa,
+        json_schema=json_schema,
+        tentativas_max=tentativas_max,
+        temperatura=temperatura,
+    )
+
+    # Grava em todo desfecho. Uma falha de LLM que não deixa rastro é uma hora
+    # de depuração depois.
+    await registrar_ai_call(
+        AiCallRecord(
             agente=agente,
             tarefa=tarefa,
-            json_schema=json_schema,
-            tentativas_max=tentativas_max,
-            temperatura=temperatura,
+            # Quem de fato atendeu: com o provider forçado por um teste, os dois
+            # divergem.
+            provider=getattr(_obter(destino), "nome", destino),
+            modelo=ultimo.modelo or alvo,
+            prompt=prompt,
+            resposta=ultimo.texto or None,
+            tokens_input=ultimo.campos.get("tokens_input"),
+            tokens_output=ultimo.campos.get("tokens_output"),
+            latencia_ms=int((time.perf_counter() - t0) * 1000),
+            sucesso=erro is None,
+            finish_reason=ultimo.campos.get("finish_reason"),
+            erro=f"{type(erro).__name__}: {erro}" if erro else None,
+            alvo_ref=alvo_ref,
         )
+    )
 
-        # Grava em todo desfecho, e um registro por destino. Uma falha de LLM
-        # que não deixa rastro é uma hora de depuração depois.
-        await registrar_ai_call(
-            AiCallRecord(
-                agente=agente,
-                tarefa=tarefa,
-                # Quem de fato atendeu, não quem a rota pediu: com o provider
-                # forçado (teste, bake-off) os dois divergem, e o painel tem que
-                # dizer a verdade sobre onde o token foi gasto.
-                provider=getattr(_obter(destino.provider), "nome", destino.provider),
-                modelo=alvo,
-                prompt=prompt,
-                resposta=ultimo.texto or None,
-                tokens_input=ultimo.campos.get("tokens_input"),
-                tokens_output=ultimo.campos.get("tokens_output"),
-                latencia_ms=int((time.perf_counter() - t0) * 1000),
-                sucesso=erro is None,
-                finish_reason=ultimo.campos.get("finish_reason"),
-                erro=f"{type(erro).__name__}: {erro}" if erro else None,
-                alvo_ref=alvo_ref,
-            )
-        )
-
-        if erro is None:
-            _registrar_sucesso(alvo)
-            assert resultado is not None
-            return resultado
-
+    if erro is not None:
         _registrar_falha(alvo)
-        erro_final = erro
-        if not isinstance(erro, LLMIndisponivel):
-            break
-        if i + 1 < len(destinos):
-            logger.warning(
-                f"[{agente}/{tarefa}] {destino.provider} indisponível ({erro}); "
-                f"caindo para o modelo local."
-            )
-
-    assert erro_final is not None
-    raise erro_final
+        raise erro
+    _registrar_sucesso(alvo)
+    assert resultado is not None
+    return resultado
 
 
 async def embedar(textos: list[str], *, modelo: str | None = None) -> list[list[float]]:

@@ -7,10 +7,12 @@ positivo, que só aparece na entrevista técnica.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 
 from app.candidatura import match as m
+from app.candidatura.estudos import Estudos
 from app.candidatura.extrator import Requisitos
 from app.candidatura.perfil import montar_fatos, normalizar
 from app.db.models.pessoal.perfil_mestre import PerfilMestre
@@ -178,3 +180,99 @@ async def test_vaga_sem_requisito_nao_da_score_falso():
     usar()
     r = await m.calcular(Requisitos(), FATOS)
     assert r.score == 0 and r.veredito == "fraco"
+
+
+# ── O que a análise afirmava ou negava errado ─────────────────────
+
+
+async def test_formacao_e_estudos_chegam_a_quem_julga():
+    p = usar()
+    p.gerar = _com_estudados(p, ["Noções de governança de TI"])
+    fatos = replace(FATOS, estudos=Estudos(temas=["ITIL v4"]))
+    r = await m.calcular(Requisitos(obrigatorios=[
+        "Noções de governança de TI", "3 anos de experiência com ITIL v4",
+    ]), fatos)
+    assert "Formação:" in p.prompts[0] and "ITIL v4" in p.prompts[0]
+    assert (r.obrigatorios[0].tenho, r.obrigatorios[0].como) == (True, "estudo")
+    # Estudar não dá anos de prática.
+    assert r.gaps == ["3 anos de experiência com ITIL v4"]
+
+
+def _com_estudados(p, estudados):
+    async def gerar(prompt, *, modelo, **_):
+        p.prompts.append(prompt)
+        return RespostaCrua(
+            texto=json.dumps({"cobertos": [], "estudados": estudados}), modelo=modelo
+        )
+    return gerar
+
+
+async def test_alternativas_da_vaga_nao_viram_falta():
+    usar()
+    r = await m.calcular(Requisitos(
+        obrigatorios=["Python"],
+        desejaveis=["Conhecimento em Python, Ruby ou Elixir", "Kubernetes em produção"],
+        stack=["Ruby", "Elixir", "Kubernetes"],
+    ), FATOS)
+    assert "Ruby" not in r.gaps and "Elixir" not in r.gaps
+    # Citado só nos diferenciais, continua diferencial.
+    assert [i.requisito for i in r.obrigatorios] == ["Python"]
+
+
+async def test_idioma_nao_se_prova_por_palavra_solta():
+    usar()
+    fatos = replace(FATOS, entidades=FATOS.entidades | {"ingles"})
+    r = await m.calcular(Requisitos(obrigatorios=["Inglês avançado"]), fatos)
+    assert r.gaps == ["Inglês avançado"]
+
+
+# ── Erros vistos nas vagas da Corpay e da Accenture ───────────────
+
+
+def _responde(p, **listas):
+    async def gerar(prompt, *, modelo, **_):
+        p.prompts.append(prompt)
+        return RespostaCrua(texto=json.dumps({"cobertos": [], **listas}), modelo=modelo)
+    p.gerar = gerar
+    return p
+
+
+async def test_stack_que_a_empresa_so_usa_nao_vira_exigencia():
+    usar()
+    r = await m.calcular(Requisitos(
+        obrigatorios=["Experiência com APIs"], stack=["Flutter", "Python"]
+    ), FATOS)
+    assert {i.requisito for i in r.desejaveis} == {"Flutter", "Python"}
+    assert [i.requisito for i in r.obrigatorios] == ["Experiência com APIs"]
+
+
+async def test_nome_composto_nao_se_prova_pela_metade():
+    usar()
+    fatos = montar_fatos(PerfilMestre(nome="x", habilidades=[{"nome": "React"}, {"nome": "AWS"}]))
+    r = await m.calcular(Requisitos(obrigatorios=["React Native", "AWS Glue", "React"]), fatos)
+    assert r.gaps == ["React Native", "AWS Glue"]
+
+
+async def test_saber_uma_das_alternativas_basta():
+    usar()
+    fatos = replace(FATOS, estudos=Estudos(notas=["frameworks tensorflow pytorch keras"]))
+    r = await m.calcular(Requisitos(obrigatorios=[
+        "TensorFlow e/ou PyTorch", "FastAPI ou Django", "Go ou Rust",
+    ]), fatos)
+    assert [(i.requisito, i.como) for i in r.obrigatorios if i.tenho] == [
+        ("TensorFlow e/ou PyTorch", "estudo"), ("FastAPI ou Django", "perfil"),
+    ]
+    assert r.gaps == ["Go ou Rust"]
+
+
+async def test_jeito_de_trabalhar_fica_fora_da_conta_e_projeto_vai_inteiro():
+    p = _responde(usar(), comportamentais=["Trabalho colaborativo com o time"])
+    fatos = montar_fatos(PerfilMestre(nome="x", projetos=[
+        {"nome": "Fraude", "stack": ["Python"], "descricao": "Detecção de fraude: ETL e API"}
+    ]))
+    r = await m.calcular(Requisitos(obrigatorios=[
+        "Trabalho colaborativo com o time", "Construção de pipelines ETL",
+    ]), fatos)
+    assert "Detecção de fraude: ETL e API" in p.prompts[0]
+    assert [i.requisito for i in r.obrigatorios] == ["Construção de pipelines ETL"]
+    assert r.gaps == ["Construção de pipelines ETL"]

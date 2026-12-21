@@ -40,7 +40,20 @@ STATUS_POR_EVENTO = {
     "entrevista": "entrevista",
     "recusada": "fim",
     "sem_retorno": None,
+    "encerrada": "fim",
 }
+# O caminho de volta: mudar o status pela tela também conta como acontecimento.
+# Sem isso a vaga ia para "candidatei" sem data de envio, e o follow-up dela
+# nunca vencia.
+EVENTO_POR_STATUS = {
+    "candidatei": "enviada",
+    "respondeu": "respondida",
+    "entrevista": "entrevista",
+    "fim": "encerrada",
+}
+# O relógio do follow-up conta disto, e não de qualquer evento: corrigir o título
+# da vaga, ou o próprio aviso de "sem retorno", zerava a contagem.
+EVENTOS_DE_CONTATO = ("enviada", "respondida", "entrevista", "followup", "feito")
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
@@ -67,9 +80,16 @@ def _titulo_provavel(texto: str) -> str:
 
 
 async def registrar_evento(
-    vaga_id: UUID, evento: str, *, detalhe: str | None = None
+    vaga_id: UUID,
+    evento: str,
+    *,
+    detalhe: str | None = None,
+    ocorreu_em: datetime | None = None,
 ) -> CandidaturaEvento:
-    """Grava o evento e move o status, quando o evento move.
+    """Grava o evento e move o status, quando o evento move — só para a frente.
+
+    Registrar uma resposta depois da entrevista não desmarca a entrevista. Voltar
+    atrás é correção, e se faz trocando o status.
 
     Numa transação só: histórico e status que discordam são pior que qualquer
     um dos dois sozinho.
@@ -83,10 +103,13 @@ async def registrar_evento(
             raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
 
         novo = STATUS_POR_EVENTO.get(evento)
-        if novo and novo in STATUS_VAGA:
+        if novo and STATUS_VAGA.index(novo) > STATUS_VAGA.index(vaga.status):
             vaga.status = novo
 
-        registro = CandidaturaEvento(vaga_id=vaga_id, evento=evento, detalhe=detalhe)
+        registro = CandidaturaEvento(
+            vaga_id=vaga_id, evento=evento, detalhe=detalhe,
+            ocorreu_em=ocorreu_em or datetime.now(UTC),
+        )
         session.add(registro)
         await session.commit()
         await session.refresh(registro)
@@ -182,6 +205,7 @@ async def atualizar(vaga_id: UUID, campos: dict) -> Vaga:
             raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
 
         mudou = []
+        antes = vaga.status
         for campo, valor in campos.items():
             if isinstance(valor, str):
                 valor = valor.strip()[: _TAMANHOS.get(campo)] or None
@@ -195,6 +219,13 @@ async def atualizar(vaga_id: UUID, campos: dict) -> Vaga:
             return vaga
         await session.commit()
         await session.refresh(vaga)
+        avancou = STATUS_VAGA.index(vaga.status) > STATUS_VAGA.index(antes)
+
+    if avancou:
+        mudou.remove("status")
+        await registrar_evento(vaga_id, EVENTO_POR_STATUS[vaga.status])
+        if not mudou:
+            return vaga
 
     # Histórico: editei a vaga e o quê. Sem isso, "por que o score mudou?" não
     # tem resposta quando a edição foi na descrição.
@@ -268,12 +299,13 @@ async def followup_vencido(*, dias: int = DIAS_PARA_FOLLOWUP) -> list[tuple[Vaga
     limite = datetime.now(UTC) - timedelta(days=dias)
 
     async with get_session() as session:
-        # Última vez que aconteceu qualquer coisa em cada vaga.
+        # O último contato de cada vaga.
         ultimo = (
             select(
                 CandidaturaEvento.vaga_id,
                 func.max(CandidaturaEvento.ocorreu_em).label("em"),
             )
+            .where(CandidaturaEvento.evento.in_(EVENTOS_DE_CONTATO))
             .group_by(CandidaturaEvento.vaga_id)
             .subquery()
         )

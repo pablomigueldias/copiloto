@@ -63,7 +63,13 @@ function Link_({
   );
 }
 
-export function Sidebar() {
+export function Sidebar({
+  aberta,
+  onFechar,
+}: {
+  aberta: boolean;
+  onFechar: () => void;
+}) {
   const rota = usePathname();
   const router = useRouter();
   const [resumo, setResumo] = useState<Resumo | null>(null);
@@ -121,7 +127,15 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="flex w-[238px] flex-none flex-col gap-[26px] border-r border-divider py-[22px] pb-6">
+    <aside
+      // Clicar em qualquer link fecha a gaveta; no computador não há o que fechar.
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) onFechar();
+      }}
+      className={`fixed inset-y-0 left-0 z-50 flex w-[262px] flex-none flex-col gap-[26px] overflow-y-auto border-r border-divider bg-bg py-[22px] pb-6 transition-transform duration-200 md:visible md:z-auto md:sticky md:top-0 md:h-screen md:w-[238px] md:translate-x-0 md:bg-transparent ${
+        aberta ? "translate-x-0" : "invisible -translate-x-full"
+      }`}
+    >
       <Link
         href="/"
         className="flex items-center gap-[9px] px-5 text-text no-underline"
@@ -179,7 +193,7 @@ export function Sidebar() {
                     className="flex justify-between text-[13px] text-[color-mix(in_srgb,var(--color-text)_72%,transparent)] no-underline hover:text-accent"
                   >
                     {m.nome}
-                    <span className="tnum text-neutral-600">{m.questoes}</span>
+                    <span className="tnum text-neutral-500">{m.questoes}</span>
                   </Link>
                 ))}
               </div>
@@ -189,7 +203,7 @@ export function Sidebar() {
       )}
 
       <div className="mt-auto flex flex-col gap-[9px] px-5">
-        <div className="tnum text-[11px] text-neutral-600">
+        <div className="tnum text-[11px] text-neutral-500">
           {resumo
             ? `${resumo.total} no banco · ${resumo.respondidas_hoje} respondidas hoje`
             : "carregando…"}
@@ -200,7 +214,7 @@ export function Sidebar() {
             onClick={carregar}
             className="btn btn-secondary px-[10px] py-[5px] text-[12px]"
           >
-            ↻ atualizar
+            atualizar
           </button>
           <button
             type="button"
@@ -213,7 +227,7 @@ export function Sidebar() {
             sair
           </button>
         </div>
-        <div className="tnum text-[10.5px] text-neutral-700">
+        <div className="tnum text-[10.5px] text-neutral-500">
           {usuario ? usuario.email : "não autenticado"}
         </div>
       </div>

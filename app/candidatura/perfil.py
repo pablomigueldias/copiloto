@@ -18,9 +18,13 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from sqlalchemy import select
 
+from app.candidatura import estudos
+from app.candidatura.estudos import Estudos
+from app.config import BASE_DIR, DATA_DIR
 from app.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.db.session import get_session
 
@@ -110,12 +114,12 @@ _TOKEN = re.compile(r"[A-Za-zÀ-ÿ][\wÀ-ÿ.+#/-]*")
 _NAO_E_TECNOLOGIA = {
     "api", "apis", "api rest", "rest", "restful", "etl", "crud", "mvp", "poc",
     "ci", "cd", "cicd", "sql", "http", "https", "json", "xml", "csv", "ux", "ui",
-    "pipeline", "pipelines", "backend", "frontend", "full-stack", "fullstack",
+    "pipeline", "pipelines", "backend", "frontend", "back-end", "front-end", "full-stack", "fullstack",
     "deploy", "dados", "sistema", "sistemas", "projeto", "projetos", "software",
     "plataforma", "producao", "empresa", "equipe", "cliente", "clientes",
     "testes", "teste", "codigo", "web", "app", "apps", "banco", "bancos",
     "linguagens", "frameworks", "ferramentas", "integracoes", "seguranca",
-    "automacao", "infraestrutura", "devops", "cloud", "nuvem",
+    "automacao", "infraestrutura", "devops", "cloud", "nuvem", "generativa",
 }
 
 
@@ -177,6 +181,7 @@ class Fatos:
     tecnologias: set[str] = field(default_factory=set)   # normalizadas
     entidades: set[str] = field(default_factory=set)     # tudo que é verdade
     rotulos: dict[str, str] = field(default_factory=dict)  # normalizado → como escrever
+    estudos: Estudos = field(default_factory=Estudos)    # do Second Brain: estudei, não usei
 
     @property
     def projetos(self) -> list[dict]:
@@ -274,6 +279,24 @@ class PerfilAusente(Exception):
     """Sem Perfil Mestre não há currículo — e nenhum modelo preenche isso."""
 
 
+def arquivo_do_certificado(fatos: Fatos, nome: str) -> tuple[Path, str] | None:
+    """O PDF de um certificado meu e um nome limpo para baixar.
+
+    A busca é pelo nome cadastrado, nunca por caminho vindo da tela; e o que
+    estiver cadastrado fora da pasta de certificados não sai.
+    """
+    pasta = (DATA_DIR / "certificados").resolve()
+    c = next((c for c in fatos.certificacoes if c.get("nome") == nome), None)
+    if not c or not c.get("prova"):
+        return None
+    caminho = (BASE_DIR / c["prova"]).resolve()
+    if not caminho.is_relative_to(pasta) or not caminho.is_file():
+        return None
+    # Formulário de vaga às vezes recusa acento e espaço no nome do arquivo.
+    limpo = re.sub(r"[^a-z0-9]+", "-", normalizar(nome)).strip("-")[:80]
+    return caminho, f"certificado-{limpo}{caminho.suffix.lower()}"
+
+
 async def carregar() -> Fatos:
     async with get_session() as session:
         perfil = await session.scalar(
@@ -285,4 +308,6 @@ async def carregar() -> Fatos:
         raise PerfilAusente(
             "Nenhum Perfil Mestre ativo. Rode `python scripts/importar_perfil.py`."
         )
-    return montar_fatos(perfil)
+    fatos = montar_fatos(perfil)
+    fatos.estudos = await estudos.carregar()
+    return fatos

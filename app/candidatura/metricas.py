@@ -15,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 
+from app.candidatura import acompanhamento
 from app.candidatura.vagas import DIAS_PARA_FOLLOWUP, followup_vencido
 from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
 from app.db.models.pessoal.vaga import Vaga
@@ -32,6 +33,7 @@ class Metricas:
     taxa_resposta: float | None = None
     dias_ate_resposta: float | None = None
     followup_vencido: int = 0
+    para_fazer: int = 0
     paradas: list[dict] = field(default_factory=list)
     gaps_frequentes: list[dict] = field(default_factory=list)
     score_medio: float | None = None
@@ -73,7 +75,7 @@ async def _tempo_ate_resposta() -> float | None:
                 CandidaturaEvento.vaga_id,
                 func.min(CandidaturaEvento.ocorreu_em).label("em"),
             )
-            .where(CandidaturaEvento.evento.in_(("respondida", "entrevista")))
+            .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
             .group_by(CandidaturaEvento.vaga_id)
             .subquery()
         )
@@ -147,9 +149,13 @@ async def _gaps_frequentes(*, limite: int = 12) -> list[dict]:
 async def calcular() -> Metricas:
     funil = await _funil()
     enviadas = funil.get("enviada", 0)
-    responderam = funil.get("respondida", 0) + funil.get("entrevista", 0)
 
     async with get_session() as session:
+        # Vagas distintas: quem respondeu e depois chamou para entrevista é uma.
+        responderam = int(await session.scalar(
+            select(func.count(func.distinct(CandidaturaEvento.vaga_id)))
+            .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
+        ) or 0)
         por_status = {
             s: int(n)
             for s, n in await session.execute(
@@ -166,6 +172,7 @@ async def calcular() -> Metricas:
         taxa_resposta=round(100 * responderam / enviadas, 1) if enviadas else None,
         dias_ate_resposta=await _tempo_ate_resposta(),
         followup_vencido=len(await followup_vencido(dias=DIAS_PARA_FOLLOWUP)),
+        para_fazer=await acompanhamento.para_fazer(),
         paradas=await _paradas(),
         gaps_frequentes=await _gaps_frequentes(),
         score_medio=round(float(score_medio), 1) if score_medio is not None else None,

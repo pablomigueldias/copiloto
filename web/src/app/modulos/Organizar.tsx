@@ -89,7 +89,7 @@ export function NovoModulo({
                   onChange={() => setTrilha(k)}
                 />
                 {r}
-                <span className="text-[12px] text-neutral-600">— {porque}</span>
+                <span className="text-[12px] text-neutral-500">— {porque}</span>
               </label>
             ))}
           </div>

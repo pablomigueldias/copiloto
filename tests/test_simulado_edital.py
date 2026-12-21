@@ -93,6 +93,20 @@ def test_bloco_maior_que_a_cota_entra_pelo_comeco():
     assert sorted(c.ordem for c, _ in pegas) == [1, 2]
 
 
+def test_subtopicos_dividem_o_peso_do_pai():
+    rlm = edital.POR_CHAVE["rlm"]
+    subs, origens = edital._mapa()
+    filhos = [s for (m, _), s in subs.items()
+              if m == rlm.modulo and s.pai == "Números e divisibilidade"]
+    assert "MMC e MDC" in {s.nome for s in filhos}
+    assert abs(sum(rlm.peso(s.nome) for s in filhos) - rlm.peso("Números e divisibilidade")) < 1e-9
+    assert "conjuntos numéricos" in rlm.edital_de("MMC e MDC")
+    # Todo pai do mapa existe no quadro do edital: sem isso o peso cairia em 1.
+    for (modulo, _), s in subs.items():
+        assert s.pai in {t.nome for t in edital.POR_MODULO[modulo].topicos}, s.pai
+    assert all(destino in subs for destino in origens.values())
+
+
 # ── Com o banco ──────────────────────────────────────────────────────────
 
 
@@ -207,3 +221,52 @@ async def test_marcar_so_aceita_c_e_ou_branco_e_nao_depois_de_entregar(monkeypat
         raise AssertionError("marcou depois de entregar")
     except sim.EstadoInvalido:
         pass
+
+
+async def test_aplicar_topicos_move_a_questao_com_o_historico(monkeypatch):
+    from scripts.aplicar_topicos_coren import aplicar
+    monkeypatch.setattr(sim, "_disparar", lambda ids: 0)
+    modulo = "Matemática e raciocínio lógico"
+    origens = [o for o, d in edital._mapa()[1].items() if d == (modulo, "MMC e MDC")]
+    amplo = await _topico(modulo, "Números e divisibilidade", 0)
+    for o in origens:
+        await servico.criar_questao({
+            "topico_id": amplo, "formato": "certo_errado", "enunciado": o, "origem": o,
+            "alternativas": [], "afirmacoes": [], "gabarito": "C", "dificuldade": 2,
+        })
+    await _estudar(amplo)
+    s = await sim.iniciar(semente=1)
+    await sim.finalizar(s.id)
+
+    assert await aplicar() == (len(origens), 1)
+    assert await aplicar() == (0, 0), "rodar de novo não muda nada"
+
+    (m,) = await servico.modulos()
+    (t,) = m["topicos"]
+    assert (t["nome"], t["pai"]) == ("MMC e MDC", "Números e divisibilidade")
+    est = await sim.estado()
+    assert est["proximo"]["materias"][0]["topicos"][0]["nome"] == "MMC e MDC", "segue liberado"
+    assert est["desempenho"]["topicos"][0]["topico"] == "MMC e MDC"
+
+
+async def test_subtopico_irmao_nao_estudado_fica_fora_do_simulado(monkeypatch):
+    """Fiz MMC; geometria é do mesmo pai, mas eu nem vi — não pode cair."""
+    monkeypatch.setattr(sim, "_disparar", lambda ids: 0)
+    modulo = "Matemática e raciocínio lógico"
+    mmc = await _topico(modulo, "MMC e MDC", 4)
+    geo = await _topico(modulo, "Geometria: distância, área e volume", 8)
+
+    q = (await servico.listar(topico_id=mmc))[1][0]
+    await servico.responder(q.id, resposta="E")  # errar também conta como visto
+    (m,) = await servico.modulos()
+    assert {t["nome"]: (t["feitas"], t["questoes"]) for t in m["topicos"]} == {
+        "MMC e MDC": (1, 4), "Geometria: distância, área e volume": (0, 8)}
+    s = await sim.iniciar(semente=1)
+    r = await sim.finalizar(s.id)
+    assert r["total"] == 4, "menor que os 10 da prova, mas só com o que já vi"
+    assert {it["topico"] for it in r["itens"]} == {"MMC e MDC"}
+
+    await _estudar(geo)
+    nomes = {t["nome"] for m in (await sim.estado())["proximo"]["materias"]
+             for t in m["topicos"]}
+    assert nomes == {"MMC e MDC", "Geometria: distância, área e volume"}

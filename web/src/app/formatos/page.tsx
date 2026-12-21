@@ -51,7 +51,7 @@ const FICHAS: Ficha[] = [
           <Alt letra="C" texto="Certo" />
           <Alt letra="E" texto="Errado" certa />
         </div>
-        <div className="tnum mt-3 text-[11.5px] text-neutral-600">
+        <div className="tnum mt-3 text-[11.5px] text-neutral-500">
           gabarito E · dificuldade 1
         </div>
       </>
@@ -79,7 +79,7 @@ const FICHAS: Ficha[] = [
           <Alt letra="D" texto="A negação é “Marcos não faz dieta ou emagrece”." />
           <Alt letra="E" texto="“Se Marcos emagrece, então faz dieta” é verdadeira." />
         </div>
-        <div className="tnum mt-3 text-[11.5px] text-neutral-600">
+        <div className="tnum mt-3 text-[11.5px] text-neutral-500">
           gabarito A · dificuldade 2
         </div>
       </>
@@ -305,11 +305,11 @@ export default function Formatos() {
 
       {FICHAS.map((f) => (
         <section key={f.chave} className="mb-10 scroll-mt-6" id={f.chave}>
-          <div className="mb-4 flex items-baseline gap-3">
-            <span className="tnum text-[13px] text-neutral-600">{f.numero}</span>
+          <div className="mb-4 flex flex-wrap items-baseline gap-3">
+            <span className="tnum text-[13px] text-neutral-500">{f.numero}</span>
             <h2 className="m-0 text-[19px]">{f.nome}</h2>
             <span className="tag tag-neutral flex-none">{f.onde}</span>
-            <span className="h-px flex-1 bg-divider" />
+            <span className="hidden h-px flex-1 bg-divider sm:block" />
             <button
               type="button"
               onClick={() => setAbrindo(f.chave)}
@@ -318,18 +318,18 @@ export default function Formatos() {
               Cadastrar neste formato
             </button>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div>
               <p className="m-0 mb-3 max-w-[58ch] text-[14px] leading-[1.6] text-muted">
                 {f.descricao}
               </p>
-              <div className="font-mono text-[12.5px] leading-[1.75] text-neutral-500">
+              <div className="font-mono text-[12.5px] leading-[1.75] text-neutral-500 [overflow-wrap:anywhere]">
                 {f.campos.map((c) => (
                   <div key={c}>{c}</div>
                 ))}
               </div>
             </div>
-            <article className="card elev-sm">{f.exemplo}</article>
+            <article className="card elev-sm min-w-0 [overflow-wrap:anywhere]">{f.exemplo}</article>
           </div>
         </section>
       ))}

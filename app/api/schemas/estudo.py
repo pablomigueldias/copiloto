@@ -83,7 +83,12 @@ class ResumoResponse(BaseModel):
 class TopicoResumo(BaseModel):
     id: str
     nome: str
+    # O tópico do edital de que este é subtópico, e o texto do edital dele.
+    pai: str | None = None
+    edital: str | None = None
     questoes: int
+    # Respondidas ao menos uma vez, certo ou errado.
+    feitas: int = 0
     hoje: int
     dominadas: int
     com_erro: int

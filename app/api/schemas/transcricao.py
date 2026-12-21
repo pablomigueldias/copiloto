@@ -9,6 +9,10 @@ class IniciarRequest(BaseModel):
     fonte: str = Field(default="sistema", pattern="^(sistema|mic)$")
 
 
+class YoutubeRequest(BaseModel):
+    link: str = Field(min_length=5, max_length=500)
+
+
 class TrechoVivo(BaseModel):
     """Um pedaço de 20 s, como a tela mostra: com o relógio e o ✕."""
 
@@ -25,7 +29,7 @@ class TrechoVivo(BaseModel):
 
 
 class Sugestao(BaseModel):
-    """O que o modelo local propôs — tudo editável na tela antes de salvar."""
+    """O que o Claude propôs — tudo editável na tela antes de salvar."""
 
     titulo: str
     resumo: str = ""
@@ -48,6 +52,8 @@ class EstadoTranscricao(BaseModel):
     # fichando. Sem isto a tela só sabia "processando", e ficava muda 3 minutos.
     etapa: str | None = None
     fonte: str = "sistema"
+    # O título do vídeo, quando a fonte é um link do YouTube.
+    titulo: str | None = None
     segundos: int = 0
     palavras: int = 0
     # "bloco 3 de 6": quantos blocos já foram reescritos, e quantos a nota terá.

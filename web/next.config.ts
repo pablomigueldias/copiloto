@@ -44,10 +44,9 @@ const nextConfig: NextConfig = {
   // Só que quase nada em `/api/vagas` cabe em 30 s. Em 27/08/2026 o
   // "analisar + gerar" da BRQ levou 1 min 13 pelo CLI, e `analisar` sozinho
   // levou 38 s — as duas rotas morreram no proxy com o trabalho já feito.
-  // Quando o Gemini estoura o `gemini_timeout_s` e cai para o Ollama local,
-  // o orçamento é o do modelo local: `llm_timeout_s` é 180 s por chamada.
+  // O orçamento do Claude é `claude_timeout_s`, 180 s por chamada.
   //
-  // 10 min cobre a pior cadeia (extrair + classificar + redigir no local) com
+  // 10 min cobre a pior cadeia (extrair + classificar + redigir) com
   // folga. Não é um teto de segurança — é o proxy deixando de ser o mais
   // impaciente da pilha, que é o único papel que ele não deveria ter.
   experimental: { proxyTimeout: 600_000 },
