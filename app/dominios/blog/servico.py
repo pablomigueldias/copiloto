@@ -19,10 +19,10 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db.observability import registrar_evento
-from app.core.db.session import get_session
 from app.core.logger import get_logger
 from app.dominios.blog import camadas as camadas_mod
 from app.dominios.blog import mdx, taxonomia
@@ -97,6 +97,7 @@ def rascunho_no_arquivo(post: BlogPost) -> bool:
 
 
 async def criar(
+    session: AsyncSession,
     *,
     titulo: str,
     pilar: str | None = None,
@@ -105,34 +106,33 @@ async def criar(
     notas: str | None = None,
 ) -> BlogPost:
     """Nasce como pauta: um título e, quando houver, de onde a ideia veio."""
-    async with get_session() as session:
-        post = BlogPost(
-            titulo=titulo.strip(),
-            pilar=pilar,
-            origem=origem or [],
-            corpo=corpo,
-            notas=notas,
-            estado="rascunho" if corpo.strip() else "pauta",
-            tags=[],
-        )
-        session.add(post)
-        await session.commit()
-        await session.refresh(post)
+    post = BlogPost(
+        titulo=titulo.strip(),
+        pilar=pilar,
+        origem=origem or [],
+        corpo=corpo,
+        notas=notas,
+        estado="rascunho" if corpo.strip() else "pauta",
+        tags=[],
+    )
+    session.add(post)
+    await session.commit()
+    await session.refresh(post)
 
     logger.info(f"Blog: nova {post.estado} — {post.titulo[:60]!r}")
     await registrar_evento("blog.criado", status="ok", detalhe=post.titulo[:120])
     return post
 
 
-async def obter(post_id: UUID) -> BlogPost:
-    async with get_session() as session:
-        post = await session.get(BlogPost, post_id)
+async def obter(session: AsyncSession, post_id: UUID) -> BlogPost:
+    post = await session.get(BlogPost, post_id)
     if post is None:
         raise PostNaoEncontrado(f"Post {post_id} não existe.")
     return post
 
 
 async def listar(
+    session: AsyncSession,
     *, estado: str | None = None, limite: int = 100, offset: int = 0
 ) -> tuple[int, list[BlogPost]]:
     """A lista do painel: o que eu mexi por último em cima."""
@@ -142,29 +142,27 @@ async def listar(
             raise EstadoInvalido(f"estado inválido: {estado}. Use um de {list(ESTADOS)}.")
         filtros.append(BlogPost.estado == estado)
 
-    async with get_session() as session:
-        total = await session.scalar(select(func.count(BlogPost.id)).where(*filtros)) or 0
-        itens = (
-            await session.scalars(
-                select(BlogPost)
-                .where(*filtros)
-                .order_by(BlogPost.updated_at.desc())
-                .limit(limite)
-                .offset(offset)
-            )
-        ).all()
+    total = await session.scalar(select(func.count(BlogPost.id)).where(*filtros)) or 0
+    itens = (
+        await session.scalars(
+            select(BlogPost)
+            .where(*filtros)
+            .order_by(BlogPost.updated_at.desc())
+            .limit(limite)
+            .offset(offset)
+        )
+    ).all()
     return int(total), list(itens)
 
 
-async def contar_por_estado() -> dict[str, int]:
-    async with get_session() as session:
-        linhas = await session.execute(
-            select(BlogPost.estado, func.count()).group_by(BlogPost.estado)
-        )
+async def contar_por_estado(session: AsyncSession) -> dict[str, int]:
+    linhas = await session.execute(
+        select(BlogPost.estado, func.count()).group_by(BlogPost.estado)
+    )
     return {e: int(n) for e, n in linhas}
 
 
-async def salvar(post_id: UUID, campos: dict[str, Any]) -> BlogPost:
+async def salvar(session: AsyncSession, post_id: UUID, campos: dict[str, Any]) -> BlogPost:
     """Grava os campos editáveis. Se o corpo mudou, a versão de antes é guardada.
 
     A versão é escrita **na mesma transação** da edição: guardar depois, num
@@ -176,71 +174,69 @@ async def salvar(post_id: UUID, campos: dict[str, Any]) -> BlogPost:
     if desconhecidos:
         raise BlogErro(f"campo não editável: {', '.join(sorted(desconhecidos))}")
 
-    async with get_session() as session:
-        post = await session.get(BlogPost, post_id)
-        if post is None:
-            raise PostNaoEncontrado(f"Post {post_id} não existe.")
+    post = await session.get(BlogPost, post_id)
+    if post is None:
+        raise PostNaoEncontrado(f"Post {post_id} não existe.")
 
-        if post.estado == "publicado":
-            mudou = [
-                c for c in TRAVADOS_NO_AR
-                if c in campos and str(campos[c] or "") != str(getattr(post, c) or "")
-            ]
-            if mudou:
-                raise BlogErro(
-                    f"post no ar não muda {', '.join(sorted(mudou))}: "
-                    "o link já compartilhado quebraria"
-                )
-            # Post publicado antes desta coluna existir: o que está no banco
-            # agora é o que está no ar. Guardar antes da primeira edição.
-            if not post.publicado_hash:
-                post.publicado_hash = assinatura(post)
-
-        corpo_novo = campos.get("corpo")
-        mudou_corpo = corpo_novo is not None and corpo_novo != post.corpo
-        if mudou_corpo:
-            ultimo = await session.scalar(
-                select(func.max(BlogPostVersao.numero)).where(BlogPostVersao.post_id == post.id)
+    if post.estado == "publicado":
+        mudou = [
+            c for c in TRAVADOS_NO_AR
+            if c in campos and str(campos[c] or "") != str(getattr(post, c) or "")
+        ]
+        if mudou:
+            raise BlogErro(
+                f"post no ar não muda {', '.join(sorted(mudou))}: "
+                "o link já compartilhado quebraria"
             )
-            session.add(
-                BlogPostVersao(
-                    post_id=post.id,
-                    numero=int(ultimo or 0) + 1,
-                    titulo=post.titulo,
-                    corpo=post.corpo,
-                    palavras=camadas_mod.palavras(post.corpo),
-                )
+        # Post publicado antes desta coluna existir: o que está no banco
+        # agora é o que está no ar. Guardar antes da primeira edição.
+        if not post.publicado_hash:
+            post.publicado_hash = assinatura(post)
+
+    corpo_novo = campos.get("corpo")
+    mudou_corpo = corpo_novo is not None and corpo_novo != post.corpo
+    if mudou_corpo:
+        ultimo = await session.scalar(
+            select(func.max(BlogPostVersao.numero)).where(BlogPostVersao.post_id == post.id)
+        )
+        session.add(
+            BlogPostVersao(
+                post_id=post.id,
+                numero=int(ultimo or 0) + 1,
+                titulo=post.titulo,
+                corpo=post.corpo,
+                palavras=camadas_mod.palavras(post.corpo),
             )
+        )
 
-        for campo, valor in campos.items():
-            if campo in ("titulo", "descricao", "notas", "linkedin_texto") and isinstance(
-                valor, str
-            ):
-                valor = valor.strip() or (None if campo != "titulo" else post.titulo)
-            if campo in ("data_publicacao", "linkedin_em") and isinstance(valor, str):
-                valor = date.fromisoformat(valor)
-            setattr(post, campo, valor)
+    for campo, valor in campos.items():
+        if campo in ("titulo", "descricao", "notas", "linkedin_texto") and isinstance(
+            valor, str
+        ):
+            valor = valor.strip() or (None if campo != "titulo" else post.titulo)
+        if campo in ("data_publicacao", "linkedin_em") and isinstance(valor, str):
+            valor = date.fromisoformat(valor)
+        setattr(post, campo, valor)
 
-        # Pauta que ganhou corpo virou rascunho. É a única transição automática:
-        # as outras são decisão, e decisão tem botão.
-        if post.estado == "pauta" and (post.corpo or "").strip():
-            post.estado = "rascunho"
+    # Pauta que ganhou corpo virou rascunho. É a única transição automática:
+    # as outras são decisão, e decisão tem botão.
+    if post.estado == "pauta" and (post.corpo or "").strip():
+        post.estado = "rascunho"
 
-        await session.commit()
-        await session.refresh(post)
+    await session.commit()
+    await session.refresh(post)
     return post
 
 
-async def versoes(post_id: UUID, *, limite: int = 20) -> list[BlogPostVersao]:
-    async with get_session() as session:
-        itens = (
-            await session.scalars(
-                select(BlogPostVersao)
-                .where(BlogPostVersao.post_id == post_id)
-                .order_by(BlogPostVersao.numero.desc())
-                .limit(limite)
-            )
-        ).all()
+async def versoes(session: AsyncSession, post_id: UUID, *, limite: int = 20) -> list[BlogPostVersao]:
+    itens = (
+        await session.scalars(
+            select(BlogPostVersao)
+            .where(BlogPostVersao.post_id == post_id)
+            .order_by(BlogPostVersao.numero.desc())
+            .limit(limite)
+        )
+    ).all()
     return list(itens)
 
 
@@ -286,23 +282,22 @@ def diagnostico(post: BlogPost) -> dict[str, Any]:
     }
 
 
-async def mudar_estado(post_id: UUID, estado: str) -> BlogPost:
+async def mudar_estado(session: AsyncSession, post_id: UUID, estado: str) -> BlogPost:
     """Transição de estado. `pronto` é o único com portão."""
     if estado not in ESTADOS:
         raise EstadoInvalido(f"estado inválido: {estado}. Use um de {list(ESTADOS)}.")
 
-    post = await obter(post_id)
+    post = await obter(session, post_id)
     if estado == "pronto":
         d = diagnostico(post)
         if not d["exportavel"]:
             marcadores = [f"{{{{FALTA: {f}}}}} aberto" for f in d["faltas"]]
             raise NaoEstaPronto("; ".join(d["falta"] + d["frontmatter_erros"] + marcadores))
 
-    async with get_session() as session:
-        alvo = await session.get(BlogPost, post_id)
-        alvo.estado = estado
-        await session.commit()
-        await session.refresh(alvo)
+    alvo = await session.get(BlogPost, post_id)
+    alvo.estado = estado
+    await session.commit()
+    await session.refresh(alvo)
 
     await registrar_evento("blog.estado", status="ok", detalhe=f"{alvo.titulo[:60]} → {estado}")
     return alvo
@@ -315,20 +310,19 @@ def previa(post: BlogPost, *, rascunho: bool | None = None) -> str:
     return mdx.montar(post, rascunho=rascunho)
 
 
-async def exportar(post_id: UUID, *, diretorio: str | Path | None = None) -> dict[str, Any]:
+async def exportar(session: AsyncSession, post_id: UUID, *, diretorio: str | Path | None = None) -> dict[str, Any]:
     """Escreve `content/blog/<slug>.mdx` no repo do blog. Não faz commit.
 
     O post vira `publicado` aqui? Não: vira quando o PR entra. O que esta função
     marca é `exportado_em` — o arquivo existe, e o resto do caminho é meu.
     """
-    post = await obter(post_id)
+    post = await obter(session, post_id)
     destino_dir = diretorio or settings.blog_content_dir
     caminho = mdx.exportar(post, diretorio=destino_dir, rascunho=rascunho_no_arquivo(post))
 
-    async with get_session() as session:
-        alvo = await session.get(BlogPost, post_id)
-        alvo.exportado_em = datetime.now(UTC)
-        await session.commit()
+    alvo = await session.get(BlogPost, post_id)
+    alvo.exportado_em = datetime.now(UTC)
+    await session.commit()
 
     logger.info(f"Blog: exportado {caminho}")
     await registrar_evento("blog.exportado", status="ok", detalhe=str(caminho.name))

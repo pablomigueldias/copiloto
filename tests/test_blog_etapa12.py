@@ -19,6 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app.core.config import settings
+from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
 from app.core.texto import higienizar, numeros_inventados
@@ -201,7 +202,7 @@ async def test_prompt_nao_leva_notas_privadas_nem_caminho(cofre, blog_repo):
     rel = "Pessoal/Machine Learning/Redes/Generalizacao.md"
     _nota(cofre, rel, corpo="Rodei no /home/pablo/lab. Medi 94% de acurácia.")
     post = await vault.importar(rel)
-    await servico.salvar(post.id, {"notas": "o cliente ACME pagou R$ 9.000"})
+    await na_sessao(servico.salvar, post.id, {"notas": "o cliente ACME pagou R$ 9.000"})
 
     falso = Falso(BOA)
     gateway.usar_provider(falso)
@@ -227,7 +228,7 @@ async def test_rascunho_bom_passa_numa_rodada_e_vai_para_o_corpo(cofre, blog_rep
 
     assert r["rodadas"] == 1
     assert r["pendentes"] == []
-    depois = await servico.obter(post.id)
+    depois = await na_sessao(servico.obter, post.id)
     assert depois.estado == "rascunho"  # pauta que ganhou corpo
     assert depois.corpo.startswith("Perguntei ao assistente")
     assert depois.descricao == DESCRICAO
@@ -263,18 +264,18 @@ async def test_rodadas_tem_limite(cofre, blog_repo):
 
 async def test_gerar_guarda_a_versao_anterior(cofre, blog_repo):
     post = await vault.importar("Pessoal/Machine Learning/Redes/Generalizacao.md")
-    await servico.salvar(post.id, {"corpo": "o que eu tinha escrito à mão"})
+    await na_sessao(servico.salvar, post.id, {"corpo": "o que eu tinha escrito à mão"})
     gateway.usar_provider(Falso(BOA))
 
     await geracao.gerar_rascunho(post.id)
 
-    versoes = await servico.versoes(post.id)
+    versoes = await na_sessao(servico.versoes, post.id)
     assert versoes[0].corpo == "o que eu tinha escrito à mão"
 
 
 async def test_gerar_recusa_post_publicado():
-    post = await servico.criar(titulo="Já no ar", origem=[{"copiloto": "README.md"}])
-    await servico.mudar_estado(post.id, "publicado")
+    post = await na_sessao(servico.criar, titulo="Já no ar", origem=[{"copiloto": "README.md"}])
+    await na_sessao(servico.mudar_estado, post.id, "publicado")
     with pytest.raises(geracao.GeracaoErro, match="publicado"):
         await geracao.gerar_rascunho(post.id)
 
@@ -283,9 +284,9 @@ async def test_gerar_recusa_post_publicado():
 
 
 async def test_falta_aberto_bloqueia_o_pronto():
-    post = await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    post = await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
     corpo = CORPO_BOM.replace("0,2 s, contra 12 s", "{{FALTA: quanto tempo levava antes?}} 0,2 s, contra 12 s")
-    post = await servico.salvar(
+    post = await na_sessao(servico.salvar,
         post.id,
         {
             "slug": "rag-que-diz-nao-sei",
@@ -301,7 +302,7 @@ async def test_falta_aberto_bloqueia_o_pronto():
     assert d["faltas"] == ["quanto tempo levava antes?"]
     assert not d["exportavel"]
     with pytest.raises(servico.NaoEstaPronto, match="FALTA"):
-        await servico.mudar_estado(post.id, "pronto")
+        await na_sessao(servico.mudar_estado, post.id, "pronto")
 
 
 # ── 6. LinkedIn ───────────────────────────────────────────────────
@@ -317,9 +318,9 @@ LINKEDIN_BOM = (
 
 @pytest.fixture
 async def no_ar():
-    post = await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
-    await servico.salvar(post.id, {"slug": "rag-que-diz-nao-sei", "corpo": CORPO_BOM})
-    return await servico.mudar_estado(post.id, "publicado")
+    post = await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    await na_sessao(servico.salvar, post.id, {"slug": "rag-que-diz-nao-sei", "corpo": CORPO_BOM})
+    return await na_sessao(servico.mudar_estado, post.id, "publicado")
 
 
 def test_linkedin_na_quarta_seguinte():
@@ -340,7 +341,7 @@ async def test_gerar_linkedin_grava_texto_e_data(no_ar):
     r = await distribuicao.gerar_linkedin(no_ar.id)
 
     assert r["pendentes"] == []
-    post = await servico.obter(no_ar.id)
+    post = await na_sessao(servico.obter, no_ar.id)
     assert post.linkedin_texto == LINKEDIN_BOM
     assert post.linkedin_em is not None
 
@@ -399,7 +400,7 @@ def test_numero_por_extenso_e_link_nao_sao_invencao():
 
 
 async def test_linkedin_nao_sai_de_rascunho():
-    post = await servico.criar(titulo="x")
+    post = await na_sessao(servico.criar, titulo="x")
     with pytest.raises(geracao.GeracaoErro):
         await distribuicao.gerar_linkedin(post.id)
 
@@ -423,8 +424,8 @@ async def test_fila_vazia_pede_pauta_e_data(monkeypatch, tmp_path):
 
 async def test_pr_aberto_vem_antes_de_tudo(monkeypatch, tmp_path):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
-    await servico.criar(titulo="Uma pauta qualquer")
-    pronto = await servico.criar(titulo="Quase no ar")
+    await na_sessao(servico.criar, titulo="Uma pauta qualquer")
+    pronto = await na_sessao(servico.criar, titulo="Quase no ar")
     from app.core.db.session import get_session
     from app.dominios.blog.modelos import BlogPost
 
@@ -448,8 +449,8 @@ async def test_pauta_com_fonte_e_chave_sugere_gerar(cofre):
 
 async def test_post_da_semana_tira_o_aviso_do_calendario(monkeypatch, tmp_path):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
-    p = await servico.criar(titulo="Busca híbrida")
-    await servico.salvar(p.id, {"data_publicacao": "2026-09-29"})
+    p = await na_sessao(servico.criar, titulo="Busca híbrida")
+    await na_sessao(servico.salvar, p.id, {"data_publicacao": "2026-09-29"})
     r = await painel.resumo(hoje=date(2026, 9, 23))
     assert "calendario" not in [x["tipo"] for x in r["proximos"]]
     assert r["calendario"][0]["posts"][0]["titulo"] == "Busca híbrida"
@@ -458,12 +459,12 @@ async def test_post_da_semana_tira_o_aviso_do_calendario(monkeypatch, tmp_path):
 async def test_linkedin_so_e_cobrado_ate_marcar_postado(monkeypatch, tmp_path, no_ar):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
     ontem = date.today() - timedelta(days=1)
-    await servico.salvar(no_ar.id, {"linkedin_texto": LINKEDIN_BOM, "linkedin_em": ontem.isoformat()})
+    await na_sessao(servico.salvar, no_ar.id, {"linkedin_texto": LINKEDIN_BOM, "linkedin_em": ontem.isoformat()})
 
     r = await painel.resumo()
     assert "linkedin" in [p["tipo"] for p in r["proximos"]]
 
-    await distribuicao.marcar_postado(no_ar.id)
+    await na_sessao(distribuicao.marcar_postado, no_ar.id)
     r = await painel.resumo()
     assert "linkedin" not in [p["tipo"] for p in r["proximos"]]
 
@@ -491,8 +492,8 @@ def test_datas_de_parado_usam_utc():
 @pytest.fixture
 async def publicado():
     """Um post completo, no ar desde 2026-09-22, com a assinatura do que está no ar."""
-    post = await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
-    await servico.salvar(
+    post = await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    await na_sessao(servico.salvar,
         post.id,
         {
             "slug": "rag-que-diz-nao-sei",
@@ -504,7 +505,7 @@ async def publicado():
             "data_publicacao": "2026-09-22",
         },
     )
-    await servico.mudar_estado(post.id, "pronto")
+    await na_sessao(servico.mudar_estado, post.id, "pronto")
     from app.core.db.session import get_session
     from app.dominios.blog.modelos import BlogPost
 
@@ -514,21 +515,21 @@ async def publicado():
         alvo.publicado_em = datetime(2026, 9, 22, 15, 0, tzinfo=UTC)
         alvo.pr_numero = 34
         await s.commit()
-    return await servico.obter(post.id)
+    return await na_sessao(servico.obter, post.id)
 
 
 async def test_post_no_ar_nao_troca_slug_nem_data(publicado):
     with pytest.raises(servico.BlogErro, match="slug"):
-        await servico.salvar(publicado.id, {"slug": "outro-endereco"})
+        await na_sessao(servico.salvar, publicado.id, {"slug": "outro-endereco"})
     with pytest.raises(servico.BlogErro, match="data_publicacao"):
-        await servico.salvar(publicado.id, {"data_publicacao": "2026-10-01"})
+        await na_sessao(servico.salvar, publicado.id, {"data_publicacao": "2026-10-01"})
     # Mandar o mesmo valor (o autosave manda o form inteiro às vezes) não é troca.
-    await servico.salvar(publicado.id, {"slug": "rag-que-diz-nao-sei"})
+    await na_sessao(servico.salvar, publicado.id, {"slug": "rag-que-diz-nao-sei"})
 
 
 async def test_editar_post_no_ar_marca_alteracao_nao_publicada(publicado):
     assert not servico.alteracoes_nao_publicadas(publicado)
-    depois = await servico.salvar(
+    depois = await na_sessao(servico.salvar,
         publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")}
     )
     assert depois.publicado_hash  # guardado antes da primeira edição
@@ -537,7 +538,7 @@ async def test_editar_post_no_ar_marca_alteracao_nao_publicada(publicado):
 
 
 async def test_atualizacao_sem_mudanca_nao_abre_pr(publicado, monkeypatch):
-    await servico.salvar(publicado.id, {"notas": "só uma nota privada"})
+    await na_sessao(servico.salvar, publicado.id, {"notas": "só uma nota privada"})
 
     async def proibido(post):
         raise AssertionError("não era para abrir PR")
@@ -548,7 +549,7 @@ async def test_atualizacao_sem_mudanca_nao_abre_pr(publicado, monkeypatch):
 
 
 async def test_atualizacao_abre_pr_com_data_de_correcao_e_sem_rascunho(publicado, monkeypatch):
-    await servico.salvar(publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
+    await na_sessao(servico.salvar, publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
     visto: dict = {}
 
     async def abrir(post):
@@ -561,13 +562,13 @@ async def test_atualizacao_abre_pr_com_data_de_correcao_e_sem_rascunho(publicado
     assert f"atualizado: {date.today().isoformat()}" in visto["mdx"]
     assert "data: 2026-09-22" in visto["mdx"]
     assert "draft: false" in visto["mdx"]  # o post não some do site
-    post = await servico.obter(publicado.id)
+    post = await na_sessao(servico.obter, publicado.id)
     assert post.estado == "publicado"
     assert post.branch  # PR aberto
 
 
 async def test_merge_da_atualizacao_mantem_a_data_e_zera_a_pendencia(publicado, monkeypatch):
-    await servico.salvar(publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
+    await na_sessao(servico.salvar, publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
 
     async def mergear(post):
         return {"pr_numero": 40, "url": "https://pabloortiz.dev/blog/rag-que-diz-nao-sei"}
@@ -575,14 +576,14 @@ async def test_merge_da_atualizacao_mantem_a_data_e_zera_a_pendencia(publicado, 
     monkeypatch.setattr(fluxo.publicacao, "mergear", mergear)
     await fluxo.concluir(publicado.id)
 
-    post = await servico.obter(publicado.id)
+    post = await na_sessao(servico.obter, publicado.id)
     assert post.publicado_em == datetime(2026, 9, 22, 15, 0, tzinfo=UTC)
     assert not servico.alteracoes_nao_publicadas(post)
 
 
 async def test_painel_cobra_a_atualizacao_guardada(publicado, monkeypatch, tmp_path):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
-    await servico.salvar(publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
+    await na_sessao(servico.salvar, publicado.id, {"corpo": CORPO_BOM.replace("0,2 s", "0,18 s")})
     r = await painel.resumo(hoje=date(2026, 9, 23))
     assert any("não publicada" in p["titulo"] for p in r["proximos"])
 

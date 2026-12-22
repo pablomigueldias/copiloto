@@ -28,6 +28,7 @@ from uuid import UUID
 
 from app.core.config import BASE_DIR, settings
 from app.core.db.observability import registrar_evento
+from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.core.llm import voz as voz_mod
 from app.core.llm.providers.claude_cli import ClaudeCliProvider
@@ -243,7 +244,7 @@ def _problemas(post: BlogPost, corpo: str, descricao: str) -> list[str]:
 
 async def gerar_rascunho(post_id: UUID) -> dict:
     """Gera, mede, devolve ao modelo o que faltou, e grava no corpo do post."""
-    post = await servico.obter(post_id)
+    post = await na_sessao(servico.obter, post_id)
     if post.estado in ("publicado", "arquivado"):
         raise GeracaoErro(f"o post está `{post.estado}` — gerar aqui apagaria o que foi ao ar")
     materia = materia_prima(post)
@@ -270,7 +271,7 @@ async def gerar_rascunho(post_id: UUID) -> dict:
     campos: dict = {"corpo": corpo}
     if descricao and not (post.descricao or "").strip():
         campos["descricao"] = descricao
-    await servico.salvar(post.id, campos)
+    await na_sessao(servico.salvar, post.id, campos)
 
     await registrar_evento(
         "blog.rascunho_gerado", status="ok", detalhe=f"{post.titulo[:60]} · {rodadas} rodada(s)"
