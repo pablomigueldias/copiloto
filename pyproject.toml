@@ -1,7 +1,7 @@
 [project]
 name = "copiloto"
 version = "0.1.0"
-description = "Assistente pessoal autônomo, local-first."
+description = "Copiloto pessoal: candidaturas, estudo para concurso, blog e transcrição de aulas, com o Claude como LLM."
 requires-python = ">=3.12"
 
 # Uma dependência entra quando a fase que precisa dela chega — nunca antes.
@@ -16,13 +16,10 @@ dependencies = [
     "psycopg[binary]==3.2.3",    # driver sync do Alembic
     "alembic==1.13.3",
     "argon2-cffi==23.1.0",       # hash de senha (Argon2id)
-    "pgvector==0.3.6",           # tipo vector no SQLAlchemy (Fase 2)
+    "pgvector==0.3.6",           # só as migrations antigas (0002, 0023) importam
     "httpx==0.27.2",
     "arq==0.26.3",               # worker sobre Redis (Fase 4)
     "reportlab==4.2.5",          # PDF do currículo, ATS-friendly (Fase 5)
-    # Leitura de PDF (Fase 2.6). AGPL: ok porque este sistema é pessoal e não é
-    # SaaS (§16 do plano). Se um dia for, a troca é por pypdfium2.
-    "pymupdf==1.24.14",
     "loguru==0.7.2",
 ]
 
@@ -32,6 +29,7 @@ dev = [
     "pytest-asyncio==1.3.0",
     "ruff",
     "coverage",
+    "pymupdf==1.24.14",          # o teste do PDF lê o currículo gerado de volta
 ]
 # Transcrição de aula/reunião (scripts/transcrever.py). Fora do núcleo porque
 # arrasta ~200 MB de ctranslate2 + o peso do modelo, e o resto do sistema
