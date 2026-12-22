@@ -1,7 +1,7 @@
 """Transcreve o bloco comum (Português e Matemática) das provas da Avança SP de
 cargos que não são de TI — as que chegaram em 07/10/2026.
 
-    .venv/bin/python scripts/avanca_sp/bloco_comum.py          # grava os JSON
+    .venv/bin/python scripts/oneoff/avanca_sp/bloco_comum.py          # grava os JSON
     .venv/bin/python scripts/importar_questoes.py data/estudo/<arquivo>-avanca-sp.json
 
 Por que cargo que não é de TI serve: a Avança SP aplica o mesmo bloco comum a
@@ -31,8 +31,8 @@ import json
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "scripts"))
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "scripts" / "oneoff"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from conferir_gabaritos_avanca_sp import PROVAS, bloco_do_cargo  # noqa: E402
 
@@ -94,7 +94,7 @@ def Q(prova: str, n: int, arquivo: str, assunto: str, g: str, enunciado: str,
 
 NOTA = (" Em 07/10/2026 entrou o bloco comum (Português e Matemática) de seis provas da Avança SP de cargos "
         "que não são de TI — Embu-Guaçu 2022, Jaguariúna 2023, SAAE Amparo 2023, São Miguel Arcanjo 2023, "
-        "Itupeva 2024 e ITUPREV 2024 —, pelo scripts/avanca_sp/bloco_comum.py: gabarito lido no PDF da banca, "
+        "Itupeva 2024 e ITUPREV 2024 —, pelo scripts/oneoff/avanca_sp/bloco_comum.py: gabarito lido no PDF da banca, "
         "no bloco do cargo; explicações MINHAS, não da banca.")
 
 
