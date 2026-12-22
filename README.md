@@ -53,13 +53,11 @@ Aperto **gravar** no painel, assisto o vídeo, e o texto aparece na tela a cada
 ociosa: ao parar sobra um bloco e o fichamento, ~75 s em vez de 3 min 30.
 
 A saída não é a transcrição bem formatada — é uma nota de estudo, com título,
-tags, destaques e vizinhas ligadas.
+tags e destaques.
 
-**O título não é chute, e a pasta também não.** Os dois saem do vault: a busca
-semântica traz as notas irmãs *com o trecho que casou*, e o modelo vê como as
-vizinhas se chamam antes de nomear esta. Sem vizinho próximo (distância > 0,44,
-medida), a nota vai para `_inbox` e a tela diz "assunto novo" — o sistema só
-afirma o destino quando tem evidência dele.
+**A pasta sai do vault.** O modelo escolhe entre as pastas que já existem, e só
+vale nome que existe: o inventado é recusado. Se nenhuma trata do assunto, a nota
+vai para `_inbox` e a tela diz "assunto novo". A sugestão aparece antes de salvar.
 
 **E o destaque é conferido contra a aula.** O que cita um número ou um vocabulário
 que não aparece na transcrição sai marcado com ⚠, nunca apagado: o modelo pode

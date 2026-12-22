@@ -314,12 +314,15 @@ def test_pasta_inventada_cai_para_a_dos_vizinhos():
     assert tr._pasta_escolhida("Estudos/LLM", ["ML", "Banco"], proximos) == "ML"
 
 
-def test_sem_vizinho_vai_para_o_inbox_mesmo_com_pasta_valida():
-    """Sem vizinho, o palpite do modelo não vale: ele escolheu a menos errada
-    de 46 pastas que não falam do assunto. Foi assim que uma transcrição sobre
-    carro elétrico foi parar em 'Machine Learning / LLMs' no teste real."""
-    assert tr._pasta_escolhida("ML", ["ML", "Banco"], []) == "_inbox"
-    assert tr._pasta_escolhida(None, [], []) == "_inbox"
+def test_sem_vizinho_vale_a_pasta_que_existe():
+    """O índice semântico saiu, então nunca há vizinho: exigir um mandava para
+    `_inbox` a aula que o modelo tinha posto na pasta certa."""
+    assert tr._pasta_escolhida("Python/Conjuntos", ["Python", "Python/Conjuntos"], []) == "Python/Conjuntos"
+
+
+def test_sem_vizinho_pasta_vazia_ou_inventada_vai_para_o_inbox():
+    for bruto in ("", None, "Carros/Elétricos"):
+        assert tr._pasta_escolhida(bruto, ["ML", "Banco"], []) == "_inbox"
 
 
 def test_tag_longa_e_cortada_no_hifen():

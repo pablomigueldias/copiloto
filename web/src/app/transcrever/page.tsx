@@ -73,8 +73,8 @@ function FormularioNota({
         ))}
       </datalist>
       <p className="m-0 mb-3 text-[12px] text-neutral-500">
-        {s.pasta
-          ? "Sugerida pelas notas parecidas que você já tem."
+        {s.pasta && s.pasta !== "_inbox"
+          ? "Sugerida pelo assunto da aula. Confira antes de salvar."
           : "Assunto novo: sem uma pasta escolhida, a nota vai para _inbox."}
       </p>
 
