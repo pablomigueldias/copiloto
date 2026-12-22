@@ -36,8 +36,8 @@ divide o módulo em duas metades encaixáveis:
 
 ## Onde a nota mora
 
-A pasta só é afirmada quando há evidência dela (`vizinhos`). Sem vizinho a
-nota vai para `_inbox` e a tela diz "assunto novo": eu escolho a pasta ali.
+O modelo escolhe entre as pastas que existem no vault e eu confirmo na tela. Se
+nenhuma trata do assunto, a nota vai para `_inbox` e a tela diz "assunto novo".
 """
 from __future__ import annotations
 
@@ -517,7 +517,7 @@ SCHEMA_FICHAMENTO = {
 PROMPT_FICHAMENTO = """\
 Você vai catalogar uma nota de estudo para um vault do Obsidian que já existe.
 {vizinhanca}
-PASTAS QUE JÁ EXISTEM (prefira SEMPRE uma delas):
+PASTAS QUE JÁ EXISTEM:
 {pastas}
 
 TAGS QUE JÁ EXISTEM NO VAULT (reaproveite; não crie sinônimo de uma que já está aqui):
@@ -557,7 +557,8 @@ Responda só com este JSON:
                  os cinco destaques do primeiro>"],
   "conceitos": ["<5 a 8 conceitos-chave que a nota explica>"],
   "tags": ["<4 a 7 tags em minúsculo-com-hifen, das que já existem quando servir>"],
-  "pasta": "<uma das pastas listadas acima; só invente outra se nenhuma servir>",
+  "pasta": "<a pasta mais específica da lista acima que trata deste assunto,
+             copiada igual; vazio se nenhuma tratar dele>",
   "perguntas": ["<3 perguntas que esta nota responde, do jeito que eu perguntaria>"]
 }}
 
@@ -1139,27 +1140,17 @@ async def estudar(corpo: str, *, tema: str) -> Estudo | None:
 
 
 def _pasta_escolhida(bruto, pastas: list[str], proximos: list[Vizinho]) -> str:
-    """Onde a nota mora — **só quando há evidência de onde**.
+    """Onde a nota mora: a pasta que o modelo escolheu, **se ela existir**.
 
-    Sem vizinho próximo, o palpite do modelo não vale: ele está escolhendo a
-    menos errada de 46 pastas que não falam do assunto. Foi exatamente assim
-    que uma transcrição sobre **carro elétrico** foi parar em "Machine
-    Learning / LLMs e IA Generativa" no teste real — pasta que existe, escolha
-    confiante, resultado errado.
+    Exigir também um vizinho fazia sentido com o índice semântico. Sem ele a
+    lista de vizinhos é sempre vazia, e toda nota caía em `_inbox`, inclusive a
+    que o modelo tinha posto na pasta certa.
 
-    Então a regra é a do resto do projeto: o sistema só afirma o que consegue
-    sustentar. Sem vizinho, a nota vai para `_inbox` e a tela diz "assunto
-    novo" — e eu, que estou na frente da tela naquele instante, escolho em dois
-    segundos no campo com as 46 pastas.
-
-    Enfiar a nota numa pasta temática errada é pior que deixá-la na caixa de
-    entrada: na caixa eu vejo que falta arrumar; na pasta errada ela some.
+    Assunto sem pasta: o prompt pede o campo vazio, e a nota vai para `_inbox`.
+    A sugestão aparece na tela, e quem confirma sou eu.
     """
-    if not proximos:
-        return "_inbox"
-
     pedida = str(bruto or "").strip("/ ").strip()
-    if pedida and pedida in pastas:
+    if pedida in pastas:
         return pedida
 
     # O modelo inventou pasta: fica a onde mais vizinhos moram — a evidência.
@@ -1598,9 +1589,9 @@ async def vizinhos(
 ) -> list[Vizinho]:
     """As notas do vault mais parecidas com esta transcrição.
 
-    shortcut: o índice semântico saiu do Copiloto, então não há vizinho e a nota
-    vai para `_inbox` (eu escolho a pasta na tela). Para voltar, ligar uma busca
-    aqui de novo.
+    shortcut: o índice semântico saiu do Copiloto, então não há vizinho: a
+    pasta é a que o modelo escolheu e a nota sai sem "Relacionado". Para voltar,
+    ligar uma busca aqui de novo.
     """
     return []
 
