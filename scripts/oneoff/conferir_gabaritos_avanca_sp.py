@@ -1,13 +1,13 @@
 """Confere o gabarito do acervo contra o PDF oficial da banca.
 
-O acervo do Instituto Avança SP foi transcrito de `docs/avanca-sp/`, e a
+O acervo do Instituto Avança SP foi transcrito de `DADOS/docs/avanca-sp/`, e a
 transcrição é de onde vem o erro que mais custa caro aqui: gabarito errado não
 é questão difícil, é questão que ensina a coisa errada e ainda por cima
 reforçada por repetição espaçada. Este script fecha o circuito — lê o PDF do
 gabarito que a banca publicou, casa questão a questão pela `origem` e diz o
 que não bate.
 
-Os PDFs ficam em `docs/avanca-sp/Provas/`, que é ignorado pelo git (material
+Os PDFs ficam em `DADOS/docs/avanca-sp/Provas/`, fora do repositório (material
 pessoal). Sem eles o script diz quais faltam e sai; ele não é parte do import.
 
 Um detalhe do formato do PDF que custou um falso positivo inteiro: o gabarito
@@ -29,7 +29,11 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-PROVAS = BASE / "docs/avanca-sp/Provas"
+sys.path.insert(0, str(BASE))
+
+from app.core.config import DATA_DIR  # noqa: E402
+
+PROVAS = DATA_DIR / "docs/avanca-sp/Provas"
 
 # gabarito em PDF → cargo cujo bloco interessa. A chave é como a `origem` das
 # questões nomeia a prova: "<município em minúsculas>-<ano>-<cargo em minúsculas>".
