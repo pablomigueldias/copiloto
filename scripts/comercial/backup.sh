@@ -4,7 +4,7 @@
 #     scripts/comercial/backup.sh                          # faz a cópia do dia
 #     scripts/comercial/backup.sh restaurar <arquivo.gpg> <pasta-destino>
 #
-# O quê: ~/Clientes (dado de cliente), data/comercial (base e modelos, fora do
+# O quê: ~/Clientes (dado de cliente), $COPILOTO_DADOS/comercial (base e modelos, fora do
 # git) e docs/ (fora do git). Para onde: /mnt/dados/backup-comercial, um .gpg
 # por dia (AES-256, senha num arquivo 600), mantendo os 30 últimos.
 #
@@ -15,6 +15,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+COPILOTO_DADOS="${COPILOTO_DADOS:-$HOME/.local/share/copiloto}"  # o DADOS do .env
 DESTINO="${BACKUP_DESTINO:-/mnt/dados/backup-comercial}"
 SENHA="${BACKUP_SENHA:-$HOME/.config/copiloto/backup-senha}"
 MANTER=30
@@ -33,11 +34,11 @@ if [[ ! -s $SENHA ]]; then
     echo "senha nova criada em $SENHA: copie para o Bitwarden agora." >&2
 fi
 
-mkdir -p "$DESTINO"
+mkdir -p "$DESTINO" "$COPILOTO_DADOS/comercial"
 ARQUIVO="$DESTINO/$(date +%F).tar.gz.gpg"
 tar -czf - -C / \
     "${HOME#/}/Clientes" \
-    "${REPO#/}/data/comercial" \
+    "${COPILOTO_DADOS#/}/comercial" \
     "${REPO#/}/docs" \
   | gpg --batch --quiet --yes --pinentry-mode loopback --passphrase-file "$SENHA" \
         --symmetric --cipher-algo AES256 -o "$ARQUIVO.tmp"

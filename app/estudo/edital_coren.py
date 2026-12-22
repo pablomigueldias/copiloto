@@ -29,9 +29,9 @@ import json
 from dataclasses import dataclass
 from functools import cache
 
-from app.config import BASE_DIR
+from app.config import REPO_DATA_DIR
 
-MAPA = BASE_DIR / "data" / "estudo" / "topicos-coren.json"
+MAPA = REPO_DATA_DIR / "estudo" / "topicos-coren.json"
 
 
 @dataclass(frozen=True)

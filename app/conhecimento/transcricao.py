@@ -48,14 +48,14 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from app.config import DATA_DIR
+from app.config import REPO_DATA_DIR
 from app.llm import gateway
 from app.llm.tipos import LLMErro
 from app.utils.logger import get_logger
 
 logger = get_logger()
 
-GLOSSARIO_PADRAO = DATA_DIR / "glossario.json"
+GLOSSARIO_PADRAO = REPO_DATA_DIR / "glossario.json"
 
 # Blocos de ~600 palavras: cabe folgado nos 8k de contexto junto do prompt, e é
 # grande o bastante para o modelo ver o assunto inteiro de um tópico.

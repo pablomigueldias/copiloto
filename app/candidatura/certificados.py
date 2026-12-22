@@ -19,7 +19,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.candidatura.perfil import normalizar
-from app.config import BASE_DIR, DATA_DIR
+from app.config import DATA_DIR
 from app.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.db.session import get_session
 from app.llm import gateway
@@ -55,7 +55,8 @@ Se não for um certificado, devolva "curso" vazio."""
 
 
 def _prova(caminho: Path) -> str:
-    return str(caminho.relative_to(BASE_DIR))
+    # "data/certificados/…" é um nome lógico: o arquivo mora em DADOS, fora do repo.
+    return "data/certificados/" + caminho.relative_to(PASTA).as_posix()
 
 
 def novos(certificacoes: list[dict]) -> list[Path]:

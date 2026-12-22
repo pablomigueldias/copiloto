@@ -24,7 +24,7 @@ from sqlalchemy import select
 
 from app.candidatura import estudos
 from app.candidatura.estudos import Estudos
-from app.config import BASE_DIR, DATA_DIR
+from app.config import DATA_DIR
 from app.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.db.session import get_session
 
@@ -289,7 +289,7 @@ def arquivo_do_certificado(fatos: Fatos, nome: str) -> tuple[Path, str] | None:
     c = next((c for c in fatos.certificacoes if c.get("nome") == nome), None)
     if not c or not c.get("prova"):
         return None
-    caminho = (BASE_DIR / c["prova"]).resolve()
+    caminho = (DATA_DIR / c["prova"].removeprefix("data/")).resolve()
     if not caminho.is_relative_to(pasta) or not caminho.is_file():
         return None
     # Formulário de vaga às vezes recusa acento e espaço no nome do arquivo.

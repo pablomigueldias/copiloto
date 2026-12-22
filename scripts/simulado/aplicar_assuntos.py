@@ -13,12 +13,12 @@ import json
 
 from sqlalchemy import update
 
-from app.config import BASE_DIR
+from app.config import REPO_DATA_DIR
 from app.db.models.estudo.questao import Questao
 from app.db.session import dispose_engine, get_session
 from app.estudo import assuntos
 
-MAPA = BASE_DIR / "data" / "estudo" / "assuntos.json"
+MAPA = REPO_DATA_DIR / "estudo" / "assuntos.json"
 
 
 async def main() -> int:
