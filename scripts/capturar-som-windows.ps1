@@ -1,5 +1,5 @@
 # Escreve no stdout o som que o Windows está tocando: PCM s16le, 16 kHz, mono.
-# Chamado por app/conhecimento/captura.py; avisa "PRONTO" no stderr ao começar.
+# Chamado por app/dominios/transcricao/captura.py; avisa "PRONTO" no stderr ao começar.
 #
 # WASAPI em modo loopback, compilado na hora pelo .NET que já vem no Windows:
 # nada para instalar. Termina quando o outro lado do pipe fecha.

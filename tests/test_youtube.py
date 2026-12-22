@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from app.conhecimento import gravacao, youtube
-from app.conhecimento import transcricao as tr
 from app.core.auth.csrf import csrf_cookie_name
+from app.dominios.transcricao import gravacao, youtube
+from app.dominios.transcricao import transcricao as tr
 
 ID = "jNQXAC9IVRw"
 

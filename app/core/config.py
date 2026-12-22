@@ -95,7 +95,7 @@ class Settings(BaseSettings):
     # ── Transcrição (aula, curso, reunião) ────────────────────────
     # Ao vivo, o `turbo` quantizado acompanha a aula com folga; no caminho de
     # arquivo não há pressa e vale o `large-v3` inteiro.
-    # A escolha de dispositivo e precisão está em `app/conhecimento/whisper.py`.
+    # A escolha de dispositivo e precisão está em `app/dominios/transcricao/whisper.py`.
     whisper_modelo: str = "large-v3-turbo"    # ao vivo
     whisper_modelo_arquivo: str = "large-v3"  # arquivo/reprocessamento
     whisper_dispositivo: str = "auto"         # 'auto' | 'cuda' | 'cpu'

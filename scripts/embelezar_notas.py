@@ -22,12 +22,12 @@ import re
 import sys
 from pathlib import Path
 
-from app.conhecimento import transcricao as tr
-from app.conhecimento.fontes import _frontmatter
 from app.core.config import DATA_DIR, settings
 from app.core.db.session import dispose_engine
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMErro, LLMIndisponivel
+from app.core.vault import _frontmatter
+from app.dominios.transcricao import transcricao as tr
 
 ESTADO = DATA_DIR / "embelezar.json"
 AGENTE = "conhecimento.transcricao.nota"  # o prefixo é o que leva o Opus

@@ -1,7 +1,7 @@
 """Rotas da transcrição — `/api/transcricao/*`.
 
 O botão de gravar do painel. A máquina de estados inteira mora em
-`app/conhecimento/gravacao.py`; aqui só há a casca HTTP.
+`app/dominios/transcricao/gravacao.py`; aqui só há a casca HTTP.
 
 **Por que polling e não WebSocket.** A tela pergunta o estado de segundo em
 segundo enquanto grava. Um WebSocket seria mais elegante e traria reconexão,
@@ -14,18 +14,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.schemas.transcricao import (
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.logger import get_logger
+from app.dominios.transcricao import gravacao, youtube
+from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao.schemas import (
     EstadoTranscricao,
     IniciarRequest,
     NotaSalva,
     SalvarRequest,
     YoutubeRequest,
 )
-from app.conhecimento import gravacao, youtube
-from app.conhecimento import transcricao as tr
-from app.core.auth.dependencia import usuario_atual
-from app.core.db.models.auth.usuario import Usuario
-from app.core.logger import get_logger
 
 logger = get_logger()
 
