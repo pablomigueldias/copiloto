@@ -17,6 +17,7 @@
 /.next/
 # O diretório de build da suíte de navegador — ver `distDir` no next.config.ts.
 /.next-teste/
+/.next-demo/
 /out/
 
 # production

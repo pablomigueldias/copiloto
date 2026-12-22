@@ -16,6 +16,7 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.demo.example
 
 # Chaves e certificados: nenhum formato tem motivo para entrar aqui.
 *.pem

@@ -4,6 +4,7 @@ Regra desta base: uma chave só entra aqui quando existe código que a lê. Foi 
 inchaço do arquivo equivalente no repo antigo (292 linhas, com IDs de workspace
 de terceiros hardcoded) que motivou a reconstrução.
 """
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -16,8 +17,9 @@ LOGS_DIR = BASE_DIR / "logs"
 
 
 class Settings(BaseSettings):
+    # O modo demo aponta para `.env.demo`, e aí o `.env` pessoal nem é aberto.
     model_config = SettingsConfigDict(
-        env_file=BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
+        env_file=BASE_DIR / os.environ.get("COPILOTO_ENV_FILE", ".env"), env_file_encoding="utf-8", extra="ignore"
     )
 
     # ── Banco ─────────────────────────────────────────────────────

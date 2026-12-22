@@ -2,7 +2,8 @@
 name = "copiloto"
 version = "0.1.0"
 description = "Copiloto pessoal: candidaturas, estudo para concurso, blog e transcrição de aulas, com o Claude como LLM."
-requires-python = ">=3.12"
+# As versões fixadas abaixo não têm pacote pronto para o 3.14.
+requires-python = ">=3.12,<3.14"
 
 # Uma dependência entra quando a fase que precisa dela chega — nunca antes.
 # Ainda fora: python-multipart (upload).

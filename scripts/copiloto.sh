@@ -5,6 +5,7 @@
 #   ./scripts/copiloto.sh status    o que está de pé (e o que não está)
 #   ./scripts/copiloto.sh down      derruba os processos deste projeto
 #   ./scripts/copiloto.sh logs api|worker
+#   ./scripts/copiloto.sh demo      o mesmo, com dados fictícios (demo down|status|logs)
 #
 # ## Por que este arquivo existe
 #
@@ -31,8 +32,28 @@ PORTA_FRONT=3010
 PORTA_PG=5434
 PORTA_REDIS=6380
 
-PIDS="$RAIZ/logs/pids"
-mkdir -p "$RAIZ/logs" "$PIDS"
+REDIS=copiloto-redis
+LOGS="$RAIZ/logs"
+PAINEL="http://localhost:$PORTA_FRONT"
+COMPOSE=(docker compose)
+CHAMADA="./scripts/copiloto.sh"
+DEMO=
+
+# O demo é o mesmo sistema com outras portas, outro banco e outro `.env`: roda
+# ao lado do pessoal sem encostar nele.
+if [[ "${1:-}" == demo ]]; then
+  shift; [[ $# -gt 0 ]] || set -- up
+  DEMO=1 CHAMADA="$CHAMADA demo" REDIS=copiloto-demo-redis LOGS="$RAIZ/logs/demo"
+  PORTA_API=8020 PORTA_FRONT=3020 PORTA_PG=5435 PORTA_REDIS=6381
+  PAINEL="http://127.0.0.1:$PORTA_FRONT"
+  COMPOSE=(docker compose -p copiloto-demo --env-file .env.demo -f docker-compose.demo.yml)
+  export COPILOTO_ENV_FILE=.env.demo COPILOTO_INEDITAS=desligado
+  export API_URL="http://127.0.0.1:$PORTA_API" NEXT_DIST_DIR=.next-demo NEXT_PUBLIC_MODO_DEMO=1
+  [[ -f .env.demo ]] || cp .env.demo.example .env.demo
+fi
+
+PIDS="$LOGS/pids"
+mkdir -p "$PIDS"
 
 ok()    { echo "  ${VERDE}✓${FIM} $*"; }
 falta() { echo "  ${VERMELHO}✗${FIM} $*"; }
@@ -49,14 +70,14 @@ subir_em_fundo() {
   if porta_ocupada "$porta"; then ok "$nome já está de pé (:$porta)"; return; fi
 
   # `setsid` desgruda do terminal: fechar a janela não leva o serviço junto.
-  setsid "$@" >>"$RAIZ/logs/$nome.log" 2>&1 &
+  setsid "$@" >>"$LOGS/$nome.log" 2>&1 &
   echo $! >"$PIDS/$nome.pid"
 
   for _ in $(seq 40); do
     porta_ocupada "$porta" && { ok "$nome subiu (:$porta)"; return; }
     sleep 0.25
   done
-  falta "$nome não respondeu em 10 s — veja logs/$nome.log"
+  falta "$nome não respondeu em 10 s — veja ${LOGS#"$RAIZ"/}/$nome.log"
   return 1
 }
 
@@ -68,14 +89,49 @@ worker_rodando() {
 
 # ── comandos ──────────────────────────────────────────────────────
 
+criar_venv() {
+  local py
+  for py in python3.12 python3.13 python3; do
+    "$py" -c 'import sys; sys.exit(not (3, 12) <= sys.version_info < (3, 14))' 2>/dev/null \
+      && "$py" -m venv .venv >>"$LOGS/instalar.log" 2>&1 && return
+  done
+  command -v uv >/dev/null && uv venv -q --clear --seed --python 3.12 .venv >>"$LOGS/instalar.log" 2>&1
+}
+
+# Clone limpo: o demo instala o que falta em vez de mandar ler o README.
+instalar() {
+  if ! .venv/bin/python -c "import fastapi" 2>/dev/null; then
+    nota "instalando o Python do projeto (uma vez só)…"
+    criar_venv || { falta "preciso do Python 3.12 ou 3.13, ou do uv (docs.astral.sh/uv)"; return 1; }
+    .venv/bin/python -m pip install -q -e . >>"$LOGS/instalar.log" 2>&1 \
+      || { falta "pip falhou — veja ${LOGS#"$RAIZ"/}/instalar.log"; return 1; }
+  fi
+  if [[ ! -d web/node_modules ]]; then
+    nota "instalando o painel (uma vez só)…"
+    npm --prefix web ci >>"$LOGS/instalar.log" 2>&1 \
+      || { falta "npm falhou — veja ${LOGS#"$RAIZ"/}/instalar.log"; return 1; }
+  fi
+}
+
+# Antes de tudo que grava: o seed recusa banco e pastas que não são do demo.
+semear() {
+  if "$RAIZ/.venv/bin/python" -m scripts.seed_demo >>"$LOGS/seed.log" 2>&1 \
+    && "$RAIZ/.venv/bin/python" -m scripts.seed_admin >>"$LOGS/seed.log" 2>&1; then
+    ok "dados fictícios no lugar"
+  else
+    falta "o seed parou — veja ${LOGS#"$RAIZ"/}/seed.log"; return 1
+  fi
+}
+
 cmd_up() {
-  echo "${NEGRITO}subindo o Copiloto${FIM}"
+  echo "${NEGRITO}subindo o Copiloto${DEMO:+ (modo demo)}${FIM}"
+  [[ -z "$DEMO" ]] || instalar
 
   echo "${CINZA}banco e fila${FIM}"
   if porta_ocupada "$PORTA_PG" && porta_ocupada "$PORTA_REDIS"; then
     ok "postgres e redis já estão de pé"
   else
-    docker compose up -d >/dev/null
+    "${COMPOSE[@]}" up -d ${DEMO:+--wait} >/dev/null
     # `up -d` volta antes do healthcheck passar; a migration precisa do banco
     # aceitando conexão, não do contêiner existindo.
     for _ in $(seq 60); do porta_ocupada "$PORTA_PG" && break; sleep 0.5; done
@@ -84,22 +140,24 @@ cmd_up() {
   fi
 
   echo "${CINZA}migrations${FIM}"
-  if "$RAIZ/.venv/bin/python" -m alembic upgrade head >>"$RAIZ/logs/alembic.log" 2>&1; then
+  if "$RAIZ/.venv/bin/python" -m alembic upgrade head >>"$LOGS/alembic.log" 2>&1; then
     ok "schema em dia"
   else
-    falta "alembic falhou — veja logs/alembic.log"; return 1
+    falta "alembic falhou — veja ${LOGS#"$RAIZ"/}/alembic.log"; return 1
   fi
+
+  if [[ -n "$DEMO" ]]; then echo "${CINZA}dados de exemplo${FIM}"; semear; fi
 
   echo "${CINZA}worker${FIM}"
   if worker_rodando; then
     ok "worker já está de pé (pid $(cat "$PIDS/worker.pid"))"
   else
     setsid "$RAIZ/.venv/bin/python" -m arq app.worker.main.WorkerSettings \
-      >>"$RAIZ/logs/worker.log" 2>&1 &
+      >>"$LOGS/worker.log" 2>&1 &
     echo $! >"$PIDS/worker.pid"
     sleep 1.5
     worker_rodando && ok "worker subiu (pid $(cat "$PIDS/worker.pid"))" \
-      || { falta "worker morreu ao subir — veja logs/worker.log"; return 1; }
+      || { falta "worker morreu ao subir — veja ${LOGS#"$RAIZ"/}/worker.log"; return 1; }
   fi
 
   echo "${CINZA}api${FIM}"
@@ -112,14 +170,15 @@ cmd_up() {
   # pé, o front que ninguém subiu.
   echo "${CINZA}front${FIM}"
   if [[ -d "$RAIZ/web/node_modules" ]]; then
-    subir_em_fundo front "$PORTA_FRONT" npm --prefix "$RAIZ/web" run dev
+    subir_em_fundo front "$PORTA_FRONT" npm --prefix "$RAIZ/web" run dev -- --port "$PORTA_FRONT"
   else
     falta "web/node_modules ausente — rode \`npm install\` em web/"
   fi
 
   echo
-  echo "  ${NEGRITO}painel:${FIM} http://localhost:$PORTA_FRONT"
+  echo "  ${NEGRITO}painel:${FIM} $PAINEL"
   nota "a api responde em :$PORTA_API e a raiz dela redireciona para cá"
+  [[ -z "$DEMO" ]] || nota "entre com ana@exemplo.com.br e a senha demo-do-copiloto"
 }
 
 cmd_status() {
@@ -133,7 +192,7 @@ cmd_status() {
     ok "worker    pid $(cat "$PIDS/worker.pid")"
     # A pergunta que interessa não é "o processo existe", é "ele bateu ponto".
     local visto
-    visto="$(docker exec copiloto-redis redis-cli GET copiloto:worker:vivo 2>/dev/null || true)"
+    visto="$(docker exec "$REDIS" redis-cli GET copiloto:worker:vivo 2>/dev/null || true)"
     [[ -n "$visto" ]] && nota "último batimento: $visto" \
       || nota "sem batimento no Redis ainda (o primeiro sai em até 1 min)"
   else
@@ -142,9 +201,9 @@ cmd_status() {
 
   echo
   if porta_ocupada "$PORTA_FRONT"; then
-    echo "  painel: http://localhost:$PORTA_FRONT"
+    echo "  painel: $PAINEL"
   else
-    echo "  ${AMARELO}rode: ./scripts/copiloto.sh up${FIM}"
+    echo "  ${AMARELO}rode: $CHAMADA up${FIM}"
   fi
 }
 
@@ -164,12 +223,12 @@ cmd_down() {
   # Postgres e Redis ficam de pé: são contêineres com dado dentro, e derrubar
   # por reflexo é como se perde banco de desenvolvimento. `docker compose down`
   # quando eu quiser mesmo.
-  nota "postgres e redis continuam de pé (docker compose down para derrubar)"
+  nota "postgres e redis continuam de pé (${COMPOSE[*]} down para derrubar)"
 }
 
 cmd_logs() {
   local alvo="${1:-api}"
-  local arquivo="$RAIZ/logs/$alvo.log"
+  local arquivo="$LOGS/$alvo.log"
   [[ -f "$arquivo" ]] || { echo "sem log de '$alvo' em $arquivo"; exit 1; }
   tail -f "$arquivo"
 }
@@ -179,5 +238,5 @@ case "${1:-status}" in
   status) cmd_status ;;
   down)   cmd_down ;;
   logs)   cmd_logs "${2:-api}" ;;
-  *)      sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \?//' ; exit 1 ;;
+  *)      sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \?//' ; exit 1 ;;
 esac
