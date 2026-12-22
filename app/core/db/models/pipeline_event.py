@@ -13,8 +13,7 @@ class PipelineEvent(Base, UUIDPrimaryKeyMixin):
     """Telemetria técnica: etapa começou, terminou, quanto demorou, falhou.
 
     NÃO confundir com `agente_eventos` (blackboard: o que um agente FEZ sobre
-    um alvo). A separação é fina — se a tela de observabilidade da F1.7 acabar
-    lendo só uma das duas, a outra deve morrer.
+    um alvo).
     """
 
     __tablename__ = "pipeline_events"

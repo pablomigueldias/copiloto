@@ -10,14 +10,12 @@ import type { Banca } from "@/lib/tipos";
  * A tira de bancas no topo de Módulos — e o botão que pausa uma delas.
  *
  * Existe porque eu estudo para uma banca por vez e o acervo não. Quando o foco
- * muda de concurso, a repetição espaçada continua devolvendo todo dia a prova
- * que eu não vou mais fazer, e a única saída antes disto era apagar o módulo,
- * que leva junto o histórico — meses de agendamento que não se refazem.
+ * muda de concurso, a banca pausada some da fila do dia e dos contadores, o
+ * acervo fica intacto e o botão desfaz num clique. A alternativa, apagar o
+ * módulo, levaria junto meses de agendamento que não se refazem.
  *
- * Pausar é a terceira opção: a banca some da fila do dia e dos contadores, o
- * acervo fica intacto e o botão desfaz num clique. Por ser reversível e não
- * destrutivo, ele **não pergunta nada** antes — ao contrário de apagar módulo,
- * que exige confirmação com o número de questões na mão.
+ * Por ser reversível, ele **não pergunta nada** antes — ao contrário de apagar
+ * módulo, que exige confirmação com o número de questões na mão.
  *
  * A linha "Sem banca (inéditas)" vem sem `id`: questão que eu escrevi não
  * pertence a concurso nenhum, não se pausa, e por isso não ganha botão.

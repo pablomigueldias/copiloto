@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 
 # "hardware" ainda não existe no blog: abre com o primeiro projeto documentado.
-# "automacao-negocio" é o pilar do dono de negócio (passo 8.1 do motor comercial).
+# "automacao-negocio" é o pilar do dono de negócio.
 PILARES = ("ia-llms", "dados-ml", "automacao-negocio")
 
 # Tag nova entra aqui **e** no schema.ts antes de ser usada num post.

@@ -19,7 +19,7 @@ import {
 } from "@/components/comercial/Prospeccao";
 import type { LeadDetalhe } from "@/lib/tipos";
 
-// O lead e a ficha do Pesquisador (Fase 1, passo 3). Cada fato mostra a página
+// O lead e a ficha do Pesquisador. Cada fato mostra a página
 // de onde veio: é o que deixa conferir antes de escrever para a clínica.
 
 const ROTULO: Record<string, string> = {

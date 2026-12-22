@@ -7,30 +7,18 @@ import { api } from "@/lib/api";
 /**
  * A figura de uma questão de prova.
  *
- * Duas decisões que não são estéticas.
- *
  * **Fundo branco fixo, não o fundo do tema.** As figuras vêm recortadas de PDF
- * de prova: diagrama UML em traço preto, árvore binária em cinza claro, DER em
- * linha fina. Quase todas têm fundo claro ou transparente, e sobre o tema
- * escuro do app uma linha preta sobre transparente simplesmente some. A moldura
- * clara é o que garante que o desenho seja legível nos dois temas — e é também
- * como a figura aparecia na prova impressa, que é a condição que estou
- * treinando.
+ * de prova, em traço preto sobre fundo claro ou transparente: no tema escuro, a
+ * linha some. A moldura clara também é como a figura aparecia na prova impressa.
  *
- * **O `alt` vira texto visível quando o arquivo falha.** Numa questão comum, a
- * imagem que não carrega é um incômodo; aqui ela pode tornar a questão
- * impossível — "que tipo de topologia é o da imagem?" não se responde sem a
- * imagem. Então o `onError` troca a figura pela descrição, que é o suficiente
- * para responder quase todas, e diz qual arquivo faltou.
+ * **O `alt` vira texto visível quando o arquivo falha.** Sem a imagem, a questão
+ * pode ficar impossível ("que tipo de topologia é o da imagem?"). O `onError`
+ * troca a figura pela descrição, que basta para responder quase todas, e diz
+ * qual arquivo faltou.
  *
- * **Sem `arquivo`, só a descrição — e é assim de propósito.** Hoje toda questão
- * do acervo tem a figura da prova em disco; duas passaram um tempo sem, porque
- * a transcrição do caderno não trouxe a imagem, e foram recortadas do PDF
- * depois. O modo sem arquivo fica para a próxima que chegar assim. A tentação,
- * quando ela chega, é colar a descrição no enunciado; seria mentir sobre o que
- * a banca escreveu, que foi "analise a imagem a seguir". A descrição aparece
- * aqui, no lugar da figura e marcada como minha, pelo mesmo motivo que a
- * explicação nunca é apresentada como sendo da banca.
+ * **Sem `arquivo`, só a descrição.** Ela aparece no lugar da figura e marcada
+ * como minha, nunca colada no enunciado: seria mentir sobre o que a banca
+ * escreveu.
  */
 export function ImagemQuestao({
   arquivo,

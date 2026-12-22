@@ -232,11 +232,8 @@ async def apagar_banca(session: AsyncSession, banca_id: uuid.UUID, *, forcar: bo
 
 # ── Módulos e tópicos ────────────────────────────────────────────────────
 #
-# Até aqui os dois só nasciam pelo `scripts/importar_questoes.py`, o que fazia
-# sentido enquanto o acervo vinha inteiro de PDF — e deixou de fazer no minuto
-# em que cadastrar questão pela tela virou possível: dá para pôr a questão num
-# tópico que existe, e não dá para criar o tópico. A tela pedia um passo que
-# ela não oferecia.
+# Também nascem pela tela, e não só pelo `scripts/importar_questoes.py`: quem
+# cadastra questão à mão precisa poder criar o tópico dela.
 
 async def criar_modulo(session: AsyncSession, *, nome: str, trilha: str = "concurso", ordem: int = 0) -> Modulo:
     nome = (nome or "").strip()

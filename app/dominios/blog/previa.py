@@ -1,20 +1,16 @@
 """Ver o post como ele vai ficar — no blog de verdade, não numa imitação.
 
-A alternativa era renderizar o MDX aqui dentro. Não vale: o blog tem Shiki,
-KaTeX, Mermaid, `@tailwindcss/typography` e componentes próprios (`Callout`,
-`Figure`, `CTA`), e reproduzir isso no painel seria manter **dois
-renderizadores** — com a garantia de que, no dia em que discordarem, a prévia
-mente e eu descubro depois de publicar. É a mesma razão de a régua das camadas
-morar só no backend.
+Renderizar o MDX aqui dentro seria manter **dois renderizadores** (o blog tem
+Shiki, KaTeX, Mermaid e componentes próprios), e no dia em que discordassem a
+prévia mentiria.
 
 Então a prévia usa o blog: escreve o `.mdx` como rascunho, manda o blog regerar
 o índice e devolve a URL do `next dev`. Rascunho já aparece no dev — o
 `src/content/posts.ts` do blog inclui `draft: true` quando `NODE_ENV` não é
 produção.
 
-De brinde, o gerador do índice é quem roda o **linter de privacidade** e a
-validação do frontmatter do blog (`scripts/gerar-indice-conteudo.ts`). Prévia
-que falha por causa deles é a melhor hora possível para descobrir: antes do
+O gerador do índice também roda o **linter de privacidade** e valida o
+frontmatter (`scripts/gerar-indice-conteudo.ts` do blog): o erro aparece antes do
 commit, e não no CI de um PR.
 
 O que a prévia **não** faz: marcar o post como exportado. Ela escreve o arquivo
@@ -93,10 +89,7 @@ async def gerar_indice(repo: Path) -> tuple[int, str]:
 async def subir_blog(repo: Path, url_dev: str) -> bool:
     """Sobe o `next dev` do blog, se estiver parado, e espera a porta abrir.
 
-    Era o passo que eu esquecia: a prévia abria uma aba morta e o aviso dizia
-    "rode `npm run dev`". Agora a API sobe o servidor, em sessão própria (não
-    morre quando a API reinicia) e com a saída num log, não no terminal de
-    ninguém.
+    Em sessão própria (não morre quando a API reinicia) e com a saída num log.
     """
     if _servidor_de_pe(url_dev):
         return True

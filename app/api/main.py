@@ -1,8 +1,7 @@
 """App FastAPI do Copiloto.
 
-Fase 0: health + auth, e só. Cada agente entra como router próprio na sua fase.
-Sem scheduler in-process: a partir da Fase 4 o trabalho de fundo é do worker
-`arq`, fora do processo da API.
+Junta as rotas de cada domínio. Sem agendador aqui dentro: trabalho de fundo é
+do worker `arq`, em outro processo. Visão geral: docs/arquitetura.md.
 """
 from contextlib import asynccontextmanager
 
@@ -124,16 +123,9 @@ app.mount(
 
 # ── A raiz ────────────────────────────────────────────────────────────────
 #
-# O painel deixou de morar aqui. Era HTML+CSS+JS puro servido por `StaticFiles`
-# no mesmo processo; virou um app Next.js em `web/`, e o motivo foi o design
-# system em `web/modelo` — reproduzir oito telas desenhadas à mão em
-# `painel.css` seria escrever um framework de componentes sem chamá-lo assim.
-#
-# A raiz redireciona em vez de dar 404 porque `http://localhost:8010` está no
-# favorito e na documentação há meses. `307` e não `301`: permanente fica no
-# cache do navegador para sempre, e o dia em que o front voltar a ser servido
-# daqui — um `next build` estático, por exemplo — o redirecionamento gravado
-# seria impossível de desfazer sem limpar o cache de cada máquina.
+# O painel é o app Next.js de `web/` (docs/adr/0004-front-em-nextjs.md). A raiz
+# leva até ele, para quem abre a porta da API. `307` e não `301`: o permanente
+# fica no cache do navegador, e não daria para desfazer sem limpá-lo.
 FRONT_URL = settings.front_url
 
 

@@ -1,9 +1,7 @@
 """O que o bot comercial responde a uma mensagem de lead.
 
-Hoje, só um eco: prova que o caminho inteiro
-funciona (WhatsApp → Chatwoot → Copiloto → Chatwoot) antes de pôr LLM no meio.
-O passo 3 tira a resposta daqui do request e a leva para a fila, com debounce
-e a barreira de envio; o passo 4 troca o eco pelo Claude.
+Só um eco: prova que o caminho inteiro funciona (WhatsApp → Chatwoot → Copiloto →
+Chatwoot). LLM aqui está bloqueado: docs/adr/0006-comercial-bloqueado-para-o-llm.md.
 """
 from __future__ import annotations
 

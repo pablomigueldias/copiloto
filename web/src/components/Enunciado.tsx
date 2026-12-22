@@ -5,23 +5,14 @@ import type { ReactNode } from "react";
 /**
  * O enunciado e a explicação, com as tabelas desenhadas como tabela.
  *
- * As questões de prova vêm com tabela-verdade dentro do enunciado, e o acervo
- * as guarda no formato de tabela do Markdown — que é como elas saíram do PDF e
- * como eu consigo conferir contra ele. Renderizado como texto puro, aquilo vira
- * uma pilha de canos e traços: legível para quem escreveu, ilegível para quem
- * está respondendo com o cronômetro correndo.
+ * As questões de prova vêm com tabela-verdade dentro do enunciado, no formato de
+ * tabela do Markdown, que é como dá para conferir contra o PDF. Como texto puro,
+ * aquilo é uma pilha de canos e traços.
  *
- * Não entra biblioteca de Markdown por causa disso. O que o acervo usa de
- * Markdown são três marcas, e só: **tabela**, **negrito** e `código`. Um parser
- * disso cabe em quarenta linhas, enquanto um renderizador completo traria link,
- * imagem, título e lista — quatro coisas que eu teria de decidir como estilizar
- * sem nenhuma questão precisando delas.
- *
- * O negrito e a crase entraram quando as explicações do caderno do Avança SP
- * foram reescritas: elas marcam a palavra que decide o item ("o erro está em
- * **apenas**") e o identificador que não é prosa (`fork()`, `chmod 755`). Sem
- * o parser, o que aparecia na tela eram os próprios asteriscos — pior do que
- * não ter destaque nenhum, porque vira sujeira no meio da frase.
+ * Não entra biblioteca de Markdown por causa disso. O acervo usa três marcas, e
+ * só: **tabela**, **negrito** e `código`. Um parser disso cabe em quarenta
+ * linhas; um renderizador completo traria link, imagem, título e lista para
+ * estilizar sem nenhuma questão precisando deles.
  */
 
 /** `código`, que é a marca mais interna — dentro dela nada mais é marcação. */

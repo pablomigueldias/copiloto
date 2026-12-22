@@ -298,9 +298,9 @@ def _tema_do_bloco(sessao: Sessao) -> str:
 async def _reescrever_ao_vivo(sessao: Sessao) -> None:
     """Drena a fila de blocos fechados e reescreve cada um, na ordem.
 
-    Um por vez, e sem paralelismo: o semáforo do gateway é 1 por causa dos 6 GB
-    de VRAM, e isso continua certo. O ganho da reescrita ao vivo não é paralelismo — é
-    **quando**: o trabalho acontece enquanto eu assisto, não depois.
+    Um por vez, porque cada bloco leva ao prompt o fim do anterior. O ganho não
+    vem de paralelismo, e sim do **momento**: o trabalho acontece enquanto eu
+    assisto, não depois.
 
     A sentinela `None` é o fim da fila, posta pelo `_organizar` quando o último
     bloco já entrou. Sem ela esta tarefa esperaria para sempre.
@@ -514,11 +514,10 @@ async def parar() -> Sessao:
 
 
 async def _organizar(sessao: Sessao) -> None:
-    """O que sobrou para depois do `parar`: o último bloco e o fichamento.
+    """O que sobra para depois do `parar`: o último bloco e o fichamento.
 
-    Roda em segundo plano. Antes da reescrita ao vivo esta função era a transcrição inteira —
-    seis blocos e o fichamento, 3 min 30 de espera. Hoje os blocos já estão
-    prontos e ela costura.
+    Roda em segundo plano. Os outros blocos já foram reescritos durante a aula;
+    aqui eles são costurados.
     """
     corpo = ""
     try:
@@ -654,9 +653,8 @@ async def descartar_trecho(indice: int) -> Sessao:
 def estado() -> dict:
     """O que a tela pinta. Chamado de segundo em segundo durante a gravação.
 
-    `etapa`, `bloco` e `blocos` são o progresso na tela: o servidor sempre soube em que bloco
-    estava — `logger.info("bloco 3/6 pronto")` — e a tela dizia "organizando…"
-    por três minutos, que é onde eu penso que travou.
+    `etapa`, `bloco` e `blocos` são o progresso: sem eles, a tela passa minutos
+    dizendo só "organizando…" e parece travada.
     """
     ficha = _sessao.nota.fichamento if _sessao.nota else None
     return {

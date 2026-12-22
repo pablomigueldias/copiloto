@@ -1,12 +1,11 @@
 """O worker está vivo? — batimento com TTL no Redis.
 
-O worker existe desde a F4 e nunca tinha sido iniciado. Ninguém percebeu porque
-nada na tela contava: 42 PDFs ficaram 14 h fora do índice, e o sintoma ("a busca
-não acha meus certificados") não parecia ter relação com a causa.
+Worker parado não dá erro em lugar nenhum: o trabalho só deixa de acontecer. O
+batimento é o que põe isso na tela.
 
 **Redis e não `pipeline_events`** porque a expiração da chave *é* a semântica
 que se quer — sumiu, o worker morreu — sem relógio para comparar nem tabela de
-auditoria virando log de heartbeat (144 linhas/dia dizendo "nada aconteceu").
+auditoria virando log de heartbeat.
 
 Se o Redis cair, o worker cai junto: "sem chave" e "sem worker" continuam
 significando a mesma coisa.

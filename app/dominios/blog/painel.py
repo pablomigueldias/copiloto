@@ -1,20 +1,17 @@
 """Como vai o blog, e o que eu faço agora.
 
-A tela `/posts` respondia "o que estou escrevendo?". Esta camada responde as
-duas perguntas que eu fazia ao Claude no terminal:
-
 1. **O que eu faço agora?** — `proximos_passos()`: uma lista curta, em ordem,
-   cada item com o post e o botão que resolve. A ordem é a do dinheiro na mesa:
-   primeiro o que já está quase no ar (PR verde), por último o que ainda é ideia.
-2. **Como vai o blog?** — cadência, meta do M4, cobertura por pilar, calendário
+   cada item com o post e o botão que resolve. Primeiro o que já está quase no
+   ar (PR verde), por último o que ainda é ideia.
+2. **Como vai o blog?** — cadência, meta de posts, cobertura por pilar, calendário
    das próximas terças, o que está parado.
 
 Tudo sai do banco da redação. Nada aqui chama o GitHub ou o Claude: a
 tela abre em milissegundos, e o que depende de rede (checks do PR) continua no
 editor de cada post.
 
-As regras da Etapa 11 do blog moram aqui como constantes: um post por semana,
-na terça; divulgação ativa só com 5 posts no ar; LinkedIn na quarta seguinte.
+As regras de publicação moram aqui como constantes: um post por semana, na
+terça; divulgação ativa só com 5 posts no ar; LinkedIn na quarta seguinte.
 """
 from __future__ import annotations
 

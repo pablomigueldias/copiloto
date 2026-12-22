@@ -45,10 +45,9 @@ CAMPOS = (
     "explicacao", "origem", "fonte", "dificuldade", "imagem", "imagem_alt",
 )
 
-# O assunto fino do acervo que já existia quando o simulado nasceu, pela
-# origem. Questão nova traz o campo `assunto` no próprio JSON; este mapa é o
-# que evita reescrever 40 arquivos e os geradores de inéditas para pôr nele um
-# campo de uma linha. O JSON da questão, quando traz, vence o mapa.
+# O assunto fino das questões cujo JSON não traz o campo `assunto`, pela origem:
+# evita reescrever 40 arquivos por um campo de uma linha. O JSON, quando traz,
+# vence o mapa.
 ASSUNTOS = REPO_DATA_DIR / "estudo" / "assuntos.json"
 
 

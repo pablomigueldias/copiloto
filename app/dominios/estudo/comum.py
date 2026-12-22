@@ -43,10 +43,8 @@ def hoje() -> date:
     """Que dia é hoje **para quem estuda** — no fuso dele, não em UTC.
 
     Instante é `timestamptz` e vai em UTC; isso está certo. Mas "quais questões
-    voltam hoje" não é um instante, é uma data civil. Com `now(UTC).date()` a
-    fila do dia virava às 21h de Brasília: às 20h59 a tela dizia "16 voltam
-    hoje" e às 21h01 dizia "amanhã", sem eu ter feito nada. O projeto já
-    carrega `TIMEZONE` no `.env` justamente para isto.
+    voltam hoje" não é um instante, é uma data civil: com `now(UTC).date()` a
+    fila do dia viraria às 21h de Brasília.
     """
     return datetime.now(ZoneInfo(settings.timezone)).date()
 

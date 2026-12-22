@@ -1,6 +1,6 @@
 """Documentos do processo com cliente (M01–M16): modelo em Markdown → PDF.
 
-O modelo mora em `data/comercial/modelos/`, fora do git (D3 do passo 3.8), e é
+O modelo mora em `data/comercial/modelos/`, fora do git e é
 Markdown com campos `{{assim}}` e um cabeçalho simples:
 
     ---
@@ -124,7 +124,7 @@ def gerar_pdf(texto_modelo: str, valores: dict[str, str], destino: Path, *, com_
     """Preenche o modelo e grava o PDF. O cabeçalho e o rodapé usam campos fixos:
 
     `contratada_nome`, `documento_numero`, `data` e `contratada_identificacao`
-    (a linha do rodapé: razão social e CNPJ, ou só o nome antes do CNPJ, D3).
+    (a linha do rodapé: razão social e CNPJ, ou só o nome antes do CNPJ).
     """
     from playwright.sync_api import sync_playwright  # extra [ui]: só quem gera PDF precisa
 

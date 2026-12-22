@@ -1,7 +1,7 @@
 """Descrição de vaga → requisitos estruturados.
 
 Tarefa de **entender**, não de gerar: rota `extrair` (Haiku, temperatura
-baixa, JSON com schema). O gateway da F1 já cuida do retry com reprompt, que
+baixa, JSON com schema). O gateway já cuida do retry com reprompt, que
 aqui não é luxo — descrição de vaga vem com bullet, emoji, tabela e três idiomas
 misturados, e é onde modelo pequeno mais erra JSON.
 
@@ -86,13 +86,11 @@ class Requisitos:
 #
 # O prompt pede; o código garante — a mesma divisão de trabalho da
 # anti-alucinação. Num anúncio brasileiro a seção de benefícios vem em lista de
-# bullets, com a mesma cara da seção de requisitos, e modelo pequeno copia a
-# forma. Na vaga "Engenheiro de Dados - IA/ML" da Contoso os 12 `desejaveis`
-# eram benefícios, nenhum diferencial técnico.
+# bullets, com a mesma cara da seção de requisitos, e o modelo copia a forma.
 #
-# Custa caro de dois jeitos: `_score` pesa desejáveis em 25% e a cobertura deles
-# é sempre 0/12 (ninguém "tem" Gympass) — 33/100 medido, 42/100 sem eles, com o
-# corte do veredito em 45; e o painel manda estudar Gympass junto com Terraform.
+# Custa caro de dois jeitos: `_score` pesa desejáveis em 25% e ninguém "tem"
+# Gympass, então a nota cai abaixo do corte; e o painel manda estudar Gympass
+# junto com Terraform.
 #
 # A lista é longa e literal de propósito. O sinal é fechado — o catálogo de
 # benefícios do mercado brasileiro é curto e estável —, e termo genérico como

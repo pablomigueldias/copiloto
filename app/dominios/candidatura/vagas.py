@@ -6,8 +6,8 @@ por dia e arrisca o perfil profissional que levou anos para construir. Colar
 sempre funciona, não quebra quando o site muda e não dá ban.
 
 Quem move a candidatura de estado é **o código**, por ação minha ou por regra de
-tempo. O LLM no máximo classifica *"esta resposta é um não?"* — e mesmo isso
-vira sugestão na fila, não transição automática.
+tempo. O LLM no máximo diz de que trata a mensagem da empresa; a mudança que isso
+causa é regra do código, e dá para desfazer (`acompanhamento.py`).
 """
 from __future__ import annotations
 
@@ -261,9 +261,7 @@ async def listar(
 async def apagar(session: AsyncSession, vaga_id: UUID) -> None:
     """Tira a vaga do banco. O histórico vai junto, pelo `ON DELETE CASCADE`.
 
-    Existe porque colar a vaga errada era permanente: a lista é a tela que eu
-    olho todo dia, e uma linha que eu não posso remover suja a métrica de funil
-    para sempre.
+    Existe para a vaga colada errada, que sujaria a métrica de funil para sempre.
     """
     vaga = await session.get(Vaga, vaga_id)
     if vaga is None:

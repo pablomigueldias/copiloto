@@ -27,7 +27,7 @@ import type { NegocioCrm, TipoRegistro } from "@/lib/tipos";
 
 // Os negócios (o lead do CRM) por estágio. Arrastar muda o estágio **pela
 // regra de código** (`leads.mover`): a coluna que não é destino possível fica
-// apagada enquanto se arrasta, e perdido pede o motivo (Fase 1, passo 7.1).
+// apagada enquanto se arrasta, e perdido pede o motivo.
 
 const ABERTOS = ["prospect", "contatado", "respondeu", "reuniao", "proposta"];
 const ENCERRADOS = ["ganho", "nao_agora", "perdido"];

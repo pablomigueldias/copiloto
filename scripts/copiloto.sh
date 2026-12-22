@@ -7,18 +7,10 @@
 #   ./scripts/copiloto.sh logs api|worker
 #   ./scripts/copiloto.sh demo      o mesmo, com dados fictícios (demo down|status|logs)
 #
-# ## Por que este arquivo existe
-#
-# Subir o sistema eram quatro terminais e uma ordem que só existia na minha
-# cabeça: docker, migration, worker, api. Errar a ordem não dá erro —
-# dá comportamento estranho depois. E **o worker era a peça que eu esquecia**,
-# porque nada na tela reclamava: 42 PDFs ficaram 14 h fora do índice por isso.
-#
 # ## Idempotente de propósito
 #
-# `up` roda com o sistema meio de pé e conserta só o que falta. Isso importa
-# porque o comando que eu vou digitar quando algo está estranho é este mesmo, e
-# ele não pode derrubar o que está funcionando para "começar limpo".
+# `up` roda com o sistema meio de pé e conserta só o que falta: é o comando para
+# quando algo está estranho, e não pode derrubar o que está funcionando.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -164,10 +156,7 @@ cmd_up() {
   subir_em_fundo api "$PORTA_API" \
     "$RAIZ/.venv/bin/python" -m uvicorn app.api.main:app --port "$PORTA_API"
 
-  # O painel deixou de ser servido pelo FastAPI: virou um app Next.js em `web/`,
-  # e a raiz da API só redireciona para cá. Sem este bloco, `up` terminava
-  # dizendo "painel: :8010" e o navegador respondia conexão recusada — a API de
-  # pé, o front que ninguém subiu.
+  # O painel é o app Next.js de `web/`; a raiz da API só redireciona para cá.
   echo "${CINZA}front${FIM}"
   if [[ -d "$RAIZ/web/node_modules" ]]; then
     subir_em_fundo front "$PORTA_FRONT" npm --prefix "$RAIZ/web" run dev -- --port "$PORTA_FRONT"

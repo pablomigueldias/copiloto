@@ -9,8 +9,7 @@
 webhook, por exemplo). Os ids, o token do bot e a minha senha vão para o
 `.env`, que não entra no git.
 
-A caixa é do tipo API: o "lead" é simulado pela API pública dela, sem Meta. A
-caixa de WhatsApp de verdade é o passo 3b.
+A caixa é do tipo API: o "lead" é simulado pela API pública dela, sem Meta.
 """
 from __future__ import annotations
 

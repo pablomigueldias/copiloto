@@ -8,9 +8,8 @@ import { api } from "@/lib/api";
 import type { OpcoesCrm } from "@/lib/tipos";
 
 /**
- * As peças do CRM, no desenho do CRM do prospector: tabela editável no lugar,
- * pílula colorida por opção, painel lateral para a ficha e o formulário. As
- * cores e os controles são os do Nocturne; o jeito de usar é o de lá.
+ * As peças do CRM: tabela editável no lugar,
+ * pílula colorida por opção, painel lateral para a ficha e o formulário.
  */
 
 export function TelaCrm({

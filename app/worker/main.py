@@ -6,14 +6,8 @@ Roda junto do PC ligado: não há servidor 24/7, e isso é decisão,
 não limitação. O que o worker garante é que, quando eu abro a máquina, o que
 precisava acontecer desde a última sessão já aconteceu.
 
-Por que fora da API: uma varredura de índice leva segundos a minutos e prende a
-GPU. Dentro do processo do Uvicorn, isso é latência no request de outra pessoa —
-e foi o APScheduler in-process do repo antigo que provou como isso apodrece.
-
-**Uma inferência por vez continua valendo.** O semáforo do gateway é de
-processo, então worker e API são dois processos disputando a mesma 2060. Daí
-`max_jobs=1`: o worker nunca roda dois jobs ao mesmo tempo, e o pior caso é uma
-inferência dele contra uma da API — que é o mesmo pior caso de hoje.
+Fora da API para um job demorado (a caixa de e-mail, uma chamada de LLM) não virar
+espera em quem está usando a tela.
 """
 from __future__ import annotations
 
@@ -66,7 +60,7 @@ class WorkerSettings:
     ]
     on_startup = startup
     on_shutdown = shutdown
-    # A GPU é uma só. Ver docstring do módulo.
+    # Os jobs são leves e nenhum tem pressa: um de cada vez basta.
     max_jobs = 1
     job_timeout = 900
     keep_result = 3600

@@ -64,11 +64,9 @@ import type {
  * O nome do canal por onde toda escrita bem-sucedida se anuncia.
  *
  * `BroadcastChannel` e não evento de `window`: o aviso precisa chegar às
- * **outras abas**, e evento de `window` morre na aba que o disparou. Eu reviso
- * a fila numa aba e deixo Módulos aberto na outra — era lá que o card ficava
- * com o número de antes da revisão. A entrega inclui os outros objetos
- * `BroadcastChannel` da mesma aba (só o remetente não se ouve), então um
- * mecanismo cobre os dois casos.
+ * **outras abas**, e evento de `window` morre na aba que o disparou. A entrega
+ * inclui os outros objetos `BroadcastChannel` da mesma aba (só o remetente não
+ * se ouve), então um mecanismo cobre os dois casos.
  */
 export const MUTOU = "copiloto:mutou";
 

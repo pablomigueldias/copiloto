@@ -43,7 +43,7 @@ META_FRASES = (
     "com o avanço da",
 )
 
-# O pilar do dono de negócio (passo 8.1 do motor comercial) muda duas réguas:
+# O pilar do dono de negócio muda duas réguas:
 # o "como" deixa de ser código e passa a ser o que ele faz sozinho, e a prosa
 # não pode ter jargão sem explicação (`prompts/voz-post-negocio.md`).
 PILAR_NEGOCIO = "automacao-negocio"

@@ -1,4 +1,4 @@
-"""Os modelos do motor comercial: a base de prospecção (D9) e o CRM (Fase 1)."""
+"""Os modelos do motor comercial: a base de prospecção e o CRM."""
 from app.dominios.comercial.modelos.crm import Contato, Empresa, Interacao, Lead, Tarefa, Transicao
 from app.dominios.comercial.modelos.prospeccao import (
     Atividade,

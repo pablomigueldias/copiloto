@@ -63,8 +63,7 @@ def _ordem_no_bloco(q: Questao) -> tuple[int, str]:
     A `origem` termina em "item N" — ou "questão N", quando o bloco é de
     múltipla escolha e a prova numera assim (contrato do `cadastrar-questao.md`)
     —, e é esse N que põe o 16 antes do 18. Sem isto a ordenação por dificuldade
-    embaralha o bloco: foi o que aconteceu em 06/09/2026 com o texto do
-    COREN-PR, que veio 18, 16, 17.
+    embaralha o bloco.
     """
     return (ordem_na_prova(q.origem), q.origem or "")
 
@@ -125,30 +124,23 @@ async def fila(
     erradas para o fim da sessão é deixá-las para quando o cansaço chega.
 
     **Item que divide texto de apoio com outro não vem sozinho.** Um bloco de
-    "julgue os itens" é uma leitura só; o agendamento, que trata cada item como
-    uma questão independente, espalhava os seis por dias diferentes e cobrava a
-    leitura do texto seis vezes. Então o que o agendamento escolhe é o BLOCO:
-    basta um item vencer para os irmãos virem junto, na ordem da prova, até
-    acabar. Quem decide a posição do bloco na fila é o item mais atrasado dele —
-    o erro continua puxando para a frente.
+    "julgue os itens" é uma leitura só, então o que o agendamento escolhe é o
+    BLOCO: basta um item vencer para os irmãos virem junto, na ordem da prova.
+    Quem decide a posição do bloco na fila é o item mais atrasado dele.
 
-    Por isso `limite` é piso, não teto: a fila nunca corta um bloco no meio.
-    Ela para de abrir blocos novos ao alcançar o limite, e termina o que abriu.
+    Por isso `limite` é piso, não teto: a fila para de abrir blocos novos ao
+    alcançar o limite, e termina o que abriu.
 
-    `todas=True` ignora o agendamento. Existe porque abrir um tópico e não poder
-    responder nada — porque o algoritmo decidiu que hoje não é o dia — é a tela
-    dizendo não a quem quer estudar. Responder fora da data **conta igual**: a
-    tentativa entra no log e reagenda. A repetição espaçada me diz o mínimo que
-    eu preciso rever, não o máximo que eu posso.
+    `todas=True` ignora o agendamento: a repetição espaçada diz o mínimo que eu
+    preciso rever, não o máximo que eu posso. Responder fora da data **conta
+    igual**: a tentativa entra no log e reagenda.
 
     `questao_id` é a exceção: é o botão "responder" de UMA questão do acervo, e
     quem clica nele pediu aquela questão, não o bloco dela. Ela ignora a pausa
-    da banca também: quem clicou em responder aquela questão já a viu na tela e
-    não precisa que o filtro decida por ele.
+    da banca também.
 
-    **Banca pausada não entra.** É para isso que ela existe: quando eu troco de
-    concurso, a fila do dia tem de virar junto, senão a repetição espaçada me
-    devolve todo dia uma prova que eu não vou fazer.
+    **Banca pausada não entra.** Quando eu troco de concurso, a fila do dia tem
+    de virar junto.
     """
     stmt = (
         _com_relacoes(select(Questao))

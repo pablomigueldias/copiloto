@@ -1,7 +1,7 @@
-"""Empresas: procurar na base de prospecção e trazer para o CRM (Fase 1, passo 2).
+"""Empresas: procurar na base de prospecção e trazer para o CRM.
 
 A base é o universo (25 mil estabelecimentos de saúde na capital); o CRM é quem
-eu escolhi abordar. Esta tela é a ponte, e o padrão dela é o foco da D11/D13:
+eu escolhi abordar. Esta tela é a ponte, e o padrão dela é o foco:
 **clínica de psicologia com equipe** (`clinica_especialidade` com "psic" no
 nome), com e-mail. Consultório isolado é o psicólogo solo, fora do foco.
 
@@ -10,8 +10,8 @@ Duas regras de prospecção moram aqui:
 - **Pessoa física só com revisão manual, uma por uma.** Trazer em lote pula
   quem é pessoa física; trazer uma só, com `confirmar_pessoa_fisica`, passa.
 - **O e-mail da base ainda não é destinatário.** Ele entra no lead, mas o
-  Pesquisador (passo 3) confere se a clínica o publica no próprio site antes
-  de qualquer envio.
+  Pesquisador confere se a clínica o publica no próprio site antes de qualquer
+  envio.
 
 Dez por vez, não mil: o gargalo é a atenção, não a lista.
 """

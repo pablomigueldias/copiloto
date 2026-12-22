@@ -1,18 +1,16 @@
-"""Transcrição bruta → nota de estudo que eu leio e a IA indexa.
+"""Transcrição bruta → nota de estudo que eu leio.
 
 O Whisper devolve um bloco de texto corrido, sem pontuação confiável, com os
-termos técnicos errados. É o pior formato possível para as duas pontas: eu não
-releio um muro de 6.000 palavras, e o chunker corta no meio de uma frase e
-embeda parágrafo que fala de duas coisas.
+termos técnicos errados. Ninguém relê um muro de 6.000 palavras.
 
 Seis etapas do bruto até a nota. **As três primeiras são código**, e essa
 divisão é a decisão central do módulo: o que é padrão fechado o regex resolve
 sempre igual, e o modelo fica só com o que exige ler.
 
-1. **glossário** — "fast API" → "FastAPI", "pigvector" → "pgvector". Um 4B
-   corrigindo termo a termo inventa termo novo; uma tabela de substituição não.
-2. **ruído de vídeo** — saudação, "se inscreve no canal", despedida. Já esteve
-   no prompt da etapa 3 e falhava: ver `limpar_ruido`.
+1. **glossário** — "fast API" → "FastAPI", "pigvector" → "pgvector". Modelo
+   corrigindo termo a termo inventa termo novo; tabela de substituição, não.
+2. **ruído de vídeo** — saudação, "se inscreve no canal", despedida. Ver
+   `limpar_ruido`.
 3. **segmentação** — blocos de ~600 palavras. Com gravação, blocos de pedaços
    inteiros, que carregam o instante do vídeo.
 4. **reescrita** (LLM, um bloco por vez) — pontua, organiza em subtítulos e põe
@@ -25,14 +23,11 @@ sempre igual, e o modelo fica só com o que exige ler.
 
 ## Quando cada etapa acontece
 
-As cinco valem para os dois caminhos, mas o **momento** é diferente e é isso que
-divide o módulo em duas metades encaixáveis:
-
 - **arquivo, YouTube, reprocessar** — tudo de uma vez: `processar`.
 - **gravação pela tela** — as etapas 1 a 4 rodam **durante a aula**, um bloco por
   vez (`limpar` + `reescrever_um`, chamados por `gravacao.py`), e ao apertar
-  parar só sobra `juntar_blocos` + `catalogar`. Esperar 3 min 30 depois do parar
-  virou esperar ~1 min.
+  parar só sobra `juntar_blocos` + `catalogar`. A espera cai de minutos para
+  cerca de um.
 
 ## Onde a nota mora
 
@@ -215,24 +210,20 @@ def limpar_fala(texto: str) -> str:
 
 # ── 1b. O ruído de vídeo ──────────────────────────────────────────
 
-# Isto já esteve no prompt da reescrita — que também diz "NÃO resuma". As duas
-# instruções competem, e o 4B resolvia o conflito diferente a cada rodada: numa
-# o conteúdo caía 13%, noutra 25%, e a que cortou mais manteve a abertura.
-# Frase a frase, para não perder o parágrafo quando o "se inscreve" vem grudado
-# numa explicação.
+# Regra em código, e não no prompt da reescrita: ele também diz "NÃO resuma", e
+# as duas instruções competem — o modelo cortava uma quantidade diferente a cada
+# rodada. Frase a frase, para não perder o parágrafo quando o "se inscreve" vem
+# grudado numa explicação.
 #
 # ## Esta lista é um vocabulário que cresce, como o glossário
 #
-# Medido nas quatro aulas que já estão no vault (17/08/2026): **as quatro tinham
-# zero frases descartadas**. O filtro não estava errado — estava cobrindo as
-# fórmulas de um canal que não é o que eu assisto. Cada bloco abaixo tem o
-# contra-exemplo real que o forçou a existir, no comentário.
+# Cada canal tem as suas fórmulas; cada bloco abaixo traz o contra-exemplo real
+# que o forçou a existir.
 #
-# O critério para entrar aqui é o de sempre: fórmula fechada de vídeo, que não
-# diz nada sobre a matéria. Frase que é *conselho de estudo* ("vão estudar um
-# pouco", "ter um caderno organizado é importante") **fica** — é opinião do
-# professor sobre o assunto, e cortar isso é cortar conteúdo. E o que sai vai
-# para a seção de revisão da nota, então um falso positivo é visível.
+# O critério para entrar: fórmula fechada de vídeo, que não diz nada sobre a
+# matéria. Frase que é *conselho de estudo* ("vão estudar um pouco", "ter um
+# caderno organizado é importante") **fica**: é conteúdo. O que sai vai para a
+# seção de revisão da nota, então um falso positivo é visível.
 _RUIDO_DE_VIDEO = re.compile(
     r"("
     r"se inscrev|inscreva-se|clica(r|ndo)? (n)?o (bot[ãa]o|link|sininho)|"
@@ -243,13 +234,10 @@ _RUIDO_DE_VIDEO = re.compile(
     # "Manda aí para a prima, para o primo que quer estudar" — o mesmo pedido
     # sem a palavra "compartilhe".
     r"manda a[íi] (o v[íi]deo )?(para|pra)|"
-    # patrocínio e venda. O `patrocinad` solto ficou aqui de 17/08 a 07/09/2026
-    # e comeu a definição de **patrocinador**, que é o terceiro papel do
-    # consumidor de serviço na ITIL 4 — as três frases que a aula gastou com ele
-    # sumiram da nota, incluindo o "isso já caiu tanto em prova". Agora o padrão
-    # exige o contexto de propaganda: "patrocinado por", "vídeo patrocinado",
-    # "patrocínio deste canal". Fora isso, "patrocinador" e "patrocínio da alta
-    # direção" (que é vocabulário de governança) passam.
+    # patrocínio e venda. Exige o contexto de propaganda ("patrocinado por",
+    # "vídeo patrocinado", "patrocínio deste canal"): `patrocinad` solto comeria
+    # a definição de **patrocinador**, papel do consumidor de serviço na ITIL 4,
+    # e o "patrocínio da alta direção" da governança.
     r"patrocinad[oa]s? (por|pel[oa])|v[íi]deo patrocinad|"
     r"patroc[íi]nio (deste?|desse|do nosso|da nossa) (v[íi]deo|canal)|"
     r"cupom|c[óo]digo de desconto|link na descri[çc][ãa]o|"
@@ -266,9 +254,8 @@ _RUIDO_DE_VIDEO = re.compile(
     r"ol[áa],? (meus? )?(amigos|pessoal|gente)|aqui [ée] o (professor|prof)|"
     # "Professor Vaguinho aqui" — a ordem invertida escapou na segunda aula.
     r"(professor|prof)\.? \w+ aqui\b|"
-    # "Bem-vindos ao canal Descomplicando RLM": sem "sejam" antes, e o antigo
-    # `sejam? bem[- ]vind` exigia. O `ao canal|ao v[íi]deo` é o que mantém a
-    # regra fechada — "bem-vindo" solto pode ser conteúdo.
+    # "Bem-vindos ao canal Descomplicando RLM", sem "sejam" antes. O `ao canal|ao
+    # v[íi]deo` mantém a regra fechada: "bem-vindo" solto pode ser conteúdo.
     r"sejam? bem[- ]vind|bem[- ]vind[oa]s? ao (meu )?(canal|v[íi]deo)|"
     # "Olá!" sozinho, uma frase inteira. Ancorado justo por ser curto demais.
     r"^\W*ol[áa]\W*$|"
@@ -452,20 +439,13 @@ TEXTO REESCRITO:"""
 
 # ── O bloco anterior, para o corte não virar erro ─────────────────
 #
-# O corte de 600 palavras não respeita frase, e cada bloco era reescrito
-# sozinho. Na aula de 25/08/2026 isso saiu duas vezes na mesma nota:
+# O corte de 600 palavras não respeita frase. Reescrito sozinho, um bloco abre
+# com meia frase órfã, ou pior: "O `Keras` é o mais conhecido", quando o sujeito,
+# dito no bloco anterior, era o ImageNet. O modelo preenche o que falta com o
+# assunto da vizinhança, e a nota **afirma o que a aula não disse**.
 #
-#   bloco 2 abriu com "compatível e processar só em processador." — meia frase,
-#   órfã, porque a outra metade tinha ficado no bloco 1;
-#
-#   bloco 3 abriu com "O `Keras` é o mais conhecido e o mais utilizado", quando
-#   o bloco 2 terminava em "esse *dataset* [ImageNet] é um *dataset* que é o
-#   mais...". O superlativo era do ImageNet. O modelo não tinha como saber, e
-#   preencheu o sujeito que faltava com o assunto da vizinhança.
-#
-# O segundo é o que dói: não é formatação feia, é a nota **afirmando o que a
-# aula não disse**, no mesmo registro de tudo mais. Sessenta palavras de cauda
-# custam ~80 tokens no prompt e tiram do modelo a necessidade de adivinhar.
+# Sessenta palavras de cauda custam ~80 tokens e tiram dele a necessidade de
+# adivinhar.
 PALAVRAS_DE_CONTEXTO = 60
 
 
@@ -644,16 +624,14 @@ _ABRE_CAIXA = re.compile(r"^\s*(?:>\s*)?\[!([^\]\s]+)\]")
 def _consertar_caixas(texto: str) -> str:
     """Devolve o `> ` que o modelo come no meio da caixa.
 
-    O prompt pede a caixa inteira com `> ` em toda linha e o modelo obedece na
-    maior parte das vezes — mas quando esquece, o Obsidian não desenha nada: a
-    linha vira texto solto começando por `[!exemplo]`, que é pior do que não ter
-    pedido caixa nenhuma. Medido em 07/09/2026 no bloco do histórico da ITIL:
-    duas caixas, nenhuma com `>`.
+    O prompt pede a caixa inteira com `> ` em toda linha, e às vezes o modelo
+    esquece. Aí o Obsidian não desenha nada: a linha vira texto solto começando
+    por `[!exemplo]`, pior do que não ter pedido caixa nenhuma.
 
     A caixa termina na primeira linha em branco. Continuar até lá e não até o
     fim do parágrafo seguinte é o que impede a correção de engolir o texto que
-    vem depois — e coincide com o que o CommonMark já faria por conta própria
-    com a continuação preguiçosa do blockquote.
+    vem depois — e coincide com a continuação preguiçosa do blockquote no
+    CommonMark.
     """
     saida: list[str] = []
     dentro = False
@@ -671,11 +649,9 @@ def _consertar_caixas(texto: str) -> str:
         if not nua.startswith(">"):
             saida.append(f"> {nua}")
             continue
-        # O outro escorregão, medido nas duas aulas de ITIL de 07/09/2026 (11
-        # linhas): o modelo escreve o corpo da caixa como citação dentro da
-        # caixa, `> > texto`. O Obsidian obedece e desenha um bloco de citação
-        # dentro do callout — ruído visual que ninguém pediu. Um nível só é
-        # desfeito; `> > >` seria aninhamento deliberado e fica como veio.
+        # O outro escorregão: o corpo da caixa escrito como citação dentro dela,
+        # `> > texto`, que o Obsidian desenha como citação dentro do callout. Um
+        # nível só é desfeito; `> > >` seria aninhamento deliberado e fica.
         sem_nivel = _NIVEL_EXTRA.sub("> ", nua, count=1)
         saida.append(sem_nivel)
     return "\n".join(saida)
@@ -778,15 +754,10 @@ AMOSTRA_FATIAS = 4
 def _amostra_para_fichar(corpo: str) -> str:
     """O roteiro da aula primeiro, depois o começo e fatias do resto.
 
-    **A ordem é a correção.** Na versão anterior a amostra abria com 2.500
-    caracteres do início, e o modelo ancorava neles: uma aula de 26 minutos
-    sobre quatro conectivos virou a nota "Negação em Lógica Proposicional",
-    com os dois destaques falando só de negação — o conteúdo estava completo,
-    o fichamento é que enxergou o primeiro tópico e parou.
-
-    Os subtítulos são o índice do que a aula cobriu e vêm na frente, para o
-    modelo ver o escopo inteiro antes de qualquer detalhe. É o mesmo motivo de
-    um sumário abrir um livro.
+    **A ordem importa.** O modelo ancora no que lê primeiro: com o início da aula
+    na frente, 26 minutos sobre quatro conectivos viram a nota "Negação em Lógica
+    Proposicional". Os subtítulos são o índice do que a aula cobriu, e mostram o
+    escopo inteiro antes de qualquer detalhe.
     """
     if len(corpo) <= AMOSTRA_INICIO + AMOSTRA_FATIA:
         return corpo
@@ -846,25 +817,15 @@ def _radicais(texto: str) -> set[str]:
 def ancorar(destaques: list[str], corpo: str) -> tuple[list[str], list[str]]:
     """Separa os destaques em `(ancorados, suspeitos)`.
 
-    **O que este teste pega, e o que ele não pega — a distinção importa.**
+    **Pega a invenção de fato**: o que o modelo já sabia sobre o assunto e a aula
+    não disse. Dois sinais a denunciam:
 
-    Pega a *invenção de fato*: já houve dois destaques que não
-    existiam na aula ("o número de linhas de uma tabela verdade é 2^n",
-    "sentença aberta com incógnita não é proposição"). Eram verdade sobre
-    lógica e vieram do que o modelo já sabia. Dois sinais os denunciam:
-
-    1. **número ausente** — `2^n` não aparece em lugar nenhum daquela aula;
+    1. **número ausente** — `2^n` não aparece em lugar nenhum da aula;
     2. **vocabulário ausente** — "sentença", "aberta" e "incógnita" também não.
 
-    **Não pega a fórmula invertida.** "A negação de P ou Q é P e Q" — o erro
-    real do llama3.1:8b em 17/08/2026 — tem todas as palavras presentes no
-    corpo; o que está errado é a relação entre elas, e isso é semântica, não
-    presença. Para essa classe o remédio é o contexto do vault no prompt, que
-    põe o enunciado certo na frente do modelo.
-
-    As duas peças são complementares de propósito, e nenhuma sozinha cobre as
-    duas classes de erro. Fingir que este filtro resolve tudo seria pior que
-    não tê-lo: eu pararia de conferir.
+    **Não pega a fórmula invertida.** "A negação de P ou Q é P e Q" tem todas as
+    palavras presentes no corpo; o errado é a relação entre elas, e isso é
+    semântica, não presença. Contra isso, só a minha leitura.
 
     Marca, não apaga. O modelo pode estar certo e o corpo
     incompleto (o Whisper perde número o tempo todo); quem decide sou eu.
@@ -1213,16 +1174,14 @@ _CIFRAO = re.compile(r"\$+([^$]*)\$+")
 
 # Escape de JSON que era LaTeX: `"\bigvee"` vira <backspace> + "igvee", porque
 # `\b` é escape válido. `json_extract` cobre os comandos que ele conhece; isto é
-# a rede para o comando que ainda não está na lista dele — nenhum caractere de
-# controle tem o que fazer numa nota de estudo, e um deles chegou a entrar numa.
+# a rede para os outros: nenhum caractere de controle tem o que fazer numa nota.
 _CONTROLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 def latex_para_simbolo(texto: str) -> str:
     r"""`$p \rightarrow q$` → `p → q`. Tabela, não modelo.
 
-    O prompt pede o símbolo e o modelo escreve LaTeX assim mesmo — as duas
-    últimas aulas gravadas saíram com `\neg` e `\rightarrow` nos destaques.
+    O prompt pede o símbolo, e às vezes o modelo escreve LaTeX assim mesmo.
     """
     texto = _CONTROLE.sub("", str(texto or ""))
     for comando, simbolo in sorted(_SIMBOLOS.items(), key=lambda kv: -len(kv[0])):
@@ -1287,8 +1246,8 @@ def nome_de_arquivo(titulo: str) -> str:
 def escapar(texto: str) -> str:
     """Escapa `<` e `[` soltos, fora de crase; `[[link]]` fica como está.
 
-    Na aula de SELECT (18/12/2026), o `<>` e o `<=` das respostas fizeram o editor
-    do Obsidian perder a formatação do resto da nota, e `[UAI]` virou link.
+    Um `<>` ou `<=` solto faz o editor do Obsidian perder a formatação do resto
+    da nota, e `[UAI]` vira link.
     """
     partes = re.split(r"(`[^`]*`|\[\[[^\]]*\]\])", texto)
     partes[::2] = [re.sub(r"(?<!\\)([<\[])", r"\\\1", p) for p in partes[::2]]
@@ -1565,12 +1524,8 @@ def pastas_do_vault(raiz: Path) -> list[str]:
 class Vizinho:
     """Uma nota que já existe e fala do mesmo assunto.
 
-    `trecho` é o pedaço que a busca casou. Ele já vinha do índice e era jogado
-    fora: a busca custava 13 s, trazia o texto dos chunks mais parecidos, e o
-    código guardava só o nome do arquivo. Numa aula de lógica isso significou
-    descartar o enunciado **correto** da Lei de Morgan — que estava numa nota
-    irmã, no mesmo resultado de busca — e deixar o modelo deduzi-la de uma
-    transcrição embaralhada.
+    `trecho` é o pedaço que a busca casou: vai ao prompt para o modelo ter o
+    enunciado certo à mão, em vez de deduzi-lo da transcrição.
     """
 
     titulo: str

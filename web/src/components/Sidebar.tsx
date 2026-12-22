@@ -73,8 +73,7 @@ export function Sidebar({
   const [modulos, setModulos] = useState<ModuloResumo[]>([]);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   // Rascunhos abertos, não o total de posts: o que o contador precisa cobrar é
-  // o texto começado e parado — foi exatamente o que aconteceu com o post do
-  // RAG, esquecido por um dia sem nada na tela lembrando dele.
+  // o texto começado e parado.
   const [rascunhos, setRascunhos] = useState(0);
 
   const carregar = useCallback(() => {

@@ -1,8 +1,8 @@
-"""O CRM da Fase 1: quem está em conversa, em que pé, e o que fazer a seguir.
+"""O CRM: quem está em conversa, em que pé, e o que fazer a seguir.
 
 Três regras:
 
-- **Estabelecimento não é lead (D9).** A base de prospecção é o universo do que
+- **Estabelecimento não é lead.** A base de prospecção é o universo do que
   existe; o lead é quem eu trouxe para conversar. `estabelecimento_id` aponta
   para lá e fica nulo quando o lead veio do WhatsApp, do site ou de indicação.
   Se a base apagar o estabelecimento (retenção ou supressão), o lead continua,
@@ -189,7 +189,7 @@ class Lead(Base):
     email: Mapped[str | None] = mapped_column(Text)
     telefone: Mapped[str | None] = mapped_column(String(20))
     site: Mapped[str | None] = mapped_column(Text)
-    # Onde a própria clínica publica o e-mail (Pesquisador, passo 3). Nulo = não
+    # Onde a própria clínica publica o e-mail (Pesquisador). Nulo = não
     # confirmado, e e-mail não confirmado não vira destinatário.
     email_fonte: Mapped[str | None] = mapped_column(Text)
     pesquisado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

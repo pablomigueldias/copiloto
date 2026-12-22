@@ -1,21 +1,22 @@
-"""Pesquisador (N1): a ficha da clínica, com a fonte de cada fato (Fase 1, passo 3).
+"""Pesquisador: a ficha da clínica, com a fonte de cada fato.
 
 **Varre o site público da própria clínica** (`varredura.py`: página por
 página, as de contato e equipe primeiro, parando quando acha tudo o que
 importa, com JavaScript pelo Playwright quando a página precisa) e monta a
-ficha que o Redator (passo 4) usa para escrever o e-mail. Duas camadas, e a
-divisão é de propósito:
+ficha que o Redator usa para escrever o e-mail. Duas camadas, e a divisão é de
+propósito:
 
 - **O que o código acha, a IA não inventa.** E-mails publicados, WhatsApp
   publicado, sinal de agendamento online e os números de CRP (quantos
   psicólogos aparecem) saem por regra, com a URL da página onde estavam.
 - **A IA só resume e sugere o gancho**, e cada campo precisa apontar para uma
   das URLs lidas. Sem fonte, o campo fica vazio. Se a IA falhar, a ficha sai
-  do mesmo jeito, só sem os dois campos.
+  do mesmo jeito, só sem os dois campos. É o caso com o bloqueio do comercial
+  (docs/adr/0006-comercial-bloqueado-para-o-llm.md).
 
-E a regra que fecha o passo: **o e-mail só vira
-destinatário se a clínica o publica no próprio site.** O e-mail da base que
-não aparece lá não é usado; se o site mostra outro, é o do site que vale.
+**O e-mail só vira destinatário se a clínica o publica no próprio site.** O
+e-mail da base que não aparece lá não é usado; se o site mostra outro, é o do
+site que vale.
 """
 from __future__ import annotations
 
@@ -63,10 +64,9 @@ _AGENDA = re.compile(
     r"doctoralia|agende|agendar|agendamento online|marque sua (?:consulta|sessão)|calendly|cal\.com|agenda online",
     re.I,
 )
-# O site precisa ser da clínica. O e-mail da base às vezes é do contador:
-# o domínio dele leva a um site de contabilidade, que publica o
-# mesmo e-mail e "confirmaria" um destinatário que não é da clínica. Visto na
-# primeira rodada com dado real, em 27/09/2026.
+# O site precisa ser da clínica. O e-mail da base às vezes é do contador: o
+# domínio dele leva a um site de contabilidade, que publica o mesmo e-mail e
+# "confirmaria" um destinatário que não é da clínica.
 _PSICOLOGIA = re.compile(r"psic[oó]log|psicoterap|\bCRP\b", re.I)
 
 

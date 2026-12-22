@@ -150,11 +150,8 @@ class VagaLinha(BaseModel):
     """A vaga como a **tabela** precisa dela — e nada além disso.
 
     `VagaResponse` carrega `analise_json`, `match_json` e `curriculo_json`, que
-    somam 6,5 KB por vaga e não aparecem em lugar nenhum da listagem: 87% do
-    tráfego era desperdício, e com 100 vagas isso vira 637 KB jogados fora a
-    cada refresco (medido).
-
-    Quem precisa dos blocos é a gaveta, e ela chama `/api/vagas/{id}`.
+    são quase todo o peso da resposta e não aparecem na listagem. Quem precisa
+    deles é a gaveta, e ela chama `/api/vagas/{id}`.
     """
 
     id: str

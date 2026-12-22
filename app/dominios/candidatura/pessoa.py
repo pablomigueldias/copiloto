@@ -1,13 +1,9 @@
 """Currículo na voz de quem escreve — primeira pessoa, sempre.
 
-Um currículo em português é escrito por mim, sobre mim. "Desenvolvi a API" é a
-forma correta; "Desenvolveu a API" é como um recrutador escreve sobre um
-candidato, ou como um sistema fala de um registro. A diferença é imediata para
-quem lê e ninguém escreve currículo assim.
-
-O prompt pede primeira pessoa e **isso não basta**: um 4B lê "verbo no passado"
-e devolve terceira pessoa, que é a forma mais frequente no corpus dele. O prompt
-pede, o código garante — a mesma divisão da anti-alucinação em `curriculo.py`.
+"Desenvolvi a API" é a forma correta; "Desenvolveu a API" é como um recrutador
+escreve sobre um candidato. O prompt pede primeira pessoa e **isso não basta**: a
+terceira é a forma mais frequente no que o modelo aprendeu. O prompt pede, o
+código garante — a mesma divisão da anti-alucinação em `curriculo/`.
 
 ## Por que dá para converter com regex
 
@@ -24,8 +20,7 @@ Os irregulares que aparecem em currículo cabem numa lista de vinte entradas
 
 O único risco real é a palavra que **termina** como verbo sem ser verbo — "meu",
 "museu", "troféu" — e o gatilho é a lista de exceções. Palavras que já estão na
-primeira pessoa ("sou", "estou", "vou") entram na mesma lista: convertê-las
-seria estragar o que já estava certo.
+primeira pessoa ("sou", "estou", "vou") entram na mesma lista.
 
 Verbo coordenado ("Integrei o CRM **e implementou** o portal") é convertido
 também, mas só depois que o verbo da frente foi — sem esse gatilho, qualquer

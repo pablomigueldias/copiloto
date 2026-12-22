@@ -17,14 +17,11 @@ import type { Questao, Tentativa } from "@/lib/tipos";
  * estado com a prop num efeito — é o anti-padrão que a própria documentação do
  * React manda resolver com key.
  *
- * É também daqui que uma questão sai do acervo — uma só. Apagar o tópico
- * inteiro era a única saída antes disso, e "esta questão não devia estar aqui"
- * é o caso comum, não o raro.
+ * É também daqui que uma questão sai do acervo, uma só, sem apagar o tópico.
  *
- * É por aqui que a explicação entra. O acervo importado dos PDFs vem sem
- * justificativa — as bancas publicam gabarito, não razão — e escrever uma e
- * apresentá-la como delas seria inventar fonte. A minha explicação, escrita
- * depois de errar, aparece na próxima volta da questão.
+ * E é por aqui que a explicação entra. As bancas publicam gabarito, não razão;
+ * escrever uma e apresentá-la como delas seria inventar fonte. A minha
+ * explicação, escrita depois de errar, aparece na próxima volta da questão.
  */
 export function GavetaQuestao({
   questao,

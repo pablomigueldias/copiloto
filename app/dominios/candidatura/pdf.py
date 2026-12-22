@@ -139,11 +139,9 @@ def _escapar(texto: str) -> str:
 
 
 def _data_inteira(periodo: str) -> str:
-    """O intervalo de datas numa linha só. Ver `ats.indivisivel`.
+    """O intervalo de datas numa linha só, sem quebrar entre início e fim.
 
-    Foi o primeiro dos três campos a quebrar — a formação saía com "(08/2024 –"
-    numa linha e "12/2026)" na outra. A regra virou geral quando o contato e as
-    competências apareceram com o mesmo defeito.
+    Ver `ats.indivisivel`.
     """
     return ats.indivisivel(periodo)
 

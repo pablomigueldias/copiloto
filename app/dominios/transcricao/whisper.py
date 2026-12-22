@@ -1,38 +1,18 @@
 """Onde o Whisper roda, e com qual precisão.
 
-**Desde 17/12/2026 não há mais LLM local**: quem reescreve é o Claude, fora da
-máquina. O texto abaixo conta por que existem dois modelos, do tempo em que a
-placa era dividida; a escolha continua boa porque o `turbo` acompanha a aula com
-folga e deixa espaço para o embedder da busca.
+## Dois modelos, porque são duas situações
 
-Nasceu quando o Ollama deixou de ser o dono da placa. Antes, o Whisper estava na
-CPU **de propósito** — a 2060 inteira era do modelo de reescrita, e o `small` a
-6,6× tempo real acompanhava a aula ao vivo com folga. O preço era a qualidade da
-transcrição bruta, que é a raiz de tudo que vem depois: o `small` ouviu
-`Vera Ficha` no lugar de "V → F" e "15% de 30% é igual a 45%" no lugar de
-"15% de 30 é 4,5". Erro assim não tem conserto adiante —
-o glossário substitui palavra, não reconstrói número.
+- **Ao vivo**, `large-v3-turbo` em `int8_float16`: ~1,2 GB de VRAM, e acompanha a
+  aula com folga. É o `large-v3` destilado, bem melhor em português que o `small`.
+- **Arquivo**, `large-v3` em `float16`: ~3,9 GB. Não há ninguém esperando, então
+  vale a qualidade.
 
-## Dois modelos, porque são duas situações de VRAM
+A qualidade importa porque erro de número não tem conserto adiante: ouvir "15% de
+30% é igual a 45%" no lugar de "15% de 30 é 4,5" passa direto pelo glossário, que
+substitui palavra e não reconstrói conta.
 
-Durante a gravação a placa é **dividida**: o `gemma4:e4b` reescreve os blocos ao
-vivo e come ~4 GB dos 6. Depois do `parar` — e no caminho de arquivo — não
-há mais nada na GPU, e o Whisper pode ocupar tudo.
-
-Medido nesta máquina em 17/08/2026 (`nvidia-smi` depois da primeira inferência,
-que é quando a reserva de fato acontece; 311 MiB já eram do desktop):
-
-    ao vivo    large-v3-turbo · int8_float16  1.217 MiB   sobram ~4,6 GB de Ollama
-    arquivo    large-v3       · float16       3.905 MiB   a placa é toda dele
-
-O `turbo` é o `large-v3` destilado: mesma família, muito melhor que o `small` em
-português, e pequeno o bastante para não brigar com o Ollama.
-
-**O caminho de arquivo tem uma ressalva que a medida expôs.** Os 3.905 MiB só
-cabem se o Ollama não estiver com modelo residente — e o `OLLAMA_KEEP_ALIVE=5m`
-do `scripts/ollama-serve.sh` mantém o último carregado por cinco minutos depois
-do uso. Transcrever um arquivo logo após uma gravação pode dar OOM. Se acontecer,
-esperar os 5 min ou `WHISPER_MODELO_ARQUIVO=large-v3-turbo` resolve.
+Se o `large-v3` não couber na placa, `WHISPER_MODELO_ARQUIVO=large-v3-turbo`
+resolve.
 
 ## Por que o preload de biblioteca existe
 
@@ -106,14 +86,11 @@ def escolher(
 ) -> tuple[str, str, str]:
     """`(modelo, dispositivo, precisão)` para a situação.
 
-    `folgado` = ninguém mais está na GPU (arquivo, reprocessamento). Ao vivo ela
-    é dividida com o Ollama, e é isso que decide tanto o modelo quanto a
-    precisão — ver o cabeçalho do módulo.
+    `folgado` = não é ao vivo (arquivo, reprocessamento): dá para usar o modelo
+    maior. Ver o cabeçalho do módulo.
 
     `modelo` e `dispositivo` existem para as flags da CLI mandarem mais que o
-    `.env` numa rodada — medir `turbo` contra `large-v3` na mesma aula é
-    uma comparação que vale repetir, e editar o `.env` entre as duas
-    medidas é o tipo de atrito que faz não medir.
+    `.env` numa rodada, e comparar dois modelos na mesma aula sem editá-lo.
     """
     modelo = modelo or (
         settings.whisper_modelo_arquivo if folgado else settings.whisper_modelo

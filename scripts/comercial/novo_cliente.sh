@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cria a pasta de um cliente a partir de ~/Clientes/_modelo (passo 5.1).
+# Cria a pasta de um cliente a partir de ~/Clientes/_modelo.
 #
 #     scripts/comercial/novo_cliente.sh 2026 espaco-travessia
 #

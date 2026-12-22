@@ -43,7 +43,7 @@ logger = get_logger()
 
 SPEC_POST = BASE_DIR / "prompts" / "voz-post.md"
 # O leitor do pilar de negócio é o dono de clínica, não o dev: a mesma voz, com o
-# "como" em passos e sem jargão (passo 8.2 do motor comercial).
+# "como" em passos e sem jargão.
 SPEC_NEGOCIO = BASE_DIR / "prompts" / "voz-post-negocio.md"
 RODADAS = 3
 MAX_MATERIA_PALAVRAS = 6000
