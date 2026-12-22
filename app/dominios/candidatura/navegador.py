@@ -1,0 +1,398 @@
+"""O navegador que eu vejo, preenchendo o formulário da vaga.
+
+Uma janela só, na memória da API (como a gravação da transcrição). Ele escreve
+em campos e anexa arquivos. Não clica em botão nem aperta Enter: avançar, entrar
+e enviar são meus. E só escreve no site do link que eu mandei; se a página levar
+a outro, espera eu liberar.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from app.core.db.session import na_sessao
+from app.core.logger import get_logger
+from app.dominios.candidatura import formulario, perfil, servico, vagas
+from app.dominios.candidatura.formulario import Campo, plataforma
+
+logger = get_logger(__name__)
+
+# Fora da pasta de dados: os logins ficam no cache e não entram no backup.
+SESSAO = Path("~/.cache/copiloto/navegador-vagas").expanduser()
+LER = (Path(__file__).parent / "formulario.js").read_text(encoding="utf-8")
+SEM_JANELA = False  # os testes ligam
+BLOQUEADOS = {"linkedin.com"}
+INTERVALO = 1.5
+
+# O mouse do Playwright não aparece na tela: este ponto mostra onde ele está.
+CURSOR = """() => {
+  if (window !== top) return;
+  addEventListener("mousemove", (e) => {
+    let p = document.getElementById("copiloto-cursor");
+    if (!p) {
+      p = document.createElement("div");
+      p.id = "copiloto-cursor";
+      p.style.cssText = "position:fixed;z-index:2147483647;width:18px;height:18px;margin:-9px 0 0 -9px;" +
+        "border-radius:50%;background:#7c5cff99;border:2px solid #7c5cff;pointer-events:none";
+      document.documentElement.append(p);
+    }
+    p.style.left = e.clientX + "px";
+    p.style.top = e.clientY + "px";
+  }, true);
+}"""
+
+
+class NavegadorErro(Exception):
+    """O que dá para explicar na tela."""
+
+
+@dataclass
+class Sessao:
+    contexto: object
+    pw: object
+    vaga_id: str | None
+    plataforma_id: str | None
+    liberados: set[str]
+    fatos: perfil.Fatos
+    vaga: object | None
+    fase: str = "abrindo"  # abrindo | login | lendo | preenchendo | esperando | parado | liberar | erro
+    aviso: str = ""
+    pedir_site: str = ""
+    campos: list[Campo] = field(default_factory=list)
+    quadros: dict[str, object] = field(default_factory=dict)
+    assinatura: tuple = ()
+    pausado: bool = False
+    tarefa: asyncio.Task | None = None
+    trava: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+
+_atual: Sessao | None = None
+_abrindo = asyncio.Lock()
+
+
+def validar_link(link: str | None) -> str:
+    partes = urlsplit(link or "")
+    if partes.scheme not in ("http", "https") or not partes.hostname:
+        raise NavegadorErro("Esta vaga não tem um link válido (http ou https).")
+    if plataforma(link) in BLOQUEADOS:
+        raise NavegadorErro("O LinkedIn fica de fora: ele bloqueia conta que usa automação.")
+    return link
+
+
+async def abrir(
+    link: str,
+    *,
+    vaga_id: str | None = None,
+    plataforma_id: str | None = None,
+    tamanho: tuple[int, int] = (640, 700),
+) -> None:
+    """Abre o link na janela. Se ela já estiver aberta, reaproveita (e os logins)."""
+    global _atual
+    validar_link(link)
+    async with _abrindo:
+        fatos = await na_sessao(perfil.carregar)
+        vaga = await na_sessao(vagas.obter, vaga_id) if vaga_id else None
+        antiga = _atual
+        if antiga:
+            await _parar_tarefa(antiga)
+            contexto, pw = antiga.contexto, antiga.pw
+        else:
+            contexto, pw = await _janela(*tamanho)
+        s = Sessao(
+            contexto=contexto, pw=pw, vaga_id=vaga_id, plataforma_id=plataforma_id,
+            liberados={plataforma(link)}, fatos=fatos, vaga=vaga,
+        )
+        _atual = s
+        pagina = await contexto.new_page()
+        for outra in contexto.pages:
+            if outra is not pagina:
+                await outra.close()
+        s.tarefa = asyncio.create_task(_acompanhar(s, link))
+
+
+async def _janela(largura: int, altura: int):
+    from playwright.async_api import Error, async_playwright
+
+    SESSAO.mkdir(parents=True, exist_ok=True, mode=0o700)
+    pw = await async_playwright().start()
+    try:
+        contexto = await pw.chromium.launch_persistent_context(
+            SESSAO, headless=SEM_JANELA, no_viewport=True, locale="pt-BR",
+            args=[f"--window-position={largura},0", f"--window-size={largura},{altura}"],
+        )
+    except Error as e:
+        await pw.stop()
+        logger.warning(f"Formulário: o navegador não abriu ({e})")
+        raise NavegadorErro(
+            "O navegador não abriu. Confira se o Chromium está instalado "
+            "(playwright install chromium) e se há uma tela disponível."
+        ) from e
+    await contexto.add_init_script(f"({CURSOR})()")
+    contexto.on("close", lambda *_: _fechou(contexto))
+    return contexto, pw
+
+
+def _fechou(contexto) -> None:
+    """Fechei a janela no X."""
+    global _atual
+    if _atual and _atual.contexto is contexto:
+        s, _atual = _atual, None
+        if s.tarefa:
+            s.tarefa.cancel()
+        s.fecho = asyncio.create_task(s.pw.stop())
+
+
+async def _parar_tarefa(s: Sessao) -> None:
+    if s.tarefa:
+        s.tarefa.cancel()
+        await asyncio.gather(s.tarefa, return_exceptions=True)
+
+
+async def fechar() -> None:
+    global _atual
+    s, _atual = _atual, None
+    if s:
+        await _parar_tarefa(s)
+        await s.contexto.close()
+        await s.pw.stop()
+
+
+def _sessao() -> Sessao:
+    if _atual is None:
+        raise NavegadorErro("A janela da vaga não está aberta.")
+    return _atual
+
+
+def _pagina(s: Sessao):
+    # A última aba: "Candidatar-se" costuma abrir uma nova.
+    if not s.contexto.pages:
+        raise NavegadorErro("A janela da vaga foi fechada.")
+    return s.contexto.pages[-1]
+
+
+async def _acompanhar(s: Sessao, link: str) -> None:
+    """Enquanto eu navego, lê cada tela nova e escreve o que já sabe."""
+    from playwright.async_api import Error
+
+    try:
+        await _pagina(s).goto(link, wait_until="domcontentloaded", timeout=45_000)
+    except Error as e:
+        s.aviso = "A página não abriu. Confira o link ou recarregue na janela."
+        logger.warning(f"Formulário: {plataforma(link)} não abriu ({e})")
+    while True:
+        try:
+            if not s.pausado:
+                async with s.trava:
+                    await _passo(s)
+        except (Error, NavegadorErro):
+            pass  # a página navegou no meio da leitura: a próxima volta lê a nova
+        except Exception:
+            logger.exception("Formulário: falha ao ler a página")
+            s.fase, s.aviso = "erro", "Não consegui ler esta página. Preencha à mão ou siga em frente."
+        await asyncio.sleep(INTERVALO)
+
+
+async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
+    """Os campos dos quadros liberados; e, se houver, o site que falta liberar."""
+    campos, quadros, senha, barrado = [], {}, False, ""
+    pagina = _pagina(s)
+    for i, quadro in enumerate(pagina.frames):
+        if not quadro.url.startswith("http"):
+            continue
+        lido = await quadro.evaluate(LER)
+        senha = senha or lido["senha"]
+        site = plataforma(quadro.url)
+        if site not in s.liberados:
+            # Quadro de anúncio ou captcha tem um campo ou outro; formulário tem mais.
+            if len(lido["campos"]) > 2 or (quadro is pagina.main_frame and lido["campos"]):
+                barrado = barrado or site
+            continue
+        for c in lido["campos"]:
+            c["id"] = f"{i}-{c['id']}"
+            campos.append(Campo(**c))
+            quadros[c["id"]] = quadro
+    return campos, quadros, senha, barrado
+
+
+async def _passo(s: Sessao) -> None:
+    campos, quadros, senha, barrado = await _ler(s)
+    s.pedir_site = barrado
+    if senha:
+        s.fase, s.campos, s.assinatura = "login", [], ()
+        return
+    if barrado and not campos:
+        s.fase, s.campos, s.assinatura = "liberar", [], ()
+        return
+    assinatura = (_pagina(s).url, tuple((c.id, c.rotulo, tuple(c.opcoes)) for c in campos))
+    if assinatura == s.assinatura:
+        _atualizar(s, campos)
+        return
+    s.fase = "lendo"
+    await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga)
+    s.campos, s.quadros, s.assinatura = campos, quadros, assinatura
+    s.fase = "preenchendo"
+    for c in campos:
+        if s.pausado:
+            break
+        if c.situacao == "pronto":
+            await _escrever(s, c)
+    s.fase = "parado" if s.pausado else "esperando"
+
+
+def _atualizar(s: Sessao, lidos: list[Campo]) -> None:
+    """O que eu escrevi na própria janela deixa de ser pergunta no painel."""
+    agora = {c.id: c.atual for c in lidos}
+    for c in s.campos:
+        c.atual = agora.get(c.id, c.atual)
+        if c.atual and c.situacao in ("perguntar", "confirmar", "falhou"):
+            c.situacao = "preenchido"
+    s.fase = "esperando"
+
+
+async def _escrever(s: Sessao, c: Campo) -> None:
+    from playwright.async_api import Error
+
+    try:
+        await _no_campo(s, c)
+        c.situacao = "preenchido"
+    except (Error, NavegadorErro, servico.SemCurriculo) as e:
+        logger.info(f"Formulário: campo do tipo {c.tipo} não aceitou ({type(e).__name__})")
+        c.situacao = "falhou"
+
+
+async def _no_campo(s: Sessao, c: Campo) -> None:
+    quadro, pagina = s.quadros[c.id], _pagina(s)
+    n = c.id.split("-", 1)[1]
+    alvo = quadro.locator(f'[data-copiloto="{n}"]')
+    if c.tipo == "file":
+        await alvo.set_input_files(await _arquivo(s, c), timeout=8000)
+        c.atual = c.atual or "anexado"
+        return
+    if c.tipo == "radio":
+        opcoes = quadro.locator(f'[data-copiloto-grupo="{n}"]')
+        for i in range(await opcoes.count()):
+            if await opcoes.nth(i).get_attribute("data-copiloto-opcao") == c.valor:
+                alvo = opcoes.nth(i)
+                break
+        else:
+            raise NavegadorErro("opção não encontrada")
+    await _mouse_ate(pagina, alvo)
+    if c.tipo in ("radio", "checkbox"):
+        # `set_checked` clicaria no input, que costuma estar atrás do rótulo.
+        marcar = c.tipo == "radio" or c.valor == "Sim"
+        if await alvo.is_checked() != marcar:
+            await alvo.evaluate("e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()")
+        if await alvo.is_checked() != marcar:
+            raise NavegadorErro("a opção não ficou marcada")
+    elif c.tipo == "select":
+        await alvo.select_option(label=c.valor, timeout=5000)
+    elif c.tipo in ("date", "month", "time", "number", "range", "color"):
+        await alvo.fill(c.valor, timeout=5000)
+    else:
+        await alvo.click(timeout=5000)
+        await alvo.fill("", timeout=5000)
+        if len(c.valor) > 200:
+            await alvo.fill(c.valor)
+        else:
+            await alvo.press_sequentially(c.valor, delay=25)
+        if c.tipo == "combo":
+            await _escolher_da_lista(quadro, c)
+    c.atual = c.valor
+
+
+async def _escolher_da_lista(quadro, c: Campo) -> None:
+    """Lista que filtra enquanto se digita: só vale a opção com o texto igual."""
+    opcoes = quadro.locator('[role="option"]:visible')
+    await opcoes.first.wait_for(timeout=4000)
+    alvo = perfil.normalizar(c.valor)
+    textos = await opcoes.all_inner_texts()
+    for i, t in enumerate(textos):
+        # "Campinas - SP" serve para "Campinas".
+        if perfil.normalizar(t) == alvo or perfil.normalizar(t).startswith((f"{alvo} -", f"{alvo}/")):
+            await opcoes.nth(i).click(timeout=3000)
+            return
+    c.opcoes = [" ".join(t.split()) for t in textos[:30]]
+    raise NavegadorErro("a lista não tem esta opção")
+
+
+async def _mouse_ate(pagina, alvo) -> None:
+    await alvo.scroll_into_view_if_needed(timeout=5000)
+    if caixa := await alvo.bounding_box():
+        await pagina.mouse.move(
+            caixa["x"] + min(caixa["width"] / 2, 60), caixa["y"] + caixa["height"] / 2, steps=12
+        )
+
+
+async def _arquivo(s: Sessao, c: Campo) -> dict:
+    """O anexo, com o nome limpo. `valor` é o id de uma vaga ou o nome de um certificado."""
+    if c.valor.startswith("certificado:"):
+        achado = perfil.arquivo_do_certificado(s.fatos, c.valor.removeprefix("certificado:"))
+        if achado is None:
+            raise NavegadorErro("não achei o arquivo deste certificado")
+        caminho, nome = achado
+    else:
+        caminho, nome = await na_sessao(servico.pdf_da_vaga, c.valor)
+    tipos = {".pdf": "application/pdf", ".png": "image/png"}
+    return {
+        "name": nome, "mimeType": tipos.get(caminho.suffix.lower(), "image/jpeg"),
+        "buffer": await asyncio.to_thread(caminho.read_bytes),
+    }
+
+
+async def responder(campo_id: str, valor: str, *, guardar: bool) -> None:
+    """Escreve a minha resposta no campo e, se eu pedir, lembra dela."""
+    s = _sessao()
+    async with s.trava:
+        c = next((c for c in s.campos if c.id == campo_id), None)
+        if c is None:
+            raise NavegadorErro("A página mudou. Veja os campos de novo.")
+        if c.opcoes and c.tipo != "combo" and valor not in c.opcoes:
+            raise NavegadorErro("Escolha uma das opções do campo.")
+        c.valor = valor if c.opcoes or c.tipo == "file" else formulario.no_formato(c, valor)
+        if not c.valor:
+            raise NavegadorErro("O campo pede uma data no formato dd/mm/aaaa.")
+        await _escrever(s, c)
+    if c.situacao == "falhou":
+        raise NavegadorErro("O campo não aceitou. Preencha direto na janela.")
+    # Resposta aberta e salário mudam de vaga para vaga: não viram padrão.
+    if guardar and c.tipo != "file" and c.chave not in ("aberta", "salario"):
+        await na_sessao(formulario.guardar_resposta, c.rotulo, valor)
+
+
+async def rascunho(campo_id: str) -> tuple[str, list[str]]:
+    s = _sessao()
+    c = next((c for c in s.campos if c.id == campo_id), None)
+    if c is None:
+        raise NavegadorErro("A página mudou. Veja os campos de novo.")
+    return await formulario.rascunho(c.rotulo, fatos=s.fatos, vaga=s.vaga)
+
+
+def pausar(pausado: bool) -> None:
+    s = _sessao()
+    s.pausado = pausado
+    s.fase = "parado" if pausado else "esperando"
+    if not pausado:
+        s.assinatura = ()
+
+
+def liberar(site: str) -> None:
+    s = _sessao()
+    if site != s.pedir_site or site in BLOQUEADOS:
+        raise NavegadorErro("Este site não está na janela agora.")
+    s.liberados.add(site)
+    s.assinatura = ()
+
+
+def estado() -> dict:
+    s = _atual
+    if s is None:
+        return {"aberto": False, "fase": "fechado", "campos": []}
+    url = s.contexto.pages[-1].url if s.contexto.pages else ""
+    return {
+        "aberto": True, "fase": s.fase, "aviso": s.aviso, "url": url,
+        "pedir_site": s.pedir_site, "pausado": s.pausado,
+        "vaga_id": s.vaga_id, "plataforma_id": s.plataforma_id,
+        "campos": [asdict(c) for c in s.campos if c.situacao != "ignorado"],
+    }

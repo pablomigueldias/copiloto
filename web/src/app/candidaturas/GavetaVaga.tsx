@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Dialogo } from "@/components/Dialogo";
 import { api } from "@/lib/api";
+import { abrirPainel } from "@/lib/janelaVaga";
 import {
   ROTULO_EVENTO,
   ROTULO_STATUS,
@@ -334,10 +335,19 @@ export function GavetaVaga({
                 : ""}
             </div>
           </div>
+          {vaga.link && (
+            <button
+              type="button"
+              onClick={() => abrirPainel({ vaga: vaga.id })}
+              className="btn btn-secondary ml-auto flex-none px-3 py-1 text-[13px]"
+            >
+              Preencher candidatura
+            </button>
+          )}
           <button
             type="button"
             onClick={onFechar}
-            className="btn btn-ghost ml-auto px-2 py-1 text-[13px]"
+            className={`btn btn-ghost px-2 py-1 text-[13px] ${vaga.link ? "" : "ml-auto"}`}
           >
             fechar
           </button>
