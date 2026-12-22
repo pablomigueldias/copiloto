@@ -3,6 +3,7 @@
 [![CI](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml/badge.svg)](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/next.js-16-black?logo=nextdotjs)
+[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **[Read in English](README.md)**
 
@@ -150,6 +151,11 @@ Perfil, currículos e transcrições ficam em `~/.local/share/copiloto`, fora do
 
 [Arquitetura](docs/arquitetura.md) · [Decisões](docs/adr/README.md) ·
 [Contribuir e rodar os testes](CONTRIBUTING.md)
+
+## Licença
+
+O código é [MIT](LICENSE). As questões de prova em `data/estudo/` são das bancas que as
+escreveram e não entram nela.
 
 ---
 
