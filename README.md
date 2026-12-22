@@ -224,11 +224,36 @@ logado troca `LLM_PROVIDER` para `claude` no `.env.demo`.
 O demo usa outro banco, outras portas e o `.env.demo`: não lê o `.env` nem encosta no
 sistema pessoal. Para parar: `./scripts/copiloto.sh demo down`.
 
+### No Windows
+
+O Copiloto roda no Windows pelo WSL2, o Linux que o próprio Windows instala. Não precisa
+formatar nem trocar de sistema.
+
+1. No PowerShell **como administrador**, rode `wsl --install -d Ubuntu-24.04` e reinicie
+   o computador se ele pedir. Ao abrir o Ubuntu, crie um usuário e uma senha.
+2. Instale o [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
+   e, em *Settings → Resources → WSL integration*, ligue o `Ubuntu-24.04`.
+3. No terminal do **Ubuntu**, instale o Python (pelo uv) e o Node:
+
+```bash
+sudo apt update && sudo apt install -y curl git libatomic1
+curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+exec bash -l
+nvm install --lts
+```
+
+4. No mesmo terminal, siga os comandos do começo desta seção. Clone dentro do Ubuntu
+   (`cd ~`), e não em `/mnt/c`, que é bem mais lento. O painel abre no navegador do Windows.
+
+A gravação de aula também funciona: o áudio do Windows é capturado por
+`scripts/capturar-som-windows.ps1`.
+
 ## Rodar
 
 ```bash
 cp .env.example .env
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate    # ou 3.13
 pip install -e ".[dev]"
 docker compose up -d              # postgres:5434 + redis:6380
 alembic upgrade head
@@ -276,20 +301,5 @@ python scripts/importar_mdx.py --todos           # traz os rascunhos do blog par
 
 ## Desenvolver
 
-O repositório é público e o sistema roda com dados reais. Antes do primeiro
-commit, ligue a trava de privacidade (precisa do
-[gitleaks](https://github.com/gitleaks/gitleaks) no `PATH`):
-
-```bash
-git config core.hooksPath .githooks   # barra segredo, data/ pessoal e termos proibidos
-```
-
-A lista de termos proibidos fica fora do repo, em `~/.config/copiloto/proibidos.txt`
-(um por linha: e-mail, telefone, empresas onde você se candidatou).
-
-```bash
-ruff check .                      # lint do Python
-pytest                            # 1.411 testes (precisa do Postgres de pé)
-pytest -m ui                      # 34 testes de navegador — pip install -e ".[ui]"
-cd web && npx tsc --noEmit && npm run lint
-``
+Como preparar o ambiente, ligar a trava de privacidade, rodar cada suíte e abrir um PR:
+[`CONTRIBUTING.md`](CONTRIBUTING.md).

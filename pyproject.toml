@@ -95,6 +95,7 @@ markers = [
     "ui: teste de navegador (precisa de `pip install -e '.[ui]'` + playwright install chromium)",
 ]
 asyncio_mode = "auto"
+pythonpath = ["."]    # `pytest` puro acha `tests` e `scripts`, como `python -m pytest`
 # Um único event loop para a suíte inteira. O engine do SQLAlchemy é singleton
 # de módulo e seu pool fica preso ao loop que o criou — com loop por teste, o
 # asyncpg quebra com "attached to a different loop" no 2º teste.
