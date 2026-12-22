@@ -56,6 +56,8 @@ class GeracaoErro(servico.BlogErro):
 
 async def situacao() -> dict:
     """O que o painel mostra ao lado dos botões de gerar."""
+    if settings.llm_provider == "exemplo":
+        return {"disponivel": True, "motivo": None, "modelo": "exemplo"}
     livre = gateway.usa_livre("blog.rascunho")
     disponivel = livre or await ClaudeCliProvider().disponivel()
     return {

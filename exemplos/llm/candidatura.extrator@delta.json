@@ -1,0 +1,8 @@
+{
+  "obrigatorios": ["SQL", "Power BI", "Excel avançado", "Inglês intermediário"],
+  "desejaveis": ["Python"],
+  "stack": ["SQL", "Power BI", "Excel", "Python"],
+  "senioridade": "junior",
+  "modelo": "presencial",
+  "resumo": "Montar os painéis de frete e responder às perguntas da operação."
+}

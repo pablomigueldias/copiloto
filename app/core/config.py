@@ -5,6 +5,7 @@ inchaço do arquivo equivalente no repo antigo (292 linhas, com IDs de workspace
 de terceiros hardcoded) que motivou a reconstrução.
 """
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -32,6 +33,11 @@ class Settings(BaseSettings):
     # ── Observabilidade ───────────────────────────────────────────
     observer_enabled: bool = True
     observ_store_payloads: bool = True
+
+    # ── Quem responde ─────────────────────────────────────────────
+    # `exemplo` lê respostas prontas de `exemplos/llm/`: o modo demo sobe sem
+    # login nenhum. Quem tem o Claude Code logado troca por `claude`.
+    llm_provider: Literal["claude", "exemplo"] = "claude"
 
     # ── Claude, quem escreve tudo ─────────────────────────────────
     # Pelo Claude Code desta máquina (`claude -p`), com o login da assinatura:

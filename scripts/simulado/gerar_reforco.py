@@ -51,6 +51,8 @@ FERRAMENTAS = [
 
 def claude_bin() -> str:
     # A API sobe por systemd/uvicorn sem o ~/.local/bin no PATH.
+    if settings.llm_provider == "exemplo":
+        return "(desligado: LLM_PROVIDER=exemplo)"
     return (os.environ.get("COPILOTO_CLAUDE_BIN") or shutil.which("claude")
             or str(Path.home() / ".local" / "bin" / "claude"))
 

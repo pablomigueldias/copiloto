@@ -1,0 +1,8 @@
+{
+  "obrigatorios": ["Python", "SQL", "Airflow", "Modelagem de dados", "Spark"],
+  "desejaveis": ["Power BI", "dbt"],
+  "stack": ["Python", "SQL", "Airflow", "Spark", "Power BI", "dbt"],
+  "senioridade": "pleno",
+  "modelo": "hibrido",
+  "resumo": "Cuidar dos pipelines que alimentam os relatórios das unidades."
+}

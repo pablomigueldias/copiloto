@@ -1,0 +1,8 @@
+{
+  "obrigatorios": ["React", "TypeScript", "Python", "APIs REST"],
+  "desejaveis": ["Docker", "Next.js"],
+  "stack": ["React", "TypeScript", "Python", "Docker", "Next.js"],
+  "senioridade": "pleno",
+  "modelo": "remoto",
+  "resumo": "Desenvolver as telas e as APIs do aplicativo de receitas."
+}

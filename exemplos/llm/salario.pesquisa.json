@@ -1,0 +1,8 @@
+{
+  "fontes": [
+    {"site": "Guia Salarial Exemplo", "url": "https://guia-salarial.test/python-pleno", "cargo": "Desenvolvedor Python Pleno", "minimo": 7000, "maximo": 10500},
+    {"site": "Salários Exemplo", "url": "https://salarios.test/desenvolvedor-python", "cargo": "Desenvolvedor Python Pleno", "minimo": 6500, "maximo": 9800},
+    {"site": "Pesquisa Tech Exemplo", "url": "https://pesquisa-tech.test/salarios", "cargo": "Pessoa Desenvolvedora Backend Pleno", "minimo": 7400, "maximo": 11000}
+  ],
+  "cargo_usado": "Desenvolvedor Python Pleno (valores fictícios)"
+}
