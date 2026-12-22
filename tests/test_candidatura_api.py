@@ -51,7 +51,7 @@ class LLMFalso:
 def sem_ollama():
     gateway.usar_provider(LLMFalso())
     yield
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 @pytest.fixture

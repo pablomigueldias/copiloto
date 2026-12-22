@@ -1,9 +1,5 @@
 # O worker do Copiloto, subindo junto com a sessão.
 #
-# `systemd --user` e não unit de sistema: o Ollama precisa da sessão gráfica
-# para enxergar a GPU, e um serviço de sistema subiria antes dela — ver o
-# cabeçalho de scripts/ollama-serve.sh.
-#
 # Instalar:
 #   mkdir -p ~/.config/systemd/user
 #   cp scripts/systemd/*.service ~/.config/systemd/user/
@@ -18,10 +14,6 @@
 
 [Unit]
 Description=Copiloto — worker de fundo (arq)
-# O worker não fala com o Ollama no caminho crítico, mas a reindexação embeda:
-# subir junto evita uma primeira passada inteira falhando por LLM fora.
-After=copiloto-ollama.service
-Wants=copiloto-ollama.service
 
 [Service]
 Type=simple

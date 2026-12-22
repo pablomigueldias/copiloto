@@ -29,7 +29,7 @@ class SemOllama:
 def sem_llm():
     gateway.usar_provider(SemOllama())
     yield
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ async def test_exige_sessao(client):
 async def test_traz_todos_os_blocos_num_request(logado):
     corpo = (await logado.get("/api/painel")).json()
     assert set(corpo) >= {
-        "usuario", "saude", "conhecimento", "candidaturas", "modelo",
+        "usuario", "saude", "candidaturas", "modelo",
     }
     assert "fila" not in corpo
 
@@ -62,7 +62,6 @@ async def test_reflete_o_que_existe(logado):
 
 async def test_painel_vazio_nao_explode(logado):
     corpo = (await logado.get("/api/painel")).json()
-    assert corpo["conhecimento"]["fontes"] == 0
     assert corpo["modelo"]["chamadas_24h"] == 0
 
 
@@ -70,22 +69,16 @@ async def test_bloco_quebrado_nao_derruba_a_tela(logado, monkeypatch):
     from app.api.routers import painel
 
     async def explode():
-        raise RuntimeError("banco de conhecimento fora")
+        raise RuntimeError("banco fora")
 
-    monkeypatch.setattr(painel, "_conhecimento", explode)
+    monkeypatch.setattr(painel, "_modelo", explode)
 
     r = await logado.get("/api/painel")
     assert r.status_code == 200
     corpo = r.json()
-    assert "erro" in corpo["conhecimento"]
+    assert "erro" in corpo["modelo"]
     # O resto continua de pé — é para isso que o painel serve.
     assert "funil" in corpo["candidaturas"]
-
-
-async def test_saude_diz_se_o_ollama_responde(logado):
-    corpo = (await logado.get("/api/painel")).json()
-    # Sem Ollama no ar na suíte, o campo existe e é falso — não some.
-    assert corpo["saude"]["ollama"] in (True, False)
 
 
 async def test_a_raiz_manda_para_o_front(client):
@@ -122,7 +115,7 @@ async def test_blocos_traz_so_o_que_foi_pedido(logado):
     assert "saude" in corpo and "candidaturas" in corpo
     # Cada bloco é consulta ao banco: trazer os quatro a cada 15 s para a página
     # jogar três fora é trabalho que ninguém vê.
-    assert "conhecimento" not in corpo and "modelo" not in corpo
+    assert "modelo" not in corpo
     # O usuário vem sempre: é o rodapé das duas páginas.
     assert corpo["usuario"]["email"]
 
@@ -130,7 +123,7 @@ async def test_blocos_traz_so_o_que_foi_pedido(logado):
 async def test_sem_o_parametro_vem_tudo(logado):
     """O contrato antigo continua valendo para quem chama de fora da tela."""
     corpo = (await logado.get("/api/painel")).json()
-    assert {"saude", "conhecimento", "candidaturas", "modelo"} <= set(corpo)
+    assert {"saude", "candidaturas", "modelo"} <= set(corpo)
 
 
 async def test_bloco_desconhecido_e_422_e_diz_quais_existem(logado):

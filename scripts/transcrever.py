@@ -13,7 +13,7 @@ O que acontece, na ordem:
 3. `Ctrl+C` (ou Enter) encerra;
 4. **aí** vem a tela perguntando o título, a pasta e as tags — com o que o
    Claude sugeriu já preenchido, bastando `Enter` para aceitar;
-5. a nota vai para o vault, formatada, e entra no índice do Copiloto.
+5. a nota vai para o vault, formatada.
 
 ## Por que perguntar o nome só no fim
 
@@ -45,7 +45,6 @@ from app.config import settings
 from app.conhecimento import captura
 from app.conhecimento import transcricao as tr
 from app.conhecimento import whisper as wh
-from app.conhecimento.varredura import ingerir
 from app.db.session import dispose_engine
 
 # Pedaço de 20 s: menos que isso e o Whisper perde contexto e erra mais no fim
@@ -57,11 +56,8 @@ VERDE, AMARELO, CINZA, NEGRITO, FIM = "\033[32m", "\033[33m", "\033[90m", "\033[
 
 
 def _vault() -> Path:
-    """A primeira pasta `nota:` do .env — o vault que o Copiloto já indexa."""
-    for tipo, caminho in settings.conhecimento_fontes_list:
-        if tipo == "nota":
-            return Path(caminho).expanduser()
-    return Path.home() / "Documentos" / "Notas"
+    """O vault do Obsidian, do .env."""
+    return settings.vault_dir
 
 
 # ── captura ───────────────────────────────────────────────────────
@@ -254,13 +250,6 @@ async def executar(args: argparse.Namespace) -> int:
 
     rascunho.unlink(missing_ok=True)
     print(f"\n{VERDE}✓ nota salva{FIM}  {destino}")
-
-    if not args.sem_indexar:
-        print(f"{CINZA}indexando no Copiloto…{FIM}")
-        resultado = await ingerir(tipos=["nota"], caminho=str(destino))
-        for tipo, r in resultado.items():
-            print(f"{CINZA}  {tipo}: {r}{FIM}")
-        print(f"{CINZA}pergunte no painel: “o que eu estudei sobre …?”{FIM}")
     return 0
 
 
@@ -278,7 +267,6 @@ def _argumentos() -> argparse.Namespace:
     p.add_argument("--vault", help="Raiz do vault (padrão: a fonte 'nota' do .env).")
     p.add_argument("--sem-llm", action="store_true",
                    help="Pula a reescrita; salva o texto limpo pelo glossário.")
-    p.add_argument("--sem-indexar", action="store_true")
     p.add_argument("--fontes", action="store_true", help="Lista os dispositivos e sai.")
     return p.parse_args()
 

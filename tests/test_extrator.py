@@ -50,7 +50,7 @@ def usar(resposta: dict) -> LLMFalso:
 @pytest.fixture(autouse=True)
 def restaura():
     yield
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 COMPLETA = {

@@ -33,7 +33,6 @@ from pathlib import Path
 
 from app.conhecimento import transcricao as tr
 from app.conhecimento.fontes import _frontmatter
-from app.conhecimento.varredura import ingerir
 from app.db.session import dispose_engine
 
 VERDE, AMARELO, CINZA, NEGRITO, FIM = "\033[32m", "\033[33m", "\033[90m", "\033[1m", "\033[0m"
@@ -158,9 +157,6 @@ async def reprocessar(
     )
     print(f"\n{VERDE}✓ nota reescrita{FIM}  {caminho}")
     print(f"{CINZA}  original em {backup.name}{FIM}")
-
-    for tipo, r in (await ingerir(tipos=["nota"], caminho=str(caminho))).items():
-        print(f"{CINZA}  {tipo}: {r}{FIM}")
     return 0
 
 

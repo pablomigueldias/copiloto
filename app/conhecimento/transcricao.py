@@ -36,14 +36,8 @@ divide o módulo em duas metades encaixáveis:
 
 ## Onde a nota mora
 
-A pasta e as tags são **como a busca vai achar isso depois**, e a escolha vem
-da vizinhança semântica: quais notas do índice falam do mesmo assunto, e onde
-elas moram (`vizinhos`). Sem vizinho próximo a nota vai para `_inbox` e a tela
-diz "assunto novo" — o sistema só afirma o destino quando tem evidência dele.
-
-O frontmatter serve às duas pontas: `tags` e `wikilinks` já são lidos por
-`fontes.ler_markdown`, então a nota entra no índice com metadado no dia em que
-é escrita, sem passo extra.
+A pasta só é afirmada quando há evidência dela (`vizinhos`). Sem vizinho a
+nota vai para `_inbox` e a tela diz "assunto novo": eu escolho a pasta ali.
 """
 from __future__ import annotations
 
@@ -582,8 +576,6 @@ Use isto para TRÊS coisas, e só para estas três:
 PROIBIDO tirar destaque daqui. Os destaques saem SÓ da aula transcrita abaixo.
 Se um fato aparece nas notas do vault e não aparece na aula, ele não entra.
 """
-
-_TRECHO_VIZINHO = 400  # o bastante para conferir uma fórmula, sem virar contexto
 
 
 _TITULO_MD = re.compile(r"^(#{1,5})(\s)", re.MULTILINE)
@@ -1578,34 +1570,6 @@ def pastas_do_vault(raiz: Path) -> list[str]:
     return sorted(saida)
 
 
-# Acima disto, a nota "parecida" não é do mesmo assunto — é só a menos distante
-# de um vault que não fala daquilo. Medido neste índice (216 notas), com a
-# distância do melhor candidato e a mediana dos dez primeiros:
-#
-#     caso                       melhor   mediana
-#     CASA (embeddings/RAG)       0,381     0,461
-#     CASA (banco de dados)       0,414     0,450
-#     NÃO CASA (PIX)              0,486     0,495
-#     NÃO CASA (culinária)        0,513     0,533
-#     NÃO CASA (carro elétrico)   0,530     0,553
-#
-# O corte de 0,46 da primeira versão era frouxo: uma transcrição sobre PIX
-# achou "Lógica Proposicional" a 0,454 e foi arquivada em
-# `Machine Learning/12 - Algoritmos de Busca`. Olhando a lista inteira daquele
-# caso, **todos os candidatos estavam entre 0,454 e 0,473** — o borrão achatado
-# que "nada casa" produz num espaço de embedding.
-#
-# 0,44 fica acima do pior acerto (0,414) e bem abaixo do melhor erro (0,486).
-# A assimetria justifica apertar: perder um vizinho manda a nota para o
-# `_inbox`, que eu conserto em dois cliques no seletor de pastas; aceitar um
-# vizinho falso arquiva a nota no lugar errado, e isso eu só descubro quando
-# não achar mais.
-#
-# São cinco amostras — é heurística, não lei. **A rede de segurança é a tela**,
-# que mostra a lista de pastas e por que aquela foi sugerida.
-DISTANCIA_MESMO_ASSUNTO = 0.44
-
-
 @dataclass(slots=True)
 class Vizinho:
     """Uma nota que já existe e fala do mesmo assunto.
@@ -1634,57 +1598,11 @@ async def vizinhos(
 ) -> list[Vizinho]:
     """As notas do vault mais parecidas com esta transcrição.
 
-    **É a melhor informação disponível sobre onde a nota deveria morar**, e ela
-    já estava no banco sem ninguém usar: perguntar a um modelo de 4B "escolha
-    entre estas 46 pastas" é um chute; perguntar ao índice "de que já falo
-    parecido com isto, e onde essas notas moram" é uma medida.
-
-    A busca é sobre o **começo** da transcrição de propósito: é onde o assunto
-    é apresentado. O meio de uma aula de uma hora divaga.
-
-    `excluir` tira uma nota do resultado — a própria, quando isto roda em cima
-    de uma nota que já está indexada (`scripts/reprocessar_nota.py`). Sem isso a
-    nota vira vizinha de si mesma, com distância ~0, e nasce um wikilink
-    apontando para o próprio arquivo.
+    shortcut: o índice semântico saiu do Copiloto, então não há vizinho e a nota
+    vai para `_inbox` (eu escolho a pasta na tela). Para voltar, ligar uma busca
+    aqui de novo.
     """
-    from app.conhecimento.busca import buscar  # tardio: evita import circular
-
-    try:
-        trechos = await buscar(texto[:1200], limite=n * 2, fonte_tipo="nota")
-    except Exception as e:  # noqa: BLE001 — sem índice a nota ainda é salva
-        logger.warning(f"Não consegui buscar vizinhos ({type(e).__name__}: {e}).")
-        return []
-
-    eu = excluir.resolve() if excluir else None
-    achados: dict[Path, Vizinho] = {}
-    for t in trechos:
-        caminho = Path(str(t.fonte_ref).split("#")[0])
-        if caminho in achados or not caminho.name.endswith(".md"):
-            continue
-        # A própria nota (mesmo arquivo, ou o mesmo nome noutra pasta depois de
-        # eu tê-la movido) nunca é vizinha dela mesma.
-        if eu and (caminho.resolve() == eu or caminho.name == eu.name):
-            continue
-        # Sem distância o trecho veio só do full-text, que casa palavra solta e
-        # não sustenta "é do mesmo assunto".
-        if t.distancia is None or t.distancia > DISTANCIA_MESMO_ASSUNTO:
-            continue
-        try:
-            pasta = str(caminho.parent.relative_to(raiz))
-        except ValueError:
-            continue  # nota fora do vault (outra fonte configurada)
-        achados[caminho] = Vizinho(
-            titulo=(t.titulo or caminho.stem).split(" > ")[0],
-            caminho=caminho,
-            pasta="" if pasta == "." else pasta,
-            distancia=t.distancia,
-            # O primeiro chunk de cada nota é o mais próximo: `trechos` vem
-            # ordenado, e só o primeiro de cada caminho chega aqui.
-            trecho=" ".join((t.conteudo or "").split())[:_TRECHO_VIZINHO],
-        )
-        if len(achados) >= n:
-            break
-    return list(achados.values())
+    return []
 
 
 _TAG_NA_NOTA = re.compile(r"(?:^tags:\s*\[([^\]]*)\])|(?:(?:^|\s)#([a-zA-Z][\w/-]{1,30}))", re.M)

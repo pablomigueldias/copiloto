@@ -281,7 +281,7 @@ async def ao_vivo(monkeypatch, tmp_path):
 
     yield s, provider
 
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 def _falar(sessao, quantos: int, *, palavras: int = 100) -> None:

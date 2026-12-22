@@ -26,7 +26,6 @@ import type {
   Abertura,
   Camada,
   EstadoPost,
-  Parecido,
   PostDetalhe,
   SituacaoGeracao,
   SituacaoPr,
@@ -182,7 +181,6 @@ export default function Editor() {
   const [aberturas, setAberturas] = useState<Abertura[]>([]);
   const [motivoAbertura, setMotivoAbertura] = useState("");
   const [fonte, setFonte] = useState<TrechoFonte[] | null>(null);
-  const [parecidos, setParecidos] = useState<Parecido[]>([]);
   const corpoRef = useRef<HTMLTextAreaElement>(null);
   const { aviso, ok, falhou, fechar } = useAvisos();
 
@@ -193,7 +191,7 @@ export default function Editor() {
         .then((p) => {
           setPost(p);
           // O form só é semeado uma vez: recarregar em cima do que eu estou
-          // digitando é o defeito que a tela da fila já pagou para aprender.
+          // digitando apagaria o que eu ainda não salvei.
           setForm((f) => f ?? doPost(p));
         })
         .catch((e: Error) => setErro(String(e.message ?? e))),
@@ -205,8 +203,6 @@ export default function Editor() {
     api.vocabularioBlog().then(setVocab).catch(() => {});
     api.versoesPost(id).then(setVersoes).catch(() => {});
     api.situacaoGeracao().then(setGerar).catch(() => {});
-    // O índice pode estar sem embedder (Ollama fora): sem parecidos, sem aviso.
-    api.parecidosPost(id).then(setParecidos).catch(() => {});
   }, [carregar, id]);
 
   const verPr = useCallback(
@@ -636,20 +632,6 @@ export default function Editor() {
 
         {/* ── a régua e o frontmatter ──────────────────────────── */}
         <aside className="flex w-full flex-none flex-col gap-4 lg:w-[360px]">
-          {parecidos.length > 0 && (
-            <div className="card flex flex-col gap-2 border-[color-mix(in_srgb,var(--color-accent)_35%,transparent)]">
-              <span className="card-kicker text-accent-300">já escrevi sobre isso</span>
-              {parecidos.map((x) => (
-                <a key={x.url} href={x.url} target="_blank" rel="noopener" className="text-[12.5px]">
-                  {x.titulo} ↗
-                </a>
-              ))}
-              <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-500">
-                Linke o antigo em vez de repetir — e diga o que este acrescenta.
-              </p>
-            </div>
-          )}
-
           {(post.estado === "pauta" || post.estado === "rascunho") && (
             <div className="card flex flex-col gap-3">
               <div className="flex items-baseline gap-2">

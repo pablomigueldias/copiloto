@@ -282,11 +282,6 @@ async def com_curriculo():
 
 
 @pytest.fixture
-async def pendencias(painel):
-    return await _ir_para(painel, "Pendências", 'h1:has-text("O que é meu fazer")')
-
-
-@pytest.fixture
 async def comercial(painel):
     """O CRM pela Visão geral, que é onde o menu "Comercial" leva."""
     return await _ir_para(painel, "Comercial", 'h1:text-is("CRM")')

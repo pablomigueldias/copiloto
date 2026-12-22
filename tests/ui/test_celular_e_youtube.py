@@ -7,7 +7,7 @@ import pytest
 
 pytestmark = pytest.mark.ui
 
-TELAS = ["", "simulado", "modulos", "formatos", "conhecimento", "transcrever", "pendencias",
+TELAS = ["", "simulado", "modulos", "formatos", "transcrever",
          "comercial", "comercial/empresas", "comercial/contatos", "comercial/negocios",
          "comercial/atividades", "comercial/base", "posts", "candidaturas",
          "candidaturas/linkedin"]
@@ -34,11 +34,11 @@ async def test_menu_do_celular_abre_navega_e_fecha(painel, servidor):
     p = painel
     await p.set_viewport_size({"width": 390, "height": 844})
     await p.goto(servidor, wait_until="networkidle")
-    item = p.locator('aside nav a:has-text("Conhecimento")')
+    item = p.locator('aside nav a:has-text("Transcrever")')
     assert not await item.is_visible()
     await p.get_by_role("button", name="Abrir o menu").click()
     await item.click()
-    await p.wait_for_url("**/conhecimento")
+    await p.wait_for_url("**/transcrever")
     await item.wait_for(state="hidden")
     await p.get_by_role("button", name="Abrir o menu").click()
     await item.wait_for(state="visible")
@@ -65,18 +65,10 @@ async def test_link_na_tela_inicial_vira_nota(painel, servidor):
     await p.route("**/api/transcricao/youtube", youtube)
     await p.route("**/api/transcricao/estado", estado)
     await p.goto(servidor, wait_until="networkidle")
-    campo = p.get_by_label("Perguntar às notas ou colar um link do YouTube")
+    campo = p.get_by_label("Colar um link do YouTube")
     await campo.fill("https://youtu.be/jNQXAC9IVRw")
     await p.get_by_role("button", name="Criar nota").click()
     await p.wait_for_url("**/transcrever")
     await p.get_by_text("Índices no Postgres").wait_for()
     assert await p.get_by_text("baixando a legenda").is_visible()
     assert enviados == [{"link": "https://youtu.be/jNQXAC9IVRw"}]
-
-
-async def test_pergunta_continua_indo_para_o_conhecimento(painel, servidor):
-    p = painel
-    await p.goto(servidor, wait_until="networkidle")
-    await p.get_by_label("Perguntar às notas ou colar um link do YouTube").fill("o que é mvcc?")
-    await p.get_by_role("button", name="Perguntar").click()
-    await p.wait_for_url("**/conhecimento?q=*")

@@ -346,34 +346,3 @@ async def resumo(*, hoje: date | None = None) -> dict:
             )
         ],
     }
-
-
-# Medido no índice do Copiloto (`busca.py`): pergunta com resposta fica entre
-# 0,27 e 0,48 de distância; sem resposta, de 0,48 a 0,75. Abaixo do corte, o
-# post publicado fala mesmo do assunto da pauta.
-CORTE_PARECIDO = 0.48
-
-
-async def parecidos(post: BlogPost, *, limite: int = 3) -> list[dict]:
-    """Posts já publicados perto desta pauta — para não repetir sem saber."""
-    from app.conhecimento import busca
-
-    consulta = " ".join(x for x in (post.titulo, post.descricao or "") if x).strip()
-    if not consulta:
-        return []
-    proprio = f"/blog/{post.slug}" if post.slug else None
-    vistos: dict[str, dict] = {}
-    for t in await busca.buscar(consulta, limite=10, fonte_tipo="blog"):
-        if t.distancia is None or t.distancia > CORTE_PARECIDO:
-            continue
-        if proprio and t.fonte_ref.endswith(proprio):
-            continue
-        vistos.setdefault(
-            t.fonte_ref,
-            {
-                "titulo": t.titulo or t.fonte_ref,
-                "url": t.fonte_ref,
-                "trecho": " ".join(t.conteudo.split())[:220],
-            },
-        )
-    return list(vistos.values())[:limite]

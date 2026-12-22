@@ -48,25 +48,11 @@ function Atalho({
 /** O que está esperando por mim. Cada contador falha sozinho e vira "–". */
 function MeuDia() {
   const [dia, setDia] = useState<{
-    vencendo: number | null;
     rascunhos: number | null;
     followup: number | null;
-  }>({ vencendo: null, rascunhos: null, followup: null });
+  }>({ rascunhos: null, followup: null });
 
   const carregar = useCallback(() => {
-    api
-      .pendencias()
-      .then((q) => {
-        const limite = Date.now() + 7 * 86_400_000;
-        const vencendo = q.itens.filter(
-          (p) =>
-            p.coluna !== "feito" &&
-            p.prazo &&
-            new Date(`${p.prazo}T23:59:59`).getTime() <= limite,
-        ).length;
-        setDia((d) => ({ ...d, vencendo }));
-      })
-      .catch(() => {});
     api
       .posts()
       .then((p) => setDia((d) => ({ ...d, rascunhos: p.por_estado?.rascunho ?? 0 })))
@@ -82,14 +68,7 @@ function MeuDia() {
 
   return (
     <section className="mb-9" aria-label="Meu dia">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-        <Atalho
-          href="/pendencias"
-          titulo="Pendências"
-          valor={dia.vencendo}
-          detalhe="vencem em até 7 dias"
-          chama={!!dia.vencendo}
-        />
+      <div className="grid grid-cols-2 gap-3">
         <Atalho
           href="/candidaturas"
           titulo="Candidaturas"
@@ -146,7 +125,7 @@ export default function Hoje() {
           const t = entrada.trim();
           if (!t) return;
           if (!ehYoutube(t)) {
-            router.push(`/conhecimento?q=${encodeURIComponent(t)}`);
+            setErro("Cole um link do YouTube para virar nota.");
             return;
           }
           setErro(null);
@@ -159,14 +138,14 @@ export default function Hoje() {
       >
         <input
           className="input min-h-[40px] flex-1 text-[15px]"
-          aria-label="Perguntar às notas ou colar um link do YouTube"
+          aria-label="Colar um link do YouTube"
           value={entrada}
           onChange={(e) => setEntrada(e.target.value)}
-          placeholder="Pergunte às suas notas ou cole um link do YouTube"
+          placeholder="Cole um link do YouTube para virar nota"
           autoComplete="off"
         />
         <button type="submit" className="btn btn-secondary px-4 py-[9px]">
-          {ehYoutube(entrada) ? "Criar nota" : "Perguntar"}
+          Criar nota
         </button>
       </form>
 

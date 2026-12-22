@@ -23,7 +23,6 @@ FreeLLMAPI, para poupar o limite do Claude, que fica de reserva.
 """
 from __future__ import annotations
 
-import asyncio
 import json
 import time
 from dataclasses import dataclass, field
@@ -35,7 +34,6 @@ from app.db.observability import AiCallRecord, registrar_ai_call
 from app.llm.json_extract import extrair_json
 from app.llm.providers.claude_cli import ClaudeCliProvider
 from app.llm.providers.livre import LivreProvider
-from app.llm.providers.ollama import OllamaProvider
 from app.llm.tipos import (
     JSONInvalido,
     LLMCircuitoAberto,
@@ -50,12 +48,7 @@ from app.utils.logger import get_logger
 
 logger = get_logger()
 
-# Um lote de embedding por vez: é o único modelo que ainda disputa a placa, e
-# com o Whisper. Chamada de API não entra aqui — não usa VRAM.
-_semaforo = asyncio.Semaphore(1)
-
 _providers: dict[str, Provider] = {
-    "ollama": OllamaProvider(),
     "claude": ClaudeCliProvider(),
     "livre": LivreProvider(),
 }
@@ -449,23 +442,11 @@ async def _chamar(
     return resultado
 
 
-async def embedar(textos: list[str], *, modelo: str | None = None) -> list[list[float]]:
-    """Vetores para o RAG. Em lote — uma chamada por texto seria absurdo.
-
-    Sempre local: o índice é bge-m3 de 1024 dimensões, e trocar o embedder
-    significaria reindexar 2.099 chunks e migrar a coluna do pgvector.
-    """
-    async with _semaforo:
-        provider = _obter("ollama")
-        return await provider.embedar(textos, modelo=modelo or settings.ollama_model_embedding)
-
-
 __all__ = [
     "JSONInvalido",
     "LLMErro",
     "LLMIndisponivel",
     "LLMResult",
-    "embedar",
     "gerar",
     "rota",
     "usar_provider",

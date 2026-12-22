@@ -256,13 +256,6 @@ async def test_grava_ai_call_na_falha():
     assert call.resposta == "lixo"
 
 
-async def test_embedar_em_lote():
-    usar([])
-    vetores = await gateway.embedar(["a", "b", "c"])
-    assert len(vetores) == 3
-    assert len(vetores[0]) == 1024
-
-
 def test_compreender_vai_para_o_modelo_pesado():
     """"extrair" e achar o que esta escrito; "compreender" e ler 3.000 palavras
     e dizer do que elas tratam. O fichamento de uma transcricao caia na

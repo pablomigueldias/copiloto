@@ -18,7 +18,6 @@ from app.db.models.comercial import (
     Origem,
     Supressao,
 )
-from app.db.models.conhecimento import ConhecimentoChunk
 from app.db.models.estudo import (
     Agenda,
     Modulo,
@@ -30,7 +29,6 @@ from app.db.models.estudo import (
     Tentativa,
     Topico,
 )
-from app.db.models.pendencia import Pendencia
 from app.db.models.pessoal import (
     CandidaturaEmail,
     CandidaturaEvento,
@@ -51,14 +49,12 @@ __all__ = [
     "CandidaturaEvento",
     "CandidaturaMensagem",
     "Canal",
-    "ConhecimentoChunk",
     "Estabelecimento",
     "Fonte",
     "Identificador",
     "Importacao",
     "Modulo",
     "Origem",
-    "Pendencia",
     "PerfilMestre",
     "PipelineEvent",
     "Questao",

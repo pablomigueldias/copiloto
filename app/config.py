@@ -80,33 +80,10 @@ class Settings(BaseSettings):
     email_usuario: str = ""
     email_senha: str = ""
 
-    # ── Embedding ─────────────────────────────────────────────────
-    # O único modelo que ficou no Ollama, e não é um LLM: transforma texto em
-    # vetor para a busca. O Claude não tem equivalente, e trocar de embedder
-    # significa reindexar tudo e migrar a coluna do pgvector.
-    ollama_host: str = "http://localhost:11434"
-    ollama_model_embedding: str = "bge-m3"     # vetor de 1024 dimensões
-    ollama_timeout_s: float = 180.0
-
-    # ── Base de conhecimento ──────────────────────────────────────
-    # Pastas varridas pelo indexador: `tipo:caminho`, separadas por vírgula.
-    # Sem prefixo, o tipo é `nota`. Não é "o vault do Obsidian" de propósito:
-    # hoje não existe vault nesta máquina, e o parser entende
-    # frontmatter/tag/wikilink de qualquer jeito — no dia em que o vault
-    # nascer, entra aqui sem código novo.
-    #
-    # O tipo importa porque é a unidade de reindexação e de filtro na busca:
-    # "só nas minhas notas" e "só nos READMEs" são perguntas diferentes.
-    conhecimento_fontes: str = (
-        "nota:/mnt/dados/Second-Brain,"  # o vault do Obsidian — a fonte principal
-        "nota:~/Documentos/Estudos,"
-        "repo:~/Documentos/copiloto,"    # inclui docs/ — planejamento fora do git
-        "pdf:/mnt/dados/Second-Brain,"
-        # Os posts publicados do blog: a redação consulta para não repetir
-        # assunto e para linkar o que já está no ar (`app/blog/painel.py`).
-        "blog:~/Documentos/pabloortiz.dev/content/blog"
-    )
-    conhecimento_lote_embedding: int = 16
+    # ── Second Brain ──────────────────────────────────────────────
+    # O vault do Obsidian: onde o Transcrever grava a nota de aula, de onde o
+    # blog e o currículo leem.
+    vault: str = "/mnt/dados/Second-Brain"
 
     # ── Transcrição (aula, curso, reunião) ────────────────────────
     # Ao vivo, o `turbo` quantizado acompanha a aula com folga; no caminho de
@@ -118,32 +95,12 @@ class Settings(BaseSettings):
     whisper_idioma: str = "pt"                # 'pt', 'en' ou 'auto'
 
     @property
-    def conhecimento_fontes_list(self) -> list[tuple[str, str]]:
-        """`[(tipo, caminho), ...]` — sem prefixo, o tipo é `nota`."""
-        saida: list[tuple[str, str]] = []
-        for bruto in self.conhecimento_fontes.split(","):
-            entrada = bruto.strip()
-            if not entrada:
-                continue
-            tipo, sep, caminho = entrada.partition(":")
-            saida.append((tipo.strip(), caminho.strip()) if sep else ("nota", entrada))
-        return saida
-
-    @property
     def vault_dir(self) -> Path:
-        """A primeira pasta `nota:` — o vault que o Copiloto indexa e onde grava."""
-        for tipo, caminho in self.conhecimento_fontes_list:
-            if tipo == "nota":
-                return Path(caminho).expanduser()
-        return Path.home() / "Documentos" / "Notas"
+        return Path(self.vault).expanduser()
 
     # ── Worker (Fase 4) ───────────────────────────────────────────
     # Porta 6380 no compose: a 6379 pode estar ocupada por outro projeto.
     redis_url: str = "redis://localhost:6380"
-    # Intervalo da varredura do conhecimento. Dez minutos porque a varredura
-    # incremental custa segundos quando nada mudou, e "em até 10 min" contra
-    # "instantâneo" não paga uma dependência de watcher (§2 da fase04).
-    worker_reindexar_minutos: int = 10
 
     llm_max_tentativas: int = 3       # vale para JSON inválido e para erro de rede
     llm_breaker_falhas: int = 3       # falhas seguidas que abrem o circuito

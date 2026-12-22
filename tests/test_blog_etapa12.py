@@ -20,7 +20,6 @@ import pytest
 
 from app.blog import aberturas, distribuicao, fluxo, geracao, painel, servico, vault
 from app.config import settings
-from app.conhecimento.fontes import ler_posts_blog
 from app.llm import gateway
 from app.llm.tipos import RespostaCrua
 from tests.test_blog import CORPO_BOM, DESCRICAO
@@ -165,23 +164,6 @@ def test_marcar_muda_so_a_linha_do_blog(cofre):
     assert vault.marcar(rel, "publicado")
     depois = (cofre / rel).read_text(encoding="utf-8")
     assert depois == antes.replace("blog: ideia", "blog: publicado")
-
-
-# ── 2. posts publicados no índice ─────────────────────────────────
-
-
-def test_leitor_do_blog_pula_rascunho_e_usa_a_url(blog_repo):
-    docs = list(ler_posts_blog(blog_repo))
-    assert [d.metadados["slug"] for d in docs] == ["rag-que-diz-nao-sei"]
-    assert docs[0].fonte_ref == "https://pabloortiz.dev/blog/rag-que-diz-nao-sei"
-    assert docs[0].fonte_tipo == "blog"
-
-
-def test_blog_esta_nas_fontes_padrao():
-    from app.config import Settings
-
-    padrao = Settings.model_fields["conhecimento_fontes"].default
-    assert "blog:~/Documentos/pabloortiz.dev/content/blog" in padrao
 
 
 # ── 3. o que sai da máquina ───────────────────────────────────────

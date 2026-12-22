@@ -24,7 +24,6 @@ from app.api.schemas.transcricao import (
 )
 from app.conhecimento import gravacao, youtube
 from app.conhecimento import transcricao as tr
-from app.conhecimento.varredura import ingerir
 from app.db.models.auth.usuario import Usuario
 from app.utils.logger import get_logger
 
@@ -98,8 +97,7 @@ async def post_parar(_: UsuarioLogado) -> EstadoTranscricao:
 async def delete_trecho(indice: int, _: UsuarioLogado) -> EstadoTranscricao:
     """Tira um pedaço da transcrição, enquanto ela ainda está acontecendo.
 
-    Anúncio no meio da aula entra na nota e no índice, e depois volta como
-    resposta quando eu perguntar alguma coisa. Cortar ao vivo — eu já estou
+    Anúncio no meio da aula entra na nota. Cortar ao vivo — eu já estou
     olhando a tela — é mais barato que qualquer filtro automático, e não corre o
     risco de apagar conteúdo real.
     """
@@ -119,17 +117,7 @@ async def post_salvar(req: SalvarRequest, _: UsuarioLogado) -> NotaSalva:
     except gravacao.GravacaoErro as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
 
-    # Indexa só a nota nova (`--caminho`), que é instantâneo. Esperar o worker
-    # significaria até 10 min até a nota poder ser perguntada — e a vontade de
-    # perguntar é maior logo depois de assistir.
-    indexado = 0
-    try:
-        for r in (await ingerir(tipos=["nota"], caminho=str(destino))).values():
-            indexado += r.chunks
-    except Exception as e:  # noqa: BLE001 — a nota já está salva; o índice espera o worker
-        logger.warning(f"Nota salva mas não indexada agora ({type(e).__name__}: {e}).")
-
-    return NotaSalva(caminho=str(destino), chunks=indexado)
+    return NotaSalva(caminho=str(destino))
 
 
 @router.post("/descartar", status_code=204, response_model=None, summary="Joga fora a sessão")

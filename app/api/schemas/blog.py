@@ -234,14 +234,6 @@ class TrechoFonte(BaseModel):
     texto: str
 
 
-class Parecido(BaseModel):
-    """Um post já publicado que fala de algo perto desta pauta."""
-
-    titulo: str
-    url: str
-    trecho: str
-
-
 class Passo(BaseModel):
     tipo: str
     titulo: str

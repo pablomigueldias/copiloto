@@ -71,8 +71,6 @@ class Provider(Protocol):
         opcoes: dict | None = None,
     ) -> RespostaCrua: ...
 
-    async def embedar(self, textos: list[str], *, modelo: str) -> list[list[float]]: ...
-
 
 @dataclass(slots=True)
 class Rota:

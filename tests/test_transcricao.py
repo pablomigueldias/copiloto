@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -181,7 +180,7 @@ def llm():
         gateway.usar_provider(LLMFalso(resposta))
 
     yield usar
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 async def test_reescrita_boa_e_aceita(llm):
@@ -221,7 +220,7 @@ def espiao():
     e = LLMEspiao()
     gateway.usar_provider(e)
     yield e
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 def _marcas_numeradas(pedacos: int = 13, por_pedaco: int = 100):
@@ -323,13 +322,6 @@ def test_sem_vizinho_vai_para_o_inbox_mesmo_com_pasta_valida():
     assert tr._pasta_escolhida(None, [], []) == "_inbox"
 
 
-def test_vizinho_distante_nao_conta_como_vizinho():
-    """0,52 é a distância de um assunto que o vault não tem. Ver a medição na
-    constante DISTANCIA_MESMO_ASSUNTO."""
-    assert tr.DISTANCIA_MESMO_ASSUNTO < 0.48
-    assert tr.DISTANCIA_MESMO_ASSUNTO > 0.43
-
-
 def test_tag_longa_e_cortada_no_hifen():
     """`processamento-de-linguagem-natur` não casa com nada e não quer dizer
     nada — pior que a tag longa que ela substituiu."""
@@ -350,12 +342,6 @@ def test_nota_nasce_com_wikilink_para_as_vizinhas():
     md = tr.montar_markdown(nota, fonte="gravação")
     assert "## Relacionado" in md
     assert "[[03 - RAG]]" in md
-
-    # E o indexador tem que enxergar os wikilinks como metadado.
-    from app.conhecimento.fontes import _tags_e_links
-
-    meta = _tags_e_links(md, {})
-    assert "03 - RAG" in meta["wikilinks"]
 
 
 def test_indice_da_pasta_ganha_a_nota_sem_ser_reescrito(tmp_path):
@@ -480,32 +466,6 @@ def test_destaque_que_e_tarefa_de_estudo_e_descartado():
         "O número de linhas de uma tabela verdade é 2^n, com n = proposições.",
         "Sentença aberta, com incógnita, não é proposição.",
     ]
-
-
-async def test_vizinhos_excluem_a_propria_nota(tmp_path, monkeypatch):
-    """Reprocessar uma nota já indexada a fazia virar vizinha de si mesma, e
-    nascer um wikilink apontando para o próprio arquivo."""
-    from app.conhecimento import busca
-
-    eu = tmp_path / "Estudos" / "logica.md"
-    outra = tmp_path / "Estudos" / "conjuntos.md"
-    eu.parent.mkdir(parents=True)
-
-    def falso(*_, **__):
-        async def resposta():
-            return [
-                busca.Trecho(id=uuid4(), fonte_tipo="nota", fonte_ref=str(eu),
-                             ordem=0, titulo="Lógica", conteudo="x", distancia=0.01),
-                busca.Trecho(id=uuid4(), fonte_tipo="nota", fonte_ref=str(outra),
-                             ordem=0, titulo="Conjuntos", conteudo="y", distancia=0.30),
-            ]
-
-        return resposta()
-
-    monkeypatch.setattr(busca, "buscar", falso)
-    achados = await tr.vizinhos("lógica proposicional", tmp_path, excluir=eu)
-
-    assert [v.titulo for v in achados] == ["Conjuntos"]
 
 
 async def test_fichamento_com_lista_no_lugar_do_objeto_nao_derruba(llm):

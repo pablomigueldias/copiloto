@@ -74,4 +74,3 @@ class SalvarRequest(BaseModel):
 
 class NotaSalva(BaseModel):
     caminho: str
-    chunks: int = 0

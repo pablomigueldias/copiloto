@@ -40,11 +40,6 @@ async def test_claude_fora_levanta_erro_em_vez_de_calar():
         await gateway.gerar("x", tarefa="redigir", agente="conhecimento.transcricao.bloco1")
 
 
-async def test_ollama_nao_gera_texto():
-    with pytest.raises(LLMIndisponivel):
-        await gateway.OllamaProvider().gerar("x", modelo="qualquer")
-
-
 @pytest.mark.parametrize("modulo", ["pesquisador", "redator"])
 async def test_comercial_nunca_chega_ao_claude(monkeypatch, modulo):
     """Os nomes vêm dos módulos: renomear um agente não pode abrir a porta."""

@@ -28,7 +28,6 @@ from app.worker.jobs import (
     cadastrar_certificados,
     ler_emails,
     marcar_followup,
-    reindexar,
 )
 
 logger = get_logger()
@@ -39,10 +38,7 @@ def redis_settings() -> RedisSettings:
 
 
 async def startup(ctx: dict) -> None:
-    logger.info(
-        f"Worker subindo · redis={settings.redis_url} · "
-        f"reindexa a cada {settings.worker_reindexar_minutos} min"
-    )
+    logger.info(f"Worker subindo · redis={settings.redis_url}")
 
 
 async def shutdown(ctx: dict) -> None:
@@ -51,27 +47,18 @@ async def shutdown(ctx: dict) -> None:
     logger.info("Worker encerrando.")
 
 
-def _minutos(intervalo: int) -> set[int]:
-    """`{0, 10, 20, ...}` para um intervalo de 10 — o formato que o `cron` quer."""
-    intervalo = max(1, min(intervalo, 60))
-    return set(range(0, 60, intervalo))
-
-
 class WorkerSettings:
     redis_settings = redis_settings()
     functions = [
-        bater_ponto, reindexar, ler_emails, marcar_followup,
+        bater_ponto, ler_emails, marcar_followup,
         cadastrar_certificados,
     ]
     cron_jobs = [
         # De minuto em minuto, para o painel notar rápido que o worker caiu. É
         # um SET no Redis: mais barato que o cron que o agenda.
         cron(bater_ponto, minute=set(range(60)), run_at_startup=True),
-        # O índice se atualiza sozinho: salvei a nota, ela entra. Não é watcher
-        # de filesystem de propósito — ver §2 de docs/fase04.md.
-        cron(reindexar, minute=_minutos(settings.worker_reindexar_minutos), run_at_startup=True),
         cron(ler_emails, minute={3, 13, 23, 33, 43, 53}, run_at_startup=True),
-        # Junto com a releitura do Second Brain: soltou o PDF, em até 10 min está no perfil.
+        # Soltou o PDF no Second Brain, em até 10 min está no perfil.
         cron(cadastrar_certificados, minute={7, 17, 27, 37, 47, 57}, run_at_startup=True),
         # Uma vez por dia, de manhã: quem venceu o prazo aparece na lista antes
         # de eu abrir o terminal.
@@ -81,5 +68,5 @@ class WorkerSettings:
     on_shutdown = shutdown
     # A GPU é uma só. Ver docstring do módulo.
     max_jobs = 1
-    job_timeout = 900  # varredura completa com PDF grande passa de 60 s
+    job_timeout = 900
     keep_result = 3600

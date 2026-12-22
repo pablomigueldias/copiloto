@@ -4,12 +4,12 @@
 #   ./scripts/copiloto.sh up        sobe o que estiver faltando
 #   ./scripts/copiloto.sh status    o que está de pé (e o que não está)
 #   ./scripts/copiloto.sh down      derruba os processos deste projeto
-#   ./scripts/copiloto.sh logs api|worker|ollama
+#   ./scripts/copiloto.sh logs api|worker
 #
 # ## Por que este arquivo existe
 #
 # Subir o sistema eram quatro terminais e uma ordem que só existia na minha
-# cabeça: docker, ollama, migration, worker, api. Errar a ordem não dá erro —
+# cabeça: docker, migration, worker, api. Errar a ordem não dá erro —
 # dá comportamento estranho depois. E **o worker era a peça que eu esquecia**,
 # porque nada na tela reclamava: 42 PDFs ficaram 14 h fora do índice por isso.
 #
@@ -28,7 +28,6 @@ CINZA=$'\033[90m'; NEGRITO=$'\033[1m'; FIM=$'\033[0m'
 
 PORTA_API=8010
 PORTA_FRONT=3010
-PORTA_OLLAMA=11434
 PORTA_PG=5434
 PORTA_REDIS=6380
 
@@ -84,9 +83,6 @@ cmd_up() {
       || { falta "postgres não subiu"; return 1; }
   fi
 
-  echo "${CINZA}embedding da busca${FIM}"
-  subir_em_fundo ollama "$PORTA_OLLAMA" "$RAIZ/scripts/ollama-serve.sh" || true
-
   echo "${CINZA}migrations${FIM}"
   if "$RAIZ/.venv/bin/python" -m alembic upgrade head >>"$RAIZ/logs/alembic.log" 2>&1; then
     ok "schema em dia"
@@ -130,7 +126,6 @@ cmd_status() {
   echo "${NEGRITO}Copiloto${FIM}"
   porta_ocupada "$PORTA_PG"     && ok "postgres  :$PORTA_PG"     || falta "postgres  :$PORTA_PG"
   porta_ocupada "$PORTA_REDIS"  && ok "redis     :$PORTA_REDIS"  || falta "redis     :$PORTA_REDIS"
-  porta_ocupada "$PORTA_OLLAMA" && ok "ollama    :$PORTA_OLLAMA" || falta "ollama    :$PORTA_OLLAMA"
   porta_ocupada "$PORTA_API"    && ok "api       :$PORTA_API"    || falta "api       :$PORTA_API"
   porta_ocupada "$PORTA_FRONT"  && ok "front     :$PORTA_FRONT"  || falta "front     :$PORTA_FRONT  — o painel mora aqui"
 
@@ -142,7 +137,7 @@ cmd_status() {
     [[ -n "$visto" ]] && nota "último batimento: $visto" \
       || nota "sem batimento no Redis ainda (o primeiro sai em até 1 min)"
   else
-    falta "worker    parado — o índice não se atualiza sozinho"
+    falta "worker    parado — e-mails e follow-up não andam sozinhos"
   fi
 
   echo
@@ -155,7 +150,7 @@ cmd_status() {
 
 cmd_down() {
   echo "${NEGRITO}derrubando${FIM}"
-  for nome in front api worker ollama; do
+  for nome in front api worker; do
     local pid; pid="$(cat "$PIDS/$nome.pid" 2>/dev/null || true)"
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       # O grupo inteiro: `uvicorn --reload` e o `arq` têm filhos.

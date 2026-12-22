@@ -49,7 +49,7 @@ def pasta(tmp_path, monkeypatch):
     for nome in ("sql.pdf", "prompt.pdf"):
         (c.PASTA / nome).write_bytes(b"%PDF")
     yield tmp_path
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 def _usar(respostas):

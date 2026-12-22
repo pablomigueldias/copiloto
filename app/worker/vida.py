@@ -22,13 +22,9 @@ logger = get_logger()
 
 CHAVE = "copiloto:worker:vivo"
 
-# Três ciclos de folga: uma passada demorada ou um reload não podem acender o
-# alarme, mas três intervalos de silêncio já são um worker parado.
-CICLOS_DE_TOLERANCIA = 3
-
-
-def _ttl_segundos() -> int:
-    return CICLOS_DE_TOLERANCIA * max(1, settings.worker_reindexar_minutos) * 60
+# Folga de 30 min: um job demorado ou um reload não podem acender o alarme,
+# mas meia hora sem batimento já é um worker parado.
+TTL_S = 30 * 60
 
 
 async def marcar_vivo(quando_iso: str) -> None:
@@ -36,7 +32,7 @@ async def marcar_vivo(quando_iso: str) -> None:
     try:
         redis = Redis.from_url(settings.redis_url)
         try:
-            await redis.set(CHAVE, quando_iso, ex=_ttl_segundos())
+            await redis.set(CHAVE, quando_iso, ex=TTL_S)
         finally:
             await redis.aclose()
     except Exception as e:  # noqa: BLE001 — heartbeat não pode derrubar o job

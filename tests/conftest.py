@@ -47,7 +47,6 @@ TABELAS_DE_DADOS = (
     "pessoal_candidatura_emails",
     "pessoal_vagas",
     "pessoal_perfil_mestre",
-    "conhecimento_chunk",
     # Filho antes do pai: a versão referencia o post.
     "blog_post_versao",
     "blog_post",
@@ -65,7 +64,6 @@ TABELAS_DE_DADOS = (
     "estudo_topico",
     "estudo_modulo",
     "estudo_banca",
-    "pendencia",
     "comercial_tarefa",
     "comercial_interacao",
     "comercial_transicao",

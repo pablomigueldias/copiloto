@@ -175,8 +175,5 @@ class ClaudeCliProvider:
             finish_reason=d.get("stop_reason"),
         )
 
-    async def embedar(self, textos: list[str], *, modelo: str) -> list[list[float]]:
-        raise LLMIndisponivel("Embedding é sempre local (bge-m3).")
-
     async def disponivel(self) -> bool:
         return _programa() is not None

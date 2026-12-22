@@ -4,14 +4,13 @@ Um endpoint que devolve tudo que a tela pinta. Seis `fetch` em paralelo para
 montar uma página seriam seis conexões, seis autenticações e seis chances de a
 tela mostrar números de momentos diferentes.
 
-Cada bloco degrada sozinho: se o Ollama estiver fora, `saude.ollama` vem `false`
-e o resto da tela continua funcionando. Painel que não abre porque uma parte do
+Cada bloco degrada sozinho: se um quebrar, ele vem com `erro` e o resto da tela
+continua funcionando. Painel que não abre porque uma parte do
 sistema caiu é painel inútil justamente na hora em que ele seria útil.
 """
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from time import monotonic
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -19,12 +18,9 @@ from sqlalchemy import func, select
 
 from app.api.dependencies.auth import usuario_atual
 from app.candidatura import metricas as painel_candidatura
-from app.conhecimento.indexador import inventario, totais_por_tipo
 from app.db.models.ai_call import AiCall
 from app.db.models.auth.usuario import Usuario
-from app.db.models.pipeline_event import PipelineEvent
 from app.db.session import get_session
-from app.llm.providers.ollama import OllamaProvider
 from app.utils.logger import get_logger
 from app.worker import vida
 
@@ -35,74 +31,19 @@ UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 router = APIRouter(prefix="/api/painel", tags=["painel"])
 
 
-# O health check do Ollama não pode herdar o timeout de inferência (180 s): ele
-# roda a cada refresco do painel, e um Ollama travado (OOM de VRAM, porta num
-# firewall que faz DROP) penduraria `/api/painel` por três minutos a cada quinze
-# segundos, empilhando conexões. Um servidor que não responde `/api/version` em
-# 1,5 s não está saudável para a tela — que é a pergunta sendo feita.
-TIMEOUT_SAUDE_S = 1.5
-# E não precisa ser perguntado a cada refresco: memoizar por 10 s tira uma
-# chamada HTTP de cada ciclo sem atrasar a notícia de que o Ollama caiu.
-CACHE_SAUDE_S = 10.0
-
-_ollama_visto: tuple[float, bool] | None = None
-
-
-async def _ollama_vivo() -> bool:
-    global _ollama_visto
-    agora = monotonic()
-    if _ollama_visto and agora - _ollama_visto[0] < CACHE_SAUDE_S:
-        return _ollama_visto[1]
-
-    vivo = await OllamaProvider(timeout_s=TIMEOUT_SAUDE_S).disponivel()
-    _ollama_visto = (agora, vivo)
-    return vivo
-
-
 async def _saude() -> dict:
     """Está tudo de pé? A pergunta que se faz antes de olhar qualquer número."""
-    ollama = await _ollama_vivo()
-
     async with get_session() as session:
-        ultima_varredura = await session.scalar(
-            select(func.max(PipelineEvent.created_at)).where(
-                PipelineEvent.evento == "worker.reindexar"
-            )
-        )
-        # O worker grava evento só quando algo muda; sem mudança recente, a
-        # prova de vida é a última chamada de embedding que ele fez.
         ultima_atividade = await session.scalar(select(func.max(AiCall.created_at)))
 
-    # O worker está vivo? Era a pergunta que ninguém estava fazendo — e por isso
-    # 42 PDFs ficaram 14 h fora do índice sem nada na tela indicar. Ver
-    # `app/worker/vida.py` para o porquê de o batimento morar no Redis.
+    # O worker está vivo? Ver `app/worker/vida.py` para o porquê de o batimento
+    # morar no Redis.
     worker_visto_em = await vida.visto_em()
 
     return {
-        "ollama": ollama,
         "worker": worker_visto_em is not None,
         "worker_visto_em": worker_visto_em,
-        "ultima_varredura": ultima_varredura.isoformat() if ultima_varredura else None,
         "ultima_atividade": ultima_atividade.isoformat() if ultima_atividade else None,
-    }
-
-
-async def _conhecimento() -> dict:
-    total_fontes, fontes = await inventario(limite=6)
-    return {
-        "chunks_por_tipo": await totais_por_tipo(),
-        "fontes": total_fontes,
-        "recentes": [
-            {
-                "fonte_tipo": f.fonte_tipo,
-                "fonte_ref": f.fonte_ref,
-                "titulo": f.titulo,
-                "chunks": f.chunks,
-                "partes": f.partes,
-                "atualizado_em": f.atualizado_em.isoformat(),
-            }
-            for f in fontes
-        ],
     }
 
 
@@ -162,14 +103,14 @@ async def _candidaturas() -> dict:
     }
 
 
-BLOCOS: tuple[str, ...] = ("saude", "conhecimento", "candidaturas", "modelo")
+BLOCOS: tuple[str, ...] = ("saude", "candidaturas", "modelo")
 
 
 def _bloco(nome: str):
     """A função do bloco, resolvida **na hora da chamada**.
 
     Guardar a função direto num dicionário congelaria a referência no import:
-    trocar `_conhecimento` por um duplo (é o que o teste do bloco quebrado faz)
+    trocar `_modelo` por um duplo (é o que o teste do bloco quebrado faz)
     não teria efeito nenhum, e o painel deixaria de ser testável justamente na
     parte que existe para mostrar defeito.
     """
@@ -182,7 +123,7 @@ async def get_painel(usuario: UsuarioLogado, blocos: str | None = None) -> dict:
 
     O filtro existe desde que as candidaturas ganharam página própria: cada
     bloco custa consulta ao banco, e `/candidaturas/` não tem onde pintar
-    conhecimento e modelo. Buscar os quatro a cada 15 s para jogar três fora é
+    o modelo. Buscar todos a cada 15 s para jogar fora o que não aparece é
     trabalho que ninguém vê.
 
     Sem o parâmetro vêm todos — o contrato antigo continua valendo para quem

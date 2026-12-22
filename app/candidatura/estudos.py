@@ -11,11 +11,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from sqlalchemy import select
-
 from app.config import settings
-from app.db.models.conhecimento import ConhecimentoChunk
-from app.db.session import get_session
 
 # Pasta de organização não é matéria.
 _NAO_E_TEMA = {"pessoal", "modulos", "módulos", "aulas", "notas", "anexos", "portugues", "português"}
@@ -55,9 +51,6 @@ def montar(caminhos: list[str], raiz: Path) -> Estudos:
 
 
 async def carregar() -> Estudos:
-    async with get_session() as s:
-        caminhos = list(await s.scalars(
-            select(ConhecimentoChunk.fonte_ref)
-            .where(ConhecimentoChunk.fonte_tipo == "nota").distinct()
-        ))
-    return montar(caminhos, settings.vault_dir)
+    raiz = settings.vault_dir
+    caminhos = [str(p) for p in raiz.rglob("*.md")] if raiz.is_dir() else []
+    return montar(caminhos, raiz)

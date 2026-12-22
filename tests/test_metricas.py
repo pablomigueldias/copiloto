@@ -34,7 +34,7 @@ def sem_llm():
 
     gateway.usar_provider(Falso())
     yield
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 async def vaga_com(eventos: list[str], *, titulo="Vaga", gaps=None, score=None):

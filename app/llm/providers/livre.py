@@ -77,6 +77,3 @@ class LivreProvider:
             tokens_output=uso.get("completion_tokens"),
             finish_reason=escolha.get("finish_reason"),
         )
-
-    async def embedar(self, textos: list[str], *, modelo: str) -> list[list[float]]:
-        raise LLMIndisponivel("Embedding é sempre local (bge-m3).")

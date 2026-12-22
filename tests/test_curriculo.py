@@ -76,7 +76,7 @@ def usar(**kw) -> LLMFalso:
 @pytest.fixture(autouse=True)
 def restaura():
     yield
-    gateway.usar_provider(gateway.OllamaProvider())
+    gateway.usar_provider(None)
 
 
 async def gerar(resposta: dict, **kw):

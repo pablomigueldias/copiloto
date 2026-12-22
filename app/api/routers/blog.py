@@ -27,7 +27,6 @@ from app.api.schemas.blog import (
     NovoPost,
     PaginaPosts,
     PainelBlog,
-    Parecido,
     PostDetalhe,
     PostLinha,
     PrAbertoResponse,
@@ -325,17 +324,6 @@ async def get_fonte(post_id: UUID, _: UsuarioLogado) -> list[TrechoFonte]:
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     return [TrechoFonte(**t) for t in geracao.fonte_legivel(post)]
-
-
-@router.get(
-    "/{post_id}/parecidos", response_model=list[Parecido], summary="Já publicados, mesmo tema"
-)
-async def get_parecidos(post_id: UUID, _: UsuarioLogado) -> list[Parecido]:
-    try:
-        post = await servico.obter(post_id)
-    except servico.PostNaoEncontrado as e:
-        raise HTTPException(status_code=404, detail=str(e)) from e
-    return [Parecido(**p) for p in await painel.parecidos(post)]
 
 
 @router.post("/{post_id}/gerar", response_model=RascunhoGerado, summary="Gerar o rascunho")

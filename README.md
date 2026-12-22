@@ -13,7 +13,7 @@ painel Next.js na frente.
 
 ```
 Python 3.12 · FastAPI · SQLAlchemy 2.0 async · PostgreSQL 16 + pgvector · Alembic
-Claude (Claude Code) · Ollama só para o bge-m3 · Redis + arq
+Claude (Claude Code) · Redis + arq
 faster-whisper large-v3 na GPU · Next.js 16 · TypeScript · Tailwind 4 · Playwright
 Docker Compose · systemd · pytest · ruff · ESLint
 ```
@@ -23,7 +23,6 @@ Docker Compose · systemd · pytest · ruff · ESLint
 | **685 testes** | 666 de unidade/integração + 19 de navegador |
 | **14.081 linhas** de Python em `app/` | 98 arquivos, `ruff` limpo |
 | **5.862 linhas** de front | `tsc --noEmit` e `eslint` limpos |
-| **3.064 chunks** indexados | 871 documentos: 615 PDFs, 202 notas, 32 repos |
 | **726 chamadas de LLM** registradas | provider, latência, tokens e erro, uma linha cada |
 
 ---
@@ -32,7 +31,6 @@ Docker Compose · systemd · pytest · ruff · ESLint
 
 | Competência | Onde ver, e o que exatamente |
 |---|---|
-| **RAG / busca semântica** | `app/conhecimento/` — busca híbrida (vetorial + full-text) fundida por *Reciprocal Rank Fusion*, índice HNSW no pgvector, corte de distância que faz o sistema recusar em vez de alucinar |
 | **Integração de LLMs em produção** | `app/llm/gateway.py` — roteamento por tarefa **e** por agente, retry com reprompt em JSON inválido, circuit breaker por modelo, observabilidade de toda chamada |
 | **API assíncrona** | `app/api/` — FastAPI + SQLAlchemy 2.0 async, autenticação por cookie httpOnly com CSRF, schemas Pydantic, 8 routers |
 | **Modelagem e migrations** | `app/db/models/`, `alembic/` — 15 tabelas de domínio, migrations escritas à mão, `ON DELETE CASCADE` onde o domínio pede |
@@ -46,22 +44,7 @@ Docker Compose · systemd · pytest · ruff · ESLint
 
 ## O que ele faz
 
-### 1. Responde sobre o que eu estudei — citando a fonte
-
-Indexa notas do Obsidian, PDFs página a página e READMEs de repositório num banco
-vetorial. A busca é **híbrida** porque nenhuma das duas sozinha resolve: a
-vetorial não acha "pgvector" escrito exatamente assim, e a lexical não acha
-"armazenamento de vetores".
-
-**Ele recusa quando não sabe.** Se a distância do melhor trecho passa do corte, a
-resposta é "não está nas minhas notas" em 0,2 s, em vez de uma alucinação
-educada. Numa avaliação de 12 perguntas fixas — 8 com resposta no índice, 4 sem —
-o acerto foi 12/12.
-
-O índice e a busca são **inteiramente locais**: o embedder é o `bge-m3` na minha
-máquina, 1024 dimensões.
-
-### 2. Transcreve aula e reunião, e organiza no vault
+### 1. Transcreve aula e reunião, e organiza no vault
 
 Aperto **gravar** no painel, assisto o vídeo, e o texto aparece na tela a cada
 20 segundos. Os blocos são reescritos **durante a aula**, na GPU que antes ficava
@@ -80,7 +63,7 @@ afirma o destino quando tem evidência dele.
 que não aparece na transcrição sai marcado com ⚠, nunca apagado: o modelo pode
 estar certo e o Whisper ter perdido a frase.
 
-### 3. Devolve as questões de prova na hora certa
+### 2. Devolve as questões de prova na hora certa
 
 Repetição espaçada sobre um acervo de questões extraídas de provas anteriores,
 com gabarito conferido no oficial da banca — no bloco do cargo correspondente,
@@ -112,7 +95,7 @@ Questão com figura — topologia de rede, diagrama UML, árvore binária — gu
 prefeitura sai do ar, e um acervo que depende da internet some na véspera. A
 descrição da figura é obrigatória e aparece na tela se o arquivo faltar.
 
-### 4. Adapta meu currículo a uma vaga, sem inventar nada
+### 3. Adapta meu currículo a uma vaga, sem inventar nada
 
 Colo a descrição da vaga; ele extrai os requisitos, cruza com o meu Perfil Mestre,
 calcula a aderência com evidência item a item, e escreve um currículo adaptado em
@@ -130,14 +113,14 @@ O PDF é feito para o parser, não para impressionar: uma coluna, sem tabela, se
 ícone no lugar de rótulo, Helvetica. Se vazar para a segunda página, uma escada de
 quatro degraus de compactação tenta caber em uma.
 
-### 5. Acompanha as candidaturas
+### 4. Acompanha as candidaturas
 
 Funil, taxa de resposta, dias até responder e follow-up vencido. A métrica mais
 útil é a última: **os requisitos que mais se repetem nas vagas e que eu não
 tenho**. Trinta candidaturas viram uma lista de estudo derivada do que o mercado
 pediu.
 
-### 6. É a redação do meu blog
+### 5. É a redação do meu blog
 
 Os posts do [pabloortiz.dev](https://pabloortiz.dev) são escritos aqui, em
 `/posts`, e só viram arquivo no repo do blog quando fecham. O motivo de não
@@ -158,7 +141,7 @@ na minha árvore de trabalho (tudo acontece num `git worktree` temporário), nad
 entra na `main` sem clique, e o deploy de produção continua sendo da Cloudflare.
 Ver `docs/fase-blog.md`.
 
-### 7. Para e espera por mim
+### 6. Para e espera por mim
 
 Todo texto que o modelo escreve em meu nome para como rascunho: o currículo no
 editor da vaga, o e-mail do CRM na ficha do lead. O agente observa e prepara
@@ -239,7 +222,7 @@ Depois disso, um comando:
 
 ```bash
 cd web && npm install && cd ..    # uma vez só
-./scripts/copiloto.sh up          # docker, ollama, migration, worker, api e front
+./scripts/copiloto.sh up          # docker, migration, worker, api e front
 ```
 
 Painel em **http://localhost:3010** — a API fica na 8010, e a raiz dela redireciona
@@ -249,7 +232,6 @@ para cá.
 
 ```bash
 claude                   # uma vez, para fazer login — é quem escreve tudo
-ollama pull bge-m3       # embedding da busca (1024 dimensões); não é LLM
 ```
 
 ### Opcionais
@@ -266,13 +248,10 @@ Sem o extra `-gpu`, o Whisper cai para a CPU sozinho e avisa no log.
 ## Comandos
 
 ```bash
-python scripts/ingerir.py                        # indexa notas, PDFs e repos
-python scripts/perguntar.py "..."                # pergunta pelo terminal
 python scripts/transcrever.py                    # grava e transcreve
 python scripts/vaga.py --gerar <id>              # currículo adaptado + PDF
 python scripts/reprocessar_nota.py "<nota>"      # passa a nota pelo pipeline atual
 python scripts/importar_questoes.py "<json>"     # acervo de questões (idempotente)
-python scripts/avaliar_pergunta.py               # as 12 perguntas de avaliação
 python scripts/importar_mdx.py --todos           # traz os rascunhos do blog para a redação
 ```
 
