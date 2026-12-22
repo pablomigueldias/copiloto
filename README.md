@@ -228,7 +228,7 @@ sistema pessoal. Para parar: `./scripts/copiloto.sh demo down`.
 
 ```bash
 cp .env.example .env
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate    # ou 3.13
 pip install -e ".[dev]"
 docker compose up -d              # postgres:5434 + redis:6380
 alembic upgrade head
@@ -276,20 +276,5 @@ python scripts/importar_mdx.py --todos           # traz os rascunhos do blog par
 
 ## Desenvolver
 
-O repositório é público e o sistema roda com dados reais. Antes do primeiro
-commit, ligue a trava de privacidade (precisa do
-[gitleaks](https://github.com/gitleaks/gitleaks) no `PATH`):
-
-```bash
-git config core.hooksPath .githooks   # barra segredo, data/ pessoal e termos proibidos
-```
-
-A lista de termos proibidos fica fora do repo, em `~/.config/copiloto/proibidos.txt`
-(um por linha: e-mail, telefone, empresas onde você se candidatou).
-
-```bash
-ruff check .                      # lint do Python
-pytest                            # 1.411 testes (precisa do Postgres de pé)
-pytest -m ui                      # 34 testes de navegador — pip install -e ".[ui]"
-cd web && npx tsc --noEmit && npm run lint
-``
+Como preparar o ambiente, ligar a trava de privacidade, rodar cada suíte e abrir um PR:
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
