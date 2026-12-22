@@ -1,0 +1,100 @@
+# Roda em todo PR e em todo push na main. Os quatro jobs precisam passar
+# para o PR entrar (branch protection da main).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "26"
+
+jobs:
+  backend:
+    name: Backend (ruff + pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      # O conftest cria o banco de teste com `docker exec copiloto-db`: o
+      # mesmo compose de desenvolvimento dá o mesmo container.
+      - name: Postgres e Redis
+        run: docker compose up -d --wait db redis
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      # `ui` entra porque o PDF do comercial usa o playwright.
+      - run: pip install ".[dev,ui]"
+      - run: ruff check .
+      - run: python -m pytest
+
+  frontend:
+    name: Front (tsc + eslint + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p .
+      - run: npx eslint src
+      - run: npx next build
+
+  navegador:
+    name: Navegador (playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres e Redis
+        run: docker compose up -d --wait db redis
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install ".[dev,ui]"
+      - run: playwright install --with-deps chromium
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: python -m pytest -m ui tests/ui
+
+  segredos:
+    name: Segredos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o histórico inteiro: o repo é público
+      - name: Instala o gitleaks (versão fixa, checksum conferido)
+        env:
+          V: "8.30.1"
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$V"
+          curl -fsSL -o gl.tgz "$base/gitleaks_${V}_linux_x64.tar.gz"
+          curl -fsSL "$base/gitleaks_${V}_checksums.txt" \
+            | grep "linux_x64.tar.gz" | sed 's/  .*/  gl.tgz/' | sha256sum -c
+          tar xzf gl.tgz gitleaks
+      - run: ./gitleaks git --redact --no-banner .
