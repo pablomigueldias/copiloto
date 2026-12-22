@@ -8,7 +8,7 @@ em [`docs/arquitetura.md`](docs/arquitetura.md), e o porquê das decisões, em
 ## Preparar
 
 Precisa de Docker, Node e Python 3.12 ou 3.13. No Windows, prepare antes o WSL2
-([passo a passo](README.md#no-windows)) e rode tudo no terminal do Ubuntu.
+([passo a passo](README.pt-BR.md#no-windows)) e rode tudo no terminal do Ubuntu.
 
 Para só ver o sistema funcionando, use `./scripts/copiloto.sh demo`, que instala tudo e
 usa dados fictícios. Para mexer no código:
