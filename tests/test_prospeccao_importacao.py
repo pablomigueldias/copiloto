@@ -12,10 +12,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app.comercial.prospeccao import cnes
-from app.comercial.prospeccao.importacao import Registro, importar
-from app.comercial.prospeccao.retencao import aplicar_retencao, suprimir
-from app.core.db.models.comercial.prospeccao import (
+from app.core.db.session import get_session
+from app.dominios.comercial.modelos.prospeccao import (
     Canal,
     Entidade,
     Estabelecimento,
@@ -30,7 +28,9 @@ from app.core.db.models.comercial.prospeccao import (
     TipoIdentificador,
     TipoSupressao,
 )
-from app.core.db.session import get_session
+from app.dominios.comercial.prospeccao import cnes
+from app.dominios.comercial.prospeccao.importacao import Registro, importar
+from app.dominios.comercial.prospeccao.retencao import aplicar_retencao, suprimir
 
 PARAMS = {"municipio": "355030", "tipos": [36, 22], "so_ativos": True}
 

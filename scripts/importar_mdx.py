@@ -14,7 +14,7 @@ que está no ar é o arquivo no git, e ter duas fontes da verdade para o mesmo
 texto publicado é o jeito mais rápido de publicar a versão errada.
 
 O frontmatter é lido com um parser mínimo — o suficiente para o formato que o
-`app/blog/mdx.py` escreve, e nada além. Puxar um PyYAML para ler oito chaves
+`app/dominios/blog/mdx.py` escreve, e nada além. Puxar um PyYAML para ler oito chaves
 seria pagar uma dependência para não escrever trinta linhas.
 """
 from __future__ import annotations
@@ -27,10 +27,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.blog import servico  # noqa: E402
-from app.blog.taxonomia import SLUG_RE  # noqa: E402
-from app.core.db.models.blog import BlogPost  # noqa: E402
 from app.core.db.session import get_session  # noqa: E402
+from app.dominios.blog import servico  # noqa: E402
+from app.dominios.blog.modelos import BlogPost  # noqa: E402
+from app.dominios.blog.taxonomia import SLUG_RE  # noqa: E402
 
 
 def separar(texto: str) -> tuple[dict, str]:

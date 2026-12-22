@@ -1,16 +1,16 @@
 """O que o worker faz. Cada job é uma função async normal.
 
 Regra de job neste projeto: **função fina que chama serviço**. A lógica mora em
-`app/candidatura/`, e o job só orquestra e mede. Assim o mesmo trabalho roda
+`app/dominios/candidatura/`, e o job só orquestra e mede. Assim o mesmo trabalho roda
 pela CLI, pelo teste e pelo worker sem três implementações.
 """
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app.candidatura import caixa, certificados, vagas
 from app.core.db.observability import registrar_evento
 from app.core.logger import get_logger
+from app.dominios.candidatura import caixa, certificados, vagas
 from app.worker import vida
 
 logger = get_logger()

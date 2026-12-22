@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from app.blog import fluxo, publicacao, servico
+from app.dominios.blog import fluxo, publicacao, servico
 from tests.test_blog import CORPO_BOM, DESCRICAO
 
 

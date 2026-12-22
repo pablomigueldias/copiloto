@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.estudo import servico
+from app.dominios.estudo import servico
 from tests.test_simulado_edital import _topico
 
 pytestmark = pytest.mark.ui

@@ -28,16 +28,16 @@ from sqlalchemy import select
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from importar_questoes import CAMPOS, _valida  # noqa: E402
 
-from app.core.db.models.estudo.agenda import Agenda  # noqa: E402
-from app.core.db.models.estudo.questao import Banca, Modulo, Questao, Topico  # noqa: E402
-from app.core.db.models.estudo.simulado import (  # noqa: E402
+from app.core.db.session import dispose_engine, get_session  # noqa: E402
+from app.dominios.estudo import agendamento, servico, simulado  # noqa: E402
+from app.dominios.estudo import assuntos as cat  # noqa: E402
+from app.dominios.estudo.modelos.agenda import Agenda  # noqa: E402
+from app.dominios.estudo.modelos.questao import Banca, Modulo, Questao, Topico  # noqa: E402
+from app.dominios.estudo.modelos.simulado import (  # noqa: E402
     QUESTOES_POR_REFORCO,
     Reforco,
     Simulado,
 )
-from app.core.db.session import dispose_engine, get_session  # noqa: E402
-from app.estudo import agendamento, servico, simulado  # noqa: E402
-from app.estudo import assuntos as cat  # noqa: E402
 
 MODULO = "Reforço do simulado"
 

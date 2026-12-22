@@ -26,8 +26,11 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.config import BASE_DIR, REPO_DATA_DIR
-from app.core.db.models.estudo.agenda import Agenda
-from app.core.db.models.estudo.questao import (
+from app.core.db.session import dispose_engine, get_session
+from app.dominios.estudo import agendamento, assuntos, servico
+from app.dominios.estudo import edital_coren as edital
+from app.dominios.estudo.modelos.agenda import Agenda
+from app.dominios.estudo.modelos.questao import (
     FORMATOS,
     IMAGENS_DIR,
     Banca,
@@ -35,9 +38,6 @@ from app.core.db.models.estudo.questao import (
     Questao,
     Topico,
 )
-from app.core.db.session import dispose_engine, get_session
-from app.estudo import agendamento, assuntos, servico
-from app.estudo import edital_coren as edital
 
 CAMPOS = (
     "formato", "comando", "enunciado", "texto_base", "texto_base_fonte",
@@ -112,7 +112,7 @@ def _valida(q: dict, i: int) -> None:
     if q.get("assunto") and not assuntos.valido(q["assunto"]):
         raise SystemExit(
             f"questão {i}: assunto '{q['assunto']}' não está no catálogo de "
-            "app/estudo/assuntos.py — use um de lá ou acrescente-o primeiro."
+            "app/dominios/estudo/assuntos.py — use um de lá ou acrescente-o primeiro."
         )
 
     if q["formato"] == "certo_errado":

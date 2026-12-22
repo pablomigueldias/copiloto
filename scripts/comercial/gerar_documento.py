@@ -17,7 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-from app.comercial.documentos import MODELOS, CampoFaltando, gerar_pdf
+from app.dominios.comercial.documentos import MODELOS, CampoFaltando, gerar_pdf
 
 
 def main() -> int:

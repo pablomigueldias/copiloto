@@ -11,23 +11,23 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import blog as blog_router
-from app.api.routers import candidatura as candidatura_router
-from app.api.routers import comercial as comercial_router
-from app.api.routers import comercial_bot as comercial_bot_router
-from app.api.routers import estudo as estudo_router
-from app.api.routers import linkedin as linkedin_router
 from app.api.routers import observabilidade as observabilidade_router
 from app.api.routers import painel as painel_router
-from app.api.routers import simulado as simulado_router
-from app.api.routers import simulado_edital as simulado_edital_router
 from app.core.auth import api as auth_router
 from app.core.auth.cookie import cookie_name
 from app.core.auth.csrf import valido as csrf_valido
 from app.core.config import BASE_DIR, settings
-from app.core.db.models.estudo.questao import IMAGENS_DIR
 from app.core.db.session import dispose_engine
 from app.core.logger import get_logger
+from app.dominios.blog import api as blog_router
+from app.dominios.candidatura import api as candidatura_router
+from app.dominios.candidatura import api_linkedin as linkedin_router
+from app.dominios.comercial import api as comercial_router
+from app.dominios.comercial import api_bot as comercial_bot_router
+from app.dominios.estudo import api as estudo_router
+from app.dominios.estudo import api_simulado as simulado_router
+from app.dominios.estudo import api_simulado_edital as simulado_edital_router
+from app.dominios.estudo.modelos.questao import IMAGENS_DIR
 from app.dominios.transcricao import api as transcricao_router
 
 logger = get_logger()

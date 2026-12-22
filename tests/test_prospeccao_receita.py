@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import zipfile
 
-from app.comercial.prospeccao import receita
-from app.core.db.models.comercial.prospeccao import Nicho, TipoCanal, TipoIdentificador
+from app.dominios.comercial.modelos.prospeccao import Nicho, TipoCanal, TipoIdentificador
+from app.dominios.comercial.prospeccao import receita
 
 
 def _estab(**kw) -> list[str]:

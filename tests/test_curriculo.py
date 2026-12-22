@@ -10,14 +10,14 @@ import json
 
 import pytest
 
-from app.candidatura import ats as ats_mod
-from app.candidatura import curriculo as cur
-from app.candidatura.extrator import Requisitos
-from app.candidatura.match import Match
-from app.candidatura.perfil import montar_fatos
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.dominios.candidatura import ats as ats_mod
+from app.dominios.candidatura import curriculo as cur
+from app.dominios.candidatura.extrator import Requisitos
+from app.dominios.candidatura.match import Match
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
+from app.dominios.candidatura.perfil import montar_fatos
 
 PERFIL = PerfilMestre(
     nome="Pablo Miguel Dias Ortiz",
@@ -265,7 +265,7 @@ def test_certificacoes_relevantes_primeiro():
     o SQL vinha primeiro só por ser o primeiro da lista de entrada. Agora a
     vaga pede o que o certificado tem.
     """
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     escolhidas = _selecionar_certificacoes(FATOS, Requisitos(stack=["SQL"]))
     assert [c["nome"] for c in escolhidas] == ["SQL 2016 - T-SQL"]
@@ -279,7 +279,7 @@ def test_palavra_de_processo_nao_elege_certificacao():
     acaso — pior, quase todas empatavam em 1 ponto e o desempate era a ordem do
     banco: reimportar o perfil trocava as certificações do currículo.
     """
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -301,7 +301,7 @@ def test_palavra_de_processo_nao_elege_certificacao():
 
 def test_selecao_de_certificacao_e_estavel():
     """Mesma entrada, mesma saída — inclusive com empate."""
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     req = Requisitos(obrigatorios=["Criar soluções"])
     uma = [c["nome"] for c in _selecionar_certificacoes(FATOS, req)]
@@ -461,8 +461,8 @@ def test_secao_de_projetos_ilegivel_mantem_tudo():
 def test_contato_no_texto_sai_sem_https_como_no_pdf():
     """O texto do editor é o que eu reviso: tem que ser o mesmo documento que
     sai impresso."""
-    from app.candidatura.perfil import montar_fatos
-    from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+    from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
+    from app.dominios.candidatura.perfil import montar_fatos
 
     fatos = montar_fatos(
         PerfilMestre(
@@ -604,7 +604,7 @@ async def test_ml_abreviado_nao_derruba_bullet():
 def test_rotulo_do_contato_e_o_mesmo_no_texto_e_no_pdf():
     """O texto do editor é o que eu reviso: tem que ser o mesmo documento que sai
     impresso. Com o mapa só no PDF, o editor mostrava "localizacao:"."""
-    from app.candidatura import ats
+    from app.dominios.candidatura import ats
 
     fatos = montar_fatos(
         PerfilMestre(
@@ -701,7 +701,7 @@ def test_categoria_de_um_item_so_sai_se_o_termo_estiver_em_outro_lugar():
     Sair é seguro **porque o termo está no bullet da Sechat** — o documento não
     perde a palavra-chave, só a linha fraca.
     """
-    from app.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
 
     grupos = [
         {"categoria": "Linguagens", "itens": ["Python", "SQL"]},
@@ -713,7 +713,7 @@ def test_categoria_de_um_item_so_sai_se_o_termo_estiver_em_outro_lugar():
 
 def test_categoria_orfa_fica_se_o_termo_nao_aparece_em_mais_lugar_nenhum():
     # Perder a palavra-chave é pior que a linha feia.
-    from app.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
 
     grupos = [{"categoria": "Ferramentas", "itens": ["Zoho One"]}]
     assert _sem_categoria_orfa(grupos, pedido=set(), resto_do_texto="nada aqui") == grupos
@@ -721,7 +721,7 @@ def test_categoria_orfa_fica_se_o_termo_nao_aparece_em_mais_lugar_nenhum():
 
 def test_categoria_orfa_fica_se_a_vaga_pediu_aquilo():
     # Numa vaga de CRM, "Zoho One" é o item mais importante do currículo.
-    from app.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
 
     grupos = [{"categoria": "Ferramentas", "itens": ["Zoho One"]}]
     saida = _sem_categoria_orfa(grupos, pedido={"zoho one"}, resto_do_texto="Administrei o Zoho One")
@@ -734,8 +734,8 @@ def test_categoria_nao_passa_de_oito_itens():
     O corte é seguro porque os itens já vêm com o que a vaga pediu na frente:
     o que cai fora é, por construção, o que não casa com a vaga.
     """
-    from app.candidatura.curriculo import MAX_ITENS_CATEGORIA, _agrupar_por_taxonomia
-    from app.candidatura.extrator import Requisitos
+    from app.dominios.candidatura.curriculo import MAX_ITENS_CATEGORIA, _agrupar_por_taxonomia
+    from app.dominios.candidatura.extrator import Requisitos
 
     nomes = ["Python", "TypeScript", "SQL", "Java", "Go", "PHP", "Bash", "HTML", "CSS"]
     grupos = _agrupar_por_taxonomia(nomes, Requisitos(obrigatorios=["Python"]))
@@ -753,7 +753,7 @@ def test_um_termo_generico_sozinho_nao_elege_certificacao():
     sorteio com outra roupa — passa quem casa um nome próprio de tecnologia da
     vaga, ou pelo menos dois termos de assunto.
     """
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -774,7 +774,7 @@ def test_um_termo_generico_sozinho_nao_elege_certificacao():
 
 def test_palavra_funcional_do_portugues_nao_elege():
     """"Infraestrutura como código" traz `como`, que tem 4 letras e passava."""
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -791,7 +791,7 @@ def test_palavra_funcional_do_portugues_nao_elege():
 
 def test_certificacao_com_mostrar_false_nunca_entra():
     """A curadoria é minha: "mostrar": false tira do currículo mesmo casando a vaga."""
-    from app.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -837,7 +837,7 @@ def test_certificado_de_abertura_sai_e_o_mais_longo_vem_antes():
 
 
 def test_baixar_certificado_so_da_pasta_e_com_nome_limpo(tmp_path, monkeypatch):
-    from app.candidatura import perfil
+    from app.dominios.candidatura import perfil
 
     monkeypatch.setattr(perfil, "DATA_DIR", tmp_path / "data")
     (tmp_path / "data/certificados").mkdir(parents=True)

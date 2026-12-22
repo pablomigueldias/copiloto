@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import httpx
 
-from app.comercial.crm import varredura
+from app.dominios.comercial.crm import varredura
 
 TEXTO = "Clínica de psicologia com atendimento para adultos e casais. " * 10
 

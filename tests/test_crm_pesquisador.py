@@ -13,13 +13,13 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.comercial.crm import leads, pesquisador, varredura
-from app.comercial.prospeccao import retencao
-from app.core.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
-from app.core.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
 from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
+from app.dominios.comercial.crm import leads, pesquisador, varredura
+from app.dominios.comercial.modelos.crm import Interacao, Lead, OrigemLead, Tarefa
+from app.dominios.comercial.modelos.prospeccao import MotivoSupressao, TipoSupressao
+from app.dominios.comercial.prospeccao import retencao
 
 HOJE = date(2026, 12, 1)
 

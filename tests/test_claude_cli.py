@@ -54,7 +54,7 @@ async def test_comercial_nunca_chega_ao_claude(monkeypatch, modulo):
             chamadas.append(prompt)
 
     monkeypatch.setitem(gateway._providers, "claude", Espiao())
-    agente = importlib.import_module(f"app.comercial.crm.{modulo}").AGENTE
+    agente = importlib.import_module(f"app.dominios.comercial.crm.{modulo}").AGENTE
     with pytest.raises(LLMIndisponivel, match="CLAUDE_BLOQUEADO"):
         await gateway.gerar("dados do cliente", tarefa="extrair", agente=agente)
     assert chamadas == []

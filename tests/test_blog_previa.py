@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.blog import previa, servico
+from app.dominios.blog import previa, servico
 from tests.test_blog import CORPO_BOM, DESCRICAO  # o post que fecha as camadas
 
 # A de verdade, guardada antes de o `dev_fora` trocá-la em todo teste.
@@ -154,7 +154,7 @@ async def test_repo_do_blog_ausente_avisa_qual_variavel_ajustar(post, tmp_path):
 
 async def test_post_sem_frontmatter_nao_chega_a_rodar_o_gerador(repo_falso, gerador_ok):
     """Sem slug não há arquivo — e sem arquivo não faz sentido regerar índice."""
-    from app.blog import mdx
+    from app.dominios.blog import mdx
 
     pauta = await servico.criar(titulo="Ideia solta")
     with pytest.raises(mdx.ExportacaoErro):

@@ -13,9 +13,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.comercial import atendimento
-from app.comercial.canal import chatwoot
 from app.core.config import settings
+from app.dominios.comercial import atendimento
+from app.dominios.comercial.canal import chatwoot
 
 FIXTURES = Path(__file__).parent / "fixtures" / "chatwoot"
 

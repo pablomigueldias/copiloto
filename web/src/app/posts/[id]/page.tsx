@@ -9,7 +9,7 @@
  *    objeto inteiro a cada tecla faria duas abas abertas sobrescreverem uma à
  *    outra, e faria o backend versionar o corpo a cada salvamento de descrição.
  * 2. **O diagnóstico vem do servidor.** Nenhuma camada é medida aqui: a régua
- *    mora em `app/blog/camadas.py`, que é a mesma que o portão do `pronto` usa.
+ *    mora em `app/dominios/blog/camadas.py`, que é a mesma que o portão do `pronto` usa.
  *    Medir de novo no front seria manter duas réguas — e a hora em que elas
  *    discordarem é a hora em que eu deixo de confiar nas duas.
  */

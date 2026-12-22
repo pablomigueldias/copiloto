@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.candidatura import ats
+from app.dominios.candidatura import ats
 
 # ── Datas ─────────────────────────────────────────────────────────
 

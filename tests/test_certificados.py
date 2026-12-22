@@ -6,11 +6,11 @@ import json
 import pytest
 from sqlalchemy import select
 
-from app.candidatura import certificados as c
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.dominios.candidatura import certificados as c
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 
 class Leitor:

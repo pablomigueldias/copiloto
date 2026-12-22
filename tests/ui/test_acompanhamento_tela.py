@@ -5,9 +5,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.candidatura import vagas
-from app.candidatura.acompanhamento import CandidaturaMensagem
 from app.core.db.session import get_session
+from app.dominios.candidatura import vagas
+from app.dominios.candidatura.acompanhamento import CandidaturaMensagem
 
 pytestmark = pytest.mark.ui
 

@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from app.comercial.documentos import (
+from app.dominios.comercial.documentos import (
     CampoFaltando,
     campos_do_modelo,
     gerar_pdf,

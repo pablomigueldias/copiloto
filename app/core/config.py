@@ -135,7 +135,7 @@ class Settings(BaseSettings):
     # porque Next escolhido por sorteio é o problema, não a solução.
     front_url: str = "http://localhost:3010"
 
-    # ── Blog (a redação, `app/blog/`) ─────────────────────────────
+    # ── Blog (a redação, `app/dominios/blog/`) ─────────────────────────────
     # O repo do blog. É a única coisa que o Copiloto escreve **fora** da própria
     # pasta, e por isso é configuração e não constante — máquina sem o repo
     # clonado usa o CMS inteiro e só não exporta. Nada de git aqui: o arquivo
