@@ -28,7 +28,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parents[1]
+BASE = Path(__file__).resolve().parents[2]
 PROVAS = BASE / "docs/avanca-sp/Provas"
 
 # gabarito em PDF → cargo cujo bloco interessa. A chave é como a `origem` das
@@ -96,7 +96,7 @@ FONTES: dict[str, tuple[str, str]] = {
         "ANALISTA DE SISTEMAS I",
     ),
     # Bloco comum (Português e Matemática) de cargos que não são de TI, que
-    # entrou em 07/10/2026 por scripts/avanca_sp/bloco_comum.py. O bloco comum
+    # entrou em 07/10/2026 por scripts/oneoff/avanca_sp/bloco_comum.py. O bloco comum
     # é o mesmo para todos os cargos do concurso.
     "embu-guaçu-2022-analista legislativo": (
         "gabarito-embu-guacu-2022-preliminar.pdf",

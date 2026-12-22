@@ -1,6 +1,6 @@
 """Recorta a figura de uma questão do caderno do Instituto Avança SP.
 
-    .venv/bin/python scripts/recortar_figura_avanca_sp.py \
+    .venv/bin/python scripts/oneoff/recortar_figura_avanca_sp.py \
         docs/avanca-sp/Provas/amparo-2022-analista-de-ti.pdf 41 \
         data/estudo/imagens/avanca-sp/amparo-2022-topologia-b.png
 
