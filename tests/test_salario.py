@@ -7,11 +7,11 @@ from datetime import datetime
 import pytest
 
 from app.candidatura import salario, vagas
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.providers.claude_cli import _links
-from app.llm.tipos import RespostaCrua
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.providers.claude_cli import _links
+from app.core.llm.tipos import RespostaCrua
 
 JD = "Buscamos pessoa com Python e SQL. SEGREDO-DA-DESCRICAO.\nFaixa salarial: R$ 4.000 a R$ 5.000"
 

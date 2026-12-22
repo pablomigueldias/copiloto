@@ -24,9 +24,9 @@ from sqlalchemy import select
 
 from app.candidatura import estudos
 from app.candidatura.estudos import Estudos
-from app.config import DATA_DIR
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.db.session import get_session
+from app.core.config import DATA_DIR
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.db.session import get_session
 
 # Palavra que aparece em qualquer texto e não identifica competência nenhuma.
 # Sem isto, "experiência" entraria na lista branca e liberaria qualquer frase.

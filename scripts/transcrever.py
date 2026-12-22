@@ -41,11 +41,11 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.config import settings
 from app.conhecimento import captura
 from app.conhecimento import transcricao as tr
 from app.conhecimento import whisper as wh
-from app.db.session import dispose_engine
+from app.core.config import settings
+from app.core.db.session import dispose_engine
 
 # Pedaço de 20 s: menos que isso e o Whisper perde contexto e erra mais no fim
 # de cada trecho; mais que isso e o texto na tela fica atrasado a ponto de eu

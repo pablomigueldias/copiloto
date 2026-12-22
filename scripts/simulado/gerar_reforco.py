@@ -29,9 +29,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from app.config import settings  # noqa: E402
-from app.db.models.estudo.simulado import Reforco  # noqa: E402
-from app.db.session import dispose_engine, get_session  # noqa: E402
+from app.core.config import settings  # noqa: E402
+from app.core.db.models.estudo.simulado import Reforco  # noqa: E402
+from app.core.db.session import dispose_engine, get_session  # noqa: E402
 from app.estudo import simulado  # noqa: E402
 
 LOGS = RAIZ / "logs" / "reforco"

@@ -17,9 +17,9 @@ from sqlalchemy import func, select
 
 from app.candidatura import acompanhamento
 from app.candidatura.vagas import DIAS_PARA_FOLLOWUP, followup_vencido
-from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
+from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
 
 # A ordem do funil. Cada etapa conta as vagas que **chegaram** ali, mesmo que já
 # tenham avançado: "10 enviadas, 3 responderam" só faz sentido assim.

@@ -17,8 +17,8 @@ from app.candidatura.extrator import (
     _sem_beneficios,
     extrair,
 )
-from app.llm import gateway
-from app.llm.tipos import RespostaCrua
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
 
 JD = "Vaga de dados. Requisitos: Python, Airflow. Desejável: dbt." * 3
 

@@ -22,11 +22,11 @@ from sqlalchemy import func, select
 
 from app.blog import camadas as camadas_mod
 from app.blog import mdx, taxonomia
-from app.config import settings
-from app.db.models.blog import ESTADOS, BlogPost, BlogPostVersao
-from app.db.observability import registrar_evento
-from app.db.session import get_session
-from app.utils.logger import get_logger
+from app.core.config import settings
+from app.core.db.models.blog import ESTADOS, BlogPost, BlogPostVersao
+from app.core.db.observability import registrar_evento
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 
 logger = get_logger()
 

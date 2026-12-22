@@ -48,10 +48,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from app.config import REPO_DATA_DIR
-from app.llm import gateway
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.config import REPO_DATA_DIR
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger()
 

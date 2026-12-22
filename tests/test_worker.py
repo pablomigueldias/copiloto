@@ -6,7 +6,7 @@ observabilidade de "nada aconteceu". O `arq` em si não é testado — é biblio
 """
 from __future__ import annotations
 
-from app.db.session import get_session
+from app.core.db.session import get_session
 from app.worker import jobs
 from app.worker.main import WorkerSettings
 
@@ -41,7 +41,7 @@ async def test_marcar_followup_pega_candidatura_esquecida():
     from sqlalchemy import update
 
     from app.candidatura import vagas
-    from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
+    from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
 
     v = await vagas.criar(descricao="Vaga de dados com Python e SQL. " * 3)
     await vagas.registrar_evento(v.id, "enviada")

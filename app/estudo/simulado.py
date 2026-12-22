@@ -40,9 +40,9 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 
-from app.config import BASE_DIR
-from app.db.models.estudo.questao import Questao
-from app.db.models.estudo.simulado import (
+from app.core.config import BASE_DIR
+from app.core.db.models.estudo.questao import Questao
+from app.core.db.models.estudo.simulado import (
     APROVACAO_REFORCO,
     QUESTOES_POR_REFORCO,
     Reforco,
@@ -50,10 +50,10 @@ from app.db.models.estudo.simulado import (
     Simulado,
     SimuladoItem,
 )
-from app.db.session import get_session
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 from app.estudo import assuntos as cat
 from app.estudo.servico import EstudoErro, _em_estudo
-from app.utils.logger import get_logger
 
 logger = get_logger()
 

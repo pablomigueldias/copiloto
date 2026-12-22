@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.comercial.crm import leads
 from app.comercial.crm.redator import RASCUNHO
 from app.comercial.prospeccao import normalizacao as n
-from app.db.models.comercial.crm import (
+from app.core.db.models.comercial.crm import (
     Canal,
     Contato,
     Direcao,
@@ -46,7 +46,7 @@ from app.db.models.comercial.crm import (
     TipoTarefa,
     Transicao,
 )
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.prospeccao import (
     Estabelecimento,
     Identificador,
     TipoIdentificador,

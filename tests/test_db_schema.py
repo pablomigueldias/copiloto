@@ -7,9 +7,9 @@ o modelo ganha uma coluna, a migration não, e só o deploy descobre.
 """
 from sqlalchemy import text
 
-from app.db import models  # noqa: F401 — registra os modelos no metadata
-from app.db.base import Base
-from app.db.session import get_session
+from app.core.db import models  # noqa: F401 — registra os modelos no metadata
+from app.core.db.base import Base
+from app.core.db.session import get_session
 
 
 async def _colunas_do_banco(session, schema: str, tabela: str) -> set[str]:

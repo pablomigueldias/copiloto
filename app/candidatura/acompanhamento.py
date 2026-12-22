@@ -18,13 +18,13 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.candidatura import vagas
-from app.config import settings
-from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
-from app.db.models.pessoal.candidatura_mensagem import CandidaturaMensagem
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
-from app.llm import gateway
-from app.utils.logger import get_logger
+from app.core.config import settings
+from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
+from app.core.db.models.pessoal.candidatura_mensagem import CandidaturaMensagem
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.logger import get_logger
 
 logger = get_logger()
 

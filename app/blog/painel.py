@@ -25,8 +25,8 @@ from sqlalchemy import select
 
 from app.blog import camadas as camadas_mod
 from app.blog import geracao, servico, taxonomia, vault
-from app.db.models.blog import ESTADOS, BlogPost
-from app.db.session import get_session
+from app.core.db.models.blog import ESTADOS, BlogPost
+from app.core.db.session import get_session
 
 DIA_DE_PUBLICAR = 1  # terça (segunda = 0)
 M4_MINIMO = 5

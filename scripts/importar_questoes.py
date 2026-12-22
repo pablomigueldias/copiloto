@@ -25,9 +25,9 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.config import BASE_DIR, REPO_DATA_DIR
-from app.db.models.estudo.agenda import Agenda
-from app.db.models.estudo.questao import (
+from app.core.config import BASE_DIR, REPO_DATA_DIR
+from app.core.db.models.estudo.agenda import Agenda
+from app.core.db.models.estudo.questao import (
     FORMATOS,
     IMAGENS_DIR,
     Banca,
@@ -35,7 +35,7 @@ from app.db.models.estudo.questao import (
     Questao,
     Topico,
 )
-from app.db.session import dispose_engine, get_session
+from app.core.db.session import dispose_engine, get_session
 from app.estudo import agendamento, assuntos, servico
 from app.estudo import edital_coren as edital
 

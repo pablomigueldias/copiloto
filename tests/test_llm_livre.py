@@ -7,12 +7,12 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.config import settings
-from app.db.models.ai_call import AiCall
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.providers.livre import LivreProvider
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.config import settings
+from app.core.db.models.ai_call import AiCall
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.providers.livre import LivreProvider
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 SCHEMA = {"type": "object", "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
 
@@ -124,7 +124,7 @@ async def test_sem_chave_nada_muda(montar, monkeypatch):
 
 
 def test_por_padrao_curriculo_fica_no_claude_e_blog_vai_ao_gratuito(monkeypatch):
-    from app.config import Settings
+    from app.core.config import Settings
 
     monkeypatch.setattr(settings, "livre_chave", "x")
     monkeypatch.setattr(settings, "livre_agentes", Settings.model_fields["livre_agentes"].default)

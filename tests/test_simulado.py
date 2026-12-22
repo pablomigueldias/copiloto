@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from app.db.models.estudo.questao import Modulo, Topico
-from app.db.session import get_session
+from app.core.db.models.estudo.questao import Modulo, Topico
+from app.core.db.session import get_session
 from app.estudo import assuntos as cat
 from app.estudo import servico
 from app.estudo import simulado as sim

@@ -4,7 +4,7 @@ Cada caso aqui é uma saída real do tipo que um 4B produz — o original foi
 portado sem teste nenhum, e é justamente o módulo que segura o retry do
 gateway.
 """
-from app.llm.json_extract import extrair_json
+from app.core.llm.json_extract import extrair_json
 
 
 def test_json_limpo():

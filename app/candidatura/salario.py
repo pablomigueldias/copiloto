@@ -17,9 +17,9 @@ from uuid import UUID
 
 from app.candidatura import perfil, vagas
 from app.candidatura.perfil import normalizar
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
-from app.llm import gateway
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
+from app.core.llm import gateway
 
 AGENTE = "salario.pesquisa"  # fora do prefixo livre: só o Claude pesquisa na web
 MIN_FONTES = 2

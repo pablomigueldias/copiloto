@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.db.models.estudo.questao import FORMATOS, TRILHAS
+from app.core.db.models.estudo.questao import FORMATOS, TRILHAS
 
 Formato = Literal[FORMATOS]  # type: ignore[valid-type]
 Trilha = Literal[TRILHAS]  # type: ignore[valid-type]

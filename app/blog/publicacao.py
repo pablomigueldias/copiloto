@@ -39,8 +39,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from app.blog import mdx
-from app.config import settings
-from app.utils.logger import get_logger
+from app.core.config import settings
+from app.core.logger import get_logger
 
 logger = get_logger()
 

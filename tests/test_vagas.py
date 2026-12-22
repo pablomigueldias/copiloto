@@ -11,8 +11,8 @@ import pytest
 from sqlalchemy import select, update
 
 from app.candidatura import vagas
-from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
-from app.db.session import get_session
+from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
+from app.core.db.session import get_session
 
 JD = """Pessoa Engenheira de Dados Pleno
 A Acme busca alguém para construir pipelines de dados.
@@ -135,7 +135,7 @@ async def test_listar_ordena_por_aderencia():
     baixa = await nova(titulo="Baixa")
     alta = await nova(titulo="Alta")
     async with get_session() as s:
-        from app.db.models.pessoal.vaga import Vaga
+        from app.core.db.models.pessoal.vaga import Vaga
 
         await s.execute(update(Vaga).where(Vaga.id == alta.id).values(match_score=90))
         await s.execute(update(Vaga).where(Vaga.id == baixa.id).values(match_score=20))

@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from app.db.models.estudo.agenda import (
+from app.core.db.models.estudo.agenda import (
     ACERTOS_PARA_DOMINAR,
     FATOR,
     INTERVALO_ACERTO,

@@ -14,11 +14,11 @@ from sqlalchemy import select
 
 from app.comercial.crm import calendario, leads, redator
 from app.comercial.prospeccao import retencao
-from app.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
-from app.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
+from app.core.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 HOJE = date(2026, 12, 1)
 SITE = "https://clinicaaurora.com.br"
@@ -279,7 +279,7 @@ async def logado(client, usuario):
 
 
 async def test_api_escrever_editar_e_enviei(logado):
-    from app.api.services.auth.csrf import csrf_cookie_name
+    from app.core.auth.csrf import csrf_cookie_name
 
     gateway.usar_provider(IA(BOA))
     async with get_session() as s:

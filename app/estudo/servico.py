@@ -21,9 +21,9 @@ from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
-from app.config import BASE_DIR, settings
-from app.db.models.estudo.agenda import Agenda, Tentativa
-from app.db.models.estudo.questao import (
+from app.core.config import BASE_DIR, settings
+from app.core.db.models.estudo.agenda import Agenda, Tentativa
+from app.core.db.models.estudo.questao import (
     FORMATOS,
     IMAGENS_DIR,
     LETRAS,
@@ -33,10 +33,10 @@ from app.db.models.estudo.questao import (
     Questao,
     Topico,
 )
-from app.db.session import get_session
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 from app.estudo import agendamento
 from app.estudo import edital_coren as edital
-from app.utils.logger import get_logger
 
 logger = get_logger()
 

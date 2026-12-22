@@ -14,11 +14,11 @@ import time
 
 import pytest
 
-from app.api.services.auth.csrf import csrf_cookie_name
 from app.conhecimento import gravacao
 from app.conhecimento import transcricao as tr
-from app.llm import gateway
-from app.llm.tipos import RespostaCrua
+from app.core.auth.csrf import csrf_cookie_name
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
 
 
 def _csrf(cliente) -> dict:

@@ -23,11 +23,11 @@ from sqlalchemy import select, text
 
 from app.candidatura import acompanhamento
 from app.candidatura.perfil import normalizar
-from app.config import DATA_DIR, settings
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.config import DATA_DIR, settings
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger()
 

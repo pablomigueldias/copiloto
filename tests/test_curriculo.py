@@ -15,9 +15,9 @@ from app.candidatura import curriculo as cur
 from app.candidatura.extrator import Requisitos
 from app.candidatura.match import Match
 from app.candidatura.perfil import montar_fatos
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.llm import gateway
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 PERFIL = PerfilMestre(
     nome="Pablo Miguel Dias Ortiz",
@@ -462,7 +462,7 @@ def test_contato_no_texto_sai_sem_https_como_no_pdf():
     """O texto do editor é o que eu reviso: tem que ser o mesmo documento que
     sai impresso."""
     from app.candidatura.perfil import montar_fatos
-    from app.db.models.pessoal.perfil_mestre import PerfilMestre
+    from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 
     fatos = montar_fatos(
         PerfilMestre(

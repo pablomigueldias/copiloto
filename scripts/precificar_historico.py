@@ -27,9 +27,9 @@ from datetime import date
 
 from sqlalchemy import select
 
-from app.db.models.ai_call import AiCall
-from app.db.observability import _estimar_custo
-from app.db.session import dispose_engine, get_session
+from app.core.db.models.ai_call import AiCall
+from app.core.db.observability import _estimar_custo
+from app.core.db.session import dispose_engine, get_session
 
 
 async def precificar(*, gravar: bool, ate: date | None) -> None:

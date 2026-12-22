@@ -17,7 +17,7 @@ from pathlib import Path
 
 from app.comercial.prospeccao import receita
 from app.comercial.prospeccao.importacao import importar
-from app.db.session import dispose_engine, get_session
+from app.core.db.session import dispose_engine, get_session
 
 
 async def main() -> int:

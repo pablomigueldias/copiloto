@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.config import settings
 from app.conhecimento import whisper
+from app.core.config import settings
 
 
 @pytest.fixture

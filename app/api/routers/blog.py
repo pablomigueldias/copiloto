@@ -16,7 +16,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.blog import (
     CandidataVault,
     EdicaoPost,
@@ -43,8 +42,9 @@ from app.api.schemas.blog import (
 from app.blog import camadas as camadas_mod
 from app.blog import distribuicao, fluxo, geracao, mdx, painel, publicacao, servico, vault
 from app.blog import previa as previa_mod
-from app.db.models.auth.usuario import Usuario
-from app.llm.tipos import LLMErro
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.llm.tipos import LLMErro
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 

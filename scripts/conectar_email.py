@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.candidatura import caixa  # noqa: E402
-from app.config import BASE_DIR  # noqa: E402
+from app.core.config import BASE_DIR  # noqa: E402
 
 PADRAO = "contato@pabloortiz.dev"
 

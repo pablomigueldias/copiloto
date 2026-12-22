@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.db.observability import AiCallRecord, registrar_ai_call, registrar_evento
+from app.core.db.observability import AiCallRecord, registrar_ai_call, registrar_evento
 
 
 @pytest.fixture

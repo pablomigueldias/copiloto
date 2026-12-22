@@ -58,10 +58,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.config import DATA_DIR, settings
 from app.conhecimento import captura, whisper, youtube
 from app.conhecimento import transcricao as tr
-from app.utils.logger import get_logger
+from app.core.config import DATA_DIR, settings
+from app.core.logger import get_logger
 
 logger = get_logger()
 

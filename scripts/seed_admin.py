@@ -12,10 +12,10 @@ import sys
 
 from sqlalchemy import select
 
-from app.api.services.auth import senha_service
-from app.config import settings
-from app.db.models.auth.usuario import Usuario
-from app.db.session import dispose_engine, get_session
+from app.core.auth import senha_service
+from app.core.config import settings
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import dispose_engine, get_session
 
 
 async def main() -> int:

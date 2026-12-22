@@ -56,9 +56,9 @@ from app.candidatura.extrator import Requisitos
 from app.candidatura.match import Match
 from app.candidatura.perfil import Fatos, normalizar, tecnologias_citadas
 from app.candidatura.pessoa import primeira_pessoa, tem_terceira_pessoa
-from app.llm import gateway
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger()
 

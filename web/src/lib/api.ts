@@ -99,7 +99,7 @@ async function req<T>(caminho: string, init?: RequestInit): Promise<T> {
   if (init?.body) headers.set("Content-Type", "application/json");
 
   // `__Host-csrf` sob HTTPS, `csrf_token` em http local — os dois nomes que
-  // `app/api/services/auth/csrf.py` pode emitir.
+  // `app/core/auth/csrf.py` pode emitir.
   const csrf = cookie("csrf_token") ?? cookie("__Host-csrf");
   if (csrf) headers.set("X-CSRF-Token", csrf);
 

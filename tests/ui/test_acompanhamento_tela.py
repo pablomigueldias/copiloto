@@ -7,7 +7,7 @@ import pytest
 
 from app.candidatura import vagas
 from app.candidatura.acompanhamento import CandidaturaMensagem
-from app.db.session import get_session
+from app.core.db.session import get_session
 
 pytestmark = pytest.mark.ui
 

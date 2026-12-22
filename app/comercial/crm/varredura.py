@@ -28,7 +28,7 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-from app.utils.logger import get_logger
+from app.core.logger import get_logger
 
 logger = get_logger()
 

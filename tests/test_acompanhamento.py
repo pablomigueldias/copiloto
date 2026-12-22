@@ -10,9 +10,9 @@ import pytest
 from app.candidatura import acompanhamento as ac
 from app.candidatura import caixa, metricas, vagas
 from app.candidatura.estudos import montar
-from app.config import settings
-from app.llm import gateway
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.config import settings
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 JD = "Buscamos pessoa desenvolvedora com Python e FastAPI para o time de produto."
 AGORA = datetime.now(UTC)

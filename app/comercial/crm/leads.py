@@ -19,8 +19,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.prospeccao import normalizacao as n
-from app.db.models.comercial.crm import Estagio, Lead, OrigemLead, Transicao
-from app.db.models.comercial.prospeccao import Supressao, TipoSupressao
+from app.core.db.models.comercial.crm import Estagio, Lead, OrigemLead, Transicao
+from app.core.db.models.comercial.prospeccao import Supressao, TipoSupressao
 
 VOLTA_EM = timedelta(days=90)
 

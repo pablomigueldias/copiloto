@@ -13,8 +13,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.api.dependencies.auth import usuario_atual
-from app.db.models.auth.usuario import Usuario
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
 from app.estudo import simulado as servico
 from app.estudo.servico import EstudoErro
 

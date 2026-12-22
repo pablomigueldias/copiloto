@@ -20,11 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sqlalchemy import select, update  # noqa: E402
 from sqlalchemy.orm import selectinload  # noqa: E402
 
-from app.config import REPO_DATA_DIR  # noqa: E402
-from app.db.models.estudo.questao import Modulo, Questao, Topico  # noqa: E402
-from app.db.session import dispose_engine, get_session  # noqa: E402
-from app.llm import gateway  # noqa: E402
-from app.llm.tipos import LLMErro, LLMIndisponivel  # noqa: E402
+from app.core.config import REPO_DATA_DIR  # noqa: E402
+from app.core.db.models.estudo.questao import Modulo, Questao, Topico  # noqa: E402
+from app.core.db.session import dispose_engine, get_session  # noqa: E402
+from app.core.llm import gateway  # noqa: E402
+from app.core.llm.tipos import LLMErro, LLMIndisponivel  # noqa: E402
 
 ORIGINAIS = REPO_DATA_DIR / "estudo" / "explicacoes-originais.json"
 PARALELO = 6

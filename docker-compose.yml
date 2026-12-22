@@ -44,7 +44,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # Modelos gratuitos para currículo e texto (`app/llm/providers/livre.py`).
+  # Modelos gratuitos para currículo e texto (`app/core/llm/providers/livre.py`).
   # Painel em http://localhost:3001, onde entram as chaves de cada serviço.
   # Só nesta máquina, e versão fixa: ele guarda chaves, então atualizar é
   # decisão, não efeito colateral de um `pull`.

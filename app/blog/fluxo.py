@@ -15,9 +15,9 @@ from datetime import UTC, date, datetime
 from uuid import UUID
 
 from app.blog import publicacao, servico, vault
-from app.db.models.blog import BlogPost
-from app.db.observability import registrar_evento
-from app.db.session import get_session
+from app.core.db.models.blog import BlogPost
+from app.core.db.observability import registrar_evento
+from app.core.db.session import get_session
 
 
 async def abrir_pr(post_id: UUID) -> dict:

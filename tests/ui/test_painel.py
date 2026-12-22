@@ -124,8 +124,8 @@ async def fazer_o_topico(pagina, servidor, q):
 
 async def _semear(**campos):
     """Módulo, tópico e uma questão vencendo hoje — sem passar pelo LLM."""
-    from app.db.models.estudo.questao import Modulo, Topico
-    from app.db.session import get_session
+    from app.core.db.models.estudo.questao import Modulo, Topico
+    from app.core.db.session import get_session
     from app.estudo import servico
 
     async with get_session() as s:

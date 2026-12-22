@@ -19,12 +19,12 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.candidatura.perfil import normalizar
-from app.config import DATA_DIR
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.config import DATA_DIR
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger(__name__)
 

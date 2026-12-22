@@ -247,9 +247,9 @@ async def com_curriculo():
     from datetime import UTC, datetime
     from uuid import UUID
 
-    from app.db.models.pessoal.perfil_mestre import PerfilMestre
-    from app.db.models.pessoal.vaga import Vaga
-    from app.db.session import get_session
+    from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+    from app.core.db.models.pessoal.vaga import Vaga
+    from app.core.db.session import get_session
 
     async def gravar(vaga_id: str) -> None:
         async with get_session() as s:

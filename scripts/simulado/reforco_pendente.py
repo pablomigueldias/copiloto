@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import asyncio
 
-from app.db.session import dispose_engine
+from app.core.db.session import dispose_engine
 from app.estudo import simulado
 
 

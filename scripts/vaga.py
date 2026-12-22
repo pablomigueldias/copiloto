@@ -21,8 +21,8 @@ from uuid import UUID
 
 from app.candidatura import metricas as painel
 from app.candidatura import servico, vagas
-from app.db.models.pessoal.candidatura_evento import EVENTOS
-from app.db.session import dispose_engine
+from app.core.db.models.pessoal.candidatura_evento import EVENTOS
+from app.core.db.session import dispose_engine
 
 VERDE, AMARELO, VERMELHO, CINZA, FIM = (
     "\033[32m", "\033[33m", "\033[31m", "\033[90m", "\033[0m"

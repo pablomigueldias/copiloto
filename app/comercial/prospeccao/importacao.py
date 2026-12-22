@@ -28,7 +28,7 @@ from sqlalchemy import and_, delete, func, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.prospeccao.normalizacao import Normalizado, hash_valor
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.prospeccao import (
     Atividade,
     Canal,
     Entidade,

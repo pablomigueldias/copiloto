@@ -1,5 +1,5 @@
 """Fluxo de autenticação ponta a ponta pelo HTTP."""
-from app.api.services.auth.csrf import csrf_cookie_name
+from app.core.auth.csrf import csrf_cookie_name
 
 
 async def _login(client, email, senha):

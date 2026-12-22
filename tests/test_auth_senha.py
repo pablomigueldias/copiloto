@@ -1,6 +1,6 @@
 import pytest
 
-from app.api.services.auth import senha_service
+from app.core.auth import senha_service
 
 
 def test_hash_nao_guarda_a_senha():

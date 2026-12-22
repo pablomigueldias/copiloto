@@ -15,11 +15,11 @@ from sqlalchemy import select
 
 from app.comercial.crm import leads, pesquisador, varredura
 from app.comercial.prospeccao import retencao
-from app.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
-from app.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.tipos import RespostaCrua
+from app.core.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
+from app.core.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
 
 HOJE = date(2026, 12, 1)
 
@@ -186,7 +186,7 @@ async def test_sem_site_e_site_fora():
 
 class IAFora(IA):
     async def gerar(self, prompt, *, modelo, json_mode=False, temperatura=None, opcoes=None):
-        from app.llm.tipos import LLMIndisponivel
+        from app.core.llm.tipos import LLMIndisponivel
 
         raise LLMIndisponivel("fora do ar")
 
@@ -212,7 +212,7 @@ async def logado(client, usuario):
 
 
 async def test_api_lista_detalha_e_pesquisa_sem_site(logado):
-    from app.api.services.auth.csrf import csrf_cookie_name
+    from app.core.auth.csrf import csrf_cookie_name
 
     async with get_session() as s:
         lead = await _lead(s, email="fulana@gmail.com")

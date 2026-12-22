@@ -13,7 +13,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.candidatura import (
     CurriculoTexto,
     CurriculoTextoResponse,
@@ -34,10 +33,11 @@ from app.api.schemas.candidatura import (
 )
 from app.candidatura import acompanhamento, caixa, curriculo, perfil, salario, servico, vagas
 from app.candidatura import metricas as painel
-from app.config import settings
-from app.db.models.auth.usuario import Usuario
-from app.db.models.pessoal.vaga import STATUS_VAGA
-from app.llm.tipos import LLMErro
+from app.core.auth.dependencia import usuario_atual
+from app.core.config import settings
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.models.pessoal.vaga import STATUS_VAGA
+from app.core.llm.tipos import LLMErro
 
 SEM_LEITURA = "O Claude não respondeu agora. A mensagem não foi registrada; tente de novo."
 
