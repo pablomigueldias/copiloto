@@ -1,0 +1,19 @@
+[
+  {
+    "titulo": "O fechamento do mês caiu de 3 dias para 4 horas",
+    "slug": "fechamento-do-mes-em-4-horas",
+    "descricao": "Um script em Python passou a ler as 40 planilhas das lojas, e o fechamento caiu de 3 dias para 4 horas.",
+    "pilar": "dados-ml",
+    "tags": ["python", "analise-de-dados", "automacao"],
+    "origem": [{"vault": "Pessoal/Laboratório de Dados/Fechamento do mês em pandas.md"}],
+    "arquivo": "posts/fechamento-do-mes-em-4-horas.md",
+    "estado": "pronto"
+  },
+  {
+    "titulo": "O relatório que abria em 1,8 segundo",
+    "pilar": "dados-ml",
+    "tags": ["postgresql", "sql"],
+    "origem": [{"vault": "Pessoal/Laboratório de Dados/Índice composto no relatório de vendas.md"}],
+    "estado": "pauta"
+  }
+]

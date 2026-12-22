@@ -1,0 +1,66 @@
+[
+  {
+    "titulo": "Desenvolvedora Backend Python",
+    "empresa": "Aurora Exemplo",
+    "link": "https://aurora.test/vagas/backend-python",
+    "fonte": "site da empresa",
+    "localizacao": "Remoto",
+    "contato_email": "vagas@exemplo.com.br",
+    "descricao": "A Aurora Exemplo procura uma pessoa desenvolvedora backend para cuidar das APIs de pedidos e pagamentos.\n\nO que esperamos:\n- Python e FastAPI\n- PostgreSQL\n- Docker\n- Testes automatizados\n- Boa comunicação com o time\n\nDiferenciais: AWS, Kubernetes e React.\n\nNível pleno, contratação CLT, 100% remoto.\nFaixa salarial: R$ 8.000 a R$ 10.500.",
+    "analisar": true,
+    "curriculo": true
+  },
+  {
+    "titulo": "Engenheira de Dados",
+    "empresa": "Boreal Exemplo",
+    "link": "https://boreal.test/vagas/dados",
+    "fonte": "indicação",
+    "localizacao": "São Paulo, SP",
+    "descricao": "A Boreal Exemplo cuida de clínicas em três cidades e precisa de alguém para os pipelines que alimentam os relatórios das unidades.\n\nRequisitos: Python, SQL, Airflow, modelagem de dados e Spark.\nDesejável: Power BI e dbt.\n\nNível pleno, modelo híbrido, dois dias por semana no escritório.",
+    "analisar": true,
+    "curriculo": true,
+    "eventos": [{"evento": "enviada", "dias_atras": 10}]
+  },
+  {
+    "titulo": "Desenvolvedora Full Stack",
+    "empresa": "Cumbuca Exemplo",
+    "link": "https://cumbuca.test/vagas/full-stack",
+    "fonte": "LinkedIn",
+    "localizacao": "Remoto",
+    "descricao": "A Cumbuca Exemplo faz um aplicativo de receitas e procura uma pessoa para desenvolver as telas e as APIs.\n\nObrigatório: React, TypeScript, Python e APIs REST.\nDiferencial: Docker e Next.js.\n\nNível pleno, remoto, contratação PJ ou CLT.",
+    "analisar": true,
+    "curriculo": true,
+    "eventos": [{"evento": "enviada", "dias_atras": 6}],
+    "mensagem": {
+      "canal": "whatsapp",
+      "dias_atras": 1,
+      "remetente": "Bruno, da Cumbuca Exemplo",
+      "texto": "Oi, Ana! Gostamos do seu currículo. Podemos marcar uma conversa técnica de 45 minutos nesta semana? Me manda dois horários que funcionem para você."
+    }
+  },
+  {
+    "titulo": "Analista de Dados",
+    "empresa": "Delta Exemplo",
+    "link": "https://delta.test/vagas/analista",
+    "fonte": "site da empresa",
+    "localizacao": "Campinas, SP",
+    "descricao": "A Delta Exemplo, transportadora, busca analista para montar os painéis de frete e responder às perguntas da operação.\n\nRequisitos: SQL, Power BI, Excel avançado e inglês intermediário.\nDesejável: Python.\n\nNível júnior, presencial.",
+    "analisar": true,
+    "eventos": [{"evento": "enviada", "dias_atras": 20}],
+    "mensagem": {
+      "canal": "email",
+      "dias_atras": 8,
+      "remetente": "selecao@exemplo.com.br",
+      "assunto": "Sobre a vaga de Analista de Dados",
+      "texto": "Olá, Ana. Agradecemos o seu interesse. Neste momento seguimos com outra pessoa no processo. Desejamos sucesso!"
+    }
+  },
+  {
+    "titulo": "Engenheira de IA",
+    "empresa": "Estrela Exemplo",
+    "link": "https://estrela.test/vagas/ia",
+    "fonte": "LinkedIn",
+    "localizacao": "Remoto",
+    "descricao": "A Estrela Exemplo é uma livraria online e quer ligar modelos de linguagem ao catálogo de livros.\n\nPrecisamos de: Python, FastAPI, noções de LLMs e banco de dados relacional.\nSeria ótimo: LangChain e Docker.\n\nNível pleno, remoto."
+  }
+]

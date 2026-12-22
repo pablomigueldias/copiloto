@@ -1,0 +1,75 @@
+{
+  "nome": "Ana Exemplo",
+  "titulo": "Desenvolvedora Python",
+  "resumo": "Desenvolvo APIs e pipelines de dados em Python, com FastAPI e PostgreSQL. Gosto de tirar trabalho repetido da planilha e colocar no sistema.",
+  "tom_escrita": "Direto, frases curtas, sem adjetivo de venda.",
+  "habilidades": [
+    {"nome": "Python", "nivel": "avançado"},
+    {"nome": "SQL", "nivel": "avançado"},
+    {"nome": "PostgreSQL", "nivel": "avançado"},
+    {"nome": "FastAPI", "nivel": "avançado"},
+    {"nome": "pandas", "nivel": "avançado"},
+    {"nome": "Airflow", "nivel": "intermediário"},
+    {"nome": "Docker", "nivel": "intermediário"},
+    {"nome": "pytest", "nivel": "avançado"},
+    {"nome": "Git", "nivel": "avançado"},
+    {"nome": "React", "nivel": "intermediário"},
+    {"nome": "TypeScript", "nivel": "intermediário"},
+    {"nome": "Power BI", "nivel": "intermediário"}
+  ],
+  "experiencias": [
+    {
+      "empresa": "Rede Pão Exemplo",
+      "cargo": "Desenvolvedora Python",
+      "periodo": "03/2023 – atual",
+      "descricao": "Desenvolvi a API de pedidos usada por 40 padarias, em FastAPI e PostgreSQL. Reduzi o fechamento mensal de 3 dias para 4 horas com um pipeline em pandas. Implementei testes automatizados nas rotas de pagamento."
+    },
+    {
+      "empresa": "Clínica Exemplo",
+      "cargo": "Analista de Dados",
+      "periodo": "01/2021 – 02/2023",
+      "descricao": "Automatizei em Python 12 relatórios que eram montados à mão toda semana. Montei os painéis de atendimento em Power BI para 3 unidades."
+    }
+  ],
+  "projetos": [
+    {
+      "nome": "Agenda Fácil",
+      "descricao": "Agenda online com lembrete automático para salões de bairro.",
+      "stack": ["Python", "FastAPI", "PostgreSQL", "React", "Docker"],
+      "prova": "Faltas caíram de 18% para 7% no teste com um salão.",
+      "link": "https://agenda-facil.test"
+    },
+    {
+      "nome": "Radar de Preços",
+      "descricao": "Coleta diária de preços de 5 mercados, com histórico por produto.",
+      "stack": ["Python", "Airflow", "pandas", "PostgreSQL"],
+      "prova": "200 mil registros de preço organizados em um ano.",
+      "link": "https://radar-de-precos.test"
+    },
+    {
+      "nome": "Leitor de Notas",
+      "descricao": "Lê notas fiscais em XML e confere os totais.",
+      "stack": ["Python", "pytest"],
+      "prova": "60 formatos de nota cobertos por teste.",
+      "link": "https://leitor-de-notas.test"
+    }
+  ],
+  "formacao": [
+    {
+      "instituicao": "Faculdade Exemplo",
+      "curso": "Tecnólogo em Análise e Desenvolvimento de Sistemas",
+      "periodo": "02/2018 – 12/2020"
+    }
+  ],
+  "certificacoes": [
+    {"nome": "Engenharia de Dados com Python", "instituicao": "Escola Exemplo", "ano": 2024, "carga": "40h", "tema": "Dados"},
+    {"nome": "Docker na Prática", "instituicao": "Escola Exemplo", "ano": 2023, "carga": "20h", "tema": "Infraestrutura"}
+  ],
+  "o_que_procuro": {"modelo": "remoto", "tipo_empresa": "produto", "pretensao": "R$ 9.000"},
+  "contato": {
+    "email": "ana@exemplo.com.br",
+    "telefone": "(11) 90000-0001",
+    "localizacao": "São Paulo, SP",
+    "site": "https://ana.test"
+  }
+}
