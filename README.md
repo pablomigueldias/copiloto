@@ -179,6 +179,7 @@ modelo são o combustível da arquitetura, não a falência dela.
 ## Decisões que valem explicação
 
 As principais estão registradas, com contexto e custo, em [`docs/adr/`](docs/adr/README.md).
+Como as peças se encaixam: [`docs/arquitetura.md`](docs/arquitetura.md).
 
 **Transcrição na máquina, escrita fora dela.** O projeto nasceu com LLM local em
 6 GB de VRAM. Em 17/12/2026 ele saiu: o computador não dava conta, e a medida já
