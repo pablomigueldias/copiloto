@@ -115,7 +115,7 @@ def _tem(termo: str, texto: str) -> bool:
 def sites_da_vaga(v: Vaga) -> list[str]:
     """Os sites por onde me candidatei: o do link e o "onde achei".
 
-    `carreiras-semantix.inhire.app` → `inhire`: é ele quem costuma mandar o
+    `carreiras-datanova.inhire.app` → `inhire`: é ele quem costuma mandar o
     e-mail do processo, e não a empresa.
     """
     nomes = []

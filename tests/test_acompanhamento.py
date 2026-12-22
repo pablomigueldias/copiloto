@@ -46,7 +46,7 @@ def leitor():
     gateway.resetar_breakers()
 
 
-async def nova(titulo="Dev Python", empresa="BIP Brasil", enviada_ha: int | None = 0):
+async def nova(titulo="Dev Python", empresa="NUX Brasil", enviada_ha: int | None = 0):
     v = await vagas.criar(descricao=JD, titulo=titulo, empresa=empresa)
     if enviada_ha is not None:
         await vagas.registrar_evento(
@@ -172,37 +172,37 @@ def recebido(assunto, texto="", de="Gupy <nao-responda@gupy.com.br>", uid=1):
 
 
 async def test_acha_a_vaga_so_quando_nao_ha_duvida():
-    bip = await nova()
+    nux = await nova()
     outra = await nova(titulo="Desenvolvedor Full Stack Python", empresa="Acme Consulting")
-    abertas = [bip, outra]
+    abertas = [nux, outra]
 
     def de_quem(*a, **k):
         v = caixa._achar(recebido(*a, **k), abertas)[0]
         return v and v.id
 
-    assert de_quem("Sua candidatura na BIP") == bip.id
+    assert de_quem("Sua candidatura na NUX") == nux.id
     assert de_quem("Vaga Desenvolvedor Full Stack Python") == outra.id
-    assert de_quem("Bipagem e consulting no Brasil") is None
-    assert de_quem("BIP e Acme contratam") is None
+    assert de_quem("Nuxeo e consulting no Brasil") is None
+    assert de_quem("NUX e Acme contratam") is None
 
 
 async def test_vaga_com_dois_nomes_de_empresa():
-    v = await nova(empresa="Jobbol / Alcateia Consulting")
-    for assunto in ("Jobbol: sua candidatura", "Processo seletivo Alcateia"):
+    v = await nova(empresa="Vagalume / Matilha Consulting")
+    for assunto in ("Vagalume: sua candidatura", "Processo seletivo Matilha"):
         assert caixa._achar(recebido(assunto), [v])[0].id == v.id
     texto = ac.texto_followup(v, [])
-    assert "na Jobbol e" in texto and "Alcateia" not in texto
+    assert "na Vagalume e" in texto and "Matilha" not in texto
 
 
 async def test_site_da_candidatura_tambem_identifica_a_vaga(leitor, com_email):
     lote, _ = com_email
     v = await vagas.criar(
-        descricao=JD, titulo="Analista de Automação", empresa="Semantix", fonte="Linkedin",
-        link="https://carreiras-semantix.inhire.app/vagas/1",
+        descricao=JD, titulo="Analista de Automação", empresa="Datanova", fonte="Linkedin",
+        link="https://carreiras-datanova.inhire.app/vagas/1",
     )
     assert caixa.sites_da_vaga(v) == ["inhire", "linkedin"]
-    v.link = "https://www.jobbol.com.br/vaga/2"
-    assert caixa.sites_da_vaga(v)[0] == "jobbol"
+    v.link = "https://www.vagalume.com.br/vaga/2"
+    assert caixa.sites_da_vaga(v)[0] == "vagalume"
     de = "Recrutamento <nao-responda@inhire.com.br>"
     leitor.diz("avanco")
     lote.append(recebido("Seu processo seletivo avançou", de=de, uid=1))
@@ -255,9 +255,9 @@ async def test_ler_a_caixa_atualiza_a_vaga_uma_vez_so(leitor, com_email):
     leitor.diz("avanco", passo="Responder ao recrutador")
     lote += [
         recebido("Fatura do cartão", "segredo do banco", uid=1),
-        recebido("BIP: você avançou", uid=2),
+        recebido("NUX: você avançou", uid=2),
         recebido("Retorno do processo seletivo", "empresa confidencial", uid=3),
-        recebido("Re: BIP", de="eu@x.dev", uid=4),
+        recebido("Re: NUX", de="eu@x.dev", uid=4),
     ]
     assert await caixa.verificar() == 2
     assert (await vagas.obter(v.id)).status == "respondeu"
@@ -272,7 +272,7 @@ async def test_ler_a_caixa_atualiza_a_vaga_uma_vez_so(leitor, com_email):
 async def test_claude_fora_o_email_fica_para_a_proxima(leitor, com_email):
     lote, _ = com_email
     v = await nova()
-    lote.append(recebido("BIP: entrevista", uid=5))
+    lote.append(recebido("NUX: entrevista", uid=5))
     leitor.resposta = LLMIndisponivel("fora")
     assert await caixa.verificar() == 0
     leitor.diz("entrevista")

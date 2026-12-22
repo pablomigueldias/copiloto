@@ -109,10 +109,10 @@ def test_como_json_e_o_que_vai_para_o_banco():
 
 # ── Benefício não é requisito (§6.1 da Fase C) ────────────────────
 #
-# A vaga real que motivou o filtro: "Engenheiro de Dados - IA/ML" da Accenture,
+# A vaga real que motivou o filtro: "Engenheiro de Dados - IA/ML" da Contoso,
 # cujos 12 desejáveis eram todos benefícios. O score caía 9 pontos de graça e o
 # painel mandava estudar Gympass.
-ACCENTURE = [
+CONTOSO = [
     "Assistência médica", "Vale refeição", "Seguro de vida", "Previdência privada",
     "Gympass", "Opção de compra de ações", "Desconto em farmácia", "Auxílio creche",
     "escola de idiomas", "Licença maternidade", "PPR",
@@ -120,7 +120,7 @@ ACCENTURE = [
 
 
 def test_beneficio_sai_dos_desejaveis():
-    fica, sai = _sem_beneficios(ACCENTURE)
+    fica, sai = _sem_beneficios(CONTOSO)
     assert fica == [] and len(sai) == 11
 
 
@@ -145,7 +145,7 @@ def test_hifen_e_acento_nao_escondem_o_beneficio():
 
 
 async def test_extrair_devolve_desejaveis_sem_beneficio():
-    usar({**COMPLETA, "desejaveis": ["dbt", *ACCENTURE], "obrigatorios": ["Python", "Gympass"]})
+    usar({**COMPLETA, "desejaveis": ["dbt", *CONTOSO], "obrigatorios": ["Python", "Gympass"]})
     req = await extrair(JD)
 
     assert req.desejaveis == ["dbt"]

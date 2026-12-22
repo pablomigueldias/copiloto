@@ -200,7 +200,7 @@ def test_contato_vazio_nao_vira_rotulo_orfao():
 
 
 def test_barra_com_espaco_separa_dois_termos():
-    # Medido no currículo da Accenture: o casador de skills compara o item
+    # Medido no currículo da Contoso: o casador de skills compara o item
     # INTEIRO, e "pandas / numpy" não é "pandas" nem "NumPy". Os dois somem da
     # triagem apesar de estarem impressos na página.
     assert ats.separar_pares(["pandas / numpy"]) == ["pandas", "numpy"]

@@ -226,7 +226,7 @@ async def test_idioma_nao_se_prova_por_palavra_solta():
     assert r.gaps == ["Inglês avançado"]
 
 
-# ── Erros vistos nas vagas da Corpay e da Accenture ───────────────
+# ── Erros vistos nas vagas da Fabrikam e da Contoso ───────────────
 
 
 def _responde(p, **listas):

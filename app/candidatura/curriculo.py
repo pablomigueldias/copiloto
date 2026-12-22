@@ -716,7 +716,7 @@ def _agrupar_por_taxonomia(nomes: list[str], requisitos: Requisitos) -> list[dic
 
     # A ordem das categorias é a canônica de `ats.CATEGORIAS`, que é
     # posicionamento — ver o comentário lá. Ordenar por número de itens que
-    # casam parecia relevância e era sorteio: na vaga da Accenture uma
+    # casam parecia relevância e era sorteio: na vaga da Contoso uma
     # categoria ganhava a primeira linha por UM item, com todas as outras em
     # zero. A relevância continua mandando dentro da linha, logo acima.
     ordenados = sorted(grupos, key=lambda c: ordem_canonica.get(c, len(ordem_canonica)))

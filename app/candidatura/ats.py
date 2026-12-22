@@ -322,7 +322,7 @@ _TABELA: tuple[tuple[str, tuple[str, ...]], ...] = (
 # **A ordem desta tupla é a ordem impressa, e ela é posicionamento.**
 #
 # Era relevância: as categorias saíam ordenadas pelo número de itens que casavam
-# com a vaga. Medido na vaga da Accenture, isso significou "DevOps" na frente
+# com a vaga. Medido na vaga da Contoso, isso significou "DevOps" na frente
 # por **um** item ("Observabilidade") enquanto todas as outras tinham zero — e a
 # primeira linha depois do resumo, num currículo de engenharia de dados,
 # abrindo com Docker, WordPress e WHM.
@@ -343,7 +343,7 @@ TAXONOMIA: dict[str, str] = {
 
 # ── Barra que junta dois termos ───────────────────────────────────
 #
-# Medido no currículo da Accenture, com `pdftotext` e um casador de skills:
+# Medido no currículo da Contoso, com `pdftotext` e um casador de skills:
 # **um item é comparado inteiro** contra o dicionário do ATS, e
 # `"pandas / numpy"` não é igual a `"pandas"` nem a `"NumPy"`. Os dois somem da
 # triagem por skills, apesar de estarem impressos na página.

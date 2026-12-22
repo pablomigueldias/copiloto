@@ -195,7 +195,7 @@ def texto_followup(vaga: Vaga, eventos: Sequence[CandidaturaEvento]) -> str:
     """A cobrança, pronta para copiar. Texto fixo: não precisa de modelo."""
     enviada = min((e.ocorreu_em for e in eventos if e.evento == "enviada"), default=None)
     nome = f", {vaga.contato_nome.split()[0]}" if vaga.contato_nome else ""
-    # "Jobbol / Alcateia": os dois nomes servem para achar o e-mail; na mensagem, um.
+    # "Vagalume / Matilha": os dois nomes servem para achar o e-mail; na mensagem, um.
     empresa = f" na {vaga.empresa.split(' / ')[0]}" if vaga.empresa else ""
     quando = f" em {_dia(enviada)}" if enviada else ""
     return (
