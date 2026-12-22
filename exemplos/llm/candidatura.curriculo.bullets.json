@@ -1,0 +1,43 @@
+{
+  "experiencias": [
+    {
+      "empresa": "Rede Pão Exemplo",
+      "bullets": [
+        "Desenvolvi a API de pedidos usada por 40 padarias, em FastAPI e PostgreSQL.",
+        "Reduzi o fechamento mensal de 3 dias para 4 horas com um pipeline em pandas.",
+        "Implementei testes automatizados com pytest nas rotas de pagamento."
+      ]
+    },
+    {
+      "empresa": "Clínica Exemplo",
+      "bullets": [
+        "Automatizei em Python 12 relatórios que eram montados à mão toda semana.",
+        "Montei os painéis de atendimento em Power BI para 3 unidades."
+      ]
+    }
+  ],
+  "projetos": [
+    {
+      "nome": "Agenda Fácil",
+      "bullets": [
+        "Construí uma agenda online com lembrete automático, em React e FastAPI.",
+        "Reduzi as faltas de 18% para 7% no teste com um salão de bairro.",
+        "Publiquei o sistema em Docker, com cópia diária do banco."
+      ]
+    },
+    {
+      "nome": "Radar de Preços",
+      "bullets": [
+        "Construí a coleta diária de preços de 5 mercados, agendada no Airflow.",
+        "Organizei 200 mil registros em PostgreSQL para comparar a variação por semana."
+      ]
+    },
+    {
+      "nome": "Leitor de Notas",
+      "bullets": [
+        "Desenvolvi a leitura de notas fiscais em XML, com conferência dos totais.",
+        "Cobri 60 formatos de nota com pytest."
+      ]
+    }
+  ]
+}

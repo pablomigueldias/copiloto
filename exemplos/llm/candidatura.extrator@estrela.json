@@ -1,0 +1,8 @@
+{
+  "obrigatorios": ["Python", "FastAPI", "Noções de LLMs", "Banco de dados relacional"],
+  "desejaveis": ["LangChain", "Docker"],
+  "stack": ["Python", "FastAPI", "LangChain", "Docker"],
+  "senioridade": "pleno",
+  "modelo": "remoto",
+  "resumo": "Ligar os modelos de linguagem ao catálogo de livros da empresa."
+}

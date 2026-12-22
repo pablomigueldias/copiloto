@@ -1,0 +1,10 @@
+{
+  "resumo": "Desenvolvo APIs e pipelines de dados em Python, com FastAPI e PostgreSQL, do desenho da tabela à entrega em Docker. Reduzi o fechamento mensal de uma rede de padarias de 3 dias para 4 horas e trabalho com testes automatizados desde o primeiro commit.",
+  "competencias": [
+    {"categoria": "Linguagens", "itens": ["Python", "SQL", "TypeScript"]},
+    {"categoria": "Frameworks e Arquitetura", "itens": ["FastAPI", "React"]},
+    {"categoria": "Dados e Pipelines", "itens": ["PostgreSQL", "pandas", "Airflow", "Power BI"]},
+    {"categoria": "DevOps e Infraestrutura", "itens": ["Docker"]},
+    {"categoria": "Testes, Qualidade e Processo", "itens": ["pytest", "Git"]}
+  ]
+}

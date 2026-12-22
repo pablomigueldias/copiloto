@@ -1,0 +1,8 @@
+{
+  "obrigatorios": ["Python", "FastAPI", "PostgreSQL", "Docker", "Testes automatizados", "Boa comunicação com o time"],
+  "desejaveis": ["AWS", "Kubernetes", "React"],
+  "stack": ["Python", "FastAPI", "PostgreSQL", "Docker", "AWS", "Kubernetes", "React"],
+  "senioridade": "pleno",
+  "modelo": "remoto",
+  "resumo": "Construir e manter as APIs de pedidos e pagamentos da plataforma."
+}

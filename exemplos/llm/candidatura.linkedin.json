@@ -1,0 +1,16 @@
+{
+  "notas": {
+    "titulo": {"pontos": 6, "motivo": "Diz o cargo e a linguagem, mas não o problema que resolve."},
+    "sobre_abertura": {"pontos": 4, "motivo": "Começa pela própria história em vez do problema de quem lê."},
+    "sobre_corpo": {"pontos": 6, "motivo": "Explica o que faz, mas não termina com um próximo passo."},
+    "cargo_atual": {"pontos": 5, "motivo": "Lista tarefas; falta o resultado de cada uma."},
+    "historico": {"pontos": 5, "motivo": "A experiência anterior aparece só com o cargo."}
+  },
+  "titulos": [
+    "Desenvolvedora Python | Tiro relatório da planilha e ponho no sistema | Fechamento mensal de 3 dias para 4 horas",
+    "APIs e pipelines de dados em Python | FastAPI, PostgreSQL e Docker",
+    "Desenvolvedora Python para quem ainda fecha o mês na mão"
+  ],
+  "sobre": "Se o fechamento do mês ainda depende de uma planilha que só uma pessoa entende, é aí que eu entro.\n\nDesenvolvo APIs e pipelines de dados em Python. Numa rede de 40 padarias, o fechamento mensal caiu de 3 dias para 4 horas.\n\nTrabalho com FastAPI, PostgreSQL e Docker, e escrevo o teste junto com o código.\n\nTem um relatório que consome a sua semana? Me chama por aqui.",
+  "cargo_atual": "Cuido da API de pedidos e dos dados de uma rede de 40 padarias.\n- Reduzi o fechamento mensal de 3 dias para 4 horas.\n- Desenvolvi a API de pedidos em FastAPI e PostgreSQL.\n- {{FALTA: quantos pedidos por dia passam pela API?}}"
+}

@@ -33,6 +33,7 @@ from app.core.config import settings
 from app.core.db.observability import AiCallRecord, registrar_ai_call
 from app.core.llm.json_extract import extrair_json
 from app.core.llm.providers.claude_cli import ClaudeCliProvider
+from app.core.llm.providers.exemplo import ExemploProvider
 from app.core.llm.providers.livre import LivreProvider
 from app.core.llm.tipos import (
     JSONInvalido,
@@ -51,6 +52,7 @@ logger = get_logger()
 _providers: dict[str, Provider] = {
     "claude": ClaudeCliProvider(),
     "livre": LivreProvider(),
+    "exemplo": ExemploProvider(),
 }
 _forcado: Provider | None = None
 
@@ -94,7 +96,7 @@ def rota(tarefa: Tarefa, agente: str | None = None) -> Rota:
 
 def usa_livre(agente: str) -> bool:
     """Se este agente tenta o modelo gratuito antes do Claude."""
-    return bool(settings.livre_chave) and any(
+    return settings.llm_provider == "claude" and bool(settings.livre_chave) and any(
         agente.startswith(p) for p in settings.livre_agentes_list
     )
 
@@ -364,6 +366,11 @@ async def gerar(
         "json_schema": json_schema, "temperatura": temperatura, "alvo_ref": alvo_ref,
     }
     tentativas = max_tentativas or settings.llm_max_tentativas
+
+    # O "modelo" é o próprio agente: é ele que escolhe a resposta pronta, e a
+    # falta de uma não abre o circuito das outras.
+    if settings.llm_provider == "exemplo" and _forcado is None:
+        return await _chamar(destino="exemplo", alvo=agente, tentativas_max=1, **pedido)
 
     # Modelo pedido pelo nome, ou provider forçado por teste: um destino só.
     if modelo is None and _forcado is None and not arquivo and usa_livre(agente):
