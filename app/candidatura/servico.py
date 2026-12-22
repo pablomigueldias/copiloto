@@ -17,9 +17,9 @@ from uuid import UUID
 
 from app.candidatura import curriculo as gerador
 from app.candidatura import extrator, match, pdf, perfil, vagas
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
-from app.utils.logger import get_logger
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 
 logger = get_logger()
 

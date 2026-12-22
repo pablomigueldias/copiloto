@@ -16,12 +16,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
-from app.api.dependencies.auth import usuario_atual
 from app.candidatura import metricas as painel_candidatura
-from app.db.models.ai_call import AiCall
-from app.db.models.auth.usuario import Usuario
-from app.db.session import get_session
-from app.utils.logger import get_logger
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.ai_call import AiCall
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 from app.worker import vida
 
 logger = get_logger()

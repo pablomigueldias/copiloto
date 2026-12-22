@@ -8,14 +8,14 @@ from sqlalchemy import select
 
 from app.comercial.crm import empresas, leads
 from app.comercial.prospeccao import retencao
-from app.db.models.comercial.crm import Tarefa
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.crm import Tarefa
+from app.core.db.models.comercial.prospeccao import (
     Canal,
     Estabelecimento,
     MotivoSupressao,
     TipoSupressao,
 )
-from app.db.session import get_session
+from app.core.db.session import get_session
 
 HOJE = date(2026, 12, 1)
 
@@ -101,7 +101,7 @@ async def logado(client, usuario):
 
 
 async def test_api_busca_e_traz(logado):
-    from app.api.services.auth.csrf import csrf_cookie_name
+    from app.core.auth.csrf import csrf_cookie_name
 
     async with get_session() as s:
         e = await _est(s, "Psicologia API", email="api@x.test")

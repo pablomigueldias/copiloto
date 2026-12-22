@@ -15,9 +15,9 @@ from app.candidatura import match as m
 from app.candidatura.estudos import Estudos
 from app.candidatura.extrator import Requisitos
 from app.candidatura.perfil import montar_fatos, normalizar
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.llm import gateway
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 PERFIL = PerfilMestre(
     nome="Pablo",

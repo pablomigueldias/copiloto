@@ -24,8 +24,8 @@ from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.crm import cadastro, leads
-from app.db.models.comercial.crm import Lead, OrigemLead, Tarefa, TipoTarefa
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.crm import Lead, OrigemLead, Tarefa, TipoTarefa
+from app.core.db.models.comercial.prospeccao import (
     Canal,
     Estabelecimento,
     Identificador,

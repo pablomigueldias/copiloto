@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 from app.conhecimento import transcricao as tr
-from app.llm import gateway
-from app.llm.tipos import RespostaCrua
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
 
 GLOSSARIO = {
     "FastAPI": ["fast api", "fastapy"],

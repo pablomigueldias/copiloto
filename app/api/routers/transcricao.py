@@ -14,7 +14,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.transcricao import (
     EstadoTranscricao,
     IniciarRequest,
@@ -24,8 +23,9 @@ from app.api.schemas.transcricao import (
 )
 from app.conhecimento import gravacao, youtube
 from app.conhecimento import transcricao as tr
-from app.db.models.auth.usuario import Usuario
-from app.utils.logger import get_logger
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.logger import get_logger
 
 logger = get_logger()
 

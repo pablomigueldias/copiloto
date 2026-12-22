@@ -14,8 +14,8 @@ import re
 from dataclasses import dataclass, field
 
 from app.candidatura.perfil import normalizar
-from app.llm import gateway
-from app.utils.logger import get_logger
+from app.core.llm import gateway
+from app.core.logger import get_logger
 
 logger = get_logger()
 

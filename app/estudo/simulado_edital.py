@@ -43,19 +43,19 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 
-from app.config import BASE_DIR, settings
-from app.db.models.estudo.agenda import Tentativa
-from app.db.models.estudo.questao import Modulo, Questao, Topico
-from app.db.models.estudo.simulado_edital import (
+from app.core.config import BASE_DIR, settings
+from app.core.db.models.estudo.agenda import Tentativa
+from app.core.db.models.estudo.questao import Modulo, Questao, Topico
+from app.core.db.models.estudo.simulado_edital import (
     GeracaoInedita,
     SimuladoEdital,
     SimuladoEditalItem,
 )
-from app.db.session import get_session
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 from app.estudo import edital_coren as edital
 from app.estudo.servico import EstudoErro, _em_estudo, chave_bloco, ordem_na_prova
 from app.estudo.simulado import questao_json, questoes_por_id
-from app.utils.logger import get_logger
 
 logger = get_logger()
 

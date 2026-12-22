@@ -15,7 +15,7 @@ import pytest
 
 from app.comercial import atendimento
 from app.comercial.canal import chatwoot
-from app.config import settings
+from app.core.config import settings
 
 FIXTURES = Path(__file__).parent / "fixtures" / "chatwoot"
 

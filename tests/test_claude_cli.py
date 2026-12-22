@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from app.llm import gateway
-from app.llm.providers.claude_cli import ClaudeCliProvider, _ambiente
-from app.llm.tipos import LLMIndisponivel
+from app.core.llm import gateway
+from app.core.llm.providers.claude_cli import ClaudeCliProvider, _ambiente
+from app.core.llm.tipos import LLMIndisponivel
 
 
 @pytest.fixture(autouse=True)
@@ -61,7 +61,7 @@ async def test_comercial_nunca_chega_ao_claude(monkeypatch, modulo):
 
 
 async def test_arquivo_vai_numa_pasta_vazia_e_so_ele_pode_ser_lido(monkeypatch, tmp_path):
-    from app.llm.providers import claude_cli
+    from app.core.llm.providers import claude_cli
 
     pdf = tmp_path / "Meu Certificado.PDF"
     pdf.write_bytes(b"%PDF")

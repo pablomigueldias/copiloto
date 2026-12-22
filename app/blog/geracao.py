@@ -28,14 +28,14 @@ from uuid import UUID
 
 from app.blog import camadas as camadas_mod
 from app.blog import servico, vault
-from app.config import BASE_DIR, settings
 from app.conhecimento.fontes import _frontmatter
-from app.db.models.blog import BlogPost
-from app.db.observability import registrar_evento
-from app.llm import gateway
-from app.llm import voz as voz_mod
-from app.llm.providers.claude_cli import ClaudeCliProvider
-from app.utils.logger import get_logger
+from app.core.config import BASE_DIR, settings
+from app.core.db.models.blog import BlogPost
+from app.core.db.observability import registrar_evento
+from app.core.llm import gateway
+from app.core.llm import voz as voz_mod
+from app.core.llm.providers.claude_cli import ClaudeCliProvider
+from app.core.logger import get_logger
 
 logger = get_logger()
 

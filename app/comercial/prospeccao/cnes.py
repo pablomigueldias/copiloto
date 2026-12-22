@@ -19,7 +19,7 @@ import httpx
 
 from app.comercial.prospeccao import normalizacao as n
 from app.comercial.prospeccao.importacao import Registro, hash_payload
-from app.db.models.comercial.prospeccao import Nicho, Situacao, TipoIdentificador
+from app.core.db.models.comercial.prospeccao import Nicho, Situacao, TipoIdentificador
 
 URL = "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos"
 POR_PAGINA = 20

@@ -18,10 +18,10 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 
-from app.db.models.pessoal.candidatura_evento import EVENTOS, CandidaturaEvento
-from app.db.models.pessoal.vaga import STATUS_VAGA, Vaga
-from app.db.session import get_session
-from app.utils.logger import get_logger
+from app.core.db.models.pessoal.candidatura_evento import EVENTOS, CandidaturaEvento
+from app.core.db.models.pessoal.vaga import STATUS_VAGA, Vaga
+from app.core.db.session import get_session
+from app.core.logger import get_logger
 
 logger = get_logger()
 

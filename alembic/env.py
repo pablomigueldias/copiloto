@@ -6,9 +6,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.config import settings
-from app.db import models  # noqa: F401 — efeito colateral: registra os modelos
-from app.db.base import Base
+from app.core.config import settings
+from app.core.db import models  # noqa: F401 — efeito colateral: registra os modelos
+from app.core.db.base import Base
 
 config = context.config
 if config.config_file_name is not None:

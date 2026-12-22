@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.api.services.auth.csrf import csrf_cookie_name
 from app.blog import servico
+from app.core.auth.csrf import csrf_cookie_name
 
 DESCRICAO = (
     "Busca vetorial nunca volta vazia. Como um corte de distância fez meu RAG "

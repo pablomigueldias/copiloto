@@ -31,10 +31,18 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.crm import leads, varredura
-from app.db.models.comercial.crm import Canal, Direcao, Empresa, Interacao, Lead, Tarefa, TipoTarefa
-from app.llm import gateway
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.db.models.comercial.crm import (
+    Canal,
+    Direcao,
+    Empresa,
+    Interacao,
+    Lead,
+    Tarefa,
+    TipoTarefa,
+)
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger()
 

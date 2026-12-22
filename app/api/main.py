@@ -11,7 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import auth as auth_router
 from app.api.routers import blog as blog_router
 from app.api.routers import candidatura as candidatura_router
 from app.api.routers import comercial as comercial_router
@@ -23,12 +22,13 @@ from app.api.routers import painel as painel_router
 from app.api.routers import simulado as simulado_router
 from app.api.routers import simulado_edital as simulado_edital_router
 from app.api.routers import transcricao as transcricao_router
-from app.api.services.auth.cookie import cookie_name
-from app.api.services.auth.csrf import valido as csrf_valido
-from app.config import BASE_DIR, settings
-from app.db.models.estudo.questao import IMAGENS_DIR
-from app.db.session import dispose_engine
-from app.utils.logger import get_logger
+from app.core.auth import api as auth_router
+from app.core.auth.cookie import cookie_name
+from app.core.auth.csrf import valido as csrf_valido
+from app.core.config import BASE_DIR, settings
+from app.core.db.models.estudo.questao import IMAGENS_DIR
+from app.core.db.session import dispose_engine
+from app.core.logger import get_logger
 
 logger = get_logger()
 

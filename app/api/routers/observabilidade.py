@@ -12,18 +12,18 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.observabilidade import (
     AiCallDetalheResponse,
     PaginaAiCalls,
     PaginaEventos,
     StatsResponse,
 )
-from app.db.models.ai_call import AiCall
-from app.db.models.auth.usuario import Usuario
-from app.db.models.pipeline_event import PipelineEvent
-from app.db.observability import stats as calcular_stats
-from app.db.session import get_session
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.ai_call import AiCall
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.models.pipeline_event import PipelineEvent
+from app.core.db.observability import stats as calcular_stats
+from app.core.db.session import get_session
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 

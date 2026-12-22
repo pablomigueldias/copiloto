@@ -24,7 +24,7 @@ TEST_DB_URL = os.getenv(
     "TEST_DATABASE_URL",
     "postgresql+asyncpg://copiloto:copiloto_dev@localhost:5434/copiloto_test",
 )
-# Precisa estar no ambiente ANTES de importar app.config (Settings lê no import).
+# Precisa estar no ambiente ANTES de importar app.core.config (Settings lê no import).
 os.environ["DATABASE_URL"] = TEST_DB_URL
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 # A entrega do simulado do edital dispara a escrita de inéditas (Claude Code
@@ -140,7 +140,7 @@ async def limpar_tabelas():
 
     from sqlalchemy import text
 
-    from app.db.session import get_session
+    from app.core.db.session import get_session
 
     comando = text(f"TRUNCATE {', '.join(TABELAS_DE_DADOS)} RESTART IDENTITY CASCADE")
     for tentativa in range(5):
@@ -172,9 +172,9 @@ async def client():
 @pytest.fixture
 async def usuario():
     """Um usuário ativo com senha conhecida."""
-    from app.api.services.auth import senha_service
-    from app.db.models.auth.usuario import Usuario
-    from app.db.session import get_session
+    from app.core.auth import senha_service
+    from app.core.db.models.auth.usuario import Usuario
+    from app.core.db.session import get_session
 
     senha = "senha-de-teste-forte-2026"
     async with get_session() as session:

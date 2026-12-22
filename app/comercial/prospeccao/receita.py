@@ -21,7 +21,7 @@ from pathlib import Path
 
 from app.comercial.prospeccao import normalizacao as n
 from app.comercial.prospeccao.importacao import Registro, hash_payload
-from app.db.models.comercial.prospeccao import Nicho, Situacao, TipoIdentificador
+from app.core.db.models.comercial.prospeccao import Nicho, Situacao, TipoIdentificador
 
 # Estabelecimentos
 E_BASICO, E_ORDEM, E_DV, E_FANTASIA, E_SITUACAO = 0, 1, 2, 4, 5

@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from app.comercial.prospeccao import cnes
 from app.comercial.prospeccao.importacao import Registro, importar
 from app.comercial.prospeccao.retencao import aplicar_retencao, suprimir
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.prospeccao import (
     Canal,
     Entidade,
     Estabelecimento,
@@ -30,7 +30,7 @@ from app.db.models.comercial.prospeccao import (
     TipoIdentificador,
     TipoSupressao,
 )
-from app.db.session import get_session
+from app.core.db.session import get_session
 
 PARAMS = {"municipio": "355030", "tipos": [36, 22], "so_ativos": True}
 

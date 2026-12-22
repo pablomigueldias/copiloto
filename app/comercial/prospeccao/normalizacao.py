@@ -13,7 +13,7 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-from app.db.models.comercial.prospeccao import TipoCanal
+from app.core.db.models.comercial.prospeccao import TipoCanal
 
 UF_POR_CODIGO = {
     "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",

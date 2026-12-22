@@ -8,11 +8,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.linkedin import AvaliacaoResponse, PerfilLinkedinRequest
 from app.candidatura import linkedin
-from app.db.models.auth.usuario import Usuario
-from app.llm.tipos import LLMErro
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.llm.tipos import LLMErro
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 

@@ -1,5 +1,5 @@
 """O verificador de voz — a parte da qualidade que o código consegue conferir."""
-from app.llm.voz import checar, texto_da_spec
+from app.core.llm.voz import checar, texto_da_spec
 
 BOM = (
     "Vi que a clínica tem três unidades e agenda cheia. Fiz um sistema que "

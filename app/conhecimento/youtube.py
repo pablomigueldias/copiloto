@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from app.utils.logger import get_logger
+from app.core.logger import get_logger
 
 logger = get_logger()
 

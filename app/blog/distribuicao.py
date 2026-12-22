@@ -16,12 +16,12 @@ from uuid import UUID
 
 from app.blog import aberturas as aberturas_mod
 from app.blog import geracao, servico
-from app.config import settings
-from app.db.models.blog import BlogPost
-from app.db.observability import registrar_evento
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm import voz as voz_mod
+from app.core.config import settings
+from app.core.db.models.blog import BlogPost
+from app.core.db.observability import registrar_evento
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm import voz as voz_mod
 
 MAX_PALAVRAS = 220
 MAX_HASHTAGS = 3

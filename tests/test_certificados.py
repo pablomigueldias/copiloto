@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import select
 
 from app.candidatura import certificados as c
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 
 
 class Leitor:

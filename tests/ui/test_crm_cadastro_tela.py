@@ -12,8 +12,8 @@ import pytest
 from sqlalchemy import select
 
 from app.comercial.crm import cadastro
-from app.db.models.comercial.crm import Contato, Empresa, Interacao, Lead
-from app.db.session import get_session
+from app.core.db.models.comercial.crm import Contato, Empresa, Interacao, Lead
+from app.core.db.session import get_session
 
 pytestmark = pytest.mark.ui
 
@@ -153,7 +153,7 @@ async def test_visao_geral_mostra_o_funil(comercial):
 async def test_pesquisador_e_redator_na_ficha_do_negocio(comercial):
     """O fluxo da prospecção inteiro sem sair do kanban: pesquisar, escrever, enviei."""
     from app.comercial.crm import leads as leads_mod
-    from app.db.models.comercial.crm import OrigemLead
+    from app.core.db.models.comercial.crm import OrigemLead
 
     async with get_session() as s:
         lead = await leads_mod.criar(

@@ -10,7 +10,7 @@ import pymupdf
 from app.candidatura.curriculo import Curriculo
 from app.candidatura.pdf import gerar_pdf, nome_do_arquivo
 from app.candidatura.perfil import montar_fatos
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 
 PERFIL = PerfilMestre(
     nome="Pablo Miguel Dias Ortiz",

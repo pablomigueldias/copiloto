@@ -23,9 +23,9 @@ from dataclasses import asdict, dataclass, field
 
 from app.candidatura.extrator import Requisitos
 from app.candidatura.perfil import Fatos, normalizar
-from app.llm import gateway
-from app.llm.tipos import LLMErro
-from app.utils.logger import get_logger
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro
+from app.core.logger import get_logger
 
 logger = get_logger()
 

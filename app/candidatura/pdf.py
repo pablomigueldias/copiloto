@@ -35,8 +35,8 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 from app.candidatura import ats
 from app.candidatura.curriculo import Curriculo
 from app.candidatura.perfil import Fatos
-from app.config import DATA_DIR
-from app.utils.logger import get_logger
+from app.core.config import DATA_DIR
+from app.core.logger import get_logger
 
 logger = get_logger()
 

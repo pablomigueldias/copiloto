@@ -19,9 +19,9 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app.blog import aberturas, distribuicao, fluxo, geracao, painel, servico, vault
-from app.config import settings
-from app.llm import gateway
-from app.llm.tipos import RespostaCrua
+from app.core.config import settings
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
 from tests.test_blog import CORPO_BOM, DESCRICAO
 
 # ── vault de mentira ───────────────────────────────────────────────
@@ -424,8 +424,8 @@ async def test_pr_aberto_vem_antes_de_tudo(monkeypatch, tmp_path):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
     await servico.criar(titulo="Uma pauta qualquer")
     pronto = await servico.criar(titulo="Quase no ar")
-    from app.db.models.blog import BlogPost
-    from app.db.session import get_session
+    from app.core.db.models.blog import BlogPost
+    from app.core.db.session import get_session
 
     # Direto no banco: o `pronto` tem portão, e o que se testa aqui é a ordem.
     async with get_session() as s:
@@ -504,8 +504,8 @@ async def publicado():
         },
     )
     await servico.mudar_estado(post.id, "pronto")
-    from app.db.models.blog import BlogPost
-    from app.db.session import get_session
+    from app.core.db.models.blog import BlogPost
+    from app.core.db.session import get_session
 
     async with get_session() as s:
         alvo = await s.get(BlogPost, post.id)

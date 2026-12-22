@@ -1,6 +1,6 @@
 """Observabilidade: grava sempre, e nunca derruba quem chamou."""
 
-from app.db.observability import (
+from app.core.db.observability import (
     AiCallRecord,
     registrar_ai_call,
     registrar_evento,
@@ -43,9 +43,9 @@ async def test_registra_evento_de_pipeline():
 
 
 async def test_nao_guarda_payload_quando_desligado(monkeypatch):
-    from app.config import settings
-    from app.db.models.ai_call import AiCall
-    from app.db.session import get_session
+    from app.core.config import settings
+    from app.core.db.models.ai_call import AiCall
+    from app.core.db.session import get_session
 
     monkeypatch.setattr(settings, "observ_store_payloads", False)
     await registrar_ai_call(

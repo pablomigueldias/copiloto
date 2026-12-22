@@ -16,7 +16,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.prospeccao import normalizacao as n
-from app.db.models.comercial.prospeccao import (
+from app.core.db.models.comercial.prospeccao import (
     Atividade,
     Canal,
     Entidade,

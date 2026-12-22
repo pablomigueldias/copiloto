@@ -16,7 +16,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.estudo import (
     AdiarRequest,
     AgendaSimples,
@@ -45,8 +44,9 @@ from app.api.schemas.estudo import (
     TopicoPatch,
     TopicoRequest,
 )
-from app.db.models.auth.usuario import Usuario
-from app.db.models.estudo.questao import FORMATOS, TRILHAS, Questao
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.models.estudo.questao import FORMATOS, TRILHAS, Questao
 from app.estudo import servico
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]

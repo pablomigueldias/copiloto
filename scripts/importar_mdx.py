@@ -29,8 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.blog import servico  # noqa: E402
 from app.blog.taxonomia import SLUG_RE  # noqa: E402
-from app.db.models.blog import BlogPost  # noqa: E402
-from app.db.session import get_session  # noqa: E402
+from app.core.db.models.blog import BlogPost  # noqa: E402
+from app.core.db.session import get_session  # noqa: E402
 
 
 def separar(texto: str) -> tuple[dict, str]:

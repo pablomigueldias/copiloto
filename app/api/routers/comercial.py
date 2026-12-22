@@ -14,7 +14,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
 
-from app.api.dependencies.auth import usuario_atual
 from app.api.schemas.comercial import (
     AtividadeCrm,
     CamposRequest,
@@ -44,9 +43,10 @@ from app.api.schemas.comercial import (
     TrazerResposta,
 )
 from app.comercial.crm import cadastro, empresas, leads, pesquisador, redator
-from app.db.models.auth.usuario import Usuario
-from app.db.models.comercial.crm import Interacao, Lead, Tarefa
-from app.db.session import get_session
+from app.core.auth.dependencia import usuario_atual
+from app.core.db.models.auth.usuario import Usuario
+from app.core.db.models.comercial.crm import Interacao, Lead, Tarefa
+from app.core.db.session import get_session
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 

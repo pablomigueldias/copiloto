@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.config import settings
+from app.core.config import settings
 
 # Pasta de organização não é matéria.
 _NAO_E_TEMA = {"pessoal", "modulos", "módulos", "aulas", "notas", "anexos", "portugues", "português"}

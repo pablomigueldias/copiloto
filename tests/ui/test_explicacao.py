@@ -6,8 +6,8 @@ import os
 import pytest
 from sqlalchemy import update
 
-from app.db.models.estudo.questao import Questao
-from app.db.session import get_session
+from app.core.db.models.estudo.questao import Questao
+from app.core.db.session import get_session
 from app.estudo import servico
 from tests.test_simulado_edital import _topico
 

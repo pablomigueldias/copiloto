@@ -21,9 +21,9 @@ from sqlalchemy import select
 
 from app.candidatura.extrator import _sem_beneficios
 from app.candidatura.match import Item, Match, _score
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import dispose_engine, get_session
-from app.utils.logger import get_logger
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import dispose_engine, get_session
+from app.core.logger import get_logger
 
 logger = get_logger()
 

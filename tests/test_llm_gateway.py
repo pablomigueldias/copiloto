@@ -11,11 +11,11 @@ import asyncio
 import pytest
 from sqlalchemy import select
 
-from app.config import settings
-from app.db.models.ai_call import AiCall
-from app.db.session import get_session
-from app.llm import gateway
-from app.llm.tipos import JSONInvalido, LLMCircuitoAberto, LLMIndisponivel, RespostaCrua
+from app.core.config import settings
+from app.core.db.models.ai_call import AiCall
+from app.core.db.session import get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import JSONInvalido, LLMCircuitoAberto, LLMIndisponivel, RespostaCrua
 
 SCHEMA = {
     "type": "object",

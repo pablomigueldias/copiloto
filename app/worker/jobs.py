@@ -9,8 +9,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from app.candidatura import caixa, certificados, vagas
-from app.db.observability import registrar_evento
-from app.utils.logger import get_logger
+from app.core.db.observability import registrar_evento
+from app.core.logger import get_logger
 from app.worker import vida
 
 logger = get_logger()

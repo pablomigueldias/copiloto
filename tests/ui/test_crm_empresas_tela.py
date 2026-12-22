@@ -6,9 +6,9 @@ import os
 import pytest
 from sqlalchemy import select
 
-from app.db.models.comercial.crm import Lead, Tarefa
-from app.db.models.comercial.prospeccao import Canal, Estabelecimento
-from app.db.session import get_session
+from app.core.db.models.comercial.crm import Lead, Tarefa
+from app.core.db.models.comercial.prospeccao import Canal, Estabelecimento
+from app.core.db.session import get_session
 
 pytestmark = pytest.mark.ui
 
@@ -54,7 +54,7 @@ async def test_marcar_e_trazer_para_o_crm(comercial_empresas, base):
 
 async def test_pagina_do_lead_mostra_a_ficha_com_fonte(painel):
     from app.comercial.crm import leads as leads_mod
-    from app.db.models.comercial.crm import Interacao, OrigemLead
+    from app.core.db.models.comercial.crm import Interacao, OrigemLead
 
     async with get_session() as s:
         lead = await leads_mod.criar(s, origem=OrigemLead.PROSPECCAO, nome="Clínica Aurora", email="fulana@gmail.com")
@@ -84,7 +84,7 @@ async def test_pagina_do_lead_mostra_a_ficha_com_fonte(painel):
 async def test_escrever_revisar_e_marcar_enviei(painel):
     """Passo 4: escrever vira rascunho na ficha, com o texto e o "Enviei"."""
     from app.comercial.crm import leads as leads_mod
-    from app.db.models.comercial.crm import Interacao, OrigemLead
+    from app.core.db.models.comercial.crm import Interacao, OrigemLead
 
     async with get_session() as s:
         lead = await leads_mod.criar(

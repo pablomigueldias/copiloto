@@ -21,9 +21,9 @@ from dataclasses import dataclass
 from app.blog.aberturas import numeros_inventados
 from app.blog.geracao import higienizar
 from app.candidatura import curriculo, perfil
-from app.db.models.pessoal.perfil_mestre import PerfilMestre
-from app.llm import gateway
-from app.llm import voz as voz_mod
+from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.core.llm import gateway
+from app.core.llm import voz as voz_mod
 
 AGENTE = "candidatura.linkedin"
 MAX_TITULO = 220

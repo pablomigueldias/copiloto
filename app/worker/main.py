@@ -20,9 +20,9 @@ from __future__ import annotations
 from arq import cron
 from arq.connections import RedisSettings
 
-from app.config import settings
-from app.db.session import dispose_engine
-from app.utils.logger import get_logger
+from app.core.config import settings
+from app.core.db.session import dispose_engine
+from app.core.logger import get_logger
 from app.worker.jobs import (
     bater_ponto,
     cadastrar_certificados,

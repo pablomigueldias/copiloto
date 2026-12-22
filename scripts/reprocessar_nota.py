@@ -33,7 +33,7 @@ from pathlib import Path
 
 from app.conhecimento import transcricao as tr
 from app.conhecimento.fontes import _frontmatter
-from app.db.session import dispose_engine
+from app.core.db.session import dispose_engine
 
 VERDE, AMARELO, CINZA, NEGRITO, FIM = "\033[32m", "\033[33m", "\033[90m", "\033[1m", "\033[0m"
 

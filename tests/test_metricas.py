@@ -12,16 +12,16 @@ import pytest
 from sqlalchemy import update
 
 from app.candidatura import metricas, vagas
-from app.db.models.pessoal.candidatura_evento import CandidaturaEvento
-from app.db.models.pessoal.vaga import Vaga
-from app.db.session import get_session
+from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
+from app.core.db.models.pessoal.vaga import Vaga
+from app.core.db.session import get_session
 
 JD = "Vaga de dados com Python, Airflow e SQL. Envie para vagas@acme.dev. " * 2
 
 
 @pytest.fixture(autouse=True)
 def sem_llm():
-    from app.llm import gateway
+    from app.core.llm import gateway
 
     class Falso:
         nome = "falso"

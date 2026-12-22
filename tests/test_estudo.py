@@ -14,8 +14,8 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import func, select
 
-from app.config import settings
-from app.db.models.estudo.agenda import (
+from app.core.config import settings
+from app.core.db.models.estudo.agenda import (
     INTERVALO_ACERTO,
     INTERVALO_ADIAR,
     INTERVALO_ERRO,
@@ -23,8 +23,8 @@ from app.db.models.estudo.agenda import (
     Agenda,
     Tentativa,
 )
-from app.db.models.estudo.questao import Banca, Modulo, Questao, Topico
-from app.db.session import get_session
+from app.core.db.models.estudo.questao import Banca, Modulo, Questao, Topico
+from app.core.db.session import get_session
 from app.estudo import agendamento, servico
 
 HOJE = date(2026, 8, 21)

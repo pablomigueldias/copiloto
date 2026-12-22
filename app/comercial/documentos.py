@@ -31,7 +31,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.config import DATA_DIR
+from app.core.config import DATA_DIR
 
 MODELOS = DATA_DIR / "comercial" / "modelos"
 

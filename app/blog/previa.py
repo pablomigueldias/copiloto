@@ -29,8 +29,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from app.blog import mdx
-from app.config import LOGS_DIR, settings
-from app.utils.logger import get_logger
+from app.core.config import LOGS_DIR, settings
+from app.core.logger import get_logger
 
 logger = get_logger()
 
