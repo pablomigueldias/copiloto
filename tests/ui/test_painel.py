@@ -124,7 +124,7 @@ async def fazer_o_topico(pagina, servidor, q):
 
 async def _semear(**campos):
     """Módulo, tópico e uma questão vencendo hoje — sem passar pelo LLM."""
-    from app.core.db.session import get_session
+    from app.core.db.session import get_session, na_sessao
     from app.dominios.estudo import servico
     from app.dominios.estudo.modelos.questao import Modulo, Topico
 
@@ -138,7 +138,7 @@ async def _semear(**campos):
         await s.commit()
         topico_id = t.id
 
-    return await servico.criar_questao(
+    return await na_sessao(servico.criar_questao,
         {
             "topico_id": topico_id,
             "alternativas": [],

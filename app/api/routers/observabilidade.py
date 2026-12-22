@@ -23,7 +23,7 @@ from app.core.db.models.ai_call import AiCall
 from app.core.db.models.auth.usuario import Usuario
 from app.core.db.models.pipeline_event import PipelineEvent
 from app.core.db.observability import stats as calcular_stats
-from app.core.db.session import get_session
+from app.core.db.session import Sessao
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 
@@ -38,6 +38,7 @@ async def get_stats(_: UsuarioLogado) -> StatsResponse:
 @router.get("/ai-calls", response_model=PaginaAiCalls, summary="Chamadas de LLM")
 async def listar_ai_calls(
     _: UsuarioLogado,
+    session: Sessao,
     agente: str | None = None,
     tarefa: str | None = None,
     modelo: str | None = None,
@@ -55,17 +56,16 @@ async def listar_ai_calls(
     if sucesso is not None:
         filtros.append(AiCall.sucesso.is_(sucesso))
 
-    async with get_session() as session:
-        total = await session.scalar(select(func.count(AiCall.id)).where(*filtros)) or 0
-        linhas = (
-            await session.scalars(
-                select(AiCall)
-                .where(*filtros)
-                .order_by(AiCall.created_at.desc())
-                .limit(limite)
-                .offset(offset)
-            )
-        ).all()
+    total = await session.scalar(select(func.count(AiCall.id)).where(*filtros)) or 0
+    linhas = (
+        await session.scalars(
+            select(AiCall)
+            .where(*filtros)
+            .order_by(AiCall.created_at.desc())
+            .limit(limite)
+            .offset(offset)
+        )
+    ).all()
 
     return PaginaAiCalls(
         total=int(total),
@@ -78,9 +78,8 @@ async def listar_ai_calls(
     response_model=AiCallDetalheResponse,
     summary="Uma chamada, com prompt e resposta",
 )
-async def detalhe_ai_call(call_id: UUID, _: UsuarioLogado) -> AiCallDetalheResponse:
-    async with get_session() as session:
-        call = await session.get(AiCall, call_id)
+async def detalhe_ai_call(call_id: UUID, _: UsuarioLogado, session: Sessao) -> AiCallDetalheResponse:
+    call = await session.get(AiCall, call_id)
     if call is None:
         raise HTTPException(status_code=404, detail="Chamada não encontrada.")
     return AiCallDetalheResponse(**{**call.__dict__, "id": str(call.id)})
@@ -89,6 +88,7 @@ async def detalhe_ai_call(call_id: UUID, _: UsuarioLogado) -> AiCallDetalheRespo
 @router.get("/eventos", response_model=PaginaEventos, summary="Eventos de pipeline")
 async def listar_eventos(
     _: UsuarioLogado,
+    session: Sessao,
     evento: str | None = None,
     status: str | None = None,
     limite: Annotated[int, Query(ge=1, le=200)] = 50,
@@ -100,17 +100,16 @@ async def listar_eventos(
     if status:
         filtros.append(PipelineEvent.status == status)
 
-    async with get_session() as session:
-        total = await session.scalar(select(func.count(PipelineEvent.id)).where(*filtros)) or 0
-        linhas = (
-            await session.scalars(
-                select(PipelineEvent)
-                .where(*filtros)
-                .order_by(PipelineEvent.created_at.desc())
-                .limit(limite)
-                .offset(offset)
-            )
-        ).all()
+    total = await session.scalar(select(func.count(PipelineEvent.id)).where(*filtros)) or 0
+    linhas = (
+        await session.scalars(
+            select(PipelineEvent)
+            .where(*filtros)
+            .order_by(PipelineEvent.created_at.desc())
+            .limit(limite)
+            .offset(offset)
+        )
+    ).all()
 
     return PaginaEventos(
         total=int(total),

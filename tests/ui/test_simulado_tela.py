@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.estudo import servico
 from app.dominios.estudo import simulado_edital as sim
 from app.dominios.estudo.modelos.questao import Modulo, Topico
@@ -35,7 +35,7 @@ async def _topico(modulo: str, nome: str, n: int) -> uuid.UUID:
         await s.commit()
         tid = top.id
     for i in range(n):
-        await servico.criar_questao({
+        await na_sessao(servico.criar_questao, {
             "topico_id": tid, "formato": "certo_errado",
             "comando": "Julgue o item a seguir.",
             "enunciado": f"Afirmação de lógica número {i + 1}.",
@@ -51,8 +51,8 @@ async def test_simulado_do_edital_pela_tela(painel, monkeypatch):
     tid = await _topico("Matemática e raciocínio lógico", "Lógica proposicional", 12)
     await _topico("Língua portuguesa", "Crase", 5)
     # Estudar uma questão do tópico é o que o põe no simulado.
-    q = (await servico.listar(topico_id=tid))[1][0]
-    await servico.responder(q.id, resposta="C")
+    q = (await na_sessao(servico.listar, topico_id=tid))[1][0]
+    await na_sessao(servico.responder, q.id, resposta="C")
 
     assert not await painel.is_visible('aside nav a:has-text("Revisar")')
     await painel.screenshot(path=str(SHOTS / "0-hoje.png"), full_page=True)

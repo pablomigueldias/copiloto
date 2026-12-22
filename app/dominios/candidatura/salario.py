@@ -15,7 +15,7 @@ from statistics import median
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.llm import gateway
 from app.dominios.candidatura import perfil, vagas
 from app.dominios.candidatura.modelos.vaga import Vaga
@@ -125,14 +125,14 @@ def nivel_por_experiencia(experiencias: list[dict], hoje: datetime) -> str:
 
 
 async def pesquisar(vaga_id: UUID) -> dict:
-    vaga = await vagas.obter(vaga_id)
+    vaga = await na_sessao(vagas.obter, vaga_id)
     analise = vaga.analise_json or {}
     agora = datetime.now(UTC)
     nivel = analise.get("senioridade") or vaga.senioridade
     suposto = not nivel or normalizar(str(nivel)) not in ("junior", "pleno", "senior", "estagio")
     if suposto:
         try:
-            experiencias = (await perfil.carregar()).experiencias
+            experiencias = (await na_sessao(perfil.carregar)).experiencias
         except perfil.PerfilAusente:
             experiencias = []
         nivel = nivel_por_experiencia(experiencias, agora)

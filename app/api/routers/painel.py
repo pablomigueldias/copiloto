@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.ai_call import AiCall
 from app.core.db.models.auth.usuario import Usuario
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.logger import get_logger
 from app.dominios.candidatura import metricas as painel_candidatura
 from app.worker import vida
@@ -89,7 +89,7 @@ async def _modelo() -> dict:
 
 
 async def _candidaturas() -> dict:
-    m = await painel_candidatura.calcular()
+    m = await na_sessao(painel_candidatura.calcular)
     return {
         "funil": m.funil,
         "por_status": m.por_status,

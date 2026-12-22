@@ -16,9 +16,10 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.llm import gateway
 from app.core.logger import get_logger
 from app.dominios.candidatura import vagas
@@ -165,30 +166,28 @@ def proximo_passo(
                  em=cobrar_em, hoje=True)
 
 
-async def passos(lista: Sequence[Vaga]) -> dict[UUID, dict]:
+async def passos(session: AsyncSession, lista: Sequence[Vaga]) -> dict[UUID, dict]:
     """O próximo passo de várias vagas em duas consultas, e não duas por vaga."""
     ids = [v.id for v in lista]
     if not ids:
         return {}
     eventos: dict[UUID, list] = defaultdict(list)
     mensagens: dict[UUID, list] = defaultdict(list)
-    async with get_session() as s:
-        for e in await s.scalars(
-            select(CandidaturaEvento).where(CandidaturaEvento.vaga_id.in_(ids))
-        ):
-            eventos[e.vaga_id].append(e)
-        for m in await s.scalars(
-            select(CandidaturaMensagem).where(CandidaturaMensagem.vaga_id.in_(ids))
-        ):
-            mensagens[m.vaga_id].append(m)
+    for e in await session.scalars(
+        select(CandidaturaEvento).where(CandidaturaEvento.vaga_id.in_(ids))
+    ):
+        eventos[e.vaga_id].append(e)
+    for m in await session.scalars(
+        select(CandidaturaMensagem).where(CandidaturaMensagem.vaga_id.in_(ids))
+    ):
+        mensagens[m.vaga_id].append(m)
     return {v.id: proximo_passo(v, eventos[v.id], mensagens[v.id]) for v in lista}
 
 
-async def para_fazer() -> int:
+async def para_fazer(session: AsyncSession) -> int:
     """Quantas candidaturas esperam alguma coisa de mim."""
-    async with get_session() as s:
-        abertas = list(await s.scalars(select(Vaga).where(Vaga.status != "fim")))
-    return sum(p["hoje"] for p in (await passos(abertas)).values())
+    abertas = list(await session.scalars(select(Vaga).where(Vaga.status != "fim")))
+    return sum(p["hoje"] for p in (await passos(session, abertas)).values())
 
 
 def texto_followup(vaga: Vaga, eventos: Sequence[CandidaturaEvento]) -> str:
@@ -259,8 +258,8 @@ async def _aplicar(mensagem_id: UUID, vaga_id: UUID, lido: dict) -> None:
     # A confirmação de uma vaga que eu já marquei como enviada não é outro envio.
     if evento == "enviada" and anterior != "quero_candidatar":
         return
-    registro = await vagas.registrar_evento(
-        vaga_id, evento, detalhe=lido["resumo"], ocorreu_em=recebida
+    registro = await na_sessao(
+        vagas.registrar_evento, vaga_id, evento, detalhe=lido["resumo"], ocorreu_em=recebida
     )
     async with get_session() as s:
         m = await s.get(CandidaturaMensagem, mensagem_id)
@@ -288,7 +287,7 @@ async def receber(
     tratar de outra, fica sem vaga e a tela pergunta.
     """
     recebida_em = recebida_em or datetime.now(UTC)
-    if ref and await ja_recebida(ref):
+    if ref and await na_sessao(ja_recebida, ref):
         return None
     lido = await _ler(f"{assunto or ''}\n{texto}".strip(), vaga, recebida_em) if vaga else {}
     if palpite and lido.get("outra_vaga"):
@@ -312,57 +311,53 @@ async def receber(
     if vaga:
         await _aplicar(m.id, vaga.id, lido)
     logger.info(f"Mensagem de candidatura ({canal}): {lido.get('tipo') or 'sem vaga'}")
-    return await obter_mensagem(m.id)
+    return await na_sessao(obter_mensagem, m.id)
 
 
-async def ja_recebida(ref: str) -> bool:
-    async with get_session() as s:
-        return bool(
-            await s.scalar(
-                select(func.count())
-                .select_from(CandidaturaMensagem)
-                .where(CandidaturaMensagem.ref == ref[:500])
-            )
+async def ja_recebida(session: AsyncSession, ref: str) -> bool:
+    return bool(
+        await session.scalar(
+            select(func.count())
+            .select_from(CandidaturaMensagem)
+            .where(CandidaturaMensagem.ref == ref[:500])
         )
+    )
 
 
-async def obter_mensagem(mensagem_id: UUID) -> CandidaturaMensagem:
-    async with get_session() as s:
-        m = await s.get(CandidaturaMensagem, mensagem_id)
+async def obter_mensagem(session: AsyncSession, mensagem_id: UUID) -> CandidaturaMensagem:
+    m = await session.get(CandidaturaMensagem, mensagem_id)
     if m is None:
         raise MensagemNaoEncontrada("Essa mensagem não existe mais.")
     return m
 
 
-async def mensagens_da_vaga(vaga_id: UUID) -> list[CandidaturaMensagem]:
-    async with get_session() as s:
-        return list(
-            await s.scalars(
-                select(CandidaturaMensagem)
-                .where(CandidaturaMensagem.vaga_id == vaga_id)
-                .order_by(CandidaturaMensagem.recebida_em.desc())
-            )
+async def mensagens_da_vaga(session: AsyncSession, vaga_id: UUID) -> list[CandidaturaMensagem]:
+    return list(
+        await session.scalars(
+            select(CandidaturaMensagem)
+            .where(CandidaturaMensagem.vaga_id == vaga_id)
+            .order_by(CandidaturaMensagem.recebida_em.desc())
         )
+    )
 
 
-async def sem_vaga() -> list[CandidaturaMensagem]:
-    async with get_session() as s:
-        return list(
-            await s.scalars(
-                select(CandidaturaMensagem)
-                .where(
-                    CandidaturaMensagem.vaga_id.is_(None),
-                    CandidaturaMensagem.ignorada.is_(False),
-                )
-                .order_by(CandidaturaMensagem.recebida_em.desc())
-                .limit(20)
+async def sem_vaga(session: AsyncSession) -> list[CandidaturaMensagem]:
+    return list(
+        await session.scalars(
+            select(CandidaturaMensagem)
+            .where(
+                CandidaturaMensagem.vaga_id.is_(None),
+                CandidaturaMensagem.ignorada.is_(False),
             )
+            .order_by(CandidaturaMensagem.recebida_em.desc())
+            .limit(20)
         )
+    )
 
 
 async def vincular(mensagem_id: UUID, vaga_id: UUID | None) -> None:
     """Diz de qual vaga é a mensagem. `None` = não é de candidatura nenhuma."""
-    m = await obter_mensagem(mensagem_id)
+    m = await na_sessao(obter_mensagem, mensagem_id)
     if m.vaga_id is not None:
         raise vagas.VagaErro("Essa mensagem já está em uma vaga.")
     if vaga_id is None:
@@ -370,24 +365,23 @@ async def vincular(mensagem_id: UUID, vaga_id: UUID | None) -> None:
             (await s.get(CandidaturaMensagem, mensagem_id)).ignorada = True
             await s.commit()
         return
-    vaga = await vagas.obter(vaga_id)
+    vaga = await na_sessao(vagas.obter, vaga_id)
     lido = await _ler(f"{m.assunto or ''}\n{m.texto}".strip(), vaga, m.recebida_em)
     await _aplicar(mensagem_id, vaga_id, lido)
 
 
-async def desfazer(mensagem_id: UUID) -> UUID:
+async def desfazer(session: AsyncSession, mensagem_id: UUID) -> UUID:
     """A leitura errou: a vaga volta para onde estava e a mensagem não conta mais."""
-    async with get_session() as s:
-        m = await s.get(CandidaturaMensagem, mensagem_id)
-        if m is None or m.vaga_id is None:
-            raise MensagemNaoEncontrada("Essa mensagem não existe mais.")
-        vaga = await s.get(Vaga, m.vaga_id)
-        if m.evento_id and (evento := await s.get(CandidaturaEvento, m.evento_id)):
-            # Só volta se nada mais mexeu na vaga depois.
-            if vaga.status == vagas.STATUS_POR_EVENTO.get(evento.evento):
-                vaga.status = m.status_anterior
-            await s.delete(evento)
-        m.ignorada, m.evento_id = True, None
-        vaga_id = m.vaga_id
-        await s.commit()
+    m = await session.get(CandidaturaMensagem, mensagem_id)
+    if m is None or m.vaga_id is None:
+        raise MensagemNaoEncontrada("Essa mensagem não existe mais.")
+    vaga = await session.get(Vaga, m.vaga_id)
+    if m.evento_id and (evento := await session.get(CandidaturaEvento, m.evento_id)):
+        # Só volta se nada mais mexeu na vaga depois.
+        if vaga.status == vagas.STATUS_POR_EVENTO.get(evento.evento):
+            vaga.status = m.status_anterior
+        await session.delete(evento)
+    m.ignorada, m.evento_id = True, None
+    vaga_id = m.vaga_id
+    await session.commit()
     return vaga_id

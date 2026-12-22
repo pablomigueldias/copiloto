@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import Sessao
 from app.dominios.estudo import servico
 from app.dominios.estudo.modelos.questao import FORMATOS, TRILHAS, Questao
 from app.dominios.estudo.schemas import (
@@ -98,13 +99,13 @@ def _json(q: Questao, *, com_gabarito: bool = False) -> dict:
 
 
 @router.get("/resumo", response_model=ResumoResponse, summary="Quantas voltam hoje")
-async def get_resumo(_: UsuarioLogado) -> ResumoResponse:
-    return ResumoResponse(**await servico.resumo())
+async def get_resumo(_: UsuarioLogado, session: Sessao) -> ResumoResponse:
+    return ResumoResponse(**await servico.resumo(session))
 
 
 @router.get("/modulos", response_model=list[ModuloResumo], summary="Módulos e tópicos")
-async def get_modulos(_: UsuarioLogado) -> list[ModuloResumo]:
-    return [ModuloResumo(**m) for m in await servico.modulos()]
+async def get_modulos(_: UsuarioLogado, session: Sessao) -> list[ModuloResumo]:
+    return [ModuloResumo(**m) for m in await servico.modulos(session)]
 
 
 @router.get("/formatos", summary="Os formatos que a tela sabe montar")
@@ -113,17 +114,17 @@ async def get_formatos(_: UsuarioLogado) -> dict:
 
 
 @router.get("/bancas", response_model=list[BancaResumo], summary="Bancas do acervo")
-async def get_bancas(_: UsuarioLogado) -> list[BancaResumo]:
+async def get_bancas(_: UsuarioLogado, session: Sessao) -> list[BancaResumo]:
     """Quem aplica prova aqui, e qual delas eu estou estudando agora."""
-    return [BancaResumo(**b) for b in await servico.bancas()]
+    return [BancaResumo(**b) for b in await servico.bancas(session)]
 
 
 @router.post(
     "/bancas", response_model=BancaCriada, status_code=201, summary="Cria uma banca"
 )
-async def post_banca(req: BancaRequest, _: UsuarioLogado) -> BancaCriada:
+async def post_banca(req: BancaRequest, _: UsuarioLogado, session: Sessao) -> BancaCriada:
     try:
-        b = await servico.criar_banca(nome=req.nome, ativa=req.ativa, ordem=req.ordem)
+        b = await servico.criar_banca(session, nome=req.nome, ativa=req.ativa, ordem=req.ordem)
     except (servico.NomeEmUso, servico.RespostaInvalida) as e:
         raise _erros_de_nome(e) from e
     return BancaCriada(id=str(b.id), nome=b.nome, ativa=b.ativa, ordem=b.ordem)
@@ -133,7 +134,7 @@ async def post_banca(req: BancaRequest, _: UsuarioLogado) -> BancaCriada:
     "/bancas/{banca_id}", response_model=BancaCriada, summary="Pausa, retoma ou renomeia"
 )
 async def patch_banca(
-    banca_id: UUID, req: BancaPatch, _: UsuarioLogado
+    banca_id: UUID, req: BancaPatch, _: UsuarioLogado, session: Sessao
 ) -> BancaCriada:
     """`ativa: false` tira a banca da fila do dia — e só isso.
 
@@ -142,7 +143,7 @@ async def patch_banca(
     volta inteira, com o histórico todo, no dia em que eu retomar.
     """
     try:
-        b = await servico.atualizar_banca(banca_id, req.model_dump(exclude_unset=True))
+        b = await servico.atualizar_banca(session, banca_id, req.model_dump(exclude_unset=True))
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except (servico.NomeEmUso, servico.RespostaInvalida) as e:
@@ -155,9 +156,9 @@ async def patch_banca(
     response_model=Retomadas,
     summary="Devolve todas as bancas ao estudo",
 )
-async def post_ativar_todas(_: UsuarioLogado) -> Retomadas:
+async def post_ativar_todas(_: UsuarioLogado, session: Sessao) -> Retomadas:
     """O desfazer de `focar`. Nada é criado nem apagado — só `ativa` muda."""
-    return Retomadas(bancas_retomadas=await servico.ativar_todas())
+    return Retomadas(bancas_retomadas=await servico.ativar_todas(session))
 
 
 @router.post(
@@ -165,14 +166,14 @@ async def post_ativar_todas(_: UsuarioLogado) -> Retomadas:
     response_model=Foco,
     summary="Deixa só esta banca em estudo",
 )
-async def post_focar(banca_id: UUID, _: UsuarioLogado) -> Foco:
+async def post_focar(banca_id: UUID, _: UsuarioLogado, session: Sessao) -> Foco:
     """Pausa todas as outras de uma vez — trocar de concurso é uma frase só.
 
     O efeito é idêntico ao de pausar cada uma à mão: nenhuma questão, agenda ou
     tentativa é tocada, e `POST /bancas/ativar-todas` desfaz.
     """
     try:
-        return Foco(**await servico.focar_banca(banca_id))
+        return Foco(**await servico.focar_banca(session, banca_id))
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -181,6 +182,7 @@ async def post_focar(banca_id: UUID, _: UsuarioLogado) -> Foco:
 async def delete_banca(
     banca_id: UUID,
     _: UsuarioLogado,
+    session: Sessao,
     forcar: Annotated[
         bool, Query(description="Apaga mesmo com questões — elas ficam sem procedência")
     ] = False,
@@ -192,7 +194,7 @@ async def delete_banca(
     banca do estudo sem perder nada, o caminho é `PATCH {"ativa": false}`.
     """
     try:
-        n = await servico.apagar_banca(banca_id, forcar=forcar)
+        n = await servico.apagar_banca(session, banca_id, forcar=forcar)
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.NaoVazio as e:
@@ -210,14 +212,14 @@ def _erros_de_nome(e: Exception) -> HTTPException:
 @router.post(
     "/modulos", response_model=ModuloCriado, status_code=201, summary="Cria um módulo"
 )
-async def post_modulo(req: ModuloRequest, _: UsuarioLogado) -> ModuloCriado:
+async def post_modulo(req: ModuloRequest, _: UsuarioLogado, session: Sessao) -> ModuloCriado:
     """Uma matéria nova — 'Estatística', 'Python'.
 
     Nasce vazia: módulo sem tópico não recebe questão, e é a tela que leva ao
     próximo passo.
     """
     try:
-        m = await servico.criar_modulo(
+        m = await servico.criar_modulo(session,
             nome=req.nome, trilha=req.trilha, ordem=req.ordem
         )
     except (servico.NomeEmUso, servico.RespostaInvalida) as e:
@@ -227,10 +229,10 @@ async def post_modulo(req: ModuloRequest, _: UsuarioLogado) -> ModuloCriado:
 
 @router.patch("/modulos/{modulo_id}", response_model=ModuloCriado, summary="Renomeia o módulo")
 async def patch_modulo(
-    modulo_id: UUID, req: ModuloPatch, _: UsuarioLogado
+    modulo_id: UUID, req: ModuloPatch, _: UsuarioLogado, session: Sessao
 ) -> ModuloCriado:
     try:
-        m = await servico.atualizar_modulo(modulo_id, req.model_dump(exclude_unset=True))
+        m = await servico.atualizar_modulo(session, modulo_id, req.model_dump(exclude_unset=True))
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except (servico.NomeEmUso, servico.RespostaInvalida) as e:
@@ -242,6 +244,7 @@ async def patch_modulo(
 async def delete_modulo(
     modulo_id: UUID,
     _: UsuarioLogado,
+    session: Sessao,
     forcar: Annotated[
         bool, Query(description="Apaga mesmo com questões dentro — leva o histórico junto")
     ] = False,
@@ -254,7 +257,7 @@ async def delete_modulo(
     na mão antes de reenviar com `forcar`.
     """
     try:
-        n = await servico.apagar_modulo(modulo_id, forcar=forcar)
+        n = await servico.apagar_modulo(session, modulo_id, forcar=forcar)
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.NaoVazio as e:
@@ -269,10 +272,10 @@ async def delete_modulo(
     summary="Cria um tópico no módulo",
 )
 async def post_topico(
-    modulo_id: UUID, req: TopicoRequest, _: UsuarioLogado
+    modulo_id: UUID, req: TopicoRequest, _: UsuarioLogado, session: Sessao
 ) -> TopicoCriado:
     try:
-        t = await servico.criar_topico(
+        t = await servico.criar_topico(session,
             modulo_id=modulo_id, nome=req.nome, ordem=req.ordem
         )
     except servico.QuestaoNaoEncontrada as e:
@@ -288,7 +291,7 @@ async def post_topico(
     "/topicos/{topico_id}", response_model=TopicoCriado, summary="Renomeia ou pausa o tópico"
 )
 async def patch_topico(
-    topico_id: UUID, req: TopicoPatch, _: UsuarioLogado
+    topico_id: UUID, req: TopicoPatch, _: UsuarioLogado, session: Sessao
 ) -> TopicoCriado:
     """`ativo: false` tira o tópico da fila do dia, como a pausa da banca.
 
@@ -296,7 +299,7 @@ async def patch_topico(
     agenda e histórico intactos, e `ativo: true` devolve no ponto em que parou.
     """
     try:
-        t = await servico.atualizar_topico(topico_id, req.model_dump(exclude_unset=True))
+        t = await servico.atualizar_topico(session, topico_id, req.model_dump(exclude_unset=True))
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except (servico.NomeEmUso, servico.RespostaInvalida) as e:
@@ -310,10 +313,11 @@ async def patch_topico(
 async def delete_topico(
     topico_id: UUID,
     _: UsuarioLogado,
+    session: Sessao,
     forcar: bool = False,
 ) -> Apagado:
     try:
-        n = await servico.apagar_topico(topico_id, forcar=forcar)
+        n = await servico.apagar_topico(session, topico_id, forcar=forcar)
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.NaoVazio as e:
@@ -324,6 +328,7 @@ async def delete_topico(
 @router.get("/fila", response_model=FilaResponse, summary="A revisão de hoje")
 async def get_fila(
     _: UsuarioLogado,
+    session: Sessao,
     topico_id: UUID | None = None,
     modulo_id: UUID | None = None,
     banca_id: UUID | None = None,
@@ -345,7 +350,7 @@ async def get_fila(
     só, e o `limite` não corta bloco no meio — ele para de abrir blocos novos,
     não fecha o que abriu. Por isso `total` pode passar do `limite` pedido.
     """
-    itens = await servico.fila(
+    itens = await servico.fila(session,
         topico_id=topico_id,
         modulo_id=modulo_id,
         banca_id=banca_id,
@@ -359,6 +364,7 @@ async def get_fila(
 @router.get("/questoes", response_model=PaginaQuestoes, summary="O acervo")
 async def get_questoes(
     _: UsuarioLogado,
+    session: Sessao,
     topico_id: UUID | None = None,
     modulo_id: UUID | None = None,
     banca_id: UUID | None = None,
@@ -367,7 +373,7 @@ async def get_questoes(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PaginaQuestoes:
     """O acervo inteiro, banca pausada inclusive — é aqui que eu confiro."""
-    total, itens = await servico.listar(
+    total, itens = await servico.listar(session,
         topico_id=topico_id,
         modulo_id=modulo_id,
         banca_id=banca_id,
@@ -381,20 +387,20 @@ async def get_questoes(
 
 
 @router.post("/questoes", response_model=QuestaoResponse, status_code=201, summary="Cadastra uma questão")
-async def post_questao(req: QuestaoRequest, _: UsuarioLogado) -> QuestaoResponse:
+async def post_questao(req: QuestaoRequest, _: UsuarioLogado, session: Sessao) -> QuestaoResponse:
     dados = req.model_dump()
     dados["topico_id"] = UUID(dados["topico_id"])
     try:
-        questao = await servico.criar_questao(dados)
+        questao = await servico.criar_questao(session, dados)
     except (servico.RespostaInvalida, servico.ImagemInexistente) as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     return QuestaoResponse(**_json(questao, com_gabarito=True))
 
 
 @router.get("/questoes/{questao_id}", response_model=QuestaoResponse, summary="Uma questão")
-async def get_questao(questao_id: UUID, _: UsuarioLogado) -> QuestaoResponse:
+async def get_questao(questao_id: UUID, _: UsuarioLogado, session: Sessao) -> QuestaoResponse:
     try:
-        questao = await servico.obter(questao_id)
+        questao = await servico.obter(session, questao_id)
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     return QuestaoResponse(**_json(questao, com_gabarito=True))
@@ -402,7 +408,7 @@ async def get_questao(questao_id: UUID, _: UsuarioLogado) -> QuestaoResponse:
 
 @router.patch("/questoes/{questao_id}", response_model=QuestaoResponse, summary="Corrige a questão")
 async def patch_questao(
-    questao_id: UUID, req: QuestaoPatch, _: UsuarioLogado
+    questao_id: UUID, req: QuestaoPatch, _: UsuarioLogado, session: Sessao
 ) -> QuestaoResponse:
     """Onde a explicação entra.
 
@@ -411,7 +417,7 @@ async def patch_questao(
     escrever a minha depois de errar é estudar.
     """
     try:
-        questao = await servico.atualizar_questao(questao_id, req.model_dump())
+        questao = await servico.atualizar_questao(session, questao_id, req.model_dump())
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.ImagemInexistente as e:
@@ -422,7 +428,7 @@ async def patch_questao(
 @router.delete(
     "/questoes/{questao_id}", response_model=QuestaoApagada, summary="Apaga a questão"
 )
-async def delete_questao(questao_id: UUID, _: UsuarioLogado) -> QuestaoApagada:
+async def delete_questao(questao_id: UUID, _: UsuarioLogado, session: Sessao) -> QuestaoApagada:
     """Uma questão só — sem `forcar`, ao contrário de módulo e tópico.
 
     Lá o clique apaga um acervo cujo tamanho eu não estou vendo, e a API recusa
@@ -431,7 +437,7 @@ async def delete_questao(questao_id: UUID, _: UsuarioLogado) -> QuestaoApagada:
     quantas tentativas foram junto, que é o que se perde e não se refaz.
     """
     try:
-        n = await servico.apagar_questao(questao_id)
+        n = await servico.apagar_questao(session, questao_id)
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     return QuestaoApagada(tentativas_apagadas=n)
@@ -443,11 +449,11 @@ async def delete_questao(questao_id: UUID, _: UsuarioLogado) -> QuestaoApagada:
     summary="Responde e reagenda",
 )
 async def post_responder(
-    questao_id: UUID, req: RespostaRequest, _: UsuarioLogado
+    questao_id: UUID, req: RespostaRequest, _: UsuarioLogado, session: Sessao
 ) -> RespostaResponse:
     try:
         return RespostaResponse(
-            **await servico.responder(
+            **await servico.responder(session,
                 questao_id,
                 resposta=req.resposta,
                 tentativa_n=req.tentativa_n,
@@ -466,7 +472,7 @@ async def post_responder(
     summary="Tira da fila por um mês",
 )
 async def post_adiar(
-    questao_id: UUID, req: AdiarRequest, _: UsuarioLogado
+    questao_id: UUID, req: AdiarRequest, _: UsuarioLogado, session: Sessao
 ) -> AgendaSimples:
     """Adiar não é acertar.
 
@@ -475,7 +481,7 @@ async def post_adiar(
     o que ela existe para medir.
     """
     try:
-        return AgendaSimples(**await servico.adiar(questao_id, dias=req.dias))
+        return AgendaSimples(**await servico.adiar(session, questao_id, dias=req.dias))
     except servico.QuestaoNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -485,7 +491,7 @@ async def post_adiar(
     response_model=list[TentativaResponse],
     summary="Toda vez que respondi esta questão",
 )
-async def get_historico(questao_id: UUID, _: UsuarioLogado) -> list[TentativaResponse]:
+async def get_historico(questao_id: UUID, _: UsuarioLogado, session: Sessao) -> list[TentativaResponse]:
     return [
         TentativaResponse(
             id=str(t.id),
@@ -495,5 +501,5 @@ async def get_historico(questao_id: UUID, _: UsuarioLogado) -> list[TentativaRes
             tentativa_n=t.tentativa_n,
             segundos=t.segundos,
         )
-        for t in await servico.historico(questao_id)
+        for t in await servico.historico(session, questao_id)
     ]

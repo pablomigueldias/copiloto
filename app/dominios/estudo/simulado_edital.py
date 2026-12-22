@@ -42,11 +42,13 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import BASE_DIR, settings
-from app.core.db.session import get_session
 from app.core.logger import get_logger
 from app.dominios.estudo import edital_coren as edital
+from app.dominios.estudo.comum import EstudoErro, _em_estudo
+from app.dominios.estudo.fila import chave_bloco, ordem_na_prova
 from app.dominios.estudo.modelos.agenda import Tentativa
 from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico
 from app.dominios.estudo.modelos.simulado_edital import (
@@ -54,7 +56,6 @@ from app.dominios.estudo.modelos.simulado_edital import (
     SimuladoEdital,
     SimuladoEditalItem,
 )
-from app.dominios.estudo.servico import EstudoErro, _em_estudo, chave_bloco, ordem_na_prova
 from app.dominios.estudo.simulado import questao_json, questoes_por_id
 
 logger = get_logger()
@@ -385,17 +386,16 @@ async def _geracoes(session) -> dict[uuid.UUID, dict]:
     return out
 
 
-async def estado() -> dict:
+async def estado(session: AsyncSession) -> dict:
     """A página de entrada: o próximo simulado, o andamento e o histórico."""
-    async with get_session() as s:
-        andamento = await s.scalar(
-            select(SimuladoEdital).where(SimuladoEdital.estado == "em_andamento"))
-        tops = await _topicos(s)
-        geracoes = await _geracoes(s)
-        historico = (await s.scalars(
-            select(SimuladoEdital).where(SimuladoEdital.estado == "finalizado")
-            .order_by(SimuladoEdital.numero.desc()).limit(30)
-        )).all()
+    andamento = await session.scalar(
+        select(SimuladoEdital).where(SimuladoEdital.estado == "em_andamento"))
+    tops = await _topicos(session)
+    geracoes = await _geracoes(session)
+    historico = (await session.scalars(
+        select(SimuladoEdital).where(SimuladoEdital.estado == "finalizado")
+        .order_by(SimuladoEdital.numero.desc()).limit(30)
+    )).all()
     quadro = _quadro(tops)
     for mat in quadro:
         for t in mat["topicos"]:
@@ -418,52 +418,51 @@ async def estado() -> dict:
         ],
         "total_edital": edital.TOTAL_ITENS,
         "historico": [_resumo(x) for x in historico],
-        "desempenho": await desempenho_semanal(),
+        "desempenho": await desempenho_semanal(session),
     }
 
 
-async def iniciar(*, semente: int | None = None) -> SimuladoEdital:
+async def iniciar(session: AsyncSession, *, semente: int | None = None) -> SimuladoEdital:
     """Monta e grava o próximo simulado. Devolve o em andamento, se houver."""
     rng = random.Random(semente)
-    async with get_session() as s:
-        andamento = await s.scalar(
-            select(SimuladoEdital).where(SimuladoEdital.estado == "em_andamento"))
-        if andamento is not None:
-            return andamento
-        tops = await _topicos(s)
-        quadro = _quadro(tops)
-        if not quadro:
-            raise EstudoErro(
-                "Nenhum tópico estudado ainda. Faça questões de um tópico em Módulos "
-                "e ele entra no simulado."
-            )
-        hist = await _historico(s)
-        cands = await _candidatas(s, [uuid.UUID(t["id"]) for q in quadro for t in q["topicos"]])
-        caderno: list[Escolha] = []
-        for q in quadro:
-            pegas = []
-            for t in q["topicos"]:
-                pegas += escolher(cands[uuid.UUID(t["id"])], t["itens"], hist, rng)
-            caderno += [Escolha(c.id, c.topico_id, q["materia"], rev)
-                        for c, rev in ordenar_caderno(pegas, rng)]
-        numero = (await s.scalar(select(func.max(SimuladoEdital.numero)))) or 0
-        sim = SimuladoEdital(
-            numero=numero + 1, estado="em_andamento",
-            composicao=[{"materia": q["materia"], "nome": q["nome"], "itens": q["itens"],
-                         "topicos": [{"nome": t["nome"], "itens": t["itens"]}
-                                     for t in q["topicos"]]} for q in quadro],
+    andamento = await session.scalar(
+        select(SimuladoEdital).where(SimuladoEdital.estado == "em_andamento"))
+    if andamento is not None:
+        return andamento
+    tops = await _topicos(session)
+    quadro = _quadro(tops)
+    if not quadro:
+        raise EstudoErro(
+            "Nenhum tópico estudado ainda. Faça questões de um tópico em Módulos "
+            "e ele entra no simulado."
         )
-        s.add(sim)
-        await s.flush()
-        for i, e in enumerate(caderno, 1):
-            s.add(SimuladoEditalItem(
-                simulado_id=sim.id, questao_id=e.questao_id, topico_id=e.topico_id,
-                ordem=i, materia=e.materia, topico=tops[e.topico_id].nome,
-                revisao=e.revisao,
-            ))
-        await s.commit()
-        logger.info(f"simulado do edital nº {sim.numero}: {len(caderno)} itens")
-        return await s.get(SimuladoEdital, sim.id, populate_existing=True)
+    hist = await _historico(session)
+    cands = await _candidatas(session, [uuid.UUID(t["id"]) for q in quadro for t in q["topicos"]])
+    caderno: list[Escolha] = []
+    for q in quadro:
+        pegas = []
+        for t in q["topicos"]:
+            pegas += escolher(cands[uuid.UUID(t["id"])], t["itens"], hist, rng)
+        caderno += [Escolha(c.id, c.topico_id, q["materia"], rev)
+                    for c, rev in ordenar_caderno(pegas, rng)]
+    numero = (await session.scalar(select(func.max(SimuladoEdital.numero)))) or 0
+    sim = SimuladoEdital(
+        numero=numero + 1, estado="em_andamento",
+        composicao=[{"materia": q["materia"], "nome": q["nome"], "itens": q["itens"],
+                     "topicos": [{"nome": t["nome"], "itens": t["itens"]}
+                                 for t in q["topicos"]]} for q in quadro],
+    )
+    session.add(sim)
+    await session.flush()
+    for i, e in enumerate(caderno, 1):
+        session.add(SimuladoEditalItem(
+            simulado_id=sim.id, questao_id=e.questao_id, topico_id=e.topico_id,
+            ordem=i, materia=e.materia, topico=tops[e.topico_id].nome,
+            revisao=e.revisao,
+        ))
+    await session.commit()
+    logger.info(f"simulado do edital nº {sim.numero}: {len(caderno)} itens")
+    return await session.get(SimuladoEdital, sim.id, populate_existing=True)
 
 
 async def _carregar(session, simulado_id: uuid.UUID) -> SimuladoEdital:
@@ -479,10 +478,9 @@ def _questao_json(q: Questao, *, com_gabarito: bool) -> dict:
             "origem": q.origem if com_gabarito else None}
 
 
-async def obter(simulado_id: uuid.UUID) -> dict:
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
+async def obter(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
+    sim = await _carregar(session, simulado_id)
+    qs = await questoes_por_id(session, [it.questao_id for it in sim.itens])
     fim = sim.estado == "finalizado"
     return {
         **_resumo(sim),
@@ -503,56 +501,53 @@ async def obter(simulado_id: uuid.UUID) -> dict:
     }
 
 
-async def marcar(simulado_id: uuid.UUID, ordem: int, resposta: str | None) -> dict:
+async def marcar(session: AsyncSession, simulado_id: uuid.UUID, ordem: int, resposta: str | None) -> dict:
     """Grava C, E ou branco (`None`). Sem correção."""
     if resposta is not None and resposta not in ("C", "E"):
         raise EstadoInvalido("A resposta é C, E ou em branco.")
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        if sim.estado != "em_andamento":
-            raise EstadoInvalido("O simulado já foi entregue.")
-        item = next((it for it in sim.itens if it.ordem == ordem), None)
-        if item is None:
-            raise EstadoInvalido(f"O simulado não tem o item {ordem}.")
-        item.resposta = resposta
-        item.respondida_em = datetime.now(UTC) if resposta else None
-        await s.commit()
-        respondidas = sum(1 for it in sim.itens if it.resposta)
+    sim = await _carregar(session, simulado_id)
+    if sim.estado != "em_andamento":
+        raise EstadoInvalido("O simulado já foi entregue.")
+    item = next((it for it in sim.itens if it.ordem == ordem), None)
+    if item is None:
+        raise EstadoInvalido(f"O simulado não tem o item {ordem}.")
+    item.resposta = resposta
+    item.respondida_em = datetime.now(UTC) if resposta else None
+    await session.commit()
+    respondidas = sum(1 for it in sim.itens if it.resposta)
     return {"ordem": ordem, "resposta": resposta, "respondidas": respondidas}
 
 
-async def finalizar(simulado_id: uuid.UUID) -> dict:
+async def finalizar(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
     """Entrega: corrige pela regra do edital e pede inéditas onde o estoque acabou."""
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        if sim.estado != "em_andamento":
-            raise EstadoInvalido("O simulado já foi entregue.")
-        gab = dict((await s.execute(
-            select(Questao.id, Questao.gabarito)
-            .where(Questao.id.in_([it.questao_id for it in sim.itens]))
-        )).all())
-        for it in sim.itens:
-            it.acertou = None if it.resposta is None else it.resposta == gab[it.questao_id]
-        p = _placar(sim.itens)
-        sim.certos, sim.erros, sim.brancos, sim.liquido = (
-            p["certos"], p["erros"], p["brancos"], p["liquido"])
-        sim.estado = "finalizado"
-        sim.finalizado_em = datetime.now(UTC)
-        await s.commit()
+    sim = await _carregar(session, simulado_id)
+    if sim.estado != "em_andamento":
+        raise EstadoInvalido("O simulado já foi entregue.")
+    gab = dict((await session.execute(
+        select(Questao.id, Questao.gabarito)
+        .where(Questao.id.in_([it.questao_id for it in sim.itens]))
+    )).all())
+    for it in sim.itens:
+        it.acertou = None if it.resposta is None else it.resposta == gab[it.questao_id]
+    p = _placar(sim.itens)
+    sim.certos, sim.erros, sim.brancos, sim.liquido = (
+        p["certos"], p["erros"], p["brancos"], p["liquido"])
+    sim.estado = "finalizado"
+    sim.finalizado_em = datetime.now(UTC)
+    await session.commit()
     try:
-        await gerar_faltas()
+        await gerar_faltas(session)
     except Exception as e:  # a geração é extra: a entrega não pode falhar por ela
         logger.warning(f"simulado do edital: geração de inéditas não disparou: {e}")
-    return await resultado(simulado_id)
+    return await resultado(session, simulado_id)
 
 
-async def resultado(simulado_id: uuid.UUID) -> dict:
+async def resultado(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
     """A correção: nota líquida, área, matéria e tópico, e cada item com o porquê."""
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        if sim.estado != "finalizado":
-            raise EstadoInvalido("O simulado ainda não foi entregue.")
-    dados = await obter(simulado_id)
+    sim = await _carregar(session, simulado_id)
+    if sim.estado != "finalizado":
+        raise EstadoInvalido("O simulado ainda não foi entregue.")
+    dados = await obter(session, simulado_id)
 
     areas = []
     for a, nome in edital.AREAS.items():
@@ -591,16 +586,15 @@ def _semana(quando: datetime) -> str:
     return (d - timedelta(days=d.weekday())).isoformat()
 
 
-async def desempenho_semanal(semanas: int = SEMANAS_DESEMPENHO) -> dict:
+async def desempenho_semanal(session: AsyncSession, semanas: int = SEMANAS_DESEMPENHO) -> dict:
     """Tópico a tópico, semana a semana: itens, certos, erros, brancos e líquido."""
-    async with get_session() as s:
-        linhas = (await s.execute(
-            select(SimuladoEdital.finalizado_em, SimuladoEditalItem.materia,
-                   SimuladoEditalItem.topico, SimuladoEditalItem.resposta,
-                   SimuladoEditalItem.acertou)
-            .join(SimuladoEdital, SimuladoEdital.id == SimuladoEditalItem.simulado_id)
-            .where(SimuladoEdital.estado == "finalizado")
-        )).all()
+    linhas = (await session.execute(
+        select(SimuladoEdital.finalizado_em, SimuladoEditalItem.materia,
+               SimuladoEditalItem.topico, SimuladoEditalItem.resposta,
+               SimuladoEditalItem.acertou)
+        .join(SimuladoEdital, SimuladoEdital.id == SimuladoEditalItem.simulado_id)
+        .where(SimuladoEdital.estado == "finalizado")
+    )).all()
     celulas: dict[tuple[str, str], dict] = {}
     materia_de: dict[str, str] = {}
     todas_semanas: set[str] = set()
@@ -656,37 +650,35 @@ def _disparar(ids: list[str]) -> int:
     return proc.pid
 
 
-async def gerar(topico_ids: Sequence[uuid.UUID]) -> list[str]:
+async def gerar(session: AsyncSession, topico_ids: Sequence[uuid.UUID]) -> list[str]:
     """Pede um lote de inéditas para cada tópico (o que já está gerando fica)."""
-    async with get_session() as s:
-        tops = await _topicos(s)
-        vivas = await _geracoes(s)
-        pedidos = []
-        for tid in topico_ids:
-            t = tops.get(tid)
-            if t is None:
-                raise EstadoInvalido("Tópico fora do edital ou pausado.")
-            if (vivas.get(tid) or {}).get("estado") == "gerando":
-                continue
-            g = GeracaoInedita(topico_id=tid, estado="gerando", pedidas=LOTE_INEDITAS,
-                               antes=t.questoes)
-            s.add(g)
-            pedidos.append(g)
-        if not pedidos:
-            return []
-        await s.commit()
-        pid = _disparar([str(g.id) for g in pedidos])
-        for g in pedidos:
-            g.pid = pid
-        await s.commit()
-        nomes = [tops[g.topico_id].nome for g in pedidos]
+    tops = await _topicos(session)
+    vivas = await _geracoes(session)
+    pedidos = []
+    for tid in topico_ids:
+        t = tops.get(tid)
+        if t is None:
+            raise EstadoInvalido("Tópico fora do edital ou pausado.")
+        if (vivas.get(tid) or {}).get("estado") == "gerando":
+            continue
+        g = GeracaoInedita(topico_id=tid, estado="gerando", pedidas=LOTE_INEDITAS,
+                           antes=t.questoes)
+        session.add(g)
+        pedidos.append(g)
+    if not pedidos:
+        return []
+    await session.commit()
+    pid = _disparar([str(g.id) for g in pedidos])
+    for g in pedidos:
+        g.pid = pid
+    await session.commit()
+    nomes = [tops[g.topico_id].nome for g in pedidos]
     logger.info(f"inéditas: geração disparada para {', '.join(nomes)} (pid {pid})")
     return nomes
 
 
-async def gerar_faltas() -> list[str]:
+async def gerar_faltas(session: AsyncSession) -> list[str]:
     """Todo tópico liberado com menos inéditas do que a cota do próximo simulado."""
-    async with get_session() as s:
-        quadro = _quadro(await _topicos(s))
+    quadro = _quadro(await _topicos(session))
     ids = [uuid.UUID(t["id"]) for q in quadro for t in q["topicos"] if t["falta"] > 0]
-    return await gerar(ids) if ids else []
+    return await gerar(session, ids) if ids else []

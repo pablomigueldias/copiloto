@@ -39,11 +39,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import BASE_DIR
-from app.core.db.session import get_session
 from app.core.logger import get_logger
 from app.dominios.estudo import assuntos as cat
+from app.dominios.estudo.comum import EstudoErro, _em_estudo
 from app.dominios.estudo.modelos.questao import Questao
 from app.dominios.estudo.modelos.simulado import (
     APROVACAO_REFORCO,
@@ -53,7 +54,6 @@ from app.dominios.estudo.modelos.simulado import (
     Simulado,
     SimuladoItem,
 )
-from app.dominios.estudo.servico import EstudoErro, _em_estudo
 
 logger = get_logger()
 
@@ -346,20 +346,19 @@ def _resumo_reforco(r: Reforco) -> dict:
     }
 
 
-async def estado() -> dict:
+async def estado(session: AsyncSession) -> dict:
     """Tudo que a página de entrada precisa: onde estou no ciclo."""
-    async with get_session() as s:
-        andamento = await s.scalar(select(Simulado).where(Simulado.estado == "em_andamento"))
-        pendentes = await _pendentes(s)
-        historico = (await s.scalars(
-            select(Simulado).where(Simulado.estado == "finalizado")
-            .order_by(Simulado.numero.desc())
-        )).all()
-        pool = await _pool(s)
-        reforcos_feitos = (await s.scalars(
-            select(Reforco).where(Reforco.estado.in_(("aprovado", "reprovado")))
-            .order_by(Reforco.concluido_em.desc()).limit(30)
-        )).all()
+    andamento = await session.scalar(select(Simulado).where(Simulado.estado == "em_andamento"))
+    pendentes = await _pendentes(session)
+    historico = (await session.scalars(
+        select(Simulado).where(Simulado.estado == "finalizado")
+        .order_by(Simulado.numero.desc())
+    )).all()
+    pool = await _pool(session)
+    reforcos_feitos = (await session.scalars(
+        select(Reforco).where(Reforco.estado.in_(("aprovado", "reprovado")))
+        .order_by(Reforco.concluido_em.desc()).limit(30)
+    )).all()
     estoque = {m.chave: len(pool.get(m.chave, [])) for m in cat.MATERIAS}
     return {
         "liberado": andamento is None and not pendentes,
@@ -376,31 +375,30 @@ async def estado() -> dict:
     }
 
 
-async def iniciar(*, semente: int | None = None) -> Simulado:
+async def iniciar(session: AsyncSession, *, semente: int | None = None) -> Simulado:
     """Monta e grava o próximo simulado. Devolve o em andamento, se houver."""
-    async with get_session() as s:
-        andamento = await s.scalar(select(Simulado).where(Simulado.estado == "em_andamento"))
-        if andamento is not None:
-            return andamento
-        pendentes = await _pendentes(s)
-        if pendentes:
-            nomes = ", ".join(sorted({r.assunto for r in pendentes}))
-            raise SimuladoBloqueado(
-                f"{len(pendentes)} reforço(s) pendente(s) antes do próximo simulado: {nomes}"
-            )
-        caderno = montar(await _pool(s), await _historico(s), random.Random(semente))
-        if not caderno:
-            raise EstudoErro("O estoque está vazio: nenhuma questão tem assunto etiquetado.")
-        numero = (await s.scalar(select(func.max(Simulado.numero)))) or 0
-        sim = Simulado(numero=numero + 1, estado="em_andamento")
-        s.add(sim)
-        await s.flush()
-        for i, e in enumerate(caderno, 1):
-            s.add(SimuladoItem(simulado_id=sim.id, questao_id=e.questao_id, ordem=i,
-                               materia=e.materia, assunto=e.assunto, revisao=e.revisao))
-        await s.commit()
-        logger.info(f"simulado nº {sim.numero} montado: {len(caderno)} questões")
-        return await s.get(Simulado, sim.id, populate_existing=True)
+    andamento = await session.scalar(select(Simulado).where(Simulado.estado == "em_andamento"))
+    if andamento is not None:
+        return andamento
+    pendentes = await _pendentes(session)
+    if pendentes:
+        nomes = ", ".join(sorted({r.assunto for r in pendentes}))
+        raise SimuladoBloqueado(
+            f"{len(pendentes)} reforço(s) pendente(s) antes do próximo simulado: {nomes}"
+        )
+    caderno = montar(await _pool(session), await _historico(session), random.Random(semente))
+    if not caderno:
+        raise EstudoErro("O estoque está vazio: nenhuma questão tem assunto etiquetado.")
+    numero = (await session.scalar(select(func.max(Simulado.numero)))) or 0
+    sim = Simulado(numero=numero + 1, estado="em_andamento")
+    session.add(sim)
+    await session.flush()
+    for i, e in enumerate(caderno, 1):
+        session.add(SimuladoItem(simulado_id=sim.id, questao_id=e.questao_id, ordem=i,
+                           materia=e.materia, assunto=e.assunto, revisao=e.revisao))
+    await session.commit()
+    logger.info(f"simulado nº {sim.numero} montado: {len(caderno)} questões")
+    return await session.get(Simulado, sim.id, populate_existing=True)
 
 
 async def _carregar(session, simulado_id: uuid.UUID) -> Simulado:
@@ -438,10 +436,9 @@ def questao_json(q: Questao, *, com_gabarito: bool) -> dict:
     }
 
 
-async def obter(simulado_id: uuid.UUID) -> dict:
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
+async def obter(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
+    sim = await _carregar(session, simulado_id)
+    qs = await questoes_por_id(session, [it.questao_id for it in sim.itens])
     fim = sim.estado == "finalizado"
     return {
         **_resumo_simulado(sim),
@@ -463,65 +460,62 @@ async def obter(simulado_id: uuid.UUID) -> dict:
     }
 
 
-async def marcar(simulado_id: uuid.UUID, ordem: int, resposta: str | None) -> dict:
+async def marcar(session: AsyncSession, simulado_id: uuid.UUID, ordem: int, resposta: str | None) -> dict:
     """Grava (ou apaga, com `None`) a alternativa marcada. Sem correção."""
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        if sim.estado != "em_andamento":
-            raise EstadoInvalido("O simulado já foi entregue.")
-        item = next((it for it in sim.itens if it.ordem == ordem), None)
-        if item is None:
-            raise EstadoInvalido(f"O simulado não tem a questão {ordem}.")
-        if resposta is not None:
-            q = await s.get(Questao, item.questao_id)
-            letras = {a["letra"] for a in (q.alternativas or [])}
-            if resposta not in letras:
-                raise EstadoInvalido(f"'{resposta}' não é alternativa desta questão.")
-        item.resposta = resposta
-        item.respondida_em = datetime.now(UTC) if resposta else None
-        await s.commit()
-        respondidas = sum(1 for it in sim.itens if it.resposta)
+    sim = await _carregar(session, simulado_id)
+    if sim.estado != "em_andamento":
+        raise EstadoInvalido("O simulado já foi entregue.")
+    item = next((it for it in sim.itens if it.ordem == ordem), None)
+    if item is None:
+        raise EstadoInvalido(f"O simulado não tem a questão {ordem}.")
+    if resposta is not None:
+        q = await session.get(Questao, item.questao_id)
+        letras = {a["letra"] for a in (q.alternativas or [])}
+        if resposta not in letras:
+            raise EstadoInvalido(f"'{resposta}' não é alternativa desta questão.")
+    item.resposta = resposta
+    item.respondida_em = datetime.now(UTC) if resposta else None
+    await session.commit()
+    respondidas = sum(1 for it in sim.itens if it.resposta)
     return {"ordem": ordem, "resposta": resposta, "respondidas": respondidas}
 
 
-async def finalizar(simulado_id: uuid.UUID) -> dict:
+async def finalizar(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
     """Entrega a prova: corrige, dá a nota e abre um reforço por assunto errado."""
-    async with get_session() as s:
-        sim = await _carregar(s, simulado_id)
-        if sim.estado != "em_andamento":
-            raise EstadoInvalido("O simulado já foi entregue.")
-        qs = await questoes_por_id(s, [it.questao_id for it in sim.itens])
-        erros: Counter = Counter()
-        materia_de: dict[str, str] = {}
-        for it in sim.itens:
-            # Em branco é erro: na folha de respostas, não marcar não pontua.
-            it.acertou = it.resposta is not None and it.resposta == qs[it.questao_id].gabarito
-            if not it.acertou:
-                erros[it.assunto] += 1
-                materia_de[it.assunto] = it.materia
-        acertos = sum(1 for it in sim.itens if it.acertou)
-        sim.acertos = acertos
-        sim.total = len(sim.itens)
-        sim.nota = round(100 / sim.total * acertos, 2) if sim.total else 0
-        sim.estado = "finalizado"
-        sim.finalizado_em = datetime.now(UTC)
-        for assunto, n in erros.items():
-            s.add(Reforco(simulado_id=sim.id, materia=materia_de[assunto], assunto=assunto,
-                          rodada=1, estado="aguardando_questoes", erros_no_simulado=n))
-        await s.commit()
-    return await resultado(simulado_id)
+    sim = await _carregar(session, simulado_id)
+    if sim.estado != "em_andamento":
+        raise EstadoInvalido("O simulado já foi entregue.")
+    qs = await questoes_por_id(session, [it.questao_id for it in sim.itens])
+    erros: Counter = Counter()
+    materia_de: dict[str, str] = {}
+    for it in sim.itens:
+        # Em branco é erro: na folha de respostas, não marcar não pontua.
+        it.acertou = it.resposta is not None and it.resposta == qs[it.questao_id].gabarito
+        if not it.acertou:
+            erros[it.assunto] += 1
+            materia_de[it.assunto] = it.materia
+    acertos = sum(1 for it in sim.itens if it.acertou)
+    sim.acertos = acertos
+    sim.total = len(sim.itens)
+    sim.nota = round(100 / sim.total * acertos, 2) if sim.total else 0
+    sim.estado = "finalizado"
+    sim.finalizado_em = datetime.now(UTC)
+    for assunto, n in erros.items():
+        session.add(Reforco(simulado_id=sim.id, materia=materia_de[assunto], assunto=assunto,
+                      rodada=1, estado="aguardando_questoes", erros_no_simulado=n))
+    await session.commit()
+    return await resultado(session, simulado_id)
 
 
-async def resultado(simulado_id: uuid.UUID) -> dict:
+async def resultado(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
     """A correção: nota do edital, matéria a matéria, e o erro com nome."""
-    dados = await obter(simulado_id)
+    dados = await obter(session, simulado_id)
     if dados["estado"] != "finalizado":
         raise EstadoInvalido("O simulado ainda não foi entregue.")
-    async with get_session() as s:
-        reforcos = (await s.scalars(
-            select(Reforco).where(Reforco.simulado_id == simulado_id)
-            .order_by(Reforco.materia, Reforco.assunto, Reforco.rodada)
-        )).all()
+    reforcos = (await session.scalars(
+        select(Reforco).where(Reforco.simulado_id == simulado_id)
+        .order_by(Reforco.materia, Reforco.assunto, Reforco.rodada)
+    )).all()
 
     por_materia = []
     for m in cat.MATERIAS:
@@ -567,10 +561,9 @@ async def _carregar_reforco(session, reforco_id: uuid.UUID) -> Reforco:
     return r
 
 
-async def obter_reforco(reforco_id: uuid.UUID) -> dict:
-    async with get_session() as s:
-        r = await _carregar_reforco(s, reforco_id)
-        qs = await questoes_por_id(s, [it.questao_id for it in r.itens])
+async def obter_reforco(session: AsyncSession, reforco_id: uuid.UUID) -> dict:
+    r = await _carregar_reforco(session, reforco_id)
+    qs = await questoes_por_id(session, [it.questao_id for it in r.itens])
     return {
         **_resumo_reforco(r),
         "itens": [
@@ -586,61 +579,59 @@ async def obter_reforco(reforco_id: uuid.UUID) -> dict:
     }
 
 
-async def responder_reforco(reforco_id: uuid.UUID, ordem: int, resposta: str) -> dict:
+async def responder_reforco(session: AsyncSession, reforco_id: uuid.UUID, ordem: int, resposta: str) -> dict:
     """Corrige na hora. Na última das 5, fecha o reforço: passa ou abre outra rodada."""
-    async with get_session() as s:
-        r = await _carregar_reforco(s, reforco_id)
-        if r.estado != "pronto":
-            raise EstadoInvalido(
-                "Este reforço ainda não tem questões." if r.estado == "aguardando_questoes"
-                else "Este reforço já foi concluído."
-            )
-        item = next((it for it in r.itens if it.ordem == ordem), None)
-        if item is None:
-            raise EstadoInvalido(f"O reforço não tem a questão {ordem}.")
-        if item.resposta is not None:
-            raise EstadoInvalido("Esta questão do reforço já foi respondida.")
-        q = await s.get(Questao, item.questao_id)
-        if resposta not in {a["letra"] for a in (q.alternativas or [])}:
-            raise EstadoInvalido(f"'{resposta}' não é alternativa desta questão.")
-        item.resposta = resposta
-        item.acertou = resposta == q.gabarito
-        item.respondida_em = datetime.now(UTC)
+    r = await _carregar_reforco(session, reforco_id)
+    if r.estado != "pronto":
+        raise EstadoInvalido(
+            "Este reforço ainda não tem questões." if r.estado == "aguardando_questoes"
+            else "Este reforço já foi concluído."
+        )
+    item = next((it for it in r.itens if it.ordem == ordem), None)
+    if item is None:
+        raise EstadoInvalido(f"O reforço não tem a questão {ordem}.")
+    if item.resposta is not None:
+        raise EstadoInvalido("Esta questão do reforço já foi respondida.")
+    q = await session.get(Questao, item.questao_id)
+    if resposta not in {a["letra"] for a in (q.alternativas or [])}:
+        raise EstadoInvalido(f"'{resposta}' não é alternativa desta questão.")
+    item.resposta = resposta
+    item.acertou = resposta == q.gabarito
+    item.respondida_em = datetime.now(UTC)
 
-        proxima = None
-        if all(it.resposta is not None for it in r.itens):
-            r.acertos = sum(1 for it in r.itens if it.acertou)
-            r.total = len(r.itens)
-            r.concluido_em = datetime.now(UTC)
-            r.estado = "aprovado" if r.acertos / r.total >= APROVACAO_REFORCO else "reprovado"
-            if r.estado == "reprovado":
-                proxima = Reforco(simulado_id=r.simulado_id, materia=r.materia,
-                                  assunto=r.assunto, rodada=r.rodada + 1,
-                                  estado="aguardando_questoes",
-                                  erros_no_simulado=r.erros_no_simulado)
-                s.add(proxima)
-        await s.commit()
-        out = {
-            "ordem": ordem,
-            "acertou": item.acertou,
-            "gabarito": q.gabarito,
-            "explicacao": q.explicacao,
-            "reforco": _resumo_reforco(r),
-        }
+    proxima = None
+    if all(it.resposta is not None for it in r.itens):
+        r.acertos = sum(1 for it in r.itens if it.acertou)
+        r.total = len(r.itens)
+        r.concluido_em = datetime.now(UTC)
+        r.estado = "aprovado" if r.acertos / r.total >= APROVACAO_REFORCO else "reprovado"
+        if r.estado == "reprovado":
+            proxima = Reforco(simulado_id=r.simulado_id, materia=r.materia,
+                              assunto=r.assunto, rodada=r.rodada + 1,
+                              estado="aguardando_questoes",
+                              erros_no_simulado=r.erros_no_simulado)
+            session.add(proxima)
+    await session.commit()
+    out = {
+        "ordem": ordem,
+        "acertou": item.acertou,
+        "gabarito": q.gabarito,
+        "explicacao": q.explicacao,
+        "reforco": _resumo_reforco(r),
+    }
     return out
 
 
-async def vincular_reforco(reforco_id: uuid.UUID, questao_ids: Sequence[uuid.UUID]) -> Reforco:
+async def vincular_reforco(session: AsyncSession, reforco_id: uuid.UUID, questao_ids: Sequence[uuid.UUID]) -> Reforco:
     """Põe as questões escritas no reforço e o deixa pronto para responder."""
-    async with get_session() as s:
-        r = await _carregar_reforco(s, reforco_id)
-        if r.estado != "aguardando_questoes":
-            raise EstadoInvalido(f"O reforço de '{r.assunto}' está {r.estado}.")
-        for i, qid in enumerate(questao_ids, 1):
-            s.add(ReforcoItem(reforco_id=r.id, questao_id=qid, ordem=i))
-        r.estado = "pronto"
-        await s.commit()
-        return r
+    r = await _carregar_reforco(session, reforco_id)
+    if r.estado != "aguardando_questoes":
+        raise EstadoInvalido(f"O reforço de '{r.assunto}' está {r.estado}.")
+    for i, qid in enumerate(questao_ids, 1):
+        session.add(ReforcoItem(reforco_id=r.id, questao_id=qid, ordem=i))
+    r.estado = "pronto"
+    await session.commit()
+    return r
 
 
 # ── A geração pelo botão ─────────────────────────────────────────────────
@@ -665,84 +656,81 @@ def _disparar_processo(ids: list[str]) -> int:
     return proc.pid
 
 
-async def gerar(reforco_ids: Sequence[uuid.UUID]) -> list[dict]:
+async def gerar(session: AsyncSession, reforco_ids: Sequence[uuid.UUID]) -> list[dict]:
     """Marca como 'gerando' e dispara. Recusa o que não espera questões ou já gera."""
-    async with get_session() as s:
-        alvos = []
-        for rid in reforco_ids:
-            r = await _carregar_reforco(s, rid)
-            if r.estado != "aguardando_questoes":
-                raise EstadoInvalido(f"O reforço de '{r.assunto}' já tem questões.")
-            if _geracao(r)[0] == "gerando":
-                continue  # clique duplo: o processo que já roda basta
-            alvos.append(r)
-        if not alvos:
-            return []
-        agora = datetime.now(UTC)
-        for r in alvos:
-            r.geracao_estado, r.geracao_em, r.geracao_erro = "gerando", agora, None
-        await s.commit()
-        pid = _disparar_processo([str(r.id) for r in alvos])
-        for r in alvos:
-            r.geracao_pid = pid
-        await s.commit()
-        logger.info(f"reforço: geração disparada para {len(alvos)} assunto(s), pid {pid}")
-        return [_resumo_reforco(r) for r in alvos]
+    alvos = []
+    for rid in reforco_ids:
+        r = await _carregar_reforco(session, rid)
+        if r.estado != "aguardando_questoes":
+            raise EstadoInvalido(f"O reforço de '{r.assunto}' já tem questões.")
+        if _geracao(r)[0] == "gerando":
+            continue  # clique duplo: o processo que já roda basta
+        alvos.append(r)
+    if not alvos:
+        return []
+    agora = datetime.now(UTC)
+    for r in alvos:
+        r.geracao_estado, r.geracao_em, r.geracao_erro = "gerando", agora, None
+    await session.commit()
+    pid = _disparar_processo([str(r.id) for r in alvos])
+    for r in alvos:
+        r.geracao_pid = pid
+    await session.commit()
+    logger.info(f"reforço: geração disparada para {len(alvos)} assunto(s), pid {pid}")
+    return [_resumo_reforco(r) for r in alvos]
 
 
-async def gerar_pendentes() -> list[dict]:
+async def gerar_pendentes(session: AsyncSession) -> list[dict]:
     """O 'Gerar todos': todo reforço esperando questões que não está sendo gerado."""
-    async with get_session() as s:
-        ids = [r.id for r in (await s.scalars(
-            select(Reforco).where(Reforco.estado == "aguardando_questoes"))).all()
-            if _geracao(r)[0] != "gerando"]
-    return await gerar(ids) if ids else []
+    ids = [r.id for r in (await session.scalars(
+        select(Reforco).where(Reforco.estado == "aguardando_questoes"))).all()
+        if _geracao(r)[0] != "gerando"]
+    return await gerar(session, ids) if ids else []
 
 
-async def para_escrever() -> list[dict]:
+async def para_escrever(session: AsyncSession) -> list[dict]:
     """Os reforços sem questão, com o erro que os gerou — o insumo de quem escreve.
 
     Na rodada 1 o insumo é a questão errada no simulado; da 2 em diante entram
     também as erradas da rodada anterior, porque é ali que está o que o
     reforço anterior não resolveu.
     """
-    async with get_session() as s:
-        pendentes = (await s.scalars(
-            select(Reforco).where(Reforco.estado == "aguardando_questoes")
-            .order_by(Reforco.materia, Reforco.assunto)
+    pendentes = (await session.scalars(
+        select(Reforco).where(Reforco.estado == "aguardando_questoes")
+        .order_by(Reforco.materia, Reforco.assunto)
+    )).all()
+    saida = []
+    for r in pendentes:
+        sim = await session.get(Simulado, r.simulado_id)
+        errados = [it for it in sim.itens if it.assunto == r.assunto and not it.acertou]
+        anteriores = (await session.scalars(
+            select(Reforco).where(Reforco.simulado_id == r.simulado_id,
+                                  Reforco.assunto == r.assunto,
+                                  Reforco.rodada < r.rodada)
         )).all()
-        saida = []
-        for r in pendentes:
-            sim = await s.get(Simulado, r.simulado_id)
-            errados = [it for it in sim.itens if it.assunto == r.assunto and not it.acertou]
-            anteriores = (await s.scalars(
-                select(Reforco).where(Reforco.simulado_id == r.simulado_id,
-                                      Reforco.assunto == r.assunto,
-                                      Reforco.rodada < r.rodada)
-            )).all()
-            # (rodada, item) e não `item.reforco`: a relação reversa carregaria
-            # preguiçosa, e preguiça em sessão assíncrona é exceção.
-            errados_reforco = [(a.rodada, it) for a in anteriores for it in a.itens
-                               if not it.acertou]
-            ids = [it.questao_id for it in errados] + [it.questao_id for _, it in errados_reforco]
-            qs = await questoes_por_id(s, ids)
-            ja_usadas = [q.origem for a in anteriores for it in a.itens
-                         if (q := await s.get(Questao, it.questao_id)) is not None]
-            saida.append({
-                "reforco_id": str(r.id),
-                "simulado": sim.numero,
-                "materia": r.materia,
-                "assunto": r.assunto,
-                "rodada": r.rodada,
-                "erros": [
-                    {"onde": f"simulado nº {sim.numero}, questão {it.ordem}",
-                     "marcou": it.resposta, "questao": qs[it.questao_id]}
-                    for it in errados
-                ] + [
-                    {"onde": f"reforço rodada {rodada}", "marcou": it.resposta,
-                     "questao": qs[it.questao_id]}
-                    for rodada, it in errados_reforco
-                ],
-                "origens_ja_usadas": ja_usadas,
-            })
+        # (rodada, item) e não `item.reforco`: a relação reversa carregaria
+        # preguiçosa, e preguiça em sessão assíncrona é exceção.
+        errados_reforco = [(a.rodada, it) for a in anteriores for it in a.itens
+                           if not it.acertou]
+        ids = [it.questao_id for it in errados] + [it.questao_id for _, it in errados_reforco]
+        qs = await questoes_por_id(session, ids)
+        ja_usadas = [q.origem for a in anteriores for it in a.itens
+                     if (q := await session.get(Questao, it.questao_id)) is not None]
+        saida.append({
+            "reforco_id": str(r.id),
+            "simulado": sim.numero,
+            "materia": r.materia,
+            "assunto": r.assunto,
+            "rodada": r.rodada,
+            "erros": [
+                {"onde": f"simulado nº {sim.numero}, questão {it.ordem}",
+                 "marcou": it.resposta, "questao": qs[it.questao_id]}
+                for it in errados
+            ] + [
+                {"onde": f"reforço rodada {rodada}", "marcou": it.resposta,
+                 "questao": qs[it.questao_id]}
+                for rodada, it in errados_reforco
+            ],
+            "origens_ja_usadas": ja_usadas,
+        })
     return saida

@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select, update
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.candidatura import vagas
 from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
 
@@ -22,7 +22,7 @@ Envie seu currículo para vagas@acme.dev
 
 
 async def nova(**kw):
-    return await vagas.criar(**{"descricao": JD, **kw})
+    return await na_sessao(vagas.criar, **{"descricao": JD, **kw})
 
 
 async def test_colar_a_vaga_basta():
@@ -40,45 +40,45 @@ async def test_titulo_explicito_vence_o_chute():
 
 async def test_descricao_curta_e_recusada():
     with pytest.raises(vagas.VagaErro):
-        await vagas.criar(descricao="vaga de dev")
+        await na_sessao(vagas.criar, descricao="vaga de dev")
 
 
 async def test_criar_ja_registra_o_primeiro_evento():
     v = await nova()
-    assert [e.evento for e in await vagas.historico(v.id)] == ["salva"]
+    assert [e.evento for e in await na_sessao(vagas.historico, v.id)] == ["salva"]
 
 
 async def test_evento_move_o_status():
     v = await nova()
-    await vagas.registrar_evento(v.id, "enviada")
-    assert (await vagas.obter(v.id)).status == "candidatei"
+    await na_sessao(vagas.registrar_evento, v.id, "enviada")
+    assert (await na_sessao(vagas.obter, v.id)).status == "candidatei"
 
-    await vagas.registrar_evento(v.id, "respondida", detalhe="pediram teste técnico")
-    assert (await vagas.obter(v.id)).status == "respondeu"
+    await na_sessao(vagas.registrar_evento, v.id, "respondida", detalhe="pediram teste técnico")
+    assert (await na_sessao(vagas.obter, v.id)).status == "respondeu"
 
-    await vagas.registrar_evento(v.id, "entrevista")
-    assert (await vagas.obter(v.id)).status == "entrevista"
+    await na_sessao(vagas.registrar_evento, v.id, "entrevista")
+    assert (await na_sessao(vagas.obter, v.id)).status == "entrevista"
 
 
 async def test_evento_que_nao_move_status():
     v = await nova()
-    await vagas.registrar_evento(v.id, "enviada")
-    await vagas.registrar_evento(v.id, "visualizada")
+    await na_sessao(vagas.registrar_evento, v.id, "enviada")
+    await na_sessao(vagas.registrar_evento, v.id, "visualizada")
     # Visualizar é informação, não progresso.
-    assert (await vagas.obter(v.id)).status == "candidatei"
+    assert (await na_sessao(vagas.obter, v.id)).status == "candidatei"
 
 
 async def test_evento_desconhecido_e_erro():
     v = await nova()
     with pytest.raises(vagas.VagaErro, match="desconhecido"):
-        await vagas.registrar_evento(v.id, "quase_contratado")
+        await na_sessao(vagas.registrar_evento, v.id, "quase_contratado")
 
 
 async def test_historico_em_ordem():
     v = await nova()
     for e in ("analisada", "gerada", "enviada"):
-        await vagas.registrar_evento(v.id, e)
-    assert [e.evento for e in await vagas.historico(v.id)] == [
+        await na_sessao(vagas.registrar_evento, v.id, e)
+    assert [e.evento for e in await na_sessao(vagas.historico, v.id)] == [
         "salva", "analisada", "gerada", "enviada",
     ]
 
@@ -96,35 +96,35 @@ async def envelhecer(vaga_id, dias: int) -> None:
 
 async def test_followup_vencido_pega_o_que_esta_parado():
     antiga = await nova()
-    await vagas.registrar_evento(antiga.id, "enviada")
+    await na_sessao(vagas.registrar_evento, antiga.id, "enviada")
     await envelhecer(antiga.id, 10)
 
     recente = await nova(titulo="Outra")
-    await vagas.registrar_evento(recente.id, "enviada")
+    await na_sessao(vagas.registrar_evento, recente.id, "enviada")
 
-    vencidas = await vagas.followup_vencido()
+    vencidas = await na_sessao(vagas.followup_vencido)
     assert [v.id for v, _ in vencidas] == [antiga.id]
     assert vencidas[0][1] >= 7
 
 
 async def test_quem_respondeu_sai_do_followup():
     v = await nova()
-    await vagas.registrar_evento(v.id, "enviada")
-    await vagas.registrar_evento(v.id, "respondida")
+    await na_sessao(vagas.registrar_evento, v.id, "enviada")
+    await na_sessao(vagas.registrar_evento, v.id, "respondida")
     await envelhecer(v.id, 30)
 
     # Já respondeu: cobrar de novo seria insistência, não follow-up.
-    assert await vagas.followup_vencido() == []
+    assert await na_sessao(vagas.followup_vencido) == []
 
 
 async def test_marcar_sem_retorno_e_idempotente():
     v = await nova()
-    await vagas.registrar_evento(v.id, "enviada")
+    await na_sessao(vagas.registrar_evento, v.id, "enviada")
     await envelhecer(v.id, 10)
 
-    assert await vagas.marcar_sem_retorno() == 1
+    assert await na_sessao(vagas.marcar_sem_retorno) == 1
     # O worker roda todo dia; marcar de novo encheria o histórico de ruído.
-    assert await vagas.marcar_sem_retorno() == 0
+    assert await na_sessao(vagas.marcar_sem_retorno) == 0
 
     async with get_session() as s:
         eventos = (await s.scalars(select(CandidaturaEvento.evento))).all()
@@ -141,5 +141,5 @@ async def test_listar_ordena_por_aderencia():
         await s.execute(update(Vaga).where(Vaga.id == baixa.id).values(match_score=20))
         await s.commit()
 
-    total, itens = await vagas.listar()
+    total, itens = await na_sessao(vagas.listar)
     assert total == 2 and itens[0].titulo == "Alta"

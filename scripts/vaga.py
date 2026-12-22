@@ -19,7 +19,7 @@ import asyncio
 import sys
 from uuid import UUID
 
-from app.core.db.session import dispose_engine
+from app.core.db.session import dispose_engine, na_sessao
 from app.dominios.candidatura import metricas as painel
 from app.dominios.candidatura import servico, vagas
 from app.dominios.candidatura.modelos.candidatura_evento import EVENTOS
@@ -52,7 +52,7 @@ async def _resolver(parcial: str) -> UUID:
         return UUID(parcial)
     except ValueError:
         pass
-    _, todas = await vagas.listar(limite=500)
+    _, todas = await na_sessao(vagas.listar, limite=500)
     achadas = [v for v in todas if str(v.id).startswith(parcial.lower())]
     if not achadas:
         raise SystemExit(f"Nenhuma vaga começa com {parcial!r}.")
@@ -74,8 +74,8 @@ async def _colar(args) -> int:
         print(f"{CINZA}Cole a descrição da vaga e termine com Ctrl-D:{FIM}")
         descricao = sys.stdin.read()
 
-    vaga = await vagas.criar(
-        descricao=descricao, titulo=args.titulo, empresa=args.empresa, link=args.link
+    vaga = await na_sessao(
+        vagas.criar, descricao=descricao, titulo=args.titulo, empresa=args.empresa, link=args.link
     )
     print(f"\n{VERDE}salva{FIM}  {str(vaga.id)[:8]}  {vaga.titulo}")
     print(f"{CINZA}analise com: python scripts/vaga.py --analisar {str(vaga.id)[:8]}{FIM}")
@@ -83,7 +83,7 @@ async def _colar(args) -> int:
 
 
 async def _listar(args) -> int:
-    total, itens = await vagas.listar(status=args.status, limite=100)
+    total, itens = await na_sessao(vagas.listar, status=args.status, limite=100)
     if not itens:
         print("Nenhuma vaga. Cole a primeira com `--colar`.")
         return 0
@@ -99,7 +99,7 @@ async def _listar(args) -> int:
 
 
 async def _ver(args) -> int:
-    vaga = await vagas.obter(await _resolver(args.ver))
+    vaga = await na_sessao(vagas.obter, await _resolver(args.ver))
     print(f"\n{vaga.titulo}")
     print(f"{CINZA}{vaga.empresa or 'sem empresa'} · {vaga.status} · {vaga.created_at:%d/%m/%Y}{FIM}")
     if vaga.match_score is not None:
@@ -113,7 +113,7 @@ async def _ver(args) -> int:
         print(f"{CINZA}stack:{FIM} {', '.join(vaga.analise_json.get('stack') or [])}")
 
     print(f"\n{CINZA}histórico:{FIM}")
-    for e in await vagas.historico(vaga.id):
+    for e in await na_sessao(vagas.historico, vaga.id):
         print(f"  {e.ocorreu_em:%d/%m %H:%M}  {e.evento}"
               + (f" — {e.detalhe}" if e.detalhe else ""))
     return 0
@@ -152,7 +152,7 @@ async def _pdf(args) -> int:
     import subprocess
 
     try:
-        caminho, _ = await servico.pdf_da_vaga(await _resolver(args.pdf))
+        caminho, _ = await na_sessao(servico.pdf_da_vaga, await _resolver(args.pdf))
     except servico.SemCurriculo as e:
         print(f"{VERMELHO}{e}{FIM}\n{CINZA}gere com: python scripts/vaga.py --gerar {args.pdf}{FIM}")
         return 1
@@ -165,13 +165,13 @@ async def _pdf(args) -> int:
 
 async def _evento(args) -> int:
     ident, evento = args.evento
-    e = await vagas.registrar_evento(await _resolver(ident), evento)
+    e = await na_sessao(vagas.registrar_evento, await _resolver(ident), evento)
     print(f"{VERDE}{e.evento}{FIM} registrado")
     return 0
 
 
 async def _followup(args) -> int:
-    vencidas = await vagas.followup_vencido()
+    vencidas = await na_sessao(vagas.followup_vencido)
     if not vencidas:
         print("Nada vencido. 🎉")
         return 0
@@ -183,7 +183,7 @@ async def _followup(args) -> int:
 
 
 async def _metricas(args) -> int:
-    m = await painel.calcular()
+    m = await na_sessao(painel.calcular)
 
     print(f"\n{CINZA}funil{FIM}")
     for etapa, n in m.funil.items():

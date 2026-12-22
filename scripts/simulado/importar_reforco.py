@@ -127,7 +127,8 @@ async def _importar(caminho: Path) -> int:
         await s.commit()
 
     for reforco, ids in vincular:
-        await simulado.vincular_reforco(reforco.id, ids)
+        async with get_session() as s:
+            await simulado.vincular_reforco(s, reforco.id, ids)
         prontos += 1
         print(f"  {reforco.assunto} (rodada {reforco.rodada}): pronto, {len(ids)} questões")
     print(f"simulado nº {numero}: {prontos} reforço(s) liberado(s) na tela.")

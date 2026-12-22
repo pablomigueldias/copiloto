@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.estudo import assuntos as cat
 from app.dominios.estudo import servico
 from app.dominios.estudo import simulado as sim
@@ -119,7 +119,7 @@ async def _semear(por_materia: int = 3) -> None:
         topico_id = top.id
     for materia, assunto in ASSUNTOS_TESTE.items():
         for n in range(por_materia):
-            await servico.criar_questao({
+            await na_sessao(servico.criar_questao, {
                 "topico_id": topico_id,
                 "assunto": assunto,
                 "formato": "multipla_escolha",
@@ -136,7 +136,7 @@ async def _reforco_com_questoes(reforco_id: str) -> None:
         top = (await s.execute(Topico.__table__.select())).first()
     ids = []
     for n in range(5):
-        q = await servico.criar_questao({
+        q = await na_sessao(servico.criar_questao, {
             "topico_id": top.id,
             "formato": "multipla_escolha",
             "enunciado": f"reforço {n}",
@@ -146,13 +146,13 @@ async def _reforco_com_questoes(reforco_id: str) -> None:
             "dificuldade": 2,
         })
         ids.append(q.id)
-    await sim.vincular_reforco(uuid.UUID(reforco_id), ids)
+    await na_sessao(sim.vincular_reforco, uuid.UUID(reforco_id), ids)
 
 
 async def test_nota_pela_formula_do_edital_e_branco_e_erro():
     await _semear()
-    s = await sim.iniciar(semente=1)
-    dados = await sim.obter(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    dados = await na_sessao(sim.obter, s.id)
     assert dados["total"] == 12
     # Durante a prova, nada que entregue a resposta.
     assert all(it["questao"]["gabarito"] is None for it in dados["itens"])
@@ -160,10 +160,10 @@ async def test_nota_pela_formula_do_edital_e_branco_e_erro():
 
     # 6 certas, 3 erradas, 3 em branco.
     for it in dados["itens"][:6]:
-        await sim.marcar(s.id, it["ordem"], "A")
+        await na_sessao(sim.marcar, s.id, it["ordem"], "A")
     for it in dados["itens"][6:9]:
-        await sim.marcar(s.id, it["ordem"], "C")
-    r = await sim.finalizar(s.id)
+        await na_sessao(sim.marcar, s.id, it["ordem"], "C")
+    r = await na_sessao(sim.finalizar, s.id)
 
     assert r["acertos"] == 6
     assert r["nota"] == pytest.approx(100 / 12 * 6)  # P = 100/Q × TA
@@ -174,49 +174,49 @@ async def test_nota_pela_formula_do_edital_e_branco_e_erro():
 
 async def test_entregar_abre_um_reforco_por_assunto_errado_e_trava():
     await _semear()
-    s = await sim.iniciar(semente=1)
-    dados = await sim.obter(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    dados = await na_sessao(sim.obter, s.id)
     for it in dados["itens"]:
         # Erra só Triggers e Crase.
         certo = it["materia"] in ("mat", "en")
-        await sim.marcar(s.id, it["ordem"], "A" if certo else "E")
-    r = await sim.finalizar(s.id)
+        await na_sessao(sim.marcar, s.id, it["ordem"], "A" if certo else "E")
+    r = await na_sessao(sim.finalizar, s.id)
 
     assert {x["assunto"] for x in r["reforcos"]} == {"Triggers", "Crase"}
     assert all(x["estado"] == "aguardando_questoes" for x in r["reforcos"])
-    estado = await sim.estado()
+    estado = await na_sessao(sim.estado)
     assert estado["liberado"] is False
     with pytest.raises(sim.SimuladoBloqueado):
-        await sim.iniciar()
+        await na_sessao(sim.iniciar)
 
 
 async def test_reforco_com_75_por_cento_libera_e_com_menos_abre_outra_rodada():
     await _semear()
-    s = await sim.iniciar(semente=1)
-    for it in (await sim.obter(s.id))["itens"]:
-        await sim.marcar(s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
-    r = await sim.finalizar(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    for it in (await na_sessao(sim.obter, s.id))["itens"]:
+        await na_sessao(sim.marcar, s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
+    r = await na_sessao(sim.finalizar, s.id)
     (pendente,) = r["reforcos"]
     assert pendente["assunto"] == "Triggers"
 
     # Rodada 1: 3 de 5 (60%) não passa.
     await _reforco_com_questoes(pendente["id"])
     for ordem, resposta in enumerate("BBBCC", 1):
-        out = await sim.responder_reforco(uuid.UUID(pendente["id"]), ordem, resposta)
+        out = await na_sessao(sim.responder_reforco, uuid.UUID(pendente["id"]), ordem, resposta)
     assert out["reforco"]["estado"] == "reprovado"
-    (segunda,) = (await sim.estado())["reforcos_pendentes"]
+    (segunda,) = (await na_sessao(sim.estado))["reforcos_pendentes"]
     assert (segunda["assunto"], segunda["rodada"]) == ("Triggers", 2)
     assert segunda["estado"] == "aguardando_questoes"
 
     # Rodada 2: 4 de 5 (80%) passa, e o simulado seguinte abre.
     await _reforco_com_questoes(segunda["id"])
     for ordem, resposta in enumerate("BBBBC", 1):
-        out = await sim.responder_reforco(uuid.UUID(segunda["id"]), ordem, resposta)
+        out = await na_sessao(sim.responder_reforco, uuid.UUID(segunda["id"]), ordem, resposta)
     assert out["reforco"]["estado"] == "aprovado"
-    assert (await sim.estado())["liberado"] is True
+    assert (await na_sessao(sim.estado))["liberado"] is True
 
     # E Triggers volta no simulado nº 2, marcada como revisão.
-    s2 = await sim.iniciar(semente=2)
+    s2 = await na_sessao(sim.iniciar, semente=2)
     assert s2.numero == 2
     revisoes = [it for it in s2.itens if it.revisao]
     assert [it.assunto for it in revisoes] == ["Triggers"]
@@ -224,32 +224,32 @@ async def test_reforco_com_75_por_cento_libera_e_com_menos_abre_outra_rodada():
 
 async def test_simulado_entregue_nao_aceita_resposta():
     await _semear()
-    s = await sim.iniciar(semente=1)
-    await sim.finalizar(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    await na_sessao(sim.finalizar, s.id)
     with pytest.raises(sim.EstadoInvalido):
-        await sim.marcar(s.id, 1, "A")
+        await na_sessao(sim.marcar, s.id, 1, "A")
 
 
 async def test_reforco_sem_questoes_nao_aceita_resposta():
     await _semear()
-    s = await sim.iniciar(semente=1)
-    r = await sim.finalizar(s.id)  # tudo em branco: 4 reforços
+    s = await na_sessao(sim.iniciar, semente=1)
+    r = await na_sessao(sim.finalizar, s.id)  # tudo em branco: 4 reforços
     with pytest.raises(sim.EstadoInvalido, match="ainda não tem questões"):
-        await sim.responder_reforco(uuid.UUID(r["reforcos"][0]["id"]), 1, "A")
+        await na_sessao(sim.responder_reforco, uuid.UUID(r["reforcos"][0]["id"]), 1, "A")
 
 
 async def test_insumo_da_rodada_2_traz_o_erro_do_reforco_anterior():
     """Quem escreve a rodada 2 precisa ver onde a rodada 1 falhou."""
     await _semear()
-    s = await sim.iniciar(semente=1)
-    for it in (await sim.obter(s.id))["itens"]:
-        await sim.marcar(s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
-    (pendente,) = (await sim.finalizar(s.id))["reforcos"]
+    s = await na_sessao(sim.iniciar, semente=1)
+    for it in (await na_sessao(sim.obter, s.id))["itens"]:
+        await na_sessao(sim.marcar, s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
+    (pendente,) = (await na_sessao(sim.finalizar, s.id))["reforcos"]
     await _reforco_com_questoes(pendente["id"])
     for ordem, resposta in enumerate("BBCCC", 1):
-        await sim.responder_reforco(uuid.UUID(pendente["id"]), ordem, resposta)
+        await na_sessao(sim.responder_reforco, uuid.UUID(pendente["id"]), ordem, resposta)
 
-    (insumo,) = await sim.para_escrever()
+    (insumo,) = await na_sessao(sim.para_escrever)
     assert (insumo["assunto"], insumo["rodada"]) == ("Triggers", 2)
     onde = [e["onde"] for e in insumo["erros"]]
     assert onde.count("reforço rodada 1") == 3
@@ -262,10 +262,10 @@ async def test_insumo_da_rodada_2_traz_o_erro_do_reforco_anterior():
 
 async def _um_reforco_pendente() -> dict:
     await _semear()
-    s = await sim.iniciar(semente=1)
-    for it in (await sim.obter(s.id))["itens"]:
-        await sim.marcar(s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
-    (pendente,) = (await sim.finalizar(s.id))["reforcos"]
+    s = await na_sessao(sim.iniciar, semente=1)
+    for it in (await na_sessao(sim.obter, s.id))["itens"]:
+        await na_sessao(sim.marcar, s.id, it["ordem"], "A" if it["materia"] != "bd" else "E")
+    (pendente,) = (await na_sessao(sim.finalizar, s.id))["reforcos"]
     return pendente
 
 
@@ -274,21 +274,21 @@ async def test_gerar_marca_gerando_e_dispara_um_processo(monkeypatch):
     disparos = []
     monkeypatch.setattr(sim, "_disparar_processo", lambda ids: disparos.append(ids) or os.getpid())
 
-    (r,) = await sim.gerar([uuid.UUID(pendente["id"])])
+    (r,) = await na_sessao(sim.gerar, [uuid.UUID(pendente["id"])])
     assert r["geracao"] == "gerando"
     assert disparos == [[pendente["id"]]]
 
     # Clique duplo não dispara outro processo.
-    assert await sim.gerar([uuid.UUID(pendente["id"])]) == []
+    assert await na_sessao(sim.gerar, [uuid.UUID(pendente["id"])]) == []
     assert len(disparos) == 1
 
 
 async def test_gerando_de_processo_morto_aparece_como_erro(monkeypatch):
     pendente = await _um_reforco_pendente()
     monkeypatch.setattr(sim, "_disparar_processo", lambda ids: 999_999_999)  # pid que não existe
-    await sim.gerar([uuid.UUID(pendente["id"])])
+    await na_sessao(sim.gerar, [uuid.UUID(pendente["id"])])
 
-    (r,) = (await sim.estado())["reforcos_pendentes"]
+    (r,) = (await na_sessao(sim.estado))["reforcos_pendentes"]
     assert r["geracao"] == "erro"
     assert "interrompida" in r["geracao_erro"]
 
@@ -298,7 +298,7 @@ async def test_gerar_recusa_reforco_que_ja_tem_questoes(monkeypatch):
     await _reforco_com_questoes(pendente["id"])
     monkeypatch.setattr(sim, "_disparar_processo", lambda ids: os.getpid())
     with pytest.raises(sim.EstadoInvalido, match="já tem questões"):
-        await sim.gerar([uuid.UUID(pendente["id"])])
+        await na_sessao(sim.gerar, [uuid.UUID(pendente["id"])])
 
 
 async def test_quem_decide_o_resultado_da_geracao_e_o_banco():
@@ -308,7 +308,7 @@ async def test_quem_decide_o_resultado_da_geracao_e_o_banco():
     rid = uuid.UUID(pendente["id"])
 
     assert await gerador.finalizar(rid, "Pronto! As 5 questões cobram triggers.") == "erro"
-    (r,) = (await sim.estado())["reforcos_pendentes"]
+    (r,) = (await na_sessao(sim.estado))["reforcos_pendentes"]
     assert r["geracao"] == "erro" and "Pronto!" in r["geracao_erro"]
 
     await _reforco_com_questoes(pendente["id"])

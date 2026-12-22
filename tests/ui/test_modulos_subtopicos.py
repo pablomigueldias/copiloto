@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.core.db.session import na_sessao
 from app.dominios.estudo import servico
 from tests.test_simulado_edital import _topico
 
@@ -13,8 +14,8 @@ async def test_pai_abre_os_subtopicos_com_as_feitas(painel):
     modulo = "Matemática e raciocínio lógico"
     mmc = await _topico(modulo, "MMC e MDC", 1)
     await _topico(modulo, "Geometria: distância, área e volume", 2)
-    q = (await servico.listar(topico_id=mmc))[1][0]
-    await servico.responder(q.id, resposta="E")
+    q = (await na_sessao(servico.listar, topico_id=mmc))[1][0]
+    await na_sessao(servico.responder, q.id, resposta="E")
 
     await painel.goto(painel.url.split("/", 3)[0] + "//" + painel.url.split("/")[2] + "/modulos")
     pai = painel.locator('button:has-text("Números e divisibilidade")')

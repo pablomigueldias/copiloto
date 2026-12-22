@@ -123,7 +123,8 @@ async def finalizar(reforco_id: uuid.UUID, log: str) -> str:
 
 async def gerar_um(reforco_id: uuid.UUID, vaga: asyncio.Semaphore) -> str:
     async with vaga:
-        insumos = {i["reforco_id"]: i for i in await simulado.para_escrever()}
+        async with get_session() as s:
+            insumos = {i["reforco_id"]: i for i in await simulado.para_escrever(s)}
         insumo = insumos.get(str(reforco_id))
         if insumo is None:
             await _marcar(reforco_id, geracao_estado="erro", geracao_pid=None,

@@ -21,9 +21,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import DATA_DIR
-from app.core.db.session import get_session
 from app.dominios.candidatura import estudos
 from app.dominios.candidatura.estudos import Estudos
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
@@ -297,13 +297,12 @@ def arquivo_do_certificado(fatos: Fatos, nome: str) -> tuple[Path, str] | None:
     return caminho, f"certificado-{limpo}{caminho.suffix.lower()}"
 
 
-async def carregar() -> Fatos:
-    async with get_session() as session:
-        perfil = await session.scalar(
-            select(PerfilMestre).where(PerfilMestre.ativo.is_(True)).order_by(
-                PerfilMestre.created_at
-            )
+async def carregar(session: AsyncSession) -> Fatos:
+    perfil = await session.scalar(
+        select(PerfilMestre).where(PerfilMestre.ativo.is_(True)).order_by(
+            PerfilMestre.created_at
         )
+    )
     if perfil is None:
         raise PerfilAusente(
             "Nenhum Perfil Mestre ativo. Rode `python scripts/importar_perfil.py`."
