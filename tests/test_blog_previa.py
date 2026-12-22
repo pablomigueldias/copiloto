@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.core.db.session import na_sessao
 from app.dominios.blog import previa, servico
 from tests.test_blog import CORPO_BOM, DESCRICAO  # o post que fecha as camadas
 
@@ -25,8 +26,8 @@ def repo_falso(tmp_path):
 
 @pytest.fixture
 async def post(repo_falso):
-    novo = await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
-    return await servico.salvar(
+    novo = await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    return await na_sessao(servico.salvar,
         novo.id,
         {
             "slug": "rag-que-diz-nao-sei",
@@ -104,7 +105,7 @@ async def test_subir_blog_usa_a_porta_da_url(monkeypatch, tmp_path):
 async def test_post_no_ar_nao_vira_rascunho_na_previa(post, repo_falso):
     """`draft: true` num post publicado, no working tree do blog, é um commit
     por engano de distância de tirar o post do ar."""
-    no_ar = await servico.mudar_estado(post.id, "publicado")
+    no_ar = await na_sessao(servico.mudar_estado, post.id, "publicado")
     await previa.montar(no_ar, repo=repo_falso)
     arquivo = repo_falso / "content" / "blog" / "rag-que-diz-nao-sei.mdx"
     assert "draft: false" in arquivo.read_text(encoding="utf-8")
@@ -120,7 +121,7 @@ async def test_escreve_o_arquivo_e_devolve_a_url(post, repo_falso, gerador_ok):
 
 async def test_a_previa_sempre_sai_como_rascunho(post, repo_falso):
     """Mesmo com o post `pronto`: prever não é decidir que está publicável."""
-    pronto = await servico.mudar_estado(post.id, "pronto")
+    pronto = await na_sessao(servico.mudar_estado, post.id, "pronto")
     await previa.montar(pronto, repo=repo_falso)
 
     arquivo = repo_falso / "content" / "blog" / "rag-que-diz-nao-sei.mdx"
@@ -129,7 +130,7 @@ async def test_a_previa_sempre_sai_como_rascunho(post, repo_falso):
 
 async def test_previa_nao_marca_o_post_como_exportado(post, repo_falso):
     await previa.montar(post, repo=repo_falso)
-    assert (await servico.obter(post.id)).exportado_em is None
+    assert (await na_sessao(servico.obter, post.id)).exportado_em is None
 
 
 async def test_gerador_reprovando_traz_a_saida_inteira(post, repo_falso, monkeypatch):
@@ -156,7 +157,7 @@ async def test_post_sem_frontmatter_nao_chega_a_rodar_o_gerador(repo_falso, gera
     """Sem slug não há arquivo — e sem arquivo não faz sentido regerar índice."""
     from app.dominios.blog import mdx
 
-    pauta = await servico.criar(titulo="Ideia solta")
+    pauta = await na_sessao(servico.criar, titulo="Ideia solta")
     with pytest.raises(mdx.ExportacaoErro):
         await previa.montar(pauta, repo=repo_falso)
     assert gerador_ok == []

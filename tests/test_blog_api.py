@@ -13,6 +13,7 @@ from __future__ import annotations
 import pytest
 
 from app.core.auth.csrf import csrf_cookie_name
+from app.core.db.session import na_sessao
 from app.dominios.blog import servico
 
 DESCRICAO = (
@@ -31,7 +32,7 @@ async def logado(client, usuario):
 
 @pytest.fixture
 async def post():
-    return await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    return await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
 
 
 def _csrf(client) -> dict[str, str]:

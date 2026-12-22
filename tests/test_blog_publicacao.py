@@ -13,14 +13,15 @@ from pathlib import Path
 
 import pytest
 
+from app.core.db.session import na_sessao
 from app.dominios.blog import fluxo, publicacao, servico
 from tests.test_blog import CORPO_BOM, DESCRICAO
 
 
 @pytest.fixture
 async def pronto():
-    novo = await servico.criar(titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
-    post = await servico.salvar(
+    novo = await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
+    post = await na_sessao(servico.salvar,
         novo.id,
         {
             "slug": "rag-que-diz-nao-sei",
@@ -32,7 +33,7 @@ async def pronto():
             "data_publicacao": "2026-09-22",
         },
     )
-    return await servico.mudar_estado(post.id, "pronto")
+    return await na_sessao(servico.mudar_estado, post.id, "pronto")
 
 
 class Executor:
@@ -107,7 +108,7 @@ async def test_abre_pr_e_guarda_o_numero(pronto, git):
     assert dados["pr_numero"] == 42
     assert dados["branch"] == "post/rag-que-diz-nao-sei"
 
-    post = await servico.obter(pronto.id)
+    post = await na_sessao(servico.obter, pronto.id)
     assert post.pr_numero == 42
     assert post.pr_url.endswith("/pull/42")
     assert post.exportado_em is not None
@@ -183,7 +184,7 @@ async def test_o_worktree_e_removido_mesmo_quando_falha(pronto, git, monkeypatch
 
 
 async def test_post_que_nao_esta_pronto_nao_abre_pr(git):
-    rascunho = await servico.criar(titulo="Meio escrito", corpo="uma linha")
+    rascunho = await na_sessao(servico.criar, titulo="Meio escrito", corpo="uma linha")
     with pytest.raises(servico.NaoEstaPronto):
         await fluxo.abrir_pr(rascunho.id)
     assert git.chamadas == []
@@ -259,7 +260,7 @@ async def test_nao_mergeia_com_check_vermelho(pronto, git):
         await fluxo.concluir(pronto.id)
     assert "ci" in str(e.value)
     assert git.comandos("gh", "pr", "merge") == []
-    assert (await servico.obter(pronto.id)).estado == "pronto"
+    assert (await na_sessao(servico.obter, pronto.id)).estado == "pronto"
 
 
 async def test_merge_e_squash_com_assunto_e_corpo_explicitos(pronto, git):
@@ -283,7 +284,7 @@ async def test_depois_do_merge_o_post_fica_publicado(pronto, git):
     dados = await fluxo.concluir(pronto.id)
     assert dados["url"].endswith("/blog/rag-que-diz-nao-sei")
 
-    post = await servico.obter(pronto.id)
+    post = await na_sessao(servico.obter, pronto.id)
     assert post.estado == "publicado"
     assert post.publicado_em is not None
     # A branch morreu no merge; guardar o nome seria apontar para o que não existe.

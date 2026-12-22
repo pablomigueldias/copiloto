@@ -27,7 +27,7 @@ from pathlib import Path, PurePosixPath
 from sqlalchemy import select
 
 from app.core.config import settings
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.logger import get_logger
 from app.core.vault import IGNORAR, _frontmatter, _titulo
 from app.dominios.blog import servico, taxonomia
@@ -211,9 +211,10 @@ async def importar(relativo: str) -> BlogPost:
     if ja:
         from uuid import UUID
 
-        return await servico.obter(UUID(ja))
+        return await na_sessao(servico.obter, UUID(ja))
 
-    post = await servico.criar(
+    post = await na_sessao(
+        servico.criar,
         titulo=_titulo(frontmatter, corpo, Path(relativo)),
         pilar=_pilar(frontmatter),
         origem=[{"vault": relativo}],
