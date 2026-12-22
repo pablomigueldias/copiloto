@@ -259,6 +259,17 @@ python scripts/importar_mdx.py --todos           # traz os rascunhos do blog par
 
 ## Desenvolver
 
+O repositório é público e o sistema roda com dados reais. Antes do primeiro
+commit, ligue a trava de privacidade (precisa do
+[gitleaks](https://github.com/gitleaks/gitleaks) no `PATH`):
+
+```bash
+git config core.hooksPath .githooks   # barra segredo, data/ pessoal e termos proibidos
+```
+
+A lista de termos proibidos fica fora do repo, em `~/.config/copiloto/proibidos.txt`
+(um por linha: e-mail, telefone, empresas onde você se candidatou).
+
 ```bash
 ruff check .                      # lint do Python
 pytest                            # 666 testes (precisa do Postgres de pé)

@@ -69,10 +69,10 @@ def test_mediana_segura_o_site_otimista_e_aderencia_sobe_o_pedido():
 async def test_pesquisa_guarda_o_resultado_e_nao_manda_a_descricao(busca):
     p = busca([fonte("https://a.com", 3000, 4000), fonte("https://b.com", 3000, 5000)],
               ["https://a.com", "https://b.com"])
-    v = await vagas.criar(descricao=JD, titulo="Analista de Dados", empresa="Semantix")
+    v = await vagas.criar(descricao=JD, titulo="Analista de Dados", empresa="Datanova")
     r = await salario.pesquisar(v.id)
     assert p.opcoes == {"web": True}
-    assert "SEGREDO" not in p.prompt and "Semantix" not in p.prompt
+    assert "SEGREDO" not in p.prompt and "Datanova" not in p.prompt
     assert r["na_vaga"] == "Faixa salarial: R$ 4.000 a R$ 5.000"
     assert (await vagas.obter(v.id)).salario_json == r
 

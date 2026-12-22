@@ -1,0 +1,7 @@
+# Falsos positivos conferidos em 22/12/2026: um UUID de questão e o tipo PerfilLinkedin.
+42bc52677c6c7c585e256a434fb035b00c6d0226:web/src/app/candidaturas/linkedin/page.tsx:linkedin-client-id:10
+42bc52677c6c7c585e256a434fb035b00c6d0226:data/estudo/explicacoes-originais.json:generic-api-key:18
+1a634eb4a74617e9f5ac8f14f7c10814e36fbae7:web/src/app/candidaturas/linkedin/page.tsx:linkedin-client-id:10
+1a634eb4a74617e9f5ac8f14f7c10814e36fbae7:data/estudo/explicacoes-originais.json:generic-api-key:18
+data/estudo/explicacoes-originais.json:generic-api-key:18
+web/src/app/candidaturas/linkedin/page.tsx:linkedin-client-id:10

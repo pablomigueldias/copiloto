@@ -87,7 +87,7 @@ class Requisitos:
 # O prompt pede; o código garante — a mesma divisão de trabalho da
 # anti-alucinação. Num anúncio brasileiro a seção de benefícios vem em lista de
 # bullets, com a mesma cara da seção de requisitos, e modelo pequeno copia a
-# forma. Na vaga "Engenheiro de Dados - IA/ML" da Accenture os 12 `desejaveis`
+# forma. Na vaga "Engenheiro de Dados - IA/ML" da Contoso os 12 `desejaveis`
 # eram benefícios, nenhum diferencial técnico.
 #
 # Custa caro de dois jeitos: `_score` pesa desejáveis em 25% e a cobertura deles

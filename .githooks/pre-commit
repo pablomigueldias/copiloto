@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Trava de privacidade: o repositório é público e o sistema roda com dado real.
+#
+# Liga uma vez por clone:  git config core.hooksPath .githooks
+#
+# Barra o commit se:
+#   1. o gitleaks achar segredo no que está staged;
+#   2. entrar arquivo de `data/` fora das pastas públicas, ou um `.env`;
+#   3. uma linha adicionada tiver um termo da lista de proibidos, que mora FORA
+#      do repo (~/.config/copiloto/proibidos.txt), porque ela mesma seria o vazamento.
+#
+# Pular (só se tiver certeza): git commit --no-verify
+set -euo pipefail
+
+VERMELHO=$'\033[31m'; AMARELO=$'\033[33m'; FIM=$'\033[0m'
+falhou=0
+erro() { echo "${VERMELHO}✗ $*${FIM}" >&2; falhou=1; }
+
+# 1. segredos
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn \
+    || erro "gitleaks achou segredo no que vai entrar no commit"
+else
+  erro "gitleaks não instalado (https://github.com/gitleaks/gitleaks): sem ele o commit não passa"
+fi
+
+# 2. arquivos que nunca entram
+while IFS= read -r arq; do
+  case "$arq" in
+    data/estudo/*|data/glossario.json|data/comercial/conversas/*.json) ;;
+    data/*) erro "arquivo de dados pessoais no commit: $arq" ;;
+  esac
+  case "$(basename "$arq")" in
+    .env|.env.*) [[ "$arq" == *.env.example || "$arq" == *.env.demo.example ]] || erro "arquivo de ambiente no commit: $arq" ;;
+    *.dump|*.sql|*.sqlite|*.db|*.pem|*.key) erro "arquivo sensível no commit: $arq" ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+
+# 3. termos proibidos (só nas linhas adicionadas)
+LISTA="${COPILOTO_PROIBIDOS:-$HOME/.config/copiloto/proibidos.txt}"
+if [[ -f "$LISTA" ]]; then
+  termos="$(grep -v '^\s*#' "$LISTA" | sed '/^\s*$/d' || true)"
+  if [[ -n "$termos" ]]; then
+    adicionadas="$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' || true)"
+    if grep -qiF -f <(printf '%s\n' "$termos") <<<"$adicionadas"; then
+      # O termo não é impresso: o terminal pode estar sendo gravado.
+      arquivos="$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+        git diff --cached -U0 --no-color -- "$f" | grep '^+' | grep -v '^+++' \
+          | grep -qiF -f <(printf '%s\n' "$termos") && echo "  $f"; done || true)"
+      erro "termo da lista de proibidos em linha adicionada:"$'\n'"$arquivos"
+    fi
+  fi
+else
+  echo "${AMARELO}! sem lista de proibidos em $LISTA (só segredos e arquivos foram conferidos)${FIM}" >&2
+fi
+
+if (( falhou )); then
+  echo "${VERMELHO}commit barrado pela trava de privacidade.${FIM}" >&2
+  exit 1
+fi

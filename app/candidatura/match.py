@@ -270,7 +270,7 @@ async def calcular(requisitos: Requisitos, fatos: Fatos) -> Match:
         # Citada só entre os diferenciais, continua sendo diferencial. E a que
         # não aparece em requisito nenhum também: costuma ser "nós usamos Node,
         # Flutter… você não precisa conhecer", e cobrar como exigência era
-        # inventar falta (vaga da Corpay).
+        # inventar falta (vaga da Fabrikam).
         todos.append((t, bool(donos) and any(o for _, o in donos)))
         ja_ditos.add(n)
 
