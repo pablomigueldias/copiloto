@@ -7,14 +7,16 @@ em [`docs/arquitetura.md`](docs/arquitetura.md), e o porquê das decisões, em
 
 ## Preparar
 
-Precisa de Docker, Node e Python 3.12 ou 3.13. Para só ver o sistema funcionando, use
-`./scripts/copiloto.sh demo`, que instala tudo e usa dados fictícios. Para mexer no
-código:
+Precisa de Docker, Node e Python 3.12 ou 3.13. No Windows, prepare antes o WSL2
+([passo a passo](README.md#no-windows)) e rode tudo no terminal do Ubuntu.
+
+Para só ver o sistema funcionando, use `./scripts/copiloto.sh demo`, que instala tudo e
+usa dados fictícios. Para mexer no código:
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate    # ou: uv venv --seed --python 3.12 .venv
 pip install -e ".[dev,ui]"
-playwright install chromium
+playwright install --with-deps chromium
 npm ci --prefix web
 docker compose up -d --wait db redis
 git config core.hooksPath .githooks
@@ -23,7 +25,7 @@ git config core.hooksPath .githooks
 No Ubuntu 26.04, o Playwright recusa a instalação; use
 `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 playwright install chromium`.
 
-A última linha liga a **trava de privacidade**. O repositório é público e o sistema roda
+O `git config` liga a **trava de privacidade**. O repositório é público e o sistema roda
 com dados reais, então o commit é barrado se levar segredo, arquivo pessoal de `data/`,
 um `.env` ou um termo da sua lista de proibidos. Ela precisa do
 [gitleaks](https://github.com/gitleaks/gitleaks) no `PATH`. A lista fica fora do

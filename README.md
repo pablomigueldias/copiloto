@@ -224,6 +224,31 @@ logado troca `LLM_PROVIDER` para `claude` no `.env.demo`.
 O demo usa outro banco, outras portas e o `.env.demo`: não lê o `.env` nem encosta no
 sistema pessoal. Para parar: `./scripts/copiloto.sh demo down`.
 
+### No Windows
+
+O Copiloto roda no Windows pelo WSL2, o Linux que o próprio Windows instala. Não precisa
+formatar nem trocar de sistema.
+
+1. No PowerShell **como administrador**, rode `wsl --install -d Ubuntu-24.04` e reinicie
+   o computador se ele pedir. Ao abrir o Ubuntu, crie um usuário e uma senha.
+2. Instale o [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
+   e, em *Settings → Resources → WSL integration*, ligue o `Ubuntu-24.04`.
+3. No terminal do **Ubuntu**, instale o Python (pelo uv) e o Node:
+
+```bash
+sudo apt update && sudo apt install -y curl git libatomic1
+curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+exec bash -l
+nvm install --lts
+```
+
+4. No mesmo terminal, siga os comandos do começo desta seção. Clone dentro do Ubuntu
+   (`cd ~`), e não em `/mnt/c`, que é bem mais lento. O painel abre no navegador do Windows.
+
+A gravação de aula também funciona: o áudio do Windows é capturado por
+`scripts/capturar-som-windows.ps1`.
+
 ## Rodar
 
 ```bash
