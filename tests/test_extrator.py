@@ -10,15 +10,15 @@ import json
 
 import pytest
 
-from app.candidatura.extrator import (
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
+from app.dominios.candidatura.extrator import (
     PROMPT,
     Requisitos,
     _lista_de_textos,
     _sem_beneficios,
     extrair,
 )
-from app.core.llm import gateway
-from app.core.llm.tipos import RespostaCrua
 
 JD = "Vaga de dados. Requisitos: Python, Airflow. Desejável: dbt." * 3
 

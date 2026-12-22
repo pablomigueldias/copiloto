@@ -34,9 +34,9 @@ Docker Compose · systemd · pytest · ruff · ESLint
 | Competência | Onde ver, e o que exatamente |
 |---|---|
 | **Integração de LLMs em produção** | `app/core/llm/gateway.py` — roteamento por tarefa **e** por agente, retry com reprompt em JSON inválido, circuit breaker por modelo, observabilidade de toda chamada |
-| **API assíncrona** | `app/api/` — FastAPI + SQLAlchemy 2.0 async, autenticação por cookie httpOnly com CSRF, schemas Pydantic, 8 routers |
-| **Modelagem e migrations** | `app/core/db/models/`, `alembic/` — 15 tabelas de domínio, migrations escritas à mão, `ON DELETE CASCADE` onde o domínio pede |
-| **Pipelines determinísticos** | `app/candidatura/`, `app/estudo/` — máquinas de estado no Postgres; o LLM entra em nós isolados, nunca no controle de fluxo |
+| **API assíncrona** | `app/api/main.py`, `api.py` de cada domínio — FastAPI + SQLAlchemy 2.0 async, autenticação por cookie httpOnly com CSRF, schemas Pydantic, 8 routers |
+| **Modelagem e migrations** | `modelos.py` de cada domínio, `alembic/` — 40 tabelas de domínio, migrations escritas à mão, `ON DELETE CASCADE` onde o domínio pede |
+| **Pipelines determinísticos** | `app/dominios/candidatura/`, `app/dominios/estudo/` — máquinas de estado no Postgres; o LLM entra em nós isolados, nunca no controle de fluxo |
 | **Processamento de áudio / ML aplicado** | `app/dominios/transcricao/transcricao.py` — faster-whisper na GPU, reescrita em blocos durante a gravação, glossário de correção de termos técnicos |
 | **Front-end** | `web/` — Next.js 16 (App Router), TypeScript estrito, design system em OKLCH, 9 telas |
 | **Qualidade e processo** | `tests/` — 70 arquivos, incluindo testes de navegador com Playwright; 1 passo = 1 commit, suíte verde em cada um |

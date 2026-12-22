@@ -1,4 +1,4 @@
-/** Os contratos que a API devolve. Espelham `app/api/schemas/*.py`. */
+/** Os contratos que a API devolve. Espelham os `schemas.py` de cada domínio em `app/dominios/`. */
 
 export type Formato =
   | "multipla_escolha"
@@ -353,7 +353,7 @@ export type EstadoTranscricao = {
   sugestao: SugestaoNota | null;
 };
 
-// ── A redação (app/blog/) ───────────────────────────────────────────
+// ── A redação (app/dominios/blog/) ───────────────────────────────────────────
 
 export type EstadoPost =
   | "pauta"

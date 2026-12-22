@@ -14,9 +14,9 @@ import json
 from sqlalchemy import update
 
 from app.core.config import REPO_DATA_DIR
-from app.core.db.models.estudo.questao import Questao
 from app.core.db.session import dispose_engine, get_session
-from app.estudo import assuntos
+from app.dominios.estudo import assuntos
+from app.dominios.estudo.modelos.questao import Questao
 
 MAPA = REPO_DATA_DIR / "estudo" / "assuntos.json"
 

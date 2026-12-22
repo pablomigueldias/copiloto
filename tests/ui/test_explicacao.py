@@ -6,9 +6,9 @@ import os
 import pytest
 from sqlalchemy import update
 
-from app.core.db.models.estudo.questao import Questao
 from app.core.db.session import get_session
-from app.estudo import servico
+from app.dominios.estudo import servico
+from app.dominios.estudo.modelos.questao import Questao
 from tests.test_simulado_edital import _topico
 
 pytestmark = pytest.mark.ui

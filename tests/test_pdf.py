@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import pymupdf
 
-from app.candidatura.curriculo import Curriculo
-from app.candidatura.pdf import gerar_pdf, nome_do_arquivo
-from app.candidatura.perfil import montar_fatos
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
+from app.dominios.candidatura.curriculo import Curriculo
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
+from app.dominios.candidatura.pdf import gerar_pdf, nome_do_arquivo
+from app.dominios.candidatura.perfil import montar_fatos
 
 PERFIL = PerfilMestre(
     nome="Pablo Miguel Dias Ortiz",
@@ -98,7 +98,7 @@ def test_pdf_sem_empresa_tambem_tem_nome(tmp_path):
 def test_data_nao_quebra_em_duas_linhas():
     """"(08/2024 –" numa linha e "12/2026)" na outra faz o parser ler duas
     coisas e perder a data — o campo cuja ausência derruba a entrada."""
-    from app.candidatura.pdf import _data_inteira
+    from app.dominios.candidatura.pdf import _data_inteira
 
     assert " " not in _data_inteira("08/2024 – 12/2026")
     assert _data_inteira("08/2024 – 12/2026").replace("\xa0", " ") == "08/2024 – 12/2026"

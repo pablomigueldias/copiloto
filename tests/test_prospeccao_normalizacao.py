@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.comercial.prospeccao import normalizacao as n
-from app.core.db.models.comercial.prospeccao import TipoCanal
+from app.dominios.comercial.modelos.prospeccao import TipoCanal
+from app.dominios.comercial.prospeccao import normalizacao as n
 
 
 @pytest.mark.parametrize(

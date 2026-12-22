@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.blog import mdx, servico
-from app.blog.taxonomia import PILARES
+from app.dominios.blog import mdx, servico
+from app.dominios.blog.taxonomia import PILARES
 
 CORPO_BOM = """\
 Perguntei ao assistente quais eram as figuras de linguagem. Ele trouxe três

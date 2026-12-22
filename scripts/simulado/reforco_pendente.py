@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 
 from app.core.db.session import dispose_engine
-from app.estudo import simulado
+from app.dominios.estudo import simulado
 
 
 def _alternativas(q) -> str:

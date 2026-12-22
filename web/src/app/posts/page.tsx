@@ -5,7 +5,7 @@
  *
  * A manchete é o próximo passo, não um título: a pergunta que eu fazia no
  * terminal ("o que eu faço agora?") é a primeira coisa que a tela responde, com
- * o botão que resolve. A ordem dos passos é do backend (`app/blog/painel.py`):
+ * o botão que resolve. A ordem dos passos é do backend (`app/dominios/blog/painel.py`):
  * primeiro o que está quase no ar, por último o que ainda é ideia.
  *
  * Abaixo, os posts continuam agrupados por estado e não por data: "o que está

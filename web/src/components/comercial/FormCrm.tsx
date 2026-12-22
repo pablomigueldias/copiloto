@@ -35,7 +35,7 @@ type Def = {
   dica?: string;
 };
 
-// O espelho de `CAMPOS` em `app/comercial/crm/cadastro.py`: o servidor valida,
+// O espelho de `CAMPOS` em `app/dominios/comercial/crm/cadastro.py`: o servidor valida,
 // aqui só se escolhe o controle certo para cada campo.
 const DEFS: Record<TipoRegistro, Def[]> = {
   empresa: [

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.candidatura.pessoa import (
+from app.dominios.candidatura.pessoa import (
     converter_verbo,
     primeira_pessoa,
     tem_terceira_pessoa,

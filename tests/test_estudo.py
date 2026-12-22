@@ -1,6 +1,6 @@
 """Agendamento e resposta — a parte que eu não quero descobrir quebrada na prova.
 
-O grosso testa `app.estudo.agendamento`, que é função pura: a data de hoje entra
+O grosso testa `app.dominios.estudo.agendamento`, que é função pura: a data de hoje entra
 por parâmetro, então dá para verificar o comportamento de seis meses sem esperar
 seis meses. O resto exercita o serviço contra o Postgres de verdade, porque o
 que interessa ali é o que fica gravado — data e acerto — e isso é banco.
@@ -15,7 +15,9 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core.config import settings
-from app.core.db.models.estudo.agenda import (
+from app.core.db.session import get_session
+from app.dominios.estudo import agendamento, servico
+from app.dominios.estudo.modelos.agenda import (
     INTERVALO_ACERTO,
     INTERVALO_ADIAR,
     INTERVALO_ERRO,
@@ -23,9 +25,7 @@ from app.core.db.models.estudo.agenda import (
     Agenda,
     Tentativa,
 )
-from app.core.db.models.estudo.questao import Banca, Modulo, Questao, Topico
-from app.core.db.session import get_session
-from app.estudo import agendamento, servico
+from app.dominios.estudo.modelos.questao import Banca, Modulo, Questao, Topico
 
 HOJE = date(2026, 8, 21)
 

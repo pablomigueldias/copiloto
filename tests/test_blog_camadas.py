@@ -6,7 +6,7 @@ e é o jeito mais fácil de um CMS mentir sobre a qualidade do próprio conteúd
 """
 from __future__ import annotations
 
-from app.blog import camadas
+from app.dominios.blog import camadas
 
 # Um post que passa em tudo. Serve de contraprova: quando um teste de sinal
 # vermelho falhar, dá para saber se a culpa é do sinal ou do texto de exemplo.

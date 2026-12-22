@@ -11,10 +11,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from app.candidatura import metricas, vagas
-from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
-from app.core.db.models.pessoal.vaga import Vaga
 from app.core.db.session import get_session
+from app.dominios.candidatura import metricas, vagas
+from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
+from app.dominios.candidatura.modelos.vaga import Vaga
 
 JD = "Vaga de dados com Python, Airflow e SQL. Envie para vagas@acme.dev. " * 2
 

@@ -18,10 +18,11 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from app.blog import aberturas, distribuicao, fluxo, geracao, painel, servico, vault
 from app.core.config import settings
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
+from app.core.texto import higienizar, numeros_inventados
+from app.dominios.blog import aberturas, distribuicao, fluxo, geracao, painel, servico, vault
 from tests.test_blog import CORPO_BOM, DESCRICAO
 
 # ── vault de mentira ───────────────────────────────────────────────
@@ -175,7 +176,7 @@ def test_higienizar_tira_caminho_ip_email_e_token():
         "chave AIzaSyA1234567890abcdefghijklmn, banco postgres://u:s@h/db, "
         "escreva para pablo@exemplo.com ou contato@pabloortiz.dev"
     )
-    limpo = geracao.higienizar(sujo)
+    limpo = higienizar(sujo)
     for vazado in ("/home/pablo", "/mnt/dados", "192.168", "AIza", "postgres://", "pablo@exemplo"):
         assert vazado not in limpo
     assert "contato@pabloortiz.dev" in limpo
@@ -393,8 +394,8 @@ def test_abertura_com_fala_nao_perde_a_aspa():
 
 
 def test_numero_por_extenso_e_link_nao_sao_invencao():
-    assert aberturas.numeros_inventados("3 trechos https://x.dev/blog/top-10", "Trouxe três") == []
-    assert aberturas.numeros_inventados("caiu 80%", "caiu muito") == ["80"]
+    assert numeros_inventados("3 trechos https://x.dev/blog/top-10", "Trouxe três") == []
+    assert numeros_inventados("caiu 80%", "caiu muito") == ["80"]
 
 
 async def test_linkedin_nao_sai_de_rascunho():
@@ -424,8 +425,8 @@ async def test_pr_aberto_vem_antes_de_tudo(monkeypatch, tmp_path):
     monkeypatch.setattr(type(settings), "vault_dir", property(lambda self: tmp_path))
     await servico.criar(titulo="Uma pauta qualquer")
     pronto = await servico.criar(titulo="Quase no ar")
-    from app.core.db.models.blog import BlogPost
     from app.core.db.session import get_session
+    from app.dominios.blog.modelos import BlogPost
 
     # Direto no banco: o `pronto` tem portão, e o que se testa aqui é a ordem.
     async with get_session() as s:
@@ -504,8 +505,8 @@ async def publicado():
         },
     )
     await servico.mudar_estado(post.id, "pronto")
-    from app.core.db.models.blog import BlogPost
     from app.core.db.session import get_session
+    from app.dominios.blog.modelos import BlogPost
 
     async with get_session() as s:
         alvo = await s.get(BlogPost, post.id)
@@ -587,7 +588,7 @@ async def test_painel_cobra_a_atualizacao_guardada(publicado, monkeypatch, tmp_p
 
 
 def test_commit_de_atualizacao_diz_que_atualiza(publicado):
-    from app.blog import publicacao
+    from app.dominios.blog import publicacao
 
     assunto, _ = publicacao._mensagem(publicado)
     assert assunto.startswith("post: atualiza ")
@@ -595,7 +596,7 @@ def test_commit_de_atualizacao_diz_que_atualiza(publicado):
 
 def test_pilar_de_negocio_leva_o_guia_do_dono_de_negocio():
     """Passo 8.2: a voz do dono de negócio vai por cima da voz de post, e só no pilar dele."""
-    from app.blog import geracao
+    from app.dominios.blog import geracao
 
     tecnico = geracao._spec("ia-llms")
     negocio = geracao._spec("automacao-negocio")
