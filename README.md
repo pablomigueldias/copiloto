@@ -1,11 +1,13 @@
 # Copiloto
 
+[![CI](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml/badge.svg)](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml)
+
 **Assistente pessoal autônomo — busca nas próprias notas, transcrição na GPU, agentes com aprovação humana.**
 
 Um sistema de produção de uma pessoa só: FastAPI assíncrono, PostgreSQL com
 pgvector, transcrição na própria GPU e o Claude escrevendo pelo login do Claude
 Code, sem chave de API. Não é um notebook de estudo nem um wrapper de chat —
-é um serviço que roda todo dia, tem migrations versionadas, 685 testes e um
+é um serviço que roda todo dia, tem migrations versionadas, 1.445 testes e um
 painel Next.js na frente.
 
 > **Pablo Miguel Dias Ortiz** — AI Engineer · Python, LLMs e Automação
@@ -20,7 +22,7 @@ Docker Compose · systemd · pytest · ruff · ESLint
 
 | | |
 |---|---|
-| **685 testes** | 666 de unidade/integração + 19 de navegador |
+| **1.445 testes** | 1.411 de unidade/integração + 34 de navegador, todos no CI a cada PR |
 | **14.081 linhas** de Python em `app/` | 98 arquivos, `ruff` limpo |
 | **5.862 linhas** de front | `tsc --noEmit` e `eslint` limpos |
 | **726 chamadas de LLM** registradas | provider, latência, tokens e erro, uma linha cada |
@@ -37,7 +39,7 @@ Docker Compose · systemd · pytest · ruff · ESLint
 | **Pipelines determinísticos** | `app/candidatura/`, `app/estudo/` — máquinas de estado no Postgres; o LLM entra em nós isolados, nunca no controle de fluxo |
 | **Processamento de áudio / ML aplicado** | `app/conhecimento/transcricao.py` — faster-whisper na GPU, reescrita em blocos durante a gravação, glossário de correção de termos técnicos |
 | **Front-end** | `web/` — Next.js 16 (App Router), TypeScript estrito, design system em OKLCH, 9 telas |
-| **Qualidade e processo** | `tests/` — 41 arquivos, incluindo testes de navegador com Playwright; 1 passo = 1 commit, suíte verde em cada um |
+| **Qualidade e processo** | `tests/` — 70 arquivos, incluindo testes de navegador com Playwright; 1 passo = 1 commit, suíte verde em cada um |
 | **Infra** | `docker-compose.yml`, `scripts/copiloto.sh`, `scripts/systemd/` — sobe banco, fila, worker, API e front num comando |
 
 ---
@@ -272,7 +274,7 @@ A lista de termos proibidos fica fora do repo, em `~/.config/copiloto/proibidos.
 
 ```bash
 ruff check .                      # lint do Python
-pytest                            # 666 testes (precisa do Postgres de pé)
-pytest -m ui                      # 19 testes de navegador — pip install -e ".[ui]"
+pytest                            # 1.411 testes (precisa do Postgres de pé)
+pytest -m ui                      # 34 testes de navegador — pip install -e ".[ui]"
 cd web && npx tsc --noEmit && npm run lint
 ``
