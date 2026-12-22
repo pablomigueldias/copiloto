@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import asyncio
 
-from app.core.db.session import dispose_engine
+from app.core.db.session import dispose_engine, get_session
 from app.dominios.estudo import simulado
 
 
@@ -22,7 +22,8 @@ def _alternativas(q) -> str:
 
 async def main() -> int:
     try:
-        pendentes = await simulado.para_escrever()
+        async with get_session() as s:
+            pendentes = await simulado.para_escrever(s)
     finally:
         await dispose_engine()
     if not pendentes:

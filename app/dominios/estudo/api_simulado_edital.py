@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import Sessao
 from app.dominios.estudo import simulado_edital as servico
 from app.dominios.estudo.servico import EstudoErro
 
@@ -40,60 +41,60 @@ def _http(e: EstudoErro) -> HTTPException:
 
 
 @router.get("", summary="O próximo simulado, o andamento, o histórico e o desempenho")
-async def get_estado(_: UsuarioLogado) -> dict:
-    return await servico.estado()
+async def get_estado(_: UsuarioLogado, session: Sessao) -> dict:
+    return await servico.estado(session)
 
 
 @router.post("", status_code=201, summary="Monta o próximo simulado")
-async def post_simulado(_: UsuarioLogado) -> dict:
+async def post_simulado(_: UsuarioLogado, session: Sessao) -> dict:
     try:
-        sim = await servico.iniciar()
+        sim = await servico.iniciar(session)
     except EstudoErro as e:
         raise _http(e) from e
-    return await servico.obter(sim.id)
+    return await servico.obter(session, sim.id)
 
 
 @router.get("/desempenho", summary="Desempenho semanal por tópico")
-async def get_desempenho(_: UsuarioLogado) -> dict:
-    return await servico.desempenho_semanal()
+async def get_desempenho(_: UsuarioLogado, session: Sessao) -> dict:
+    return await servico.desempenho_semanal(session)
 
 
 @router.post("/ineditas", summary="Escreve questões inéditas para os tópicos")
-async def post_ineditas(req: GerarRequest, _: UsuarioLogado) -> dict:
+async def post_ineditas(req: GerarRequest, _: UsuarioLogado, session: Sessao) -> dict:
     try:
-        return {"topicos": await servico.gerar(req.topicos)}
+        return {"topicos": await servico.gerar(session, req.topicos)}
     except EstudoErro as e:
         raise _http(e) from e
 
 
 @router.get("/{simulado_id}", summary="O caderno — sem gabarito até entregar")
-async def get_simulado(simulado_id: UUID, _: UsuarioLogado) -> dict:
+async def get_simulado(simulado_id: UUID, _: UsuarioLogado, session: Sessao) -> dict:
     try:
-        return await servico.obter(simulado_id)
+        return await servico.obter(session, simulado_id)
     except EstudoErro as e:
         raise _http(e) from e
 
 
 @router.put("/{simulado_id}/{ordem}", summary="Marca C, E ou branco (sem corrigir)")
 async def put_resposta(simulado_id: UUID, ordem: int, req: MarcarRequest,
-                       _: UsuarioLogado) -> dict:
+                       _: UsuarioLogado, session: Sessao) -> dict:
     try:
-        return await servico.marcar(simulado_id, ordem, req.resposta)
+        return await servico.marcar(session, simulado_id, ordem, req.resposta)
     except EstudoErro as e:
         raise _http(e) from e
 
 
 @router.post("/{simulado_id}/entregar", summary="Entrega: nota líquida do edital")
-async def post_entregar(simulado_id: UUID, _: UsuarioLogado) -> dict:
+async def post_entregar(simulado_id: UUID, _: UsuarioLogado, session: Sessao) -> dict:
     try:
-        return await servico.finalizar(simulado_id)
+        return await servico.finalizar(session, simulado_id)
     except EstudoErro as e:
         raise _http(e) from e
 
 
 @router.get("/{simulado_id}/resultado", summary="Nota líquida por área, matéria e tópico")
-async def get_resultado(simulado_id: UUID, _: UsuarioLogado) -> dict:
+async def get_resultado(simulado_id: UUID, _: UsuarioLogado, session: Sessao) -> dict:
     try:
-        return await servico.resultado(simulado_id)
+        return await servico.resultado(session, simulado_id)
     except EstudoErro as e:
         raise _http(e) from e

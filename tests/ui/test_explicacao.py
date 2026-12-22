@@ -9,6 +9,7 @@ from sqlalchemy import update
 from app.core.db.session import get_session
 from app.dominios.estudo import servico
 from app.dominios.estudo.modelos.questao import Questao
+from tests.apoio import na_sessao
 from tests.test_simulado_edital import _topico
 
 pytestmark = pytest.mark.ui
@@ -45,7 +46,7 @@ Composto se divide; multivalorado se repete."""
 
 async def test_explicacao_em_secoes(painel):
     topico = await _topico("Matemática e raciocínio lógico", "MMC e MDC", 1)
-    q = (await servico.listar(topico_id=topico))[1][0]
+    q = (await na_sessao(servico.listar, topico_id=topico))[1][0]
     async with get_session() as s:
         await s.execute(update(Questao).where(Questao.id == q.id).values(explicacao=TEXTO))
         await s.commit()

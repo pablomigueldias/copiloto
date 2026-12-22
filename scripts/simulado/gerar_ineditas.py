@@ -31,12 +31,12 @@ from sqlalchemy import func, select  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.core.db.session import dispose_engine, get_session  # noqa: E402
 from app.dominios.estudo import edital_coren as edital  # noqa: E402
+from app.dominios.estudo.comum import _em_estudo  # noqa: E402
 from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico  # noqa: E402
 from app.dominios.estudo.modelos.simulado_edital import (  # noqa: E402
     GeracaoInedita,
     SimuladoEditalItem,
 )
-from app.dominios.estudo.servico import _em_estudo  # noqa: E402
 
 LOGS = RAIZ / "logs" / "ineditas"
 PROMPT = RAIZ / "prompts" / "ineditas-coren.md"

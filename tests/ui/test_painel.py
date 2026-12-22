@@ -127,6 +127,7 @@ async def _semear(**campos):
     from app.core.db.session import get_session
     from app.dominios.estudo import servico
     from app.dominios.estudo.modelos.questao import Modulo, Topico
+    from tests.apoio import na_sessao
 
     async with get_session() as s:
         m = Modulo(nome="Matemática e raciocínio lógico", trilha="concurso")
@@ -138,7 +139,7 @@ async def _semear(**campos):
         await s.commit()
         topico_id = t.id
 
-    return await servico.criar_questao(
+    return await na_sessao(servico.criar_questao,
         {
             "topico_id": topico_id,
             "alternativas": [],

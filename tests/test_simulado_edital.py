@@ -14,6 +14,7 @@ from app.dominios.estudo import edital_coren as edital
 from app.dominios.estudo import servico
 from app.dominios.estudo import simulado_edital as sim
 from app.dominios.estudo.modelos.questao import Modulo, Topico
+from tests.apoio import na_sessao
 
 # ── Puras ────────────────────────────────────────────────────────────────
 
@@ -123,7 +124,7 @@ async def _topico(modulo: str, nome: str, n: int, gabarito: str = "C") -> uuid.U
         await s.commit()
         tid = top.id
     for i in range(n):
-        await servico.criar_questao({
+        await na_sessao(servico.criar_questao, {
             "topico_id": tid, "formato": "certo_errado", "enunciado": f"{nome} {i}",
             "alternativas": [], "afirmacoes": [], "gabarito": gabarito, "dificuldade": 2,
         })
@@ -132,8 +133,8 @@ async def _topico(modulo: str, nome: str, n: int, gabarito: str = "C") -> uuid.U
 
 async def _estudar(topico_id: uuid.UUID) -> None:
     """Responde uma questão do tópico no estudo — é isso que o libera."""
-    q = (await servico.listar(topico_id=topico_id))[1][0]
-    await servico.responder(q.id, resposta="C")
+    q = (await na_sessao(servico.listar, topico_id=topico_id))[1][0]
+    await na_sessao(servico.responder, q.id, resposta="C")
 
 
 async def test_so_entra_materia_estudada_com_os_itens_da_prova(monkeypatch):
@@ -142,18 +143,18 @@ async def test_so_entra_materia_estudada_com_os_itens_da_prova(monkeypatch):
     await _topico("Matemática e raciocínio lógico", "Análise combinatória e probabilidade", 30)
     await _topico("Língua portuguesa", "Crase", 30)
 
-    est = await sim.estado()
+    est = await na_sessao(sim.estado)
     assert est["proximo"]["itens"] == 0
 
     await _estudar(prop)
-    est = await sim.estado()
+    est = await na_sessao(sim.estado)
     assert [m["materia"] for m in est["proximo"]["materias"]] == ["rlm"]
     assert est["proximo"]["itens"] == 10, "RLM tem 10 itens na prova"
     assert est["proximo"]["materias"][0]["topicos"][0]["nome"] == "Lógica proposicional"
     assert {f["materia"] for f in est["faltam"]} == {"pt", "en", "comp", "esp"}
 
-    s = await sim.iniciar(semente=3)
-    dados = await sim.obter(s.id)
+    s = await na_sessao(sim.iniciar, semente=3)
+    dados = await na_sessao(sim.obter, s.id)
     assert dados["total"] == 10
     assert all(it["questao"]["gabarito"] is None for it in dados["itens"])
     assert all(it["topico"] is None for it in dados["itens"])
@@ -164,13 +165,13 @@ async def test_nota_liquida_certo_mais_um_errado_menos_um_branco_zero(monkeypatc
     monkeypatch.setattr(sim, "_disparar", lambda ids: disparos.append(ids) or 0)
     prop = await _topico("Matemática e raciocínio lógico", "Lógica proposicional", 12, "C")
     await _estudar(prop)
-    s = await sim.iniciar(semente=1)
+    s = await na_sessao(sim.iniciar, semente=1)
     for ordem in range(1, 7):
-        await sim.marcar(s.id, ordem, "C")   # 6 certos
+        await na_sessao(sim.marcar, s.id, ordem, "C")   # 6 certos
     for ordem in range(7, 9):
-        await sim.marcar(s.id, ordem, "E")   # 2 erros
+        await na_sessao(sim.marcar, s.id, ordem, "E")   # 2 erros
     # 9 e 10 em branco
-    r = await sim.finalizar(s.id)
+    r = await na_sessao(sim.finalizar, s.id)
     assert (r["certos"], r["erros"], r["brancos"], r["liquido"]) == (6, 2, 2, 4)
     basicos = r["areas"][0]
     assert basicos["area"] == "basicos" and basicos["liquido"] == 4
@@ -180,7 +181,7 @@ async def test_nota_liquida_certo_mais_um_errado_menos_um_branco_zero(monkeypatc
     # Sobraram 2 inéditas para uma cota de 10: a entrega pediu questões novas.
     assert len(disparos) == 1
 
-    est = await sim.estado()
+    est = await na_sessao(sim.estado)
     linha = est["desempenho"]["topicos"][0]
     assert linha["topico"] == "Lógica proposicional"
     cel = linha["semanas"][-1]
@@ -192,13 +193,13 @@ async def test_segundo_simulado_usa_as_ineditas_e_traz_o_erro_de_volta(monkeypat
     monkeypatch.setattr(sim, "_disparar", lambda ids: 0)
     prop = await _topico("Matemática e raciocínio lógico", "Lógica proposicional", 30, "C")
     await _estudar(prop)
-    s1 = await sim.iniciar(semente=1)
+    s1 = await na_sessao(sim.iniciar, semente=1)
     for ordem in range(1, 11):
-        await sim.marcar(s1.id, ordem, "E")  # errei tudo
-    await sim.finalizar(s1.id)
-    primeira = {it["questao"]["id"] for it in (await sim.obter(s1.id))["itens"]}
+        await na_sessao(sim.marcar, s1.id, ordem, "E")  # errei tudo
+    await na_sessao(sim.finalizar, s1.id)
+    primeira = {it["questao"]["id"] for it in (await na_sessao(sim.obter, s1.id))["itens"]}
 
-    s2 = await sim.obter((await sim.iniciar(semente=2)).id)
+    s2 = await na_sessao(sim.obter, (await na_sessao(sim.iniciar, semente=2)).id)
     ids2 = [it["questao"]["id"] for it in s2["itens"]]
     repetidas = [i for i in ids2 if i in primeira]
     assert len(repetidas) == 3, "30% voltam por erro, 70% são inéditas"
@@ -209,15 +210,15 @@ async def test_marcar_so_aceita_c_e_ou_branco_e_nao_depois_de_entregar(monkeypat
     monkeypatch.setattr(sim, "_disparar", lambda ids: 0)
     prop = await _topico("Matemática e raciocínio lógico", "Lógica proposicional", 12)
     await _estudar(prop)
-    s = await sim.iniciar(semente=1)
+    s = await na_sessao(sim.iniciar, semente=1)
     try:
-        await sim.marcar(s.id, 1, "A")
+        await na_sessao(sim.marcar, s.id, 1, "A")
         raise AssertionError("aceitou alternativa que não existe em C/E")
     except sim.EstadoInvalido:
         pass
-    await sim.finalizar(s.id)
+    await na_sessao(sim.finalizar, s.id)
     try:
-        await sim.marcar(s.id, 1, "C")
+        await na_sessao(sim.marcar, s.id, 1, "C")
         raise AssertionError("marcou depois de entregar")
     except sim.EstadoInvalido:
         pass
@@ -230,21 +231,21 @@ async def test_aplicar_topicos_move_a_questao_com_o_historico(monkeypatch):
     origens = [o for o, d in edital._mapa()[1].items() if d == (modulo, "MMC e MDC")]
     amplo = await _topico(modulo, "Números e divisibilidade", 0)
     for o in origens:
-        await servico.criar_questao({
+        await na_sessao(servico.criar_questao, {
             "topico_id": amplo, "formato": "certo_errado", "enunciado": o, "origem": o,
             "alternativas": [], "afirmacoes": [], "gabarito": "C", "dificuldade": 2,
         })
     await _estudar(amplo)
-    s = await sim.iniciar(semente=1)
-    await sim.finalizar(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    await na_sessao(sim.finalizar, s.id)
 
     assert await aplicar() == (len(origens), 1)
     assert await aplicar() == (0, 0), "rodar de novo não muda nada"
 
-    (m,) = await servico.modulos()
+    (m,) = await na_sessao(servico.modulos)
     (t,) = m["topicos"]
     assert (t["nome"], t["pai"]) == ("MMC e MDC", "Números e divisibilidade")
-    est = await sim.estado()
+    est = await na_sessao(sim.estado)
     assert est["proximo"]["materias"][0]["topicos"][0]["nome"] == "MMC e MDC", "segue liberado"
     assert est["desempenho"]["topicos"][0]["topico"] == "MMC e MDC"
 
@@ -256,17 +257,17 @@ async def test_subtopico_irmao_nao_estudado_fica_fora_do_simulado(monkeypatch):
     mmc = await _topico(modulo, "MMC e MDC", 4)
     geo = await _topico(modulo, "Geometria: distância, área e volume", 8)
 
-    q = (await servico.listar(topico_id=mmc))[1][0]
-    await servico.responder(q.id, resposta="E")  # errar também conta como visto
-    (m,) = await servico.modulos()
+    q = (await na_sessao(servico.listar, topico_id=mmc))[1][0]
+    await na_sessao(servico.responder, q.id, resposta="E")  # errar também conta como visto
+    (m,) = await na_sessao(servico.modulos)
     assert {t["nome"]: (t["feitas"], t["questoes"]) for t in m["topicos"]} == {
         "MMC e MDC": (1, 4), "Geometria: distância, área e volume": (0, 8)}
-    s = await sim.iniciar(semente=1)
-    r = await sim.finalizar(s.id)
+    s = await na_sessao(sim.iniciar, semente=1)
+    r = await na_sessao(sim.finalizar, s.id)
     assert r["total"] == 4, "menor que os 10 da prova, mas só com o que já vi"
     assert {it["topico"] for it in r["itens"]} == {"MMC e MDC"}
 
     await _estudar(geo)
-    nomes = {t["nome"] for m in (await sim.estado())["proximo"]["materias"]
+    nomes = {t["nome"] for m in (await na_sessao(sim.estado))["proximo"]["materias"]
              for t in m["topicos"]}
     assert nomes == {"MMC e MDC", "Geometria: distância, área e volume"}

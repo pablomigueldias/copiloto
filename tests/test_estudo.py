@@ -26,6 +26,7 @@ from app.dominios.estudo.modelos.agenda import (
     Tentativa,
 )
 from app.dominios.estudo.modelos.questao import Banca, Modulo, Questao, Topico
+from tests.apoio import na_sessao
 
 HOJE = date(2026, 8, 21)
 
@@ -118,7 +119,7 @@ async def _semear(*, gabarito: str = "C", formato: str = "certo_errado") -> Ques
         await s.commit()
         topico_id = topico.id
 
-    return await servico.criar_questao(
+    return await na_sessao(servico.criar_questao,
         {
             "topico_id": topico_id,
             "formato": formato,
@@ -149,7 +150,7 @@ async def _semear_bloco() -> tuple[Questao, list[Questao]]:
     texto = "Na pré-história, desenvolveram-se as primeiras práticas de saúde."
     itens = {}
     for n, dificuldade in ((18, 1), (16, 3), (17, 3)):
-        itens[n] = await servico.criar_questao(
+        itens[n] = await na_sessao(servico.criar_questao,
             {
                 "topico_id": topico_id,
                 "formato": "certo_errado",
@@ -170,7 +171,7 @@ async def test_responder_grava_data_e_acerto():
     """O que o histórico precisa guardar, e é dele que sai a próxima data."""
     q = await _semear(gabarito="C")
 
-    r = await servico.responder(q.id, resposta="C")
+    r = await na_sessao(servico.responder, q.id, resposta="C")
     assert r["acertou"] is True
     assert r["proxima_em"] == servico.hoje() + timedelta(days=INTERVALO_ACERTO)
 
@@ -202,7 +203,7 @@ def test_hoje_segue_o_fuso_do_estudante_e_nao_utc():
 
 async def test_resposta_errada_agenda_para_dois_dias():
     q = await _semear(gabarito="C")
-    r = await servico.responder(q.id, resposta="E")
+    r = await na_sessao(servico.responder, q.id, resposta="E")
     assert r["acertou"] is False
     assert r["proxima_em"] == servico.hoje() + timedelta(days=INTERVALO_ERRO)
 
@@ -216,11 +217,11 @@ async def test_so_a_primeira_tentativa_reagenda():
     """
     q = await _semear(gabarito="C")
 
-    primeira = await servico.responder(q.id, resposta="E", tentativa_n=1)
+    primeira = await na_sessao(servico.responder, q.id, resposta="E", tentativa_n=1)
     assert primeira["reagendou"] is True
     agendada = primeira["proxima_em"]
 
-    segunda = await servico.responder(q.id, resposta="C", tentativa_n=2)
+    segunda = await na_sessao(servico.responder, q.id, resposta="C", tentativa_n=2)
     assert segunda["acertou"] is True
     assert segunda["reagendou"] is False
     assert segunda["proxima_em"] == agendada, "a segunda tentativa não pode reagendar"
@@ -232,7 +233,7 @@ async def test_so_a_primeira_tentativa_reagenda():
 
 async def test_adiar_nao_registra_tentativa():
     q = await _semear()
-    await servico.adiar(q.id)
+    await na_sessao(servico.adiar, q.id)
     async with get_session() as s:
         assert await s.scalar(select(func.count(Tentativa.id))) == 0
         agenda = (await s.scalars(select(Agenda))).one()
@@ -242,7 +243,7 @@ async def test_adiar_nao_registra_tentativa():
 async def test_resposta_invalida_para_o_formato():
     q = await _semear(gabarito="C", formato="certo_errado")
     with pytest.raises(servico.RespostaInvalida):
-        await servico.responder(q.id, resposta="B")
+        await na_sessao(servico.responder, q.id, resposta="B")
 
 
 async def test_fila_traz_as_erradas_primeiro():
@@ -251,7 +252,7 @@ async def test_fila_traz_as_erradas_primeiro():
     async with get_session() as s:
         topico_id = (await s.scalars(select(Topico))).one().id
 
-    dificil = await servico.criar_questao(
+    dificil = await na_sessao(servico.criar_questao,
         {
             "topico_id": topico_id,
             "formato": "certo_errado",
@@ -263,35 +264,35 @@ async def test_fila_traz_as_erradas_primeiro():
         }
     )
     # Erra a segunda e volta as duas para hoje, para a ordem depender do erro.
-    await servico.responder(dificil.id, resposta="E")
+    await na_sessao(servico.responder, dificil.id, resposta="E")
     async with get_session() as s:
         for a in (await s.scalars(select(Agenda))).all():
             a.proxima_em = servico.hoje()
         await s.commit()
 
-    fila = await servico.fila()
+    fila = await na_sessao(servico.fila)
     assert [q.id for q in fila][0] == dificil.id
     assert facil.id in [q.id for q in fila]
 
 
 async def test_fila_nao_traz_o_que_nao_venceu():
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="C")  # vai para daqui a 7 dias
-    assert await servico.fila() == []
+    await na_sessao(servico.responder, q.id, resposta="C")  # vai para daqui a 7 dias
+    assert await na_sessao(servico.fila) == []
 
 
 async def test_todas_ignora_o_agendamento():
     """Abrir um tópico e não poder responder nada é a tela dizendo não."""
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="C")
-    assert await servico.fila() == []
-    assert [x.id for x in await servico.fila(todas=True)] == [q.id]
+    await na_sessao(servico.responder, q.id, resposta="C")
+    assert await na_sessao(servico.fila) == []
+    assert [x.id for x in await na_sessao(servico.fila, todas=True)] == [q.id]
 
 
 async def test_questao_avulsa_entra_mesmo_fora_da_data():
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="C")
-    assert [x.id for x in await servico.fila(questao_id=q.id)] == [q.id]
+    await na_sessao(servico.responder, q.id, resposta="C")
+    assert [x.id for x in await na_sessao(servico.fila, questao_id=q.id)] == [q.id]
 
 
 async def test_fila_traz_o_bloco_inteiro_na_ordem_da_prova():
@@ -311,7 +312,7 @@ async def test_fila_traz_o_bloco_inteiro_na_ordem_da_prova():
                 a.proxima_em = servico.hoje() + timedelta(days=7)
         await s.commit()
 
-    ids = [q.id for q in await servico.fila()]
+    ids = [q.id for q in await na_sessao(servico.fila)]
     esperado = [q.id for q in bloco]
 
     assert bloco[0].id in ids, "o irmão que não venceu tem que vir junto"
@@ -323,7 +324,7 @@ async def test_fila_traz_o_bloco_inteiro_na_ordem_da_prova():
 async def test_fila_nao_corta_bloco_no_meio():
     """`limite` é piso, não teto: ele para de abrir blocos, não fecha o aberto."""
     _, bloco = await _semear_bloco()
-    fila = await servico.fila(limite=1)
+    fila = await na_sessao(servico.fila, limite=1)
     assert [q.id for q in fila] == [q.id for q in bloco]
 
 
@@ -339,13 +340,13 @@ async def test_fila_junta_itens_do_mesmo_comando_sem_texto_de_apoio():
     comando = "Um baralho comum tem 52 cartas. Com base nessa situação, julgue os itens."
     itens = {}
     for n, dificuldade in ((26, 1), (24, 3), (25, 3)):
-        itens[n] = await servico.criar_questao({
+        itens[n] = await na_sessao(servico.criar_questao, {
             "topico_id": topico_id, "formato": "certo_errado", "comando": comando,
             "enunciado": f"Item {n}.", "alternativas": [], "afirmacoes": [],
             "origem": f"Quadrix 2023 · COFFITO · Analista · prova de 27/08/2023 · item {n}",
             "gabarito": "C", "dificuldade": dificuldade,
         })
-    outra = await servico.criar_questao({
+    outra = await na_sessao(servico.criar_questao, {
         "topico_id": topico_id, "formato": "certo_errado", "comando": comando,
         "enunciado": "De outra prova.", "alternativas": [], "afirmacoes": [],
         "origem": "Quadrix 2024 · CRA · Analista · item 3", "gabarito": "C", "dificuldade": 1,
@@ -356,7 +357,7 @@ async def test_fila_junta_itens_do_mesmo_comando_sem_texto_de_apoio():
                 a.proxima_em = servico.hoje() + timedelta(days=7)
         await s.commit()
 
-    ids = [q.id for q in await servico.fila()]
+    ids = [q.id for q in await na_sessao(servico.fila)]
     esperado = [itens[24].id, itens[25].id, itens[26].id]
     onde = ids.index(esperado[0])
     assert ids[onde : onde + 3] == esperado
@@ -366,15 +367,15 @@ async def test_fila_junta_itens_do_mesmo_comando_sem_texto_de_apoio():
 async def test_questao_avulsa_nao_puxa_o_bloco():
     """O botão "responder" do acervo pediu aquela questão, não a leitura toda."""
     _, bloco = await _semear_bloco()
-    assert [q.id for q in await servico.fila(questao_id=bloco[1].id)] == [bloco[1].id]
+    assert [q.id for q in await na_sessao(servico.fila, questao_id=bloco[1].id)] == [bloco[1].id]
 
 
 async def test_responder_fora_da_data_conta_e_reagenda():
     """Treinar adiantado não é ensaio: entra no log e mexe no intervalo."""
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="C")
+    await na_sessao(servico.responder, q.id, resposta="C")
 
-    r = await servico.responder(q.id, resposta="E")
+    r = await na_sessao(servico.responder, q.id, resposta="E")
     assert r["reagendou"] is True
     assert r["proxima_em"] == servico.hoje() + timedelta(days=INTERVALO_ERRO)
     async with get_session() as s:
@@ -383,7 +384,7 @@ async def test_responder_fora_da_data_conta_e_reagenda():
 
 async def test_resumo_conta_o_que_vence_hoje():
     await _semear()
-    r = await servico.resumo()
+    r = await na_sessao(servico.resumo)
     assert r["total"] == 1
     assert r["hoje"] == 1
     assert r["novas"] == 1
@@ -393,13 +394,13 @@ async def test_resumo_conta_o_que_vence_hoje():
 async def test_atualizar_explicacao_nao_mexe_no_agendamento():
     """O acervo vem dos PDFs sem justificativa; a explicação entra depois."""
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="C")
+    await na_sessao(servico.responder, q.id, resposta="C")
 
     async with get_session() as s:
         antes = (await s.scalars(select(Agenda))).one()
         proxima, acertos = antes.proxima_em, antes.total_acertos
 
-    atualizada = await servico.atualizar_questao(
+    atualizada = await na_sessao(servico.atualizar_questao,
         q.id, {"explicacao": "A negação de p → q é p ∧ ¬q."}
     )
     assert atualizada.explicacao.startswith("A negação")
@@ -412,11 +413,11 @@ async def test_atualizar_explicacao_nao_mexe_no_agendamento():
 # ── Módulos e tópicos ────────────────────────────────────────────────────
 
 async def test_cria_modulo_e_topico():
-    m = await servico.criar_modulo(nome="Estatística", trilha="especializacao")
-    t = await servico.criar_topico(modulo_id=m.id, nome="Bayes")
+    m = await na_sessao(servico.criar_modulo, nome="Estatística", trilha="especializacao")
+    t = await na_sessao(servico.criar_topico, modulo_id=m.id, nome="Bayes")
     assert t.modulo_id == m.id
 
-    mods = await servico.modulos()
+    mods = await na_sessao(servico.modulos)
     assert [x["nome"] for x in mods] == ["Estatística"]
     assert mods[0]["trilha"] == "especializacao"
     assert [x["nome"] for x in mods[0]["topicos"]] == ["Bayes"]
@@ -426,37 +427,37 @@ async def test_cria_modulo_e_topico():
 
 
 async def test_modulo_com_nome_repetido_e_recusado():
-    await servico.criar_modulo(nome="Estatística")
+    await na_sessao(servico.criar_modulo, nome="Estatística")
     with pytest.raises(servico.NomeEmUso):
         # Diferença de caixa é o mesmo módulo — senão a sidebar mostra dois.
-        await servico.criar_modulo(nome="estatística")
+        await na_sessao(servico.criar_modulo, nome="estatística")
 
 
 async def test_topico_repetido_no_mesmo_modulo_e_recusado():
-    m = await servico.criar_modulo(nome="Estatística")
-    outro = await servico.criar_modulo(nome="Banco de dados")
-    await servico.criar_topico(modulo_id=m.id, nome="Bayes")
+    m = await na_sessao(servico.criar_modulo, nome="Estatística")
+    outro = await na_sessao(servico.criar_modulo, nome="Banco de dados")
+    await na_sessao(servico.criar_topico, modulo_id=m.id, nome="Bayes")
     with pytest.raises(servico.NomeEmUso):
-        await servico.criar_topico(modulo_id=m.id, nome="bayes")
+        await na_sessao(servico.criar_topico, modulo_id=m.id, nome="bayes")
     # O mesmo nome noutro módulo é legítimo: "Índices" existe em BD e em livros.
-    assert await servico.criar_topico(modulo_id=outro.id, nome="Bayes")
+    assert await na_sessao(servico.criar_topico, modulo_id=outro.id, nome="Bayes")
 
 
 async def test_trilha_invalida_e_recusada():
     with pytest.raises(servico.RespostaInvalida):
-        await servico.criar_modulo(nome="X", trilha="hobby")
+        await na_sessao(servico.criar_modulo, nome="X", trilha="hobby")
 
 
 async def test_renomear_modulo():
-    m = await servico.criar_modulo(nome="Estatistica")
-    await servico.atualizar_modulo(m.id, {"nome": "Estatística"})
-    assert [x["nome"] for x in await servico.modulos()] == ["Estatística"]
+    m = await na_sessao(servico.criar_modulo, nome="Estatistica")
+    await na_sessao(servico.atualizar_modulo, m.id, {"nome": "Estatística"})
+    assert [x["nome"] for x in await na_sessao(servico.modulos)] == ["Estatística"]
 
 
 async def test_apagar_modulo_vazio():
-    m = await servico.criar_modulo(nome="Descartável")
-    assert await servico.apagar_modulo(m.id) == 0
-    assert await servico.modulos() == []
+    m = await na_sessao(servico.criar_modulo, nome="Descartável")
+    assert await na_sessao(servico.apagar_modulo, m.id) == 0
+    assert await na_sessao(servico.modulos) == []
 
 
 async def test_apagar_modulo_com_questoes_e_recusado():
@@ -466,11 +467,11 @@ async def test_apagar_modulo_com_questoes_e_recusado():
         modulo_id = (await s.scalars(select(Modulo))).one().id
 
     with pytest.raises(servico.NaoVazio) as erro:
-        await servico.apagar_modulo(modulo_id)
+        await na_sessao(servico.apagar_modulo, modulo_id)
     assert "1 questão" in str(erro.value)
 
     # Com `forcar`, vai — e a conta volta para a tela poder dizer o que sumiu.
-    assert await servico.apagar_modulo(modulo_id, forcar=True) == 1
+    assert await na_sessao(servico.apagar_modulo, modulo_id, forcar=True) == 1
     async with get_session() as s:
         assert await s.scalar(select(func.count(Questao.id))) == 0
         assert await s.scalar(select(func.count(Tentativa.id))) == 0
@@ -481,14 +482,14 @@ async def test_apagar_topico_com_questoes_e_recusado():
     async with get_session() as s:
         topico_id = (await s.scalars(select(Topico))).one().id
     with pytest.raises(servico.NaoVazio):
-        await servico.apagar_topico(topico_id)
-    assert await servico.apagar_topico(topico_id, forcar=True) == 1
+        await na_sessao(servico.apagar_topico, topico_id)
+    assert await na_sessao(servico.apagar_topico, topico_id, forcar=True) == 1
 
 
 async def test_apagar_uma_questao_nao_leva_as_vizinhas():
     """O motivo de existir: antes disso, tirar uma questão era apagar o tópico."""
     q = await _semear()
-    outra = await servico.criar_questao(
+    outra = await na_sessao(servico.criar_questao,
         {
             "topico_id": q.topico_id,
             "formato": "certo_errado",
@@ -499,10 +500,10 @@ async def test_apagar_uma_questao_nao_leva_as_vizinhas():
 
     # Duas tentativas na mesma questão: a segunda é repescagem, e a agenda só
     # conta a primeira. É por isso que o retorno conta tentativas, não acertos.
-    await servico.responder(q.id, resposta="E")
-    await servico.responder(q.id, resposta="C", tentativa_n=2)
+    await na_sessao(servico.responder, q.id, resposta="E")
+    await na_sessao(servico.responder, q.id, resposta="C", tentativa_n=2)
 
-    assert await servico.apagar_questao(q.id) == 2
+    assert await na_sessao(servico.apagar_questao, q.id) == 2
 
     async with get_session() as s:
         assert (await s.scalars(select(Questao))).one().id == outra.id
@@ -515,7 +516,7 @@ async def test_apagar_uma_questao_nao_leva_as_vizinhas():
 
 async def test_apagar_questao_que_nao_existe():
     with pytest.raises(servico.QuestaoNaoEncontrada):
-        await servico.apagar_questao(uuid.uuid4())
+        await na_sessao(servico.apagar_questao, uuid.uuid4())
 
 
 # ── Banca pausada ────────────────────────────────────────────────────────
@@ -534,7 +535,7 @@ async def _semear_com_banca(nome: str, *, topico_id=None) -> tuple[Questao, Banc
     if topico_id is None:
         q = await _semear(gabarito="C")
     else:
-        q = await servico.criar_questao(
+        q = await na_sessao(servico.criar_questao,
             {
                 "topico_id": topico_id,
                 "formato": "certo_errado",
@@ -557,21 +558,21 @@ async def _semear_com_banca(nome: str, *, topico_id=None) -> tuple[Questao, Banc
 
 async def test_banca_pausada_sai_da_fila():
     q, banca = await _semear_com_banca("Quadrix")
-    assert [x.id for x in await servico.fila()] == [q.id]
+    assert [x.id for x in await na_sessao(servico.fila)] == [q.id]
 
-    await servico.atualizar_banca(banca.id, {"ativa": False})
-    assert await servico.fila() == []
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
+    assert await na_sessao(servico.fila) == []
 
-    await servico.atualizar_banca(banca.id, {"ativa": True})
-    assert [x.id for x in await servico.fila()] == [q.id]
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": True})
+    assert [x.id for x in await na_sessao(servico.fila)] == [q.id]
 
 
 async def test_pausar_nao_encosta_no_historico():
     """O ponto da pausa: ela é reversível, e apagar não é."""
     q, banca = await _semear_com_banca("Quadrix")
-    await servico.responder(q.id, resposta="C")
+    await na_sessao(servico.responder, q.id, resposta="C")
 
-    await servico.atualizar_banca(banca.id, {"ativa": False})
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
 
     async with get_session() as s:
         agenda = await s.scalar(select(Agenda).where(Agenda.questao_id == q.id))
@@ -593,26 +594,26 @@ async def test_questao_sem_banca_nunca_e_pausada():
     """
     inedita = await _semear(gabarito="C")
     _, banca = await _semear_com_banca("Quadrix", topico_id=inedita.topico_id)
-    await servico.atualizar_banca(banca.id, {"ativa": False})
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
 
-    assert [x.id for x in await servico.fila()] == [inedita.id]
+    assert [x.id for x in await na_sessao(servico.fila)] == [inedita.id]
 
 
 async def test_acervo_continua_mostrando_banca_pausada():
     """Pausar tira do estudo, não do acervo — é lá que eu confiro o gabarito."""
     q, banca = await _semear_com_banca("Quadrix")
-    await servico.atualizar_banca(banca.id, {"ativa": False})
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
 
-    total, itens = await servico.listar()
+    total, itens = await na_sessao(servico.listar)
     assert total == 1
     assert itens[0].id == q.id
 
 
 async def test_resumo_separa_o_que_esta_pausado():
     _, banca = await _semear_com_banca("Quadrix")
-    await servico.atualizar_banca(banca.id, {"ativa": False})
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
 
-    r = await servico.resumo()
+    r = await na_sessao(servico.resumo)
     assert r["total"] == 0
     assert r["pausadas"] == 1
     assert r["hoje"] == 0
@@ -620,9 +621,9 @@ async def test_resumo_separa_o_que_esta_pausado():
 
 async def test_modulos_contam_pausadas_a_parte():
     _, banca = await _semear_com_banca("Quadrix")
-    await servico.atualizar_banca(banca.id, {"ativa": False})
+    await na_sessao(servico.atualizar_banca, banca.id, {"ativa": False})
 
-    modulo = (await servico.modulos())[0]
+    modulo = (await na_sessao(servico.modulos))[0]
     assert modulo["questoes"] == 0
     assert modulo["pausadas"] == 1
     assert modulo["topicos"][0]["pausadas"] == 1
@@ -632,12 +633,12 @@ async def test_apagar_banca_com_questoes_e_recusado():
     """Apagar não apaga a questão, mas custa a procedência. A saída é pausar."""
     _, banca = await _semear_com_banca("Quadrix")
     with pytest.raises(servico.NaoVazio):
-        await servico.apagar_banca(banca.id)
+        await na_sessao(servico.apagar_banca, banca.id)
 
 
 async def test_apagar_banca_forcado_deixa_a_questao_de_pe():
     q, banca = await _semear_com_banca("Quadrix")
-    assert await servico.apagar_banca(banca.id, forcar=True) == 1
+    assert await na_sessao(servico.apagar_banca, banca.id, forcar=True) == 1
 
     async with get_session() as s:
         questao = await s.get(Questao, q.id)
@@ -651,40 +652,40 @@ async def test_focar_pausa_todas_as_outras():
     outra, _ = await _semear_com_banca("Quadrix", topico_id=alvo.topico_id)
     terceira, _ = await _semear_com_banca("FCC", topico_id=alvo.topico_id)
 
-    r = await servico.focar_banca(banca_alvo.id)
+    r = await na_sessao(servico.focar_banca, banca_alvo.id)
     assert r["banca"] == "Instituto Avança SP"
     assert r["bancas_pausadas"] == 2
     assert r["questoes_pausadas"] == 2
 
-    assert [x.id for x in await servico.fila()] == [alvo.id]
-    assert {outra.id, terceira.id}.isdisjoint({x.id for x in await servico.fila()})
+    assert [x.id for x in await na_sessao(servico.fila)] == [alvo.id]
+    assert {outra.id, terceira.id}.isdisjoint({x.id for x in await na_sessao(servico.fila)})
 
 
 async def test_focar_reativa_a_banca_alvo_se_ela_estava_pausada():
     alvo, banca_alvo = await _semear_com_banca("Instituto Avança SP")
-    await servico.atualizar_banca(banca_alvo.id, {"ativa": False})
-    assert await servico.fila() == []
+    await na_sessao(servico.atualizar_banca, banca_alvo.id, {"ativa": False})
+    assert await na_sessao(servico.fila) == []
 
-    await servico.focar_banca(banca_alvo.id)
-    assert [x.id for x in await servico.fila()] == [alvo.id]
+    await na_sessao(servico.focar_banca, banca_alvo.id)
+    assert [x.id for x in await na_sessao(servico.fila)] == [alvo.id]
 
 
 async def test_ativar_todas_desfaz_o_foco():
     alvo, banca_alvo = await _semear_com_banca("Instituto Avança SP")
     outra, _ = await _semear_com_banca("Quadrix", topico_id=alvo.topico_id)
-    await servico.focar_banca(banca_alvo.id)
+    await na_sessao(servico.focar_banca, banca_alvo.id)
 
-    assert await servico.ativar_todas() == 1
-    assert {x.id for x in await servico.fila()} == {alvo.id, outra.id}
+    assert await na_sessao(servico.ativar_todas) == 1
+    assert {x.id for x in await na_sessao(servico.fila)} == {alvo.id, outra.id}
 
 
 async def test_focar_nao_encosta_no_historico():
     """A ação em massa é reversível porque não escreve em agenda nem tentativa."""
     alvo, banca_alvo = await _semear_com_banca("Instituto Avança SP")
     outra, _ = await _semear_com_banca("Quadrix", topico_id=alvo.topico_id)
-    await servico.responder(outra.id, resposta="C")
+    await na_sessao(servico.responder, outra.id, resposta="C")
 
-    await servico.focar_banca(banca_alvo.id)
+    await na_sessao(servico.focar_banca, banca_alvo.id)
 
     async with get_session() as s:
         agenda = await s.scalar(select(Agenda).where(Agenda.questao_id == outra.id))
@@ -716,7 +717,7 @@ async def test_questao_com_imagem_inexistente_e_recusada():
         topico_id = topico.id
 
     with pytest.raises(servico.ImagemInexistente):
-        await servico.criar_questao(
+        await na_sessao(servico.criar_questao,
             {
                 "topico_id": topico_id,
                 "formato": "multipla_escolha",
@@ -737,19 +738,19 @@ async def test_questao_com_imagem_inexistente_e_recusada():
 async def test_topico_pausado_sai_da_fila_e_dos_contadores_sem_perder_nada():
     """O assunto fora do edital sai da fila; acervo, agenda e histórico ficam."""
     q = await _semear(gabarito="C")
-    await servico.responder(q.id, resposta="E", tentativa_n=1)  # errada: vence logo
+    await na_sessao(servico.responder, q.id, resposta="E", tentativa_n=1)  # errada: vence logo
 
-    await servico.atualizar_topico(q.topico_id, {"ativo": False})
+    await na_sessao(servico.atualizar_topico, q.topico_id, {"ativo": False})
 
-    assert await servico.fila(todas=True) == []
+    assert await na_sessao(servico.fila, todas=True) == []
     topico = next(
-        t for m in await servico.modulos() for t in m["topicos"] if t["id"] == str(q.topico_id)
+        t for m in await na_sessao(servico.modulos) for t in m["topicos"] if t["id"] == str(q.topico_id)
     )
     assert (topico["questoes"], topico["pausadas"], topico["ativo"]) == (0, 1, False)
     # O acervo continua mostrando a questão — é onde eu confiro gabarito.
-    assert [x.id for x in (await servico.listar(topico_id=q.topico_id))[1]] == [q.id]
+    assert [x.id for x in (await na_sessao(servico.listar, topico_id=q.topico_id))[1]] == [q.id]
     async with get_session() as s:
         assert await s.scalar(select(func.count(Tentativa.id))) == 1
 
-    await servico.atualizar_topico(q.topico_id, {"ativo": True})
-    assert [x.id for x in await servico.fila(todas=True)] == [q.id]
+    await na_sessao(servico.atualizar_topico, q.topico_id, {"ativo": True})
+    assert [x.id for x in await na_sessao(servico.fila, todas=True)] == [q.id]
