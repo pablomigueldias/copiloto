@@ -115,8 +115,7 @@ class BlogPostVersao(Base, UUIDPrimaryKeyMixin):
     __tablename__ = "blog_post_versao"
 
     # CASCADE: versão é histórico **do post**, não dado meu. Apagar o post leva
-    # o histórico junto — o contrário de `exemplo_estilo`, que sobrevive à ação
-    # que o gerou porque virou dado de treino.
+    # o histórico junto.
     post_id: Mapped[UUID] = mapped_column(
         ForeignKey("blog_post.id", ondelete="CASCADE"), nullable=False
     )

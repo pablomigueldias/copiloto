@@ -102,10 +102,10 @@ class VagaPatch(BaseModel):
 
 
 class CurriculoTexto(BaseModel):
-    """O currículo em texto puro — o formato do editor da gaveta e da fila.
+    """O currículo em texto puro — o formato do editor da gaveta.
 
     Texto e não JSON de propósito: é o que o `de_texto` sabe ler, é o que o ATS
-    enxerga, e é o mesmo formato que a fila já usa. Um editor de JSON pediria
+    enxerga. Um editor de JSON pediria
     que eu acertasse chave e vírgula para corrigir uma frase.
     """
 
@@ -198,7 +198,6 @@ class GeracaoResponse(BaseModel):
     vaga_id: str
     curriculo: dict
     pdf: str | None = None
-    acao_id: str | None = None
     # O botão "analisar + gerar" devolve a vaga junto: a tela precisa do score
     # novo na mesma resposta, senão pisca o valor velho antes de recarregar.
     vaga: VagaResponse | None = None

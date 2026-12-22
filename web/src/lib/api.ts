@@ -11,7 +11,6 @@
  * no header em toda mutação.
  */
 import type {
-  Acao,
   AtividadeCrm,
   CamposCrm,
   ContatoCrm,
@@ -326,17 +325,26 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ site: site || null }),
     }),
-  /** Redator: escreve o e-mail 1 ou o lembrete e põe na fila. Não envia. */
+  /** Redator: escreve o e-mail 1 ou o lembrete como rascunho na ficha. Não envia. */
   escreverLead: (id: number, tipo: "email_frio" | "lembrete_frio") =>
     req<EscreverResposta>(`/comercial/leads/${id}/escrever`, {
       method: "POST",
       body: JSON.stringify({ tipo }),
     }),
-  /** Marca o texto aprovado como enviado pelo webmail do comercial@. */
-  envieiLead: (id: number, acaoId: string) =>
+  /** Marca o rascunho como enviado pelo webmail do comercial@. */
+  envieiLead: (id: number, rascunhoId: number) =>
     req<LeadDetalhe>(`/comercial/leads/${id}/enviei`, {
       method: "POST",
-      body: JSON.stringify({ acao_id: acaoId }),
+      body: JSON.stringify({ rascunho_id: rascunhoId }),
+    }),
+  editarRascunho: (id: number, rascunhoId: number, texto: string) =>
+    req<LeadDetalhe>(`/comercial/leads/${id}/rascunhos/${rascunhoId}`, {
+      method: "PUT",
+      body: JSON.stringify({ texto }),
+    }),
+  descartarRascunho: (id: number, rascunhoId: number) =>
+    req<LeadDetalhe>(`/comercial/leads/${id}/rascunhos/${rascunhoId}`, {
+      method: "DELETE",
     }),
 
   // ── o cadastro do CRM: empresa, contato, negócio (o lead), atividade ──
@@ -390,20 +398,6 @@ export const api = {
     req<Pendencia>(`/pendencias/${id}`, { method: "PATCH", body: JSON.stringify(campos) }),
   apagarPendencia: (id: string) =>
     req<void>(`/pendencias/${id}`, { method: "DELETE" }),
-
-  // ── fila de aprovação ──
-  filaAprovacao: (status = "pendente") =>
-    req<{ total: number; por_status: Record<string, number>; itens: Acao[] }>(
-      `/fila${qs({ status, limite: 100 })}`,
-    ),
-  decidir: (
-    acaoId: string,
-    corpo: { decisao: "aprovar" | "rejeitar"; texto_final?: string; motivo?: string },
-  ) =>
-    req<Record<string, unknown>>(`/fila/${acaoId}/decidir`, {
-      method: "POST",
-      body: JSON.stringify(corpo),
-    }),
 
   avaliarLinkedin: (corpo: PerfilLinkedin) =>
     req<AvaliacaoLinkedin>("/linkedin/perfil", { method: "POST", body: JSON.stringify(corpo) }),

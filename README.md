@@ -160,13 +160,9 @@ Ver `docs/fase-blog.md`.
 
 ### 7. Para e espera por mim
 
-Todo texto que o modelo escreve em meu nome vai para uma **fila de aprovação**. O
-agente observa e prepara sozinho; executar é decisão minha — não existe rota de
-enviar.
-
-E daí nasce um dataset sem esforço extra: o que eu aprovo vira exemplo de estilo
-(few-shot); o que eu **edito antes de aprovar** vira par de preferência para
-fine-tune. Cem revisões viram cem pares, produzidos por uso normal.
+Todo texto que o modelo escreve em meu nome para como rascunho: o currículo no
+editor da vaga, o e-mail do CRM na ficha do lead. O agente observa e prepara
+sozinho; executar é decisão minha — não existe rota de enviar.
 
 ---
 

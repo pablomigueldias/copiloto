@@ -56,7 +56,6 @@ from app.candidatura.extrator import Requisitos
 from app.candidatura.match import Match
 from app.candidatura.perfil import Fatos, normalizar, tecnologias_citadas
 from app.candidatura.pessoa import primeira_pessoa, tem_terceira_pessoa
-from app.fila import exemplos as few_shot
 from app.llm import gateway
 from app.llm.tipos import LLMErro
 from app.utils.logger import get_logger
@@ -169,7 +168,7 @@ primeiro os grupos que a vaga mais pede.
 
 JSON:"""
 
-PROMPT_BULLETS = _CABECALHO + """{voz}
+PROMPT_BULLETS = _CABECALHO + """
 Produza EXATAMENTE este JSON, com as duas chaves:
 
 {{
@@ -568,16 +567,9 @@ async def gerar(
     titulo_vaga: str,
     descricao_vaga: str,
     empresa_vaga: str | None = None,
-    usar_few_shot: bool = True,
+
 ) -> Curriculo:
     """Gera o currículo adaptado e derruba o que o modelo inventou."""
-    voz = ""
-    if usar_few_shot:
-        achados = await few_shot.exemplos_para("bullet_curriculo", descricao_vaga[:500])
-        bloco = few_shot.bloco_few_shot(achados)
-        if bloco:
-            voz = f"\n{bloco}\n"
-
     vaga = (
         f"{titulo_vaga}" + (f" — {empresa_vaga}" if empresa_vaga else "") + "\n"
         f"Requisitos: {', '.join(requisitos.obrigatorios) or '—'}\n"
@@ -603,7 +595,7 @@ async def gerar(
 
     topo = await _chamar(PROMPT_TOPO.format(**contexto), SCHEMA_TOPO, "topo")
     bullets = await _chamar(
-        PROMPT_BULLETS.format(**contexto, voz=voz), SCHEMA_BULLETS, "bullets"
+        PROMPT_BULLETS.format(**contexto), SCHEMA_BULLETS, "bullets"
     )
 
     curriculo.resumo = _resumo_limpo(topo.get("resumo"), fatos, curriculo, extras)

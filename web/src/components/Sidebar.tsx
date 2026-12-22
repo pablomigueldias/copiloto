@@ -25,7 +25,6 @@ const RESTO: Item[] = [
   { href: "/pendencias", rotulo: "Pendências", icone: "pendencias" },
   { href: "/comercial", rotulo: "Comercial", icone: "comercial" },
   { href: "/posts", rotulo: "Redação", icone: "posts" },
-  { href: "/fila", rotulo: "Fila", icone: "fila" },
   { href: "/candidaturas", rotulo: "Candidaturas", icone: "candidaturas" },
 ];
 
@@ -75,7 +74,6 @@ export function Sidebar({
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [modulos, setModulos] = useState<ModuloResumo[]>([]);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [pendentes, setPendentes] = useState(0);
   // Rascunhos abertos, não o total de posts: o que o contador precisa cobrar é
   // o texto começado e parado — foi exatamente o que aconteceu com o post do
   // RAG, esquecido por um dia sem nada na tela lembrando dele.
@@ -88,10 +86,6 @@ export function Sidebar({
     api.resumo().then(setResumo).catch(() => {});
     api.modulos().then(setModulos).catch(() => {});
     api.eu().then(setUsuario).catch(() => {});
-    api
-      .filaAprovacao()
-      .then((f) => setPendentes(Number(f.total ?? 0)))
-      .catch(() => {});
     api
       .posts()
       .then((p) => setRascunhos(Number(p.por_estado?.rascunho ?? 0)))
@@ -164,13 +158,11 @@ export function Sidebar({
             item={i}
             ativo={rota.startsWith(i.href)}
             contador={
-              i.href === "/fila"
-                ? pendentes
-                : i.href === "/posts"
-                  ? rascunhos
-                  : i.href === "/pendencias"
-                    ? vencendo
-                    : undefined
+              i.href === "/posts"
+                ? rascunhos
+                : i.href === "/pendencias"
+                  ? vencendo
+                  : undefined
             }
           />
         ))}

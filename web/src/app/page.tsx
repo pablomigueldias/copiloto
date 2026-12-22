@@ -49,10 +49,9 @@ function Atalho({
 function MeuDia() {
   const [dia, setDia] = useState<{
     vencendo: number | null;
-    fila: number | null;
     rascunhos: number | null;
     followup: number | null;
-  }>({ vencendo: null, fila: null, rascunhos: null, followup: null });
+  }>({ vencendo: null, rascunhos: null, followup: null });
 
   const carregar = useCallback(() => {
     api
@@ -69,10 +68,6 @@ function MeuDia() {
       })
       .catch(() => {});
     api
-      .filaAprovacao()
-      .then((f) => setDia((d) => ({ ...d, fila: f.total })))
-      .catch(() => {});
-    api
       .posts()
       .then((p) => setDia((d) => ({ ...d, rascunhos: p.por_estado?.rascunho ?? 0 })))
       .catch(() => {});
@@ -87,20 +82,13 @@ function MeuDia() {
 
   return (
     <section className="mb-9" aria-label="Meu dia">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <Atalho
           href="/pendencias"
           titulo="Pendências"
           valor={dia.vencendo}
           detalhe="vencem em até 7 dias"
           chama={!!dia.vencendo}
-        />
-        <Atalho
-          href="/fila"
-          titulo="Para aprovar"
-          valor={dia.fila}
-          detalhe="textos esperando seu sim"
-          chama={!!dia.fila}
         />
         <Atalho
           href="/candidaturas"

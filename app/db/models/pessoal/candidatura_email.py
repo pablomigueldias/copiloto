@@ -20,7 +20,7 @@ class CandidaturaEmail(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     PRINCÍPIO INEGOCIÁVEL: a ferramenta gera o rascunho e PARA. Quem revisa e
     envia é o humano — por isso o status nasce 'rascunho' e nada aqui dispara
-    e-mail. A partir da Fase 4 o envio passa pela fila de aprovação.
+    e-mail.
     """
 
     __tablename__ = "pessoal_candidatura_emails"

@@ -5,7 +5,7 @@
     python scripts/vaga.py                            # lista as vagas
     python scripts/vaga.py --ver <id>
     python scripts/vaga.py --analisar <id>            # requisitos + match
-    python scripts/vaga.py --gerar <id>               # currículo + PDF + fila
+    python scripts/vaga.py --gerar <id>               # currículo + PDF
     python scripts/vaga.py --evento <id> enviada      # marca o que aconteceu
     python scripts/vaga.py --metricas                 # o painel
     python scripts/vaga.py --followup                 # o que está vencido
@@ -144,8 +144,6 @@ async def _gerar(args) -> int:
         print(f"\n{AMARELO}avisos de ATS:{FIM}")
         for a in c.avisos:
             print(f"  · {a}")
-    if g.acao_id:
-        print(f"\n{CINZA}na fila: python scripts/fila.py --ver {str(g.acao_id)[:8]}{FIM}")
     return 0
 
 

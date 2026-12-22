@@ -10,7 +10,6 @@ import pytest
 
 from app.candidatura import vagas
 from app.config import settings
-from app.fila import servico as fila
 from app.llm import gateway
 
 
@@ -48,26 +47,21 @@ async def test_exige_sessao(client):
 async def test_traz_todos_os_blocos_num_request(logado):
     corpo = (await logado.get("/api/painel")).json()
     assert set(corpo) >= {
-        "usuario", "saude", "conhecimento", "fila", "candidaturas", "modelo",
-        "acoes_decididas_hoje",
+        "usuario", "saude", "conhecimento", "candidaturas", "modelo",
     }
+    assert "fila" not in corpo
 
 
 async def test_reflete_o_que_existe(logado):
-    await fila.criar(agente="candidatura", tipo="curriculo", titulo="Currículo para a Acme",
-                     texto_gerado="Texto gerado.")
     vaga = await vagas.criar(descricao="Vaga de dados com Python e SQL. " * 3)
     await vagas.registrar_evento(vaga.id, "enviada")
 
     corpo = (await logado.get("/api/painel")).json()
-    assert corpo["fila"]["pendentes"] == 1
-    assert corpo["fila"]["itens"][0]["titulo"] == "Currículo para a Acme"
     assert corpo["candidaturas"]["funil"]["enviada"] == 1
 
 
 async def test_painel_vazio_nao_explode(logado):
     corpo = (await logado.get("/api/painel")).json()
-    assert corpo["fila"]["pendentes"] == 0
     assert corpo["conhecimento"]["fontes"] == 0
     assert corpo["modelo"]["chamadas_24h"] == 0
 
@@ -126,9 +120,8 @@ async def test_blocos_traz_so_o_que_foi_pedido(logado):
     corpo = (await logado.get("/api/painel?blocos=saude,candidaturas")).json()
 
     assert "saude" in corpo and "candidaturas" in corpo
-    # Cada bloco é consulta ao banco: trazer os cinco a cada 15 s para a página
+    # Cada bloco é consulta ao banco: trazer os quatro a cada 15 s para a página
     # jogar três fora é trabalho que ninguém vê.
-    assert "fila" not in corpo
     assert "conhecimento" not in corpo and "modelo" not in corpo
     # O usuário vem sempre: é o rodapé das duas páginas.
     assert corpo["usuario"]["email"]
@@ -137,7 +130,7 @@ async def test_blocos_traz_so_o_que_foi_pedido(logado):
 async def test_sem_o_parametro_vem_tudo(logado):
     """O contrato antigo continua valendo para quem chama de fora da tela."""
     corpo = (await logado.get("/api/painel")).json()
-    assert {"saude", "conhecimento", "fila", "candidaturas", "modelo"} <= set(corpo)
+    assert {"saude", "conhecimento", "candidaturas", "modelo"} <= set(corpo)
 
 
 async def test_bloco_desconhecido_e_422_e_diz_quais_existem(logado):

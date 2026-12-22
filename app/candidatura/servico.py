@@ -1,13 +1,13 @@
 """O fluxo da candidatura, de ponta a ponta.
 
-    colar a vaga → extrair requisitos → match → currículo → PDF → fila
+    colar a vaga → extrair requisitos → match → currículo → PDF
 
 Cada etapa é um módulo que funciona sozinho; aqui elas viram um caminho, com o
 estado gravado a cada passo. Se a geração falhar na terceira vaga de uma lista
 de dez, as duas primeiras continuam analisadas — e a quarta não recomeça do zero.
 
-O que este módulo **não** faz: enviar. A carta e a mensagem ao recrutador viram
-ação pendente na fila da F4, e é lá que eu decido. O envio é da F6.
+O que este módulo **não** faz: enviar. Eu reviso o currículo no editor da gaveta
+da vaga e envio por fora.
 """
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ from app.candidatura import curriculo as gerador
 from app.candidatura import extrator, match, pdf, perfil, vagas
 from app.db.models.pessoal.vaga import Vaga
 from app.db.session import get_session
-from app.fila import servico as fila
 from app.utils.logger import get_logger
 
 logger = get_logger()
@@ -86,13 +85,10 @@ class Gerado:
     vaga: Vaga
     curriculo: gerador.Curriculo
     pdf: Path | None = None
-    acao_id: UUID | None = None
 
 
-async def gerar_curriculo(
-    vaga_id: UUID, *, com_pdf: bool = True, para_fila: bool = True
-) -> Gerado:
-    """Currículo adaptado, PDF ATS e (opcionalmente) a ação na fila."""
+async def gerar_curriculo(vaga_id: UUID, *, com_pdf: bool = True) -> Gerado:
+    """Currículo adaptado e PDF ATS."""
     vaga = await vagas.obter(vaga_id)
     fatos = await perfil.carregar()
 
@@ -131,30 +127,6 @@ async def gerar_curriculo(
         alvo.curriculo_gerado_em = datetime.now(UTC)
         await session.commit()
 
-    if para_fila:
-        acao = await fila.criar(
-            agente="candidatura",
-            tipo="curriculo",
-            titulo=f"Currículo para {vaga.titulo}"
-            + (f" — {vaga.empresa}" if vaga.empresa else ""),
-            texto_gerado=gerador.como_texto(curriculo, fatos),
-            contexto=(
-                f"vaga {vaga.titulo}"
-                + (f" na {vaga.empresa}" if vaga.empresa else "")
-                + f"; requisitos: {', '.join(requisitos.obrigatorios[:6])}"
-            ),
-            payload={
-                "vaga_id": str(vaga.id),
-                "pdf": str(saida.pdf) if saida.pdf else None,
-                "match_score": resultado.score,
-                "gaps": resultado.gaps,
-                "rejeitados": curriculo.rejeitados,
-                "avisos": curriculo.avisos,
-            },
-            alvo_ref=f"vaga:{vaga.id}",
-        )
-        saida.acao_id = acao.id
-
     await vagas.registrar_evento(
         vaga_id,
         "gerada",
@@ -167,7 +139,7 @@ async def gerar_curriculo(
 async def texto_do_curriculo(vaga_id: UUID) -> str:
     """O currículo gerado, em texto puro — o que a tela abre para eu editar.
 
-    Vem do `curriculo_json`, e não do PDF ou do texto guardado na ação da fila:
+    Vem do `curriculo_json`, e não do PDF:
     é a mesma fonte que o `curriculo.pdf` reimprime, então o que eu leio no
     editor é literalmente o que sai no papel. Qualquer outra fonte poderia estar
     um passo atrás.
@@ -180,19 +152,12 @@ async def texto_do_curriculo(vaga_id: UUID) -> str:
 
 
 async def aplicar_texto_aprovado(
-    vaga_id: UUID, texto: str, *, origem: str = "fila"
+    vaga_id: UUID, texto: str, *, origem: str = "painel"
 ) -> Path | None:
     """O currículo que eu editei vira o currículo da vaga.
 
-    Dois caminhos chegam aqui e é de propósito que seja o mesmo código: a
-    aprovação com edição na fila, e o editor da gaveta da vaga. Duas rotinas de
-    "aplicar texto editado" divergiriam no primeiro formato novo, e aí o PDF
-    dependeria de por qual tela eu passei.
-
-    Sem isto, aprovar com edição gravava `texto_final` na ação e mais nada: o
-    `curriculo_json` continuava com a saída do modelo, e `curriculo.pdf` — que
-    reimprime a partir dele — devolvia o texto que eu tinha acabado de corrigir.
-    A correção existia no banco e não chegava ao documento que eu ia enviar.
+    É o editor da gaveta da vaga: o `curriculo.pdf` reimprime a partir do
+    `curriculo_json`, então a correção precisa chegar nele.
 
     Devolve o PDF reimpresso, ou `None` quando nada mudou.
     """

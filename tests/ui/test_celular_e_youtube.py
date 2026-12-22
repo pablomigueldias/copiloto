@@ -9,7 +9,7 @@ pytestmark = pytest.mark.ui
 
 TELAS = ["", "simulado", "modulos", "formatos", "conhecimento", "transcrever", "pendencias",
          "comercial", "comercial/empresas", "comercial/contatos", "comercial/negocios",
-         "comercial/atividades", "comercial/base", "posts", "fila", "candidaturas",
+         "comercial/atividades", "comercial/base", "posts", "candidaturas",
          "candidaturas/linkedin"]
 
 

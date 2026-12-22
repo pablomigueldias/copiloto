@@ -1,7 +1,7 @@
 """Fixtures dos testes de navegador.
 
 **Por que estes testes existem.** A suíte tinha 375 testes verdes enquanto o
-painel apagava, a cada 15 segundos, o texto que eu estava digitando na fila — e
+painel apagava, a cada 15 segundos, o texto que eu estava digitando — e
 enquanto o botão "colar vaga" simplesmente não aparecia para quem tinha a aba
 aberta desde antes do último deploy. Nenhum teste que não abre um navegador ia
 pegar qualquer um dos dois. Ver `docs/fase06.md` §2 e §E1.
@@ -232,36 +232,8 @@ async def candidaturas(painel):
 
 
 @pytest.fixture
-async def fila(painel):
-    return await _ir_para(painel, "Fila", 'h1:has-text("O que espera decisão")')
-
-
-@pytest.fixture
 async def modulos(painel):
     return await _ir_para(painel, "Módulos", 'h1:has-text("Módulos")')
-
-
-@pytest.fixture
-async def acao_na_fila():
-    """Uma ação pendente com texto — sem passar pelo LLM.
-
-    Gerar um currículo de verdade custaria ~60 s de inferência e traria o humor
-    do modelo para dentro do teste. O que se testa aqui é a tela.
-    """
-    from app.fila import servico as fila
-
-    async def criar(texto: str = "TEXTO ORIGINAL DO MODELO") -> str:
-        acao = await fila.criar(
-            agente="candidatura",
-            tipo="curriculo",
-            titulo="Currículo para Analista de Automação",
-            texto_gerado=texto,
-            contexto="vaga de teste",
-            payload={},
-        )
-        return str(acao.id)
-
-    return criar
 
 
 @pytest.fixture
@@ -269,7 +241,7 @@ async def com_curriculo():
     """Grava um `curriculo_json` numa vaga, sem passar pelo LLM.
 
     Gerar de verdade custaria ~60 s de inferência e traria o humor do modelo
-    para dentro do teste — a mesma razão do `acao_na_fila`. O que se testa aqui
+    para dentro do teste. O que se testa aqui
     é o editor da gaveta, e ele só precisa que exista currículo.
     """
     from datetime import UTC, datetime

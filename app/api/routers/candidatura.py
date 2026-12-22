@@ -3,8 +3,7 @@
 A entrada é sempre texto colado (§7 do plano: zero automação de LinkedIn). O
 que a API faz é o que a CLI faz — analisar, gerar, registrar evento e medir.
 
-**Não existe rota de enviar.** O currículo vira PDF e a ação entra na fila; o
-envio é da F6.
+**Não existe rota de enviar.** O currículo vira PDF; o envio é por fora.
 """
 from __future__ import annotations
 
@@ -281,7 +280,6 @@ async def post_curriculo(
     vaga_id: UUID,
     _: UsuarioLogado,
     com_pdf: bool = True,
-    para_fila: bool = True,
     reanalisar: bool = False,
 ) -> GeracaoResponse:
     """Gera o currículo. Com `reanalisar=true`, é o botão "analisar + gerar".
@@ -293,7 +291,7 @@ async def post_curriculo(
     try:
         if reanalisar:
             await servico.analisar(vaga_id, forcar=True)
-        g = await servico.gerar_curriculo(vaga_id, com_pdf=com_pdf, para_fila=para_fila)
+        g = await servico.gerar_curriculo(vaga_id, com_pdf=com_pdf)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except perfil.PerfilAusente as e:
@@ -303,7 +301,6 @@ async def post_curriculo(
         vaga_id=str(vaga_id),
         curriculo=g.curriculo.como_json(),
         pdf=str(g.pdf) if g.pdf else None,
-        acao_id=str(g.acao_id) if g.acao_id else None,
         rejeitados=g.curriculo.rejeitados,
         avisos=g.curriculo.avisos,
         vaga=VagaResponse(**_json(await vagas.obter(vaga_id))),

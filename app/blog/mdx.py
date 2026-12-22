@@ -5,8 +5,7 @@ banco **e** no topo do corpo, os dois divergiriam no primeiro dia em que eu
 editasse só um, e a lista do painel mostraria um título que o site não usa.
 
 Exportar escreve o arquivo no repo do blog e para. Não há `git add`, `commit`
-nem `push` aqui, e a ausência é a mesma decisão da fila de aprovação: o sistema
-prepara, eu executo. O que vai para o ar passa por PR e pelo CI de privacidade
+nem `push` aqui, e a ausência é de propósito: o sistema prepara, eu executo. O que vai para o ar passa por PR e pelo CI de privacidade
 do blog — um processo que só protege enquanto nada o pula.
 """
 from __future__ import annotations

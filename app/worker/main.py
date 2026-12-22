@@ -26,7 +26,6 @@ from app.utils.logger import get_logger
 from app.worker.jobs import (
     bater_ponto,
     cadastrar_certificados,
-    embedar_exemplos,
     ler_emails,
     marcar_followup,
     reindexar,
@@ -61,7 +60,7 @@ def _minutos(intervalo: int) -> set[int]:
 class WorkerSettings:
     redis_settings = redis_settings()
     functions = [
-        bater_ponto, reindexar, embedar_exemplos, ler_emails, marcar_followup,
+        bater_ponto, reindexar, ler_emails, marcar_followup,
         cadastrar_certificados,
     ]
     cron_jobs = [
@@ -71,8 +70,6 @@ class WorkerSettings:
         # O índice se atualiza sozinho: salvei a nota, ela entra. Não é watcher
         # de filesystem de propósito — ver §2 de docs/fase04.md.
         cron(reindexar, minute=_minutos(settings.worker_reindexar_minutos), run_at_startup=True),
-        # Barato e idempotente: se não há exemplo novo, é um SELECT que volta vazio.
-        cron(embedar_exemplos, minute=_minutos(5)),
         cron(ler_emails, minute={3, 13, 23, 33, 43, 53}, run_at_startup=True),
         # Junto com a releitura do Second Brain: soltou o PDF, em até 10 min está no perfil.
         cron(cadastrar_certificados, minute={7, 17, 27, 37, 47, 57}, run_at_startup=True),

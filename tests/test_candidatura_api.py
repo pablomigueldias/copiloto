@@ -126,14 +126,13 @@ async def test_analisar_preenche_requisitos_e_match(logado, perfil):
     assert corpo["senioridade"] == "pleno"
 
 
-async def test_gerar_curriculo_devolve_pdf_e_acao(logado, perfil):
+async def test_gerar_curriculo_devolve_pdf(logado, perfil):
     vaga = await vagas.criar(descricao=JD)
     r = await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
     assert r.status_code == 200
 
     corpo = r.json()
     assert corpo["pdf"].endswith(".pdf")
-    assert corpo["acao_id"], "o currículo entra na fila para eu decidir"
     assert corpo["curriculo"]["projetos"][0]["nome"] == "Copiloto"
     assert corpo["rejeitados"] == []
 
@@ -343,8 +342,7 @@ async def test_listagem_nao_manda_os_blocos_json(logado, perfil):
 
 # ── Editar o currículo pela gaveta ────────────────────────────────
 #
-# O caminho já existia pela fila (`aplicar_texto_aprovado`); o que faltava era
-# ele estar onde eu estou quando vejo o bullet ruim — na vaga.
+# `aplicar_texto_aprovado` mora onde eu estou quando vejo o bullet ruim — na vaga.
 
 
 async def test_curriculo_em_texto_para_editar(logado, perfil):

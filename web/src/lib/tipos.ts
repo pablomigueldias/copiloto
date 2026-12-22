@@ -134,30 +134,6 @@ export type Tentativa = {
 
 export type Usuario = { nome: string; email: string };
 
-// ── fila de aprovação ──
-
-export type Acao = {
-  id: string;
-  agente: string;
-  tipo: string;
-  titulo: string;
-  status: string;
-  contexto: string | null;
-  texto_gerado: string | null;
-  texto_final: string | null;
-  motivo: string | null;
-  /** O que o executor vai precisar. `vaga_id` é o que liga a ação ao PDF. */
-  payload: {
-    vaga_id?: string;
-    avisos?: string[];
-    rejeitados?: string[];
-    [k: string]: unknown;
-  };
-  alvo_ref: string | null;
-  criada_em: string;
-  decidida_em: string | null;
-};
-
 // ── perfil do LinkedIn ──
 
 export type PerfilLinkedin = {
@@ -319,7 +295,6 @@ export type Geracao = {
   vaga_id: string;
   curriculo: Record<string, unknown>;
   pdf: string | null;
-  acao_id: string | null;
   rejeitados: string[];
   avisos: string[];
   vaga: VagaLinha | null;
@@ -695,22 +670,19 @@ export type LeadDetalhe = LeadLinha & {
   rascunhos: RascunhoCrm[];
 };
 
-/** Um texto do Redator: na fila, aprovado esperando o envio, ou já enviado. */
+/** Um texto do Redator esperando o envio. Enviado, vira interação. */
 export type RascunhoCrm = {
-  acao_id: string;
+  id: number;
   tipo: "email_frio" | "lembrete_frio";
-  status: "pendente" | "aprovada" | "editada" | "rejeitada";
   assunto: string;
   corpo: string;
-  motivo: string | null;
   avisos: string[];
   problemas: string[];
   criada_em: string;
-  enviado_em: string | null;
 };
 
 export type EscreverResposta = {
-  acao_id: string;
+  rascunho_id: number;
   avisos: string[];
   lead: LeadDetalhe;
 };

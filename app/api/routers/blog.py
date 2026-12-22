@@ -6,7 +6,7 @@ exportar, abrir PR e concluir a publicação.
 **Abrir o PR e concluir são duas rotas, e é de propósito.** Nenhuma das duas
 acontece sozinha, e a segunda recusa enquanto os checks não estiverem verdes.
 O sistema faz os oito passos repetidos; a decisão de publicar continua sendo um
-clique meu — a mesma regra da fila de aprovação, com o CI no meio.
+clique meu — o sistema prepara, eu executo, com o CI no meio.
 """
 from __future__ import annotations
 

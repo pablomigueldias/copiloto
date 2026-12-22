@@ -1,4 +1,4 @@
-"""Redator (N0): o e-mail 1 e o lembrete, pela fila de aprovação (Fase 1, passo 4).
+"""Redator (N0): o e-mail 1 e o lembrete, como rascunho na ficha (Fase 1, passo 4).
 
 O esqueleto é o modelo do 1.2.7 §1.4, que já passou pelas regras da forma
 (`data/comercial/base/regras-prospeccao.md` §3): quem sou, **de onde tirei o
@@ -11,12 +11,11 @@ texto que eu revisei, não texto que um modelo de 4B improvisa.
 O lembrete não tem IA: volta uma vez ao e-mail 1, repete a oferta e avisa que é
 o último. Sai só 5 dias úteis depois do e-mail 1 (§2).
 
-Nada é enviado daqui (D16). O texto vai para `/fila`: eu aprovo, edito ou
-rejeito, copio para o webmail do `comercial@` e marco "enviei". A edição vira
-par de preferência pelo caminho que a fila já tem, e o aprovado vira exemplo de
-estilo para o próximo.
+Nada é enviado daqui (D16). O texto vira um rascunho na ficha do lead (uma
+`Interacao` com `tipo="rascunho"`): eu edito ou descarto, copio para o webmail
+do `comercial@` e marco "enviei", e o rascunho vira o e-mail enviado.
 
-Antes de chegar à fila, o `verificar` barra o que é objetivo: frase proibida da
+Antes de virar rascunho, o `verificar` barra o que é objetivo: frase proibida da
 voz, jargão, preço, promessa, mais de um link, e texto sem opt-out ou sem a
 origem do contato. Abertura reprovada é pedida de novo uma vez; reprovada de
 novo, sai a abertura montada pelos fatos da ficha, sem IA.
@@ -27,13 +26,11 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from urllib.parse import urlparse
-from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.crm import calendario, leads
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.comercial.crm import (
     Canal,
     Direcao,
@@ -43,8 +40,6 @@ from app.db.models.comercial.crm import (
     Tarefa,
     TipoTarefa,
 )
-from app.fila import exemplos
-from app.fila import servico as fila
 from app.llm import gateway, voz
 from app.llm.tipos import LLMErro
 from app.utils.logger import get_logger
@@ -53,6 +48,7 @@ logger = get_logger()
 
 AGENTE = "redator_comercial"
 EMAIL, LEMBRETE = "email_frio", "lembrete_frio"
+RASCUNHO = "rascunho"
 DIAS_ATE_O_LEMBRETE = 5
 
 ASSUNTO = "pacientes que escrevem e não conseguem marcar"
@@ -221,7 +217,7 @@ Regras:
 
 Fatos da clínica (com a página de onde vieram):
 {fatos}
-{few_shot}
+
 Responda só o JSON: {{"abertura": "...", "fonte": "..."}}"""
 
 _SCHEMA = {
@@ -267,17 +263,9 @@ async def escrever_abertura(ficha: dict, *, alvo_ref: str) -> tuple[str, str | N
     paginas = {u.rstrip("/"): u for u in ficha.get("paginas", [])}
     avisos: list[str] = []
     if fatos:
-        contexto = f"e-mail frio para clínica de psicologia: {(ficha.get('o_que_faz') or {}).get('valor', '')}"
-        try:
-            achados = await exemplos.exemplos_para(EMAIL, contexto)
-        except Exception as e:  # noqa: BLE001 — sem exemplo, escreve igual
-            logger.warning(f"Redator: sem few-shot ({type(e).__name__})")
-            achados = []
-        few = exemplos.bloco_few_shot(achados)
         prompt = _PROMPT.format(
             max=MAX_PALAVRAS_ABERTURA,
             fatos="\n".join(f"- {t} [{u}]" for t, u in fatos),
-            few_shot=f"\n{few}\n" if few else "",
         )
         for tentativa in range(2):
             try:
@@ -310,7 +298,7 @@ async def escrever_abertura(ficha: dict, *, alvo_ref: str) -> tuple[str, str | N
 
 @dataclass
 class Rascunho:
-    acao_id: UUID
+    rascunho_id: int
     tipo: str
     avisos: list[str] = field(default_factory=list)
 
@@ -319,14 +307,21 @@ def _alvo(lead_id: int) -> str:
     return f"comercial_lead:{lead_id}"
 
 
-async def _acoes(session: AsyncSession, lead_id: int) -> list[AcaoPendente]:
+async def _rascunhos(session: AsyncSession, lead_id: int) -> list[Interacao]:
     return list(
         await session.scalars(
-            select(AcaoPendente)
-            .where(AcaoPendente.alvo_ref == _alvo(lead_id), AcaoPendente.agente == AGENTE)
-            .order_by(AcaoPendente.criada_em)
+            select(Interacao)
+            .where(Interacao.lead_id == lead_id, Interacao.tipo == RASCUNHO)
+            .order_by(Interacao.criado_em)
         )
     )
+
+
+async def _rascunho(session: AsyncSession, lead_id: int, rascunho_id: int) -> Interacao:
+    r = await session.get(Interacao, rascunho_id)
+    if r is None or r.lead_id != lead_id or r.tipo != RASCUNHO:
+        raise NaoPode("este rascunho não é deste lead")
+    return r
 
 
 async def _enviados(session: AsyncSession, lead_id: int) -> list[Interacao]:
@@ -369,7 +364,7 @@ async def _fechar(session: AsyncSession, lead_id: int, *tipos: TipoTarefa) -> No
 async def escrever(
     session: AsyncSession, lead_id: int, *, tipo: str = EMAIL, hoje: date | None = None
 ) -> Rascunho:
-    """Escreve o e-mail 1 (ou o lembrete) e põe na fila. Não envia."""
+    """Escreve o e-mail 1 (ou o lembrete) como rascunho na ficha. Não envia."""
     hoje = hoje or date.today()
     lead = await session.get(Lead, lead_id)
     if lead is None:
@@ -381,15 +376,10 @@ async def escrever(
     if await leads.suprimido(session, email=lead.email, telefone=None):
         raise NaoPode("este e-mail está na supressão: não se escreve mais para ele")
 
+    if any((r.dados or {}).get("tipo") == tipo for r in await _rascunhos(session, lead_id)):
+        raise NaoPode("já há um rascunho deste esperando o envio: edite ou descarte")
     enviados = await _enviados(session, lead_id)
     ja = {i.tipo for i in enviados}
-    enviadas = {(i.dados or {}).get("acao_id") for i in enviados}
-    em_aberto = [
-        a for a in await _acoes(session, lead_id)
-        if a.tipo == tipo and a.status != "rejeitada" and str(a.id) not in enviadas
-    ]
-    if em_aberto:
-        raise NaoPode("já há um texto deste na fila ou aprovado esperando o envio")
 
     if tipo == EMAIL:
         if EMAIL in ja:
@@ -399,8 +389,6 @@ async def escrever(
         ficha = await _ficha(session, lead_id) or {}
         abertura, fonte, avisos = await escrever_abertura(ficha, alvo_ref=_alvo(lead_id))
         texto = montar_email(lead, abertura)
-        titulo = f"E-mail 1 · {nome_da_clinica(lead.nome)}"
-        contexto = f"e-mail frio para clínica de psicologia: {(ficha.get('o_que_faz') or {}).get('valor') or lead.nome}"
         extra = {"abertura_fonte": fonte}
     else:
         if LEMBRETE in ja:
@@ -415,57 +403,63 @@ async def escrever(
         if hoje < pode_em:
             raise NaoPode(f"o lembrete só sai em {pode_em:%d/%m}, 5 dias úteis depois do e-mail 1")
         texto = montar_lembrete(lead, (primeiro.dados or {}).get("assunto") or ASSUNTO, enviado_em)
-        avisos, titulo = [], f"Lembrete · {nome_da_clinica(lead.nome)}"
-        contexto, extra = "lembrete de e-mail frio para clínica de psicologia", {}
+        avisos, extra = [], {}
 
     problemas = verificar(texto)
     if problemas:
         # O esqueleto é meu e a abertura já passou: chegar aqui é defeito do código.
         raise NaoPode(f"o texto não passou no verificador: {'; '.join(problemas)}")
 
-    acao = await fila.criar(
-        agente=AGENTE, tipo=tipo, titulo=titulo, texto_gerado=texto, contexto=contexto,
-        payload={"lead_id": lead.id, "para": lead.email, "email_fonte": lead.email_fonte, "avisos": avisos, **extra},
-        alvo_ref=_alvo(lead.id),
+    rascunho = Interacao(
+        lead_id=lead.id, canal=Canal.EMAIL.value, direcao=Direcao.INTERNA.value, tipo=RASCUNHO,
+        texto=texto, dados={"tipo": tipo, "avisos": avisos, **extra},
     )
+    session.add(rascunho)
     await _fechar(session, lead.id, TipoTarefa.ESCREVER_EMAIL, TipoTarefa.LEMBRETE)
     session.add(Tarefa(lead_id=lead.id, tipo=TipoTarefa.ENVIAR_EMAIL.value, vence_em=hoje))
-    lead.proxima_acao = f"aprovar o {'e-mail 1' if tipo == EMAIL else 'lembrete'} na fila e enviar pelo comercial@"
+    lead.proxima_acao = f"revisar o {'e-mail 1' if tipo == EMAIL else 'lembrete'} na ficha e enviar pelo comercial@"
     lead.proxima_em = hoje
     await session.commit()
-    return Rascunho(acao.id, tipo, avisos)
+    return Rascunho(rascunho.id, tipo, avisos)
 
 
-async def enviei(session: AsyncSession, lead_id: int, acao_id: UUID, *, hoje: date | None = None) -> Lead:
-    """Registra que eu enviei o texto aprovado, pelo webmail."""
+async def editar(session: AsyncSession, lead_id: int, rascunho_id: int, texto: str) -> None:
+    """Grava a minha edição do rascunho. O verificador avisa na ficha, não barra."""
+    if not texto.strip():
+        raise NaoPode("o rascunho não pode ficar vazio: descarte, se não quer mais")
+    r = await _rascunho(session, lead_id, rascunho_id)
+    r.texto = texto.strip()
+    await session.commit()
+
+
+async def descartar(session: AsyncSession, lead_id: int, rascunho_id: int) -> None:
+    """Apaga o rascunho: dá para escrever outro."""
+    await session.delete(await _rascunho(session, lead_id, rascunho_id))
+    await session.commit()
+
+
+async def enviei(session: AsyncSession, lead_id: int, rascunho_id: int, *, hoje: date | None = None) -> Lead:
+    """Registra que eu enviei o rascunho, pelo webmail: ele vira o e-mail enviado."""
     hoje = hoje or date.today()
     lead = await session.get(Lead, lead_id)
     if lead is None:
         raise leads.CrmErro(f"lead {lead_id} não existe")
-    acao = await session.get(AcaoPendente, acao_id)
-    if acao is None or acao.alvo_ref != _alvo(lead_id) or acao.agente != AGENTE:
-        raise NaoPode("este texto não é deste lead")
-    if acao.status not in ("aprovada", "editada"):
-        raise NaoPode(f"o texto está '{acao.status}': só o aprovado vai para o envio")
-    if any((i.dados or {}).get("acao_id") == str(acao.id) for i in await _enviados(session, lead_id)):
-        raise NaoPode("este texto já foi marcado como enviado")
+    r = await _rascunho(session, lead_id, rascunho_id)
 
-    assunto, corpo = separar(acao.texto or "")
-    session.add(
-        Interacao(
-            lead_id=lead.id, canal=Canal.EMAIL.value, direcao=Direcao.SAIDA.value, tipo=acao.tipo,
-            texto=corpo, dados={"assunto": assunto, "para": lead.email, "acao_id": str(acao.id)},
-        )
-    )
+    tipo = (r.dados or {}).get("tipo") or EMAIL
+    assunto, corpo = separar(r.texto or "")
+    r.direcao, r.tipo, r.texto = Direcao.SAIDA.value, tipo, corpo
+    r.dados = {"assunto": assunto, "para": lead.email}
+    r.criado_em = datetime.now(UTC)
     await _fechar(session, lead.id, TipoTarefa.ENVIAR_EMAIL)
-    if acao.tipo == EMAIL:
+    if tipo == EMAIL:
         pode_em = calendario.somar_dias_uteis(hoje, DIAS_ATE_O_LEMBRETE)
         session.add(Tarefa(lead_id=lead.id, tipo=TipoTarefa.LEMBRETE.value, vence_em=pode_em))
         lead.proxima_acao, lead.proxima_em = f"sem resposta até {pode_em:%d/%m}: lembrete", pode_em
     else:
         lead.proxima_acao, lead.proxima_em = "aguardar resposta ao lembrete; depois dele, nada", None
     await session.flush()
-    if acao.tipo == EMAIL and lead.estagio == Estagio.PROSPECT.value:
+    if tipo == EMAIL and lead.estagio == Estagio.PROSPECT.value:
         return await leads.mover(session, lead.id, Estagio.CONTATADO, motivo="e-mail 1 enviado", hoje=hoje)
     await session.commit()
     await session.refresh(lead)
@@ -474,31 +468,26 @@ async def enviei(session: AsyncSession, lead_id: int, acao_id: UUID, *, hoje: da
 
 @dataclass
 class RascunhoLead:
-    acao_id: UUID
+    id: int
     tipo: str
-    status: str
     assunto: str
     corpo: str
-    motivo: str | None
     avisos: list[str]
     problemas: list[str]
     criada_em: datetime
-    enviado_em: datetime | None
 
 
 async def rascunhos(session: AsyncSession, lead_id: int) -> list[RascunhoLead]:
-    """Os textos do Redator para este lead, com o que já saiu."""
-    saida = {(i.dados or {}).get("acao_id"): i.criado_em for i in await _enviados(session, lead_id)}
+    """Os rascunhos do Redator para este lead, ainda não enviados."""
     lista = []
-    for a in await _acoes(session, lead_id):
-        assunto, corpo = separar(a.texto or "")
+    for r in await _rascunhos(session, lead_id):
+        assunto, corpo = separar(r.texto or "")
         lista.append(
             RascunhoLead(
-                acao_id=a.id, tipo=a.tipo, status=a.status, assunto=assunto, corpo=corpo,
-                motivo=a.motivo, avisos=list((a.payload or {}).get("avisos") or []),
-                # O que eu editei na fila também passa pela régua, antes de copiar.
-                problemas=verificar(a.texto or "") if a.status == "editada" else [],
-                criada_em=a.criada_em, enviado_em=saida.get(str(a.id)),
+                id=r.id, tipo=(r.dados or {}).get("tipo") or EMAIL, assunto=assunto, corpo=corpo,
+                avisos=list((r.dados or {}).get("avisos") or []),
+                # A régua roda de novo a cada leitura: pega o que a minha edição quebrou.
+                problemas=verificar(r.texto or ""), criada_em=r.criado_em,
             )
         )
     return lista

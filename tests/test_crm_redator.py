@@ -1,8 +1,8 @@
-"""Redator (Fase 1, passo 4): o e-mail 1 e o lembrete, pela fila.
+"""Redator (Fase 1, passo 4): o e-mail 1 e o lembrete, como rascunho na ficha.
 
 A IA é falsa. O que precisa ser verdade: a IA só escreve a abertura, e com
 fonte; o verificador barra frase proibida, jargão, preço e texto sem opt-out
-antes da fila; nada sai sem aprovação; e depois do lembrete, nada.
+antes do rascunho; nada sai sem eu marcar "enviei"; e depois do lembrete, nada.
 """
 from __future__ import annotations
 
@@ -14,11 +14,9 @@ from sqlalchemy import select
 
 from app.comercial.crm import calendario, leads, redator
 from app.comercial.prospeccao import retencao
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.comercial.crm import Interacao, Lead, OrigemLead, Tarefa
 from app.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
 from app.db.session import get_session
-from app.fila import servico as fila
 from app.llm import gateway
 from app.llm.tipos import LLMIndisponivel, RespostaCrua
 
@@ -78,8 +76,9 @@ async def _lead(s, *, confirmado=True, ficha=FICHA) -> Lead:
     return lead
 
 
-async def _acao(acao_id) -> AcaoPendente:
-    return await fila.obter(acao_id)
+async def _rascunho(rascunho_id: int) -> Interacao:
+    async with get_session() as s:
+        return await s.get(Interacao, rascunho_id)
 
 
 # ── o texto e a régua ────────────────────────────────────────────────
@@ -146,7 +145,7 @@ def test_dia_util():
 # ── o fluxo ──────────────────────────────────────────────────────────
 
 
-async def test_escreve_com_a_abertura_da_ia_e_poe_na_fila():
+async def test_escreve_com_a_abertura_da_ia_e_vira_rascunho():
     ia = IA(BOA)
     gateway.usar_provider(ia)
     async with get_session() as s:
@@ -154,14 +153,14 @@ async def test_escreve_com_a_abertura_da_ia_e_poe_na_fila():
         r = await redator.escrever(s, lead.id, hoje=HOJE)
         tarefas = {(t.tipo, t.feita_em is not None) for t in await s.scalars(select(Tarefa))}
         lead = await s.get(Lead, lead.id, populate_existing=True)
-    acao = await _acao(r.acao_id)
-    assert acao.status == "pendente" and acao.agente == "redator_comercial" and acao.tipo == "email_frio"
-    assert BOA["abertura"] in acao.texto_gerado
-    assert acao.texto_gerado.startswith(f"Assunto: {redator.ASSUNTO}")
-    assert acao.payload["para"] == "contato@clinicaaurora.com.br" and acao.payload["abertura_fonte"] == SITE
+    rascunho = await _rascunho(r.rascunho_id)
+    assert rascunho.tipo == "rascunho" and rascunho.direcao == "interna"
+    assert rascunho.dados["tipo"] == "email_frio" and rascunho.dados["abertura_fonte"] == SITE
+    assert BOA["abertura"] in rascunho.texto
+    assert rascunho.texto.startswith(f"Assunto: {redator.ASSUNTO}")
     assert r.avisos == []
     assert tarefas == {("escrever_email", True), ("enviar_email", False)}
-    assert "aprovar o e-mail 1" in lead.proxima_acao
+    assert "revisar o e-mail 1" in lead.proxima_acao
     # a IA só viu fatos com a página de onde vieram
     assert f"[{SITE}/equipe]" in ia.prompts[0]
 
@@ -174,11 +173,11 @@ async def test_abertura_ruim_duas_vezes_cai_para_os_fatos():
     async with get_session() as s:
         lead = await _lead(s)
         r = await redator.escrever(s, lead.id, hoje=HOJE)
-    acao = await _acao(r.acao_id)
+    rascunho = await _rascunho(r.rascunho_id)
     assert len(ia.prompts) == 2 and "reprovada" in ia.prompts[1]
-    assert "chamar no WhatsApp ou marcar online" in acao.texto_gerado
-    assert "Parabéns" not in acao.texto_gerado
-    assert any("duas vezes" in a for a in r.avisos) and acao.payload["abertura_fonte"] is None
+    assert "chamar no WhatsApp ou marcar online" in rascunho.texto
+    assert "Parabéns" not in rascunho.texto
+    assert any("duas vezes" in a for a in r.avisos) and rascunho.dados["abertura_fonte"] is None
 
 
 async def test_ia_fora_do_ar_nao_para_o_redator():
@@ -186,7 +185,7 @@ async def test_ia_fora_do_ar_nao_para_o_redator():
     async with get_session() as s:
         lead = await _lead(s)
         r = await redator.escrever(s, lead.id, hoje=HOJE)
-    assert "chamar no WhatsApp" in (await _acao(r.acao_id)).texto_gerado
+    assert "chamar no WhatsApp" in (await _rascunho(r.rascunho_id)).texto
     assert any("indisponível" in a for a in r.avisos)
 
 
@@ -199,7 +198,7 @@ async def test_nao_escreve_sem_email_confirmado_suprimido_ou_repetido():
 
         lead = await _lead(s)
         await redator.escrever(s, lead.id, hoje=HOJE)
-        with pytest.raises(redator.NaoPode, match="na fila"):
+        with pytest.raises(redator.NaoPode, match="esperando o envio"):
             await redator.escrever(s, lead.id, hoje=HOJE)
         with pytest.raises(redator.NaoPode, match="depois do e-mail 1"):
             await redator.escrever(s, lead.id, tipo=redator.LEMBRETE, hoje=HOJE)
@@ -209,17 +208,20 @@ async def test_nao_escreve_sem_email_confirmado_suprimido_ou_repetido():
             await redator.escrever(s, lead.id, hoje=HOJE)
 
 
-async def test_rejeitado_pode_ser_escrito_de_novo():
+async def test_descartado_pode_ser_escrito_de_novo():
     gateway.usar_provider(IA(BOA))
     async with get_session() as s:
         lead = await _lead(s)
+        outro = await _lead(s)
         r = await redator.escrever(s, lead.id, hoje=HOJE)
-        await fila.decidir(r.acao_id, decisao="rejeitar", motivo="abertura fraca")
-        with pytest.raises(redator.NaoPode, match="aprovado"):
-            await redator.enviei(s, lead.id, r.acao_id, hoje=HOJE)
+        with pytest.raises(redator.NaoPode, match="não é deste lead"):
+            await redator.descartar(s, outro.id, r.rascunho_id)
+        await redator.descartar(s, lead.id, r.rascunho_id)
+        with pytest.raises(redator.NaoPode, match="não é deste lead"):
+            await redator.enviei(s, lead.id, r.rascunho_id, hoje=HOJE)
         await redator.escrever(s, lead.id, hoje=HOJE)
         lista = await redator.rascunhos(s, lead.id)
-    assert [x.status for x in lista] == ["rejeitada", "pendente"] and lista[0].motivo == "abertura fraca"
+    assert [x.tipo for x in lista] == ["email_frio"]
 
 
 async def test_do_email_1_ao_lembrete_e_depois_nada():
@@ -227,18 +229,19 @@ async def test_do_email_1_ao_lembrete_e_depois_nada():
     async with get_session() as s:
         lead = await _lead(s)
         r = await redator.escrever(s, lead.id, hoje=HOJE)
-        acao = await _acao(r.acao_id)
-        editado = acao.texto_gerado.replace("Assunto: " + redator.ASSUNTO, "Assunto: o WhatsApp da clínica")
-        await fila.decidir(r.acao_id, decisao="aprovar", texto_final=editado)
+        rascunho = await _rascunho(r.rascunho_id)
+        editado = rascunho.texto.replace("Assunto: " + redator.ASSUNTO, "Assunto: o WhatsApp da clínica")
+        await redator.editar(s, lead.id, r.rascunho_id, editado)
 
-        lead = await redator.enviei(s, lead.id, r.acao_id, hoje=HOJE)
+        lead = await redator.enviei(s, lead.id, r.rascunho_id, hoje=HOJE)
         assert lead.estagio == "contatado"
         pode_em = calendario.somar_dias_uteis(HOJE, 5)
         assert lead.proxima_em == pode_em
         enviado = await s.scalar(select(Interacao).where(Interacao.tipo == "email_frio"))
+        assert enviado.id == r.rascunho_id and enviado.direcao == "saida"
         assert enviado.dados["assunto"] == "o WhatsApp da clínica" and not enviado.texto.startswith("Assunto")
-        with pytest.raises(redator.NaoPode, match="já foi marcado"):
-            await redator.enviei(s, lead.id, r.acao_id, hoje=HOJE)
+        with pytest.raises(redator.NaoPode, match="não é deste lead"):
+            await redator.enviei(s, lead.id, r.rascunho_id, hoje=HOJE)
         with pytest.raises(redator.NaoPode, match="já foi enviado"):
             await redator.escrever(s, lead.id, hoje=HOJE)
 
@@ -250,18 +253,17 @@ async def test_do_email_1_ao_lembrete_e_depois_nada():
         lembrete = await redator.escrever(
             s, lead.id, tipo=redator.LEMBRETE, hoje=calendario.somar_dias_uteis(saiu, 5)
         )
-        texto = (await _acao(lembrete.acao_id)).texto_gerado
+        texto = (await _rascunho(lembrete.rascunho_id)).texto
         assert texto.startswith("Assunto: Re: o WhatsApp da clínica")
         assert "último e-mail" in texto and redator.OPT_OUT in texto
-        await fila.decidir(lembrete.acao_id, decisao="aprovar")
-        lead = await redator.enviei(s, lead.id, lembrete.acao_id, hoje=HOJE)
+        lead = await redator.enviei(s, lead.id, lembrete.rascunho_id, hoje=HOJE)
         assert lead.estagio == "contatado" and "depois dele, nada" in lead.proxima_acao
 
         with pytest.raises(redator.NaoPode, match="depois dele, nada"):
             await redator.escrever(s, lead.id, tipo=redator.LEMBRETE, hoje=date(2027, 3, 1))
         lista = await redator.rascunhos(s, lead.id)
         tarefas_abertas = list(await s.scalars(select(Tarefa).where(Tarefa.feita_em.is_(None))))
-    assert [(x.tipo, x.enviado_em is not None) for x in lista] == [("email_frio", True), ("lembrete_frio", True)]
+    assert lista == []
     assert tarefas_abertas == []
 
 
@@ -276,7 +278,7 @@ async def logado(client, usuario):
     return client
 
 
-async def test_api_escrever_e_enviei(logado):
+async def test_api_escrever_editar_e_enviei(logado):
     from app.api.services.auth.csrf import csrf_cookie_name
 
     gateway.usar_provider(IA(BOA))
@@ -293,15 +295,19 @@ async def test_api_escrever_e_enviei(logado):
     assert r.status_code == 200
     corpo = r.json()
     (rascunho,) = corpo["lead"]["rascunhos"]
-    assert rascunho["status"] == "pendente" and rascunho["assunto"] == redator.ASSUNTO
-    assert BOA["abertura"] in rascunho["corpo"]
+    assert rascunho["id"] == corpo["rascunho_id"] and rascunho["assunto"] == redator.ASSUNTO
+    assert BOA["abertura"] in rascunho["corpo"] and rascunho["problemas"] == []
+    # o rascunho não é contato: não entra na linha do tempo
+    assert all(i["tipo"] != "rascunho" for i in corpo["lead"]["interacoes"])
 
-    r = await logado.post(f"/api/comercial/leads/{lead.id}/enviei", json={"acao_id": corpo["acao_id"]}, headers=csrf)
-    assert r.status_code == 409  # ainda na fila
-
-    await fila.decidir(corpo["acao_id"], decisao="aprovar", texto_final=f"Assunto: x\n\n{rascunho['corpo'].replace(redator.OPT_OUT, '')}")
-    det = (await logado.get(f"/api/comercial/leads/{lead.id}")).json()
-    assert any("opt-out" in p for p in det["rascunhos"][0]["problemas"])  # editei e tirei o opt-out: a tela avisa
-    r = await logado.post(f"/api/comercial/leads/{lead.id}/enviei", json={"acao_id": corpo["acao_id"]}, headers=csrf)
+    url = f"/api/comercial/leads/{lead.id}/rascunhos/{rascunho['id']}"
+    r = await logado.put(url, json={"texto": f"Assunto: x\n\n{rascunho['corpo'].replace(redator.OPT_OUT, '')}"}, headers=csrf)
+    assert r.status_code == 200
+    assert any("opt-out" in p for p in r.json()["rascunhos"][0]["problemas"])  # editei e tirei o opt-out: a tela avisa
+    r = await logado.post(f"/api/comercial/leads/{lead.id}/enviei", json={"rascunho_id": rascunho["id"]}, headers=csrf)
     assert r.status_code == 200 and r.json()["estagio"] == "contatado"
-    assert r.json()["rascunhos"][0]["enviado_em"]
+    assert r.json()["rascunhos"] == []
+    assert any(i["tipo"] == "email_frio" and i["direcao"] == "saida" for i in r.json()["interacoes"])
+
+    r = await logado.delete(url, headers=csrf)
+    assert r.status_code == 409  # já foi enviado: não é mais rascunho

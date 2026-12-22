@@ -26,12 +26,12 @@ from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.comercial.crm import leads
+from app.comercial.crm.redator import RASCUNHO
 from app.comercial.prospeccao import normalizacao as n
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.comercial.crm import (
     Canal,
     Contato,
@@ -352,13 +352,6 @@ async def excluir(session: AsyncSession, tipo: str, id_: int) -> None:
                 "este negócio já recebeu contato: mova para 'perdido' em vez de apagar, "
                 "para a clínica não voltar da base e receber outro e-mail 1"
             )
-        # Os rascunhos ainda na fila eram para este negócio: saem com ele. O que
-        # já foi decidido fica, porque é sinal de treino.
-        await session.execute(
-            delete(AcaoPendente).where(
-                AcaoPendente.alvo_ref == f"comercial_lead:{id_}", AcaoPendente.status == "pendente"
-            )
-        )
     await session.delete(obj)
     await session.commit()
 
@@ -621,7 +614,9 @@ async def _linha_do_tempo(session: AsyncSession, lead_ids: list[int], nomes: dic
     if not lead_ids:
         return []
     interacoes = await session.scalars(
-        select(Interacao).where(Interacao.lead_id.in_(lead_ids)).order_by(Interacao.criado_em.desc()).limit(200)
+        select(Interacao)
+        .where(Interacao.lead_id.in_(lead_ids), Interacao.tipo.is_distinct_from(RASCUNHO))
+        .order_by(Interacao.criado_em.desc()).limit(200)
     )
     transicoes = await session.scalars(
         select(Transicao).where(Transicao.lead_id.in_(lead_ids)).order_by(Transicao.criado_em.desc()).limit(200)

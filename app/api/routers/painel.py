@@ -2,8 +2,7 @@
 
 Um endpoint que devolve tudo que a tela pinta. Seis `fetch` em paralelo para
 montar uma página seriam seis conexões, seis autenticações e seis chances de a
-tela mostrar números de momentos diferentes — "3 pendentes" ao lado de uma fila
-com 4 cards.
+tela mostrar números de momentos diferentes.
 
 Cada bloco degrada sozinho: se o Ollama estiver fora, `saude.ollama` vem `false`
 e o resto da tela continua funcionando. Painel que não abre porque uma parte do
@@ -21,12 +20,10 @@ from sqlalchemy import func, select
 from app.api.dependencies.auth import usuario_atual
 from app.candidatura import metricas as painel_candidatura
 from app.conhecimento.indexador import inventario, totais_por_tipo
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.ai_call import AiCall
 from app.db.models.auth.usuario import Usuario
 from app.db.models.pipeline_event import PipelineEvent
 from app.db.session import get_session
-from app.fila import servico as fila
 from app.llm.providers.ollama import OllamaProvider
 from app.utils.logger import get_logger
 from app.worker import vida
@@ -109,27 +106,6 @@ async def _conhecimento() -> dict:
     }
 
 
-async def _fila() -> dict:
-    total, pendentes = await fila.listar(status="pendente", limite=5)
-    return {
-        "por_status": await fila.contar_por_status(),
-        "pendentes": total,
-        "itens": [
-            {
-                "id": str(a.id),
-                "agente": a.agente,
-                "tipo": a.tipo,
-                "titulo": a.titulo,
-                "contexto": a.contexto,
-                "texto_gerado": a.texto_gerado,
-                "criada_em": a.criada_em.isoformat(),
-                "payload": a.payload or {},
-            }
-            for a in pendentes
-        ],
-    }
-
-
 async def _modelo() -> dict:
     """Uso do LLM nas últimas 24 h — e as últimas chamadas, com o desfecho."""
     desde = datetime.now(UTC) - timedelta(hours=24)
@@ -186,7 +162,7 @@ async def _candidaturas() -> dict:
     }
 
 
-BLOCOS: tuple[str, ...] = ("saude", "conhecimento", "fila", "candidaturas", "modelo")
+BLOCOS: tuple[str, ...] = ("saude", "conhecimento", "candidaturas", "modelo")
 
 
 def _bloco(nome: str):
@@ -202,11 +178,11 @@ def _bloco(nome: str):
 
 @router.get("", summary="Tudo que a tela mostra, num request")
 async def get_painel(usuario: UsuarioLogado, blocos: str | None = None) -> dict:
-    """Os blocos do painel. `?blocos=saude,fila` traz só os pedidos.
+    """Os blocos do painel. `?blocos=saude,modelo` traz só os pedidos.
 
     O filtro existe desde que as candidaturas ganharam página própria: cada
-    bloco custa consulta ao banco, e `/candidaturas/` não tem onde pintar fila,
-    conhecimento e modelo. Buscar os cinco a cada 15 s para jogar três fora é
+    bloco custa consulta ao banco, e `/candidaturas/` não tem onde pintar
+    conhecimento e modelo. Buscar os quatro a cada 15 s para jogar três fora é
     trabalho que ninguém vê.
 
     Sem o parâmetro vêm todos — o contrato antigo continua valendo para quem
@@ -233,13 +209,4 @@ async def get_painel(usuario: UsuarioLogado, blocos: str | None = None) -> dict:
             logger.warning(f"Painel: bloco '{nome}' falhou ({type(e).__name__}: {e})")
             saida[nome] = {"erro": f"{type(e).__name__}: {e}"}
 
-    async with get_session() as session:
-        saida["acoes_decididas_hoje"] = int(
-            await session.scalar(
-                select(func.count(AcaoPendente.id)).where(
-                    AcaoPendente.decidida_em >= datetime.now(UTC) - timedelta(days=1)
-                )
-            )
-            or 0
-        )
     return saida

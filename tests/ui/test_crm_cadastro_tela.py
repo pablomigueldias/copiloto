@@ -153,9 +153,7 @@ async def test_visao_geral_mostra_o_funil(comercial):
 async def test_pesquisador_e_redator_na_ficha_do_negocio(comercial):
     """O fluxo da prospecção inteiro sem sair do kanban: pesquisar, escrever, enviei."""
     from app.comercial.crm import leads as leads_mod
-    from app.db.models.acao_pendente import AcaoPendente
     from app.db.models.comercial.crm import OrigemLead
-    from app.fila import servico as fila
 
     async with get_session() as s:
         lead = await leads_mod.criar(
@@ -180,15 +178,7 @@ async def test_pesquisador_e_redator_na_ficha_do_negocio(comercial):
     await ficha.get_by_text("confirmado no site").wait_for()
 
     await ficha.locator('button:has-text("Escrever o e-mail 1")').click()
-    await ficha.get_by_text("fila de aprovação →").wait_for(timeout=10000)
-    async with get_session() as s:
-        (acao,) = await s.scalars(select(AcaoPendente).where(AcaoPendente.alvo_ref == f"comercial_lead:{lead.id}"))
-    await fila.decidir(acao.id, decisao="aprovar")
-
-    await p.reload(wait_until="domcontentloaded")
-    await p.locator("article:has-text('CLINICA AURORA LTDA')").click(timeout=60000)
-    ficha = p.locator("aside[role=dialog]").last
-    await ficha.get_by_text("Aprovado. Copie para o webmail").wait_for(timeout=10000)
+    await ficha.get_by_text("Revise, copie para o webmail").wait_for(timeout=10000)
     shot = os.environ.get("CRM_PROSPECCAO_SCREENSHOT")
     if shot:
         await p.screenshot(path=shot, full_page=False)

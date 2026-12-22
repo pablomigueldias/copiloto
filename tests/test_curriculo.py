@@ -84,7 +84,7 @@ async def gerar(resposta: dict, **kw):
     return await cur.gerar(
         fatos=FATOS, requisitos=REQ, match=MATCH,
         titulo_vaga="Dev Python Pleno", descricao_vaga="Vaga de API em Python",
-        usar_few_shot=False, **kw,
+        **kw,
     )
 
 
@@ -237,7 +237,7 @@ async def test_llm_fora_do_ar_devolve_o_perfil_cru():
     usar(quebrado=True)
     c = await cur.gerar(
         fatos=FATOS, requisitos=REQ, match=MATCH, titulo_vaga="Dev Python",
-        descricao_vaga="x", usar_few_shot=False,
+        descricao_vaga="x",
     )
     assert c.resumo.startswith("Desenvolvedor Python com foco") and c.projetos
     assert "Python" in c.competencias_planas
@@ -385,7 +385,7 @@ def _curriculo_base() -> cur.Curriculo:
 
 
 def test_texto_aprovado_volta_para_o_curriculo():
-    """Eu editava na fila, aprovava, e o PDF continuava com o texto do modelo."""
+    """Eu editava o texto, e o PDF continuava com o texto do modelo."""
     base = _curriculo_base()
     texto = cur.como_texto(base, FATOS).replace(
         "Bullet do modelo.", "Reduzi de 3h para 20min o fechamento mensal."
@@ -459,7 +459,7 @@ def test_secao_de_projetos_ilegivel_mantem_tudo():
 
 
 def test_contato_no_texto_sai_sem_https_como_no_pdf():
-    """O texto da fila é o que eu reviso: tem que ser o mesmo documento que
+    """O texto do editor é o que eu reviso: tem que ser o mesmo documento que
     sai impresso."""
     from app.candidatura.perfil import montar_fatos
     from app.db.models.pessoal.perfil_mestre import PerfilMestre
@@ -512,7 +512,7 @@ async def test_periodo_sai_no_formato_unico():
     usar(resposta=BOA)
     c = await cur.gerar(
         fatos=fatos, requisitos=REQ, match=MATCH, titulo_vaga="Dev Python",
-        descricao_vaga="x", usar_few_shot=False,
+        descricao_vaga="x",
     )
     assert c.experiencias[0]["periodo"] == "04/2025 – 09/2025"
     assert c.formacao[0]["periodo"] == "08/2024 – 12/2026"
@@ -602,8 +602,8 @@ async def test_ml_abreviado_nao_derruba_bullet():
 
 
 def test_rotulo_do_contato_e_o_mesmo_no_texto_e_no_pdf():
-    """O texto da fila é o que eu reviso: tem que ser o mesmo documento que sai
-    impresso. Com o mapa só no PDF, a fila mostrava "localizacao:"."""
+    """O texto do editor é o que eu reviso: tem que ser o mesmo documento que sai
+    impresso. Com o mapa só no PDF, o editor mostrava "localizacao:"."""
     from app.candidatura import ats
 
     fatos = montar_fatos(
@@ -636,7 +636,7 @@ async def test_fallback_da_experiencia_vira_um_bullet_por_frase():
     usar(resposta={**BOA, "experiencias": []})
     c = await cur.gerar(
         fatos=montar_fatos(perfil), requisitos=REQ, match=MATCH,
-        titulo_vaga="Dev Python", descricao_vaga="x", usar_few_shot=False,
+        titulo_vaga="Dev Python", descricao_vaga="x",
     )
     bullets = c.experiencias[0]["bullets"]
     assert len(bullets) == 3

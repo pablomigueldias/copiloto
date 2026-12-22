@@ -1,11 +1,10 @@
 """O que o worker faz. Cada job é uma função async normal.
 
 Regra de job neste projeto: **função fina que chama serviço**. A lógica mora em
-`app/conhecimento/` e `app/fila/`, e o job só orquestra e mede. Assim o mesmo
+`app/conhecimento/` e `app/candidatura/`, e o job só orquestra e mede. Assim o mesmo
 trabalho roda pela CLI, pelo teste e pelo worker sem três implementações.
 
-Os dois desta fase são de manutenção — ninguém pediu, mas sem eles o sistema
-envelhece: o índice fica velho e os exemplos ficam sem vetor.
+O `reindexar` é de manutenção — ninguém pediu, mas sem ele o índice envelhece.
 """
 from __future__ import annotations
 
@@ -15,7 +14,6 @@ from datetime import UTC, datetime
 from app.candidatura import caixa, certificados, vagas
 from app.conhecimento import varredura
 from app.db.observability import registrar_evento
-from app.fila import exemplos
 from app.utils.logger import get_logger
 from app.worker import vida
 
@@ -66,11 +64,6 @@ async def reindexar(ctx: dict, *, forcar: bool = False) -> dict:
         )
     logger.info(f"reindexar: {mudou} mudança(s) em {duracao} ms")
     return {"duracao_ms": duracao, "mudou": mudou, "erros": erros, "resumo": resumo}
-
-
-async def embedar_exemplos(ctx: dict) -> int:
-    """Preenche o vetor dos exemplos aprovados desde a última passada."""
-    return await exemplos.embedar_pendentes()
 
 
 async def ler_emails(ctx: dict) -> int:

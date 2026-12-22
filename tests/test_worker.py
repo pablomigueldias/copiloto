@@ -12,7 +12,6 @@ from sqlalchemy import select
 from app.config import settings
 from app.db.models.pipeline_event import PipelineEvent
 from app.db.session import get_session
-from app.fila import servico
 from app.llm import gateway
 from app.worker import jobs
 from app.worker.main import WorkerSettings, _minutos
@@ -63,7 +62,7 @@ def test_minutos_do_cron():
 def test_worker_registra_os_jobs():
     nomes = {f.__name__ for f in WorkerSettings.functions}
     assert nomes == {
-        "bater_ponto", "reindexar", "embedar_exemplos", "marcar_followup", "ler_emails",
+        "bater_ponto", "reindexar", "marcar_followup", "ler_emails",
         "cadastrar_certificados",
     }
     # A GPU é uma só: o worker nunca roda dois jobs ao mesmo tempo.
@@ -131,9 +130,6 @@ async def test_reindexar_pega_arquivo_apagado(vault, embedder):
     assert r["resumo"]["nota"]["removidos"] == 1
 
 
-# ── embedar_exemplos ──────────────────────────────────────────────
-
-
 async def test_marcar_followup_pega_candidatura_esquecida(embedder):
     from datetime import UTC, datetime, timedelta
 
@@ -155,13 +151,3 @@ async def test_marcar_followup_pega_candidatura_esquecida(embedder):
     assert await jobs.marcar_followup({}) == 1
     # Roda todo dia: marcar de novo encheria o histórico de ruído.
     assert await jobs.marcar_followup({}) == 0
-
-
-async def test_embedar_exemplos_preenche_o_que_a_aprovacao_deixou(embedder):
-    acao = await servico.criar(
-        agente="outreach", tipo="email_frio", titulo="Acme", texto_gerado="Texto meu."
-    )
-    await servico.decidir(acao.id, decisao="aprovar")
-
-    assert await jobs.embedar_exemplos({}) == 1
-    assert await jobs.embedar_exemplos({}) == 0

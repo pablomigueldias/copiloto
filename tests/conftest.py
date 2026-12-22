@@ -48,8 +48,6 @@ TABELAS_DE_DADOS = (
     "pessoal_vagas",
     "pessoal_perfil_mestre",
     "conhecimento_chunk",
-    "exemplo_estilo",
-    "acao_pendente",
     # Filho antes do pai: a versão referencia o post.
     "blog_post_versao",
     "blog_post",

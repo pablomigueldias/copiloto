@@ -3,13 +3,12 @@
 Como o sistema escreve quando escreve no lugar do Pablo. Vale para e-mail,
 mensagem a recrutador, proposta e bullet de currículo.
 
-Não é "seja profissional" — isso não diz nada a um modelo de 4B. É específica e
+Não é "seja profissional" — isso não diz nada a um modelo. É específica e
 **negativa**: o que não pode aparecer é mais fácil de obedecer (e de verificar)
 do que o que deveria aparecer.
 
-> Este arquivo é versionado de propósito. Ele é o degrau 1 da escada da
-> qualidade (§4 do plano) e, quando a F9 chegar, é o documento contra o qual as
-> saídas do LoRA são julgadas.
+> Este arquivo é versionado de propósito: é o degrau 1 da escada da qualidade
+> (§4 do plano).
 
 ## Forma
 
@@ -63,14 +62,3 @@ Perfil Mestre. Um modelo pequeno adora acrescentar "Kubernetes" porque combina
 com o resto da frase — e isso vira reprovação na entrevista técnica.
 
 Na dúvida entre soar impressionante e ser verificável, ser verificável.
-
-## O que ainda falta aqui
-
-Três a cinco textos **escritos pelo Pablo** em
-`data/bakeoff/exemplos/*.md` — e-mail, mensagem, proposta. Eles entram como
-few-shot dinâmico e valem mais que qualquer ajuste de prompt (§4 do plano:
-"entrega 60-70% do que o fine-tune entregaria").
-
-O sistema funciona sem eles; só escreve mais genérico. Ninguém além do Pablo
-pode produzi-los: exemplo de voz gerado por IA ensina o modelo a imitar IA, que
-é exatamente o problema que este arquivo existe para resolver.

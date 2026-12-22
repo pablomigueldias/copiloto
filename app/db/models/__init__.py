@@ -4,7 +4,6 @@ Importar este módulo popula ``Base.metadata`` — é o que o Alembic (e o teste
 ``test_db_schema``) usa para saber quais tabelas devem existir. Todo modelo
 novo precisa aparecer aqui, senão some do autogenerate.
 """
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.agente_evento import AgenteEvento
 from app.db.models.ai_call import AiCall
 from app.db.models.auth import Sessao, TentativaLogin, Usuario
@@ -31,7 +30,6 @@ from app.db.models.estudo import (
     Tentativa,
     Topico,
 )
-from app.db.models.exemplo_estilo import ExemploEstilo
 from app.db.models.pendencia import Pendencia
 from app.db.models.pessoal import (
     CandidaturaEmail,
@@ -43,7 +41,6 @@ from app.db.models.pessoal import (
 from app.db.models.pipeline_event import PipelineEvent
 
 __all__ = [
-    "AcaoPendente",
     "Agenda",
     "AgenteEvento",
     "AiCall",
@@ -56,7 +53,6 @@ __all__ = [
     "Canal",
     "ConhecimentoChunk",
     "Estabelecimento",
-    "ExemploEstilo",
     "Fonte",
     "Identificador",
     "Importacao",

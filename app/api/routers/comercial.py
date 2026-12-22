@@ -34,6 +34,7 @@ from app.api.schemas.comercial import (
     PainelCrm,
     PesquisarRequest,
     PesquisarResposta,
+    RascunhoEditado,
     RascunhoResponse,
     RegistrarRequest,
     Registro,
@@ -99,7 +100,9 @@ async def _detalhe(session, lead_id: int) -> LeadDetalhe:
     if lead is None:
         raise HTTPException(status_code=404, detail=f"lead {lead_id} não existe")
     interacoes = await session.scalars(
-        select(Interacao).where(Interacao.lead_id == lead_id).order_by(Interacao.criado_em.desc())
+        select(Interacao)
+        .where(Interacao.lead_id == lead_id, Interacao.tipo.is_distinct_from(redator.RASCUNHO))
+        .order_by(Interacao.criado_em.desc())
     )
     tarefas = await session.scalars(
         select(Tarefa).where(Tarefa.lead_id == lead_id).order_by(Tarefa.vence_em, Tarefa.id)
@@ -143,7 +146,7 @@ async def post_pesquisar(lead_id: int, req: PesquisarRequest, _: UsuarioLogado) 
         )
 
 
-@router.post("/leads/{lead_id}/escrever", response_model=EscreverResposta, summary="Redator: texto para a fila")
+@router.post("/leads/{lead_id}/escrever", response_model=EscreverResposta, summary="Redator: rascunho na ficha")
 async def post_escrever(lead_id: int, req: EscreverRequest, _: UsuarioLogado) -> EscreverResposta:
     async with get_session() as session:
         try:
@@ -152,18 +155,38 @@ async def post_escrever(lead_id: int, req: EscreverRequest, _: UsuarioLogado) ->
             raise HTTPException(status_code=409, detail=str(e)) from e
         except leads.CrmErro as e:
             raise HTTPException(status_code=404, detail=str(e)) from e
-        return EscreverResposta(acao_id=r.acao_id, avisos=r.avisos, lead=await _detalhe(session, lead_id))
+        return EscreverResposta(rascunho_id=r.rascunho_id, avisos=r.avisos, lead=await _detalhe(session, lead_id))
 
 
-@router.post("/leads/{lead_id}/enviei", response_model=LeadDetalhe, summary="Marcar o texto aprovado como enviado")
+@router.post("/leads/{lead_id}/enviei", response_model=LeadDetalhe, summary="Marcar o rascunho como enviado")
 async def post_enviei(lead_id: int, req: EnvieiRequest, _: UsuarioLogado) -> LeadDetalhe:
     async with get_session() as session:
         try:
-            await redator.enviei(session, lead_id, req.acao_id)
+            await redator.enviei(session, lead_id, req.rascunho_id)
         except redator.NaoPode as e:
             raise HTTPException(status_code=409, detail=str(e)) from e
         except leads.CrmErro as e:
             raise HTTPException(status_code=404, detail=str(e)) from e
+        return await _detalhe(session, lead_id)
+
+
+@router.put("/leads/{lead_id}/rascunhos/{rascunho_id}", response_model=LeadDetalhe, summary="Editar o rascunho")
+async def put_rascunho(lead_id: int, rascunho_id: int, req: RascunhoEditado, _: UsuarioLogado) -> LeadDetalhe:
+    async with get_session() as session:
+        try:
+            await redator.editar(session, lead_id, rascunho_id, req.texto)
+        except redator.NaoPode as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        return await _detalhe(session, lead_id)
+
+
+@router.delete("/leads/{lead_id}/rascunhos/{rascunho_id}", response_model=LeadDetalhe, summary="Descartar o rascunho")
+async def delete_rascunho(lead_id: int, rascunho_id: int, _: UsuarioLogado) -> LeadDetalhe:
+    async with get_session() as session:
+        try:
+            await redator.descartar(session, lead_id, rascunho_id)
+        except redator.NaoPode as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
         return await _detalhe(session, lead_id)
 
 

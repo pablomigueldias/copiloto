@@ -14,7 +14,6 @@ from sqlalchemy import select
 from app.api.services.auth.csrf import csrf_cookie_name
 from app.comercial.crm import cadastro, empresas, leads
 from app.comercial.prospeccao import retencao
-from app.db.models.acao_pendente import AcaoPendente
 from app.db.models.comercial.crm import Contato, Empresa, Interacao, Lead, Tarefa
 from app.db.models.comercial.prospeccao import (
     Canal,
@@ -89,12 +88,11 @@ async def test_negocio_ja_contatado_nao_se_apaga():
 async def test_negocio_novo_se_apaga_e_leva_o_rascunho_pendente():
     async with get_session() as s:
         neg = await cadastro.criar(s, "negocio", {"nome": "X"})
-        s.add(AcaoPendente(agente="comercial.redator", tipo="email_frio", titulo="t", payload={},
-                           alvo_ref=f"comercial_lead:{neg}", status="pendente"))
+        s.add(Interacao(lead_id=neg, canal="email", direcao="interna", tipo="rascunho", texto="t"))
         await s.commit()
         await cadastro.excluir(s, "negocio", neg)
         assert await s.get(Lead, neg) is None
-        assert list(await s.scalars(select(AcaoPendente))) == []
+        assert list(await s.scalars(select(Interacao))) == []
 
 
 async def test_empresa_com_negocio_nao_se_apaga_e_sem_negocio_leva_os_contatos():

@@ -2,7 +2,7 @@
 
 `prompts/voz.md` é o texto que vai no prompt; este módulo é a parte que o
 código consegue **conferir sozinho**. Sem isso, "seguiu a voz?" seria opinião —
-e opinião não escolhe modelo, não vira teste e não entra em fila de aprovação.
+e opinião não escolhe modelo nem vira teste.
 
 Não substitui o julgamento do Pablo sobre o texto estar bom. Pega o que é
 objetivo: tamanho, frase proibida, dois pedidos, emoji, negrito de vendedor.

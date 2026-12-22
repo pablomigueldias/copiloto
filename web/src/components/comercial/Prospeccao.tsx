@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { quando } from "@/components/ui";
@@ -13,7 +12,7 @@ import type {
 } from "@/lib/tipos";
 
 // O Pesquisador e o Redator de um negócio: a ficha com fonte, e o e-mail 1 e
-// o lembrete pela fila de aprovação. Moram aqui porque aparecem em dois
+// o lembrete como rascunho, revisado aqui mesmo. Moram aqui porque aparecem em dois
 // lugares: na página completa do lead e na ficha lateral do CRM.
 
 /** "27/09, 14:05": a linha do tempo é passado, e com hora. */
@@ -121,86 +120,116 @@ const NOME: Record<Tipo, string> = {
   lembrete_frio: "o lembrete",
 };
 
-/** O texto do Redator que vale agora para este tipo: o último não rejeitado. */
-function atual(rascunhos: RascunhoCrm[], tipo: Tipo) {
-  const doTipo = rascunhos.filter((r) => r.tipo === tipo);
-  return {
-    enviado: doTipo.find((r) => r.enviado_em) ?? null,
-    vivo:
-      doTipo.filter((r) => r.status !== "rejeitada" && !r.enviado_em).at(-1) ??
-      null,
-    rejeitado: doTipo.at(-1)?.status === "rejeitada" ? doTipo.at(-1)! : null,
-  };
-}
-
-function Aprovado({
+/** O texto que eu reviso, copio para o webmail e marco como enviado. */
+function RascunhoEmail({
   r,
   para,
-  enviando,
+  ocupado,
+  onSalvar,
+  onDescartar,
   onEnviei,
   onCopiado,
 }: {
   r: RascunhoCrm;
   para: string | null;
-  enviando: boolean;
+  ocupado: boolean;
+  onSalvar: (texto: string) => void;
+  onDescartar: () => void;
   onEnviei: () => void;
   onCopiado: (o_que: string) => void;
 }) {
-  const copiar = (texto: string, o_que: string) =>
-    navigator.clipboard.writeText(texto).then(() => onCopiado(o_que));
+  const original = `Assunto: ${r.assunto}\n\n${r.corpo}`;
+  const [texto, setTexto] = useState(original);
+  const mudou = texto.trim() !== original.trim();
+  const copiar = (t: string, o_que: string) =>
+    navigator.clipboard.writeText(t).then(() => onCopiado(o_que));
   return (
     <div className="flex flex-col gap-2">
       <div className="text-[12.5px] text-neutral-500">
-        Aprovado. Copie para o webmail do comercial@, envie e marque aqui.
+        Revise, copie para o webmail do comercial@, envie e marque aqui.
       </div>
       <div className="text-[13px]">
         <span className="card-kicker text-neutral-500">para </span>
         {para}
       </div>
-      <div className="text-[13px]">
-        <span className="card-kicker text-neutral-500">assunto </span>
-        {r.assunto}
-      </div>
-      <pre className="m-0 whitespace-pre-wrap rounded-[8px] border border-divider p-3 font-sans text-[13px] leading-[1.6] text-muted">
-        {r.corpo}
-      </pre>
+      <textarea
+        className="input min-h-[260px] font-sans text-[13px] leading-[1.6]"
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        aria-label="rascunho do e-mail"
+      />
+      {r.avisos.map((a) => (
+        <div key={a} className="text-[12.5px] text-accent-300">
+          ⚠ {a}
+        </div>
+      ))}
       {r.problemas.map((p) => (
         <div key={p} className="text-[12.5px] text-accent-300">
           ⚠ depois da sua edição: {p}
         </div>
       ))}
       <div className="flex flex-wrap gap-2">
-        {para && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => copiar(para, "Endereço copiado")}
-          >
-            copiar endereço
-          </button>
+        {mudou ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={ocupado}
+              onClick={() => onSalvar(texto)}
+            >
+              {ocupado ? "…" : "Salvar edição"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setTexto(original)}
+            >
+              desfazer
+            </button>
+          </>
+        ) : (
+          <>
+            {para && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => copiar(para, "Endereço copiado")}
+              >
+                copiar endereço
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => copiar(r.assunto, "Assunto copiado")}
+            >
+              copiar assunto
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => copiar(r.corpo, "Texto copiado")}
+            >
+              copiar texto
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={ocupado}
+              onClick={onEnviei}
+            >
+              {ocupado ? "…" : "Enviei"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={ocupado}
+              onClick={onDescartar}
+            >
+              descartar
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => copiar(r.assunto, "Assunto copiado")}
-        >
-          copiar assunto
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => copiar(r.corpo, "Texto copiado")}
-        >
-          copiar texto
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={enviando}
-          onClick={onEnviei}
-        >
-          {enviando ? "…" : "Enviei"}
-        </button>
       </div>
     </div>
   );
@@ -218,90 +247,85 @@ export function CartaoEmail({
   falhou: (t: string, e?: unknown) => void;
 }) {
   const [ocupado, setOcupado] = useState(false);
-  const email = atual(lead.rascunhos, "email_frio");
-  const lembrete = atual(lead.rascunhos, "lembrete_frio");
+  const enviado = (tipo: Tipo) =>
+    lead.interacoes.find((i) => i.tipo === tipo && i.direcao === "saida") ??
+    null;
+  const emailEnviado = enviado("email_frio");
+  const lembreteEnviado = enviado("lembrete_frio");
   const prazoLembrete = lead.tarefas.find(
     (t) => t.tipo === "lembrete" && !t.feita_em,
   )?.vence_em;
 
-  const escrever = async (tipo: Tipo) => {
+  const rodar = async (acao: () => Promise<void>, erro: string) => {
     setOcupado(true);
     try {
+      await acao();
+    } catch (e) {
+      falhou(erro, e);
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const escrever = (tipo: Tipo) =>
+    rodar(async () => {
       const r = await api.escreverLead(lead.id, tipo);
       onLead(r.lead);
       ok(
         r.avisos.length
-          ? `Na fila, com aviso: ${r.avisos.join("; ")}`
-          : `${NOME[tipo]} está na fila de aprovação`,
+          ? `Rascunho pronto, com aviso: ${r.avisos.join("; ")}`
+          : `Rascunho d${NOME[tipo]} pronto para revisar`,
       );
-    } catch (e) {
-      falhou(`Não escrevi ${NOME[tipo]}`, e);
-    } finally {
-      setOcupado(false);
-    }
-  };
-  const enviei = async (r: RascunhoCrm) => {
-    setOcupado(true);
-    try {
-      onLead(await api.envieiLead(lead.id, r.acao_id));
-      ok(`${NOME[r.tipo]} marcado como enviado`);
-    } catch (e) {
-      falhou("Não consegui marcar o envio", e);
-    } finally {
-      setOcupado(false);
-    }
-  };
+    }, `Não escrevi ${NOME[tipo]}`);
 
   // Uma etapa por vez: o e-mail 1 até sair, depois o lembrete, depois nada.
-  const etapa: Tipo = email.enviado ? "lembrete_frio" : "email_frio";
-  const agora = etapa === "email_frio" ? email : lembrete;
+  const etapa: Tipo = emailEnviado ? "lembrete_frio" : "email_frio";
+  const vivo = lead.rascunhos.find((r) => r.tipo === etapa) ?? null;
 
   let corpo: React.ReactNode;
-  if (lembrete.enviado) {
+  if (lembreteEnviado) {
     corpo = (
       <p className="m-0 text-[13.5px] text-muted">
-        Lembrete enviado em {dataHora(lembrete.enviado.enviado_em!)}. Depois
+        Lembrete enviado em {dataHora(lembreteEnviado.criado_em)}. Depois
         dele, nada: se não responderem, o lead encerra.
       </p>
     );
-  } else if (agora.vivo?.status === "pendente") {
+  } else if (vivo) {
     corpo = (
-      <p className="m-0 text-[13.5px] text-muted">
-        {NOME[etapa][0].toUpperCase() + NOME[etapa].slice(1)} está na{" "}
-        <Link href="/fila" className="text-accent">
-          fila de aprovação →
-        </Link>
-        {agora.vivo.avisos.map((a) => (
-          <span key={a} className="mt-1 block text-[12.5px] text-accent-300">
-            ⚠ {a}
-          </span>
-        ))}
-      </p>
-    );
-  } else if (agora.vivo) {
-    corpo = (
-      <Aprovado
-        r={agora.vivo}
+      <RascunhoEmail
+        // Versão nova do servidor (salvei, ou outra aba) remonta o editor.
+        key={`${vivo.id}:${vivo.assunto}:${vivo.corpo}`}
+        r={vivo}
         para={lead.email}
-        enviando={ocupado}
-        onEnviei={() => enviei(agora.vivo!)}
+        ocupado={ocupado}
+        onSalvar={(texto) =>
+          rodar(async () => {
+            onLead(await api.editarRascunho(lead.id, vivo.id, texto));
+            ok("Edição salva");
+          }, "Não salvei a edição")
+        }
+        onDescartar={() =>
+          rodar(async () => {
+            onLead(await api.descartarRascunho(lead.id, vivo.id));
+            ok("Rascunho descartado");
+          }, "Não descartei o rascunho")
+        }
+        onEnviei={() =>
+          rodar(async () => {
+            onLead(await api.envieiLead(lead.id, vivo.id));
+            ok(`${NOME[vivo.tipo]} marcado como enviado`);
+          }, "Não consegui marcar o envio")
+        }
         onCopiado={ok}
       />
     );
   } else {
     corpo = (
       <div className="flex flex-col gap-2">
-        {email.enviado && (
+        {emailEnviado && (
           <p className="m-0 text-[13.5px] text-muted">
-            E-mail 1 enviado em {dataHora(email.enviado.enviado_em!)}.
+            E-mail 1 enviado em {dataHora(emailEnviado.criado_em)}.
             {prazoLembrete &&
               ` Sem resposta, o lembrete pode sair a partir de ${quando(prazoLembrete)}.`}
-          </p>
-        )}
-        {agora.rejeitado && (
-          <p className="m-0 text-[12.5px] text-neutral-500">
-            O último texto foi rejeitado
-            {agora.rejeitado.motivo ? `: ${agora.rejeitado.motivo}` : ""}.
           </p>
         )}
         <div>
@@ -311,11 +335,7 @@ export function CartaoEmail({
             disabled={ocupado || !lead.email_confirmado}
             onClick={() => escrever(etapa)}
           >
-            {ocupado
-              ? "escrevendo…"
-              : agora.rejeitado
-                ? `Escrever ${NOME[etapa]} de novo`
-                : `Escrever ${NOME[etapa]}`}
+            {ocupado ? "escrevendo…" : `Escrever ${NOME[etapa]}`}
           </button>
         </div>
         {!lead.email_confirmado && (

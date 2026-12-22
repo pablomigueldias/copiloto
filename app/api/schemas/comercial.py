@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Any, Literal
-from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -66,19 +65,16 @@ class TarefaResponse(BaseModel):
 
 
 class RascunhoResponse(BaseModel):
-    """Um texto do Redator: o que está na fila, o aprovado e o que já saiu."""
+    """Um texto do Redator esperando o envio. Enviado, vira interação."""
 
-    acao_id: UUID
+    id: int
     tipo: str
-    status: str
     assunto: str
     corpo: str
-    motivo: str | None = None
     avisos: list[str] = []
-    # O que o verificador acha do texto que eu editei na fila, antes de copiar.
+    # O que o verificador acha do texto, depois da minha edição, antes de copiar.
     problemas: list[str] = []
     criada_em: datetime
-    enviado_em: datetime | None = None
 
 
 class LeadDetalhe(LeadLinha):
@@ -106,13 +102,17 @@ class EscreverRequest(BaseModel):
 
 
 class EscreverResposta(BaseModel):
-    acao_id: UUID
+    rascunho_id: int
     avisos: list[str]
     lead: LeadDetalhe
 
 
 class EnvieiRequest(BaseModel):
-    acao_id: UUID
+    rascunho_id: int
+
+
+class RascunhoEditado(BaseModel):
+    texto: str = Field(min_length=1, max_length=20_000)
 
 
 # ── o cadastro do CRM: empresa, contato, negócio, atividade ──

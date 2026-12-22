@@ -5,7 +5,7 @@ description = "Assistente pessoal autônomo, local-first."
 requires-python = ">=3.12"
 
 # Uma dependência entra quando a fase que precisa dela chega — nunca antes.
-# Ainda fora: python-multipart (upload), e o ecossistema de treino da F9.
+# Ainda fora: python-multipart (upload).
 dependencies = [
     "fastapi==0.115.0",
     "uvicorn[standard]==0.32.0",
