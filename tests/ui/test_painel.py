@@ -116,6 +116,12 @@ async def test_busca_filtra_a_tabela_sem_ir_ao_servidor(vaga_aberta):
 
 # ── O estudo ──────────────────────────────────────────────────────
 
+async def fazer_o_topico(pagina, servidor, q):
+    """O caminho de hoje: Módulos → tópico → "Fazer as questões"."""
+    await pagina.goto(
+        f"{servidor}/revisar?topico={q.topico_id}&todas=1", wait_until="domcontentloaded"
+    )
+
 async def _semear(**campos):
     """Módulo, tópico e uma questão vencendo hoje — sem passar pelo LLM."""
     from app.db.models.estudo.questao import Modulo, Topico
@@ -176,7 +182,7 @@ async def questao_com_tabela():
     )
 
 
-async def test_o_gabarito_nao_desce_para_o_cliente_na_revisao(painel, questao):
+async def test_o_gabarito_nao_desce_para_o_cliente_na_revisao(painel, servidor, questao):
     """Gabarito no DevTools apaga a diferença entre "eu sabia" e "eu vi".
 
     E é essa diferença que agenda a próxima revisão.
@@ -187,11 +193,12 @@ async def test_o_gabarito_nao_desce_para_o_cliente_na_revisao(painel, questao):
         lambda r: respostas.append(r.url) if "/api/estudo/fila" in r.url else None,
     )
 
-    await painel.click('aside nav a:has-text("Revisar")')
+    await fazer_o_topico(painel, servidor, questao)
     await painel.wait_for_selector("text=A negação de", timeout=60000)
 
     corpo = await painel.evaluate(
-        "async () => (await fetch('/api/estudo/fila')).text()"
+        "async (t) => (await fetch(`/api/estudo/fila?topico_id=${t}&todas=true`)).text()",
+        str(questao.topico_id),
     )
     assert '"gabarito":null' in corpo.replace(" ", ""), (
         "a fila mandou o gabarito junto com a questão"
@@ -199,13 +206,13 @@ async def test_o_gabarito_nao_desce_para_o_cliente_na_revisao(painel, questao):
     sem_erros(painel)
 
 
-async def test_tabela_verdade_do_enunciado_vira_tabela(painel, questao_com_tabela):
+async def test_tabela_verdade_do_enunciado_vira_tabela(painel, servidor, questao_com_tabela):
     """O acervo guarda a tabela no formato do Markdown, como ela sai do PDF.
 
     Renderizada como texto puro, ela chega na tela como uma pilha de canos e
     traços — legível para quem escreveu, ilegível para quem está respondendo.
     """
-    await painel.click('aside nav a:has-text("Revisar")')
+    await fazer_o_topico(painel, servidor, questao_com_tabela)
     await painel.wait_for_selector("text=DISJUNÇÃO EXCLUSIVA", timeout=60000)
 
     # A régua `|---|` é sintaxe, não dado: se ela aparece, a tabela virou texto.
@@ -221,9 +228,9 @@ async def test_tabela_verdade_do_enunciado_vira_tabela(painel, questao_com_tabel
     sem_erros(painel)
 
 
-async def test_responder_mostra_quando_a_questao_volta(painel, questao):
+async def test_responder_mostra_quando_a_questao_volta(painel, servidor, questao):
     """Sem a data na tela, a repetição espaçada é invisível — e não se confia."""
-    await painel.click('aside nav a:has-text("Revisar")')
+    await fazer_o_topico(painel, servidor, questao)
     await painel.wait_for_selector("text=A negação de", timeout=60000)
 
     await painel.click('button:has-text("Certo")')
@@ -234,9 +241,9 @@ async def test_responder_mostra_quando_a_questao_volta(painel, questao):
     sem_erros(painel)
 
 
-async def test_errar_devolve_em_dois_dias_e_deixa_tentar_de_novo(painel, questao):
+async def test_errar_devolve_em_dois_dias_e_deixa_tentar_de_novo(painel, servidor, questao):
     """A resposta só aparece depois da segunda tentativa — errar é para pensar."""
-    await painel.click('aside nav a:has-text("Revisar")')
+    await fazer_o_topico(painel, servidor, questao)
     await painel.wait_for_selector("text=A negação de", timeout=60000)
 
     await painel.click('button:has-text("Errado")')
@@ -279,11 +286,11 @@ async def test_card_do_modulo_atualiza_o_que_foi_respondido_na_outra_aba(
     lado do card, na mesma janela, já dizendo o número certo. Foi o que
     aconteceu em 17/09/2026, com 24 questões respondidas e o card intacto.
     """
-    await modulos.wait_for_selector('article >> text="1 hoje"', timeout=60000)
+    await modulos.wait_for_selector('article >> text=Não feito', timeout=60000)
 
     revisao = await modulos.context.new_page()
     try:
-        await revisao.goto(f"{servidor}/revisar", wait_until="domcontentloaded")
+        await fazer_o_topico(revisao, servidor, questao)
         await revisao.wait_for_selector("text=A negação de", timeout=60000)
         await revisao.click('button:has-text("Certo")')
         await revisao.click('button:has-text("Responder")')
@@ -293,8 +300,8 @@ async def test_card_do_modulo_atualiza_o_que_foi_respondido_na_outra_aba(
 
     # Sem `bring_to_front`: o card tem de virar com a aba ainda no fundo, senão
     # o que o teste prova é só o recarregar ao voltar para ela.
-    await modulos.wait_for_selector('article >> text="em 7 d"', timeout=20000)
-    assert not await modulos.is_visible('article >> text="1 hoje"')
+    await modulos.wait_for_selector('article >> text=Feito · 1 de 1', timeout=20000)
+    assert not await modulos.is_visible('article >> text=Não feito')
     sem_erros(modulos)
 
 
