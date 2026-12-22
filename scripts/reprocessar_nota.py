@@ -31,9 +31,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from app.conhecimento import transcricao as tr
-from app.conhecimento.fontes import _frontmatter
 from app.core.db.session import dispose_engine
+from app.core.vault import _frontmatter
+from app.dominios.transcricao import transcricao as tr
 
 VERDE, AMARELO, CINZA, NEGRITO, FIM = "\033[32m", "\033[33m", "\033[90m", "\033[1m", "\033[0m"
 
@@ -172,7 +172,7 @@ async def main() -> int:
     p.add_argument("--vault", help="Raiz do vault (padrão: a fonte 'nota' do .env).")
     args = p.parse_args()
 
-    from app.conhecimento.gravacao import vault as vault_padrao
+    from app.dominios.transcricao.gravacao import vault as vault_padrao
 
     vault = Path(args.vault).expanduser() if args.vault else vault_padrao()
     try:

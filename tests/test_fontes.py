@@ -1,7 +1,7 @@
 """Frontmatter e título das notas do Obsidian (blog e scripts de nota)."""
 from pathlib import Path
 
-from app.conhecimento.fontes import _frontmatter, _titulo
+from app.core.vault import _frontmatter, _titulo
 
 
 def test_frontmatter_sai_do_corpo_com_lista_inline_e_em_linhas():

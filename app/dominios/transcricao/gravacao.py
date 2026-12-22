@@ -35,7 +35,7 @@ rodasse dentro do laço de transcrição, o texto na tela congelaria 30 s a cada
 minutos — justo o retorno que me faz notar que a fonte de áudio está errada.
 
 Só o Whisper usa a placa. Ele vai de `turbo` quantizado ao vivo e de `large-v3`
-inteiro no caminho de arquivo — ver `app/conhecimento/whisper.py`.
+inteiro no caminho de arquivo — ver `app/dominios/transcricao/whisper.py`.
 
 ## Uma sessão por vez
 
@@ -58,10 +58,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.conhecimento import captura, whisper, youtube
-from app.conhecimento import transcricao as tr
 from app.core.config import DATA_DIR, settings
 from app.core.logger import get_logger
+from app.dominios.transcricao import captura, whisper, youtube
+from app.dominios.transcricao import transcricao as tr
 
 logger = get_logger()
 
@@ -188,7 +188,7 @@ _lock = asyncio.Lock()
 def _carregar_whisper():
     """Carrega o Whisper uma vez, na configuração de gravação ao vivo.
 
-    `folgado=False`: ao vivo vale o `turbo`. Ver `app/conhecimento/whisper.py`.
+    `folgado=False`: ao vivo vale o `turbo`. Ver `app/dominios/transcricao/whisper.py`.
     """
     global _modelo
     if _modelo is None:

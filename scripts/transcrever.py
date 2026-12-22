@@ -41,11 +41,11 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.conhecimento import captura
-from app.conhecimento import transcricao as tr
-from app.conhecimento import whisper as wh
 from app.core.config import settings
 from app.core.db.session import dispose_engine
+from app.dominios.transcricao import captura
+from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import whisper as wh
 
 # Pedaço de 20 s: menos que isso e o Whisper perde contexto e erra mais no fim
 # de cada trecho; mais que isso e o texto na tela fica atrasado a ponto de eu
@@ -77,7 +77,7 @@ class Whisper:
 
     `folgado` diz se alguém mais está na GPU: transcrever um arquivo tem a placa
     inteira e leva o `large-v3`; gravar ao vivo leva o
-    `turbo` quantizado. A regra mora em `app/conhecimento/whisper.py`.
+    `turbo` quantizado. A regra mora em `app/dominios/transcricao/whisper.py`.
     """
 
     def __init__(

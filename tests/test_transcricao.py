@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from app.conhecimento import transcricao as tr
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
+from app.dominios.transcricao import transcricao as tr
 
 GLOSSARIO = {
     "FastAPI": ["fast api", "fastapy"],
@@ -133,7 +133,7 @@ def test_markdown_traz_frontmatter_que_o_indexador_le():
     assert "pigvector → pgvector" in md
 
     # E o indexador tem que conseguir ler esse frontmatter de volta.
-    from app.conhecimento.fontes import _frontmatter
+    from app.core.vault import _frontmatter
 
     fm, corpo = _frontmatter(md)
     assert fm["tags"] == ["rag", "pgvector"]
