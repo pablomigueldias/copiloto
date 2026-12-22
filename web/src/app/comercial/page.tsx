@@ -16,7 +16,7 @@ import { api } from "@/lib/api";
 import { useAtualizar } from "@/lib/atualizar";
 import type { PainelCrm, TipoRegistro } from "@/lib/tipos";
 
-// A visão geral do CRM, como a do prospector: o funil em valor e quantidade,
+// A visão geral do CRM: o funil em valor e quantidade,
 // o que está para fazer (e o que atrasou), e a carteira.
 
 function Secao({

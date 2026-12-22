@@ -7,12 +7,9 @@ from app.dominios.candidatura.perfil import Fatos, normalizar, tecnologias_citad
 # As palavras que aparecem dentro das expansões de sigla que o PRÓPRIO código
 # escreve (`ats.SIGLAS`: RAG → "Retrieval-Augmented Generation").
 #
-# Sem isto a anti-alucinação rejeitava o texto por citar "Generation" — uma
-# palavra que o `_expandir_siglas` insere sozinho duas linhas depois. O efeito
-# era caro e invisível: o resumo do modelo era descartado inteiro e o currículo
-# caía para o `resumo` estático do perfil, que fala de "Python e FastAPI"
-# enquanto o título do anúncio diz "Engenheiro de Dados". Levei um dia para
-# perceber que o resumo fraco não era escolha do modelo, era queda.
+# Sem isto, a anti-alucinação rejeita o resumo por citar "Generation", que o
+# `_expandir_siglas` insere sozinho, e o currículo cai em silêncio para o
+# `resumo` estático do perfil.
 _PALAVRAS_DE_EXPANSAO: frozenset[str] = frozenset(
     palavra
     for expansao in ats.SIGLAS.values()

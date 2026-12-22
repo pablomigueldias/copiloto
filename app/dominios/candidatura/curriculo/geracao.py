@@ -28,14 +28,9 @@ from app.dominios.candidatura.perfil import Fatos, normalizar
 from app.dominios.candidatura.pessoa import primeira_pessoa, tem_terceira_pessoa
 
 logger = get_logger()
-# Duas chamadas, não uma. O gemma4:e4b recebeu o pedido das quatro estruturas
-# de uma vez e respondeu com resumo e competências, parando por conta própria
-# (`finish_reason=stop`, 239 tokens) — três vezes seguidas, inclusive no
-# reprompt. Não é truncamento: é modelo pequeno tratando instrução de quatro
-# partes como quatro pedidos e atendendo os dois primeiros.
-#
-# A regra do gateway aplicada aqui: tarefa pontual e bem delimitada. Duas
-# chamadas de 15 s que funcionam valem mais que uma de 24 s que cai no fallback.
+# Duas chamadas, não uma: pedidas as quatro estruturas de uma vez, modelo pequeno
+# atende as duas primeiras e para. Duas tarefas delimitadas valem mais que uma
+# que cai no fallback.
 
 SCHEMA_TOPO = {
     "type": "object",

@@ -1,16 +1,14 @@
-"""Redator (N0): o e-mail 1 e o lembrete, como rascunho na ficha (Fase 1, passo 4).
+"""Redator: o e-mail 1 e o lembrete, como rascunho na ficha.
 
-O esqueleto é um modelo que já passou pelas regras da forma: quem sou, **de onde tirei o
-contato**, o que faço, um pedido só, e o opt-out. A IA escreve **só a
+O esqueleto é um modelo que já passou pelas regras da forma: quem sou, **de onde
+tirei o contato**, o que faço, um pedido só, e o opt-out. A IA escreve **só a
 abertura**, uma ou duas frases sobre a clínica, a partir de um fato da ficha que
-tem fonte. É o único trecho que muda de clínica para clínica, e é o que a voz
-pede ("a primeira frase menciona algo concreto do destinatário"). O resto é
-texto que eu revisei, não texto que um modelo de 4B improvisa.
+tem fonte. O resto é texto que eu revisei.
 
 O lembrete não tem IA: volta uma vez ao e-mail 1, repete a oferta e avisa que é
 o último. Sai só 5 dias úteis depois do e-mail 1.
 
-Nada é enviado daqui (D16). O texto vira um rascunho na ficha do lead (uma
+Nada é enviado daqui. O texto vira um rascunho na ficha do lead (uma
 `Interacao` com `tipo="rascunho"`): eu edito ou descarto, copio para o webmail
 do `comercial@` e marco "enviei", e o rascunho vira o e-mail enviado.
 
@@ -167,7 +165,7 @@ _ORIGEM = re.compile(r"achei (este|seu|o) (e-?mail|contato)", re.I)
 
 
 def verificar(texto: str) -> list[str]:
-    """O que barra o texto antes da fila. Lista vazia = passou."""
+    """O que barra o texto antes do rascunho. Lista vazia = passou."""
     _, corpo = separar(texto)
     problemas = voz.checar(corpo, max_palavras=MAX_PALAVRAS)
     if m := _JARGAO.search(corpo) or _IA.search(corpo):

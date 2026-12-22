@@ -293,10 +293,8 @@ BD = Materia("bd", "Conhecimentos Específicos — Banco de Dados", 30, (
     )),
 ))
 
-# A ordem do caderno do simulado. A prova real abre com Português e fecha com
-# os específicos; o Pablo pediu em 07/10/2026 o contrário — específicos
-# primeiro, depois Matemática e Português, com a cabeça descansada para o que
-# vale metade da nota. Inglês, que ele não citou, fecha.
+# A ordem do caderno do simulado: ao contrário da prova real, específicos
+# primeiro, com a cabeça descansada para o que vale metade da nota.
 MATERIAS: tuple[Materia, ...] = (BD, MAT, PT, EN)
 POR_CHAVE = {m.chave: m for m in MATERIAS}
 

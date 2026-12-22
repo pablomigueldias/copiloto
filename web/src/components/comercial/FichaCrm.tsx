@@ -95,8 +95,8 @@ function Bloco({
 
 /**
  * A ficha de um registro do CRM e tudo o que está ligado a ele. Clicar num
- * relacionado empilha a ficha dele; "← voltar" desempilha. É o jeito do CRM do
- * prospector de andar entre empresa, contato e negócio sem perder o fio.
+ * relacionado empilha a ficha dele; "← voltar" desempilha: dá para
+ * andar entre empresa, contato e negócio sem perder o fio.
  */
 export function FichaCrm({
   tipo,

@@ -8,10 +8,9 @@ Duas responsabilidades:
    certificação que realmente existe. É a lista branca da regra
    anti-alucinação: o que não está aqui, o gerador não pode escrever.
 
-A terceira camada da defesa contra invenção (`curriculo/verificacao.py`) depende inteiramente
-disto. Prompt pedindo "não invente" reduz a frequência; só a verificação contra
-esta lista dá garantia — e um 4B vai querer acrescentar "Kubernetes" porque
-combina com o resto.
+A terceira camada da defesa contra invenção (`curriculo/verificacao.py`) depende
+inteiramente disto. Prompt pedindo "não invente" reduz a frequência; só a
+verificação contra esta lista dá garantia.
 """
 from __future__ import annotations
 
@@ -60,10 +59,9 @@ SINONIMOS: dict[str, str] = {
     "ia generativa": "llms",
     "gen ai": "llms",
     "genai": "llms",
-    # "IA" estava na lista branca e "AI" não. O modelo escreveu a variante em
-    # inglês no resumo e a anti-alucinação **jogou o resumo inteiro fora** —
-    # o parágrafo mais importante da página, derrubado por uma tradução. É o
-    # falso positivo que o comentário logo abaixo avisa ser o pior caso.
+    # As duas línguas: com "IA" na lista e "AI" fora, uma tradução do modelo
+    # derruba o resumo inteiro. É o falso positivo que o comentário logo abaixo
+    # avisa ser o pior caso.
     "ai": "ia",
     "a.i.": "ia",
     # Mesmo caso do "AI" logo acima, e o incentivo agora é maior: o currículo

@@ -19,7 +19,7 @@ def como_texto(c: Curriculo, fatos: Fatos) -> str:
     linhas = [
         p.nome,
         c.titulo,
-        # Sem "https://", como o PDF já faz: o texto da fila é o que eu reviso, e
+        # Sem "https://", como o PDF já faz: o texto do editor é o que eu reviso, e
         # ele tem que ser o mesmo documento que sai impresso. Ver `pdf._montar`.
         ats.SEP_CAMPO.join(
             f"{rotulo}: {re.sub(r'^https?://', '', v).rstrip('/')}"
@@ -71,19 +71,14 @@ _SECAO_TEXTO = re.compile(
     r"CERTIFICA[ÇC][ÕO]ES)\s*$"
 )
 _BULLET_TEXTO = re.compile(r"^\s{2}-\s+(.+)$")
-# O `·` continua aqui de propósito: currículo gravado antes da troca de
-# separador tem que voltar a ser lido. Ler o formato antigo é de graça;
-# perder o texto que eu editei, não.
+# O `·` fica aqui de propósito: é o separador dos currículos gravados antes, e
+# eles têm que voltar a ser lidos.
 _CAMPOS_TEXTO = re.compile(r"\s*[|·—]\s*")
 _ITENS_TEXTO = re.compile(r"\s*[,·]\s*")
 
 
 def de_texto(texto: str, base: Curriculo) -> Curriculo:
-    """O texto que eu aprovei na fila → `Curriculo`, sobre a base gerada.
-
-    **Por que existe.** Eu editava o currículo no textarea da fila, aprovava, e
-    o PDF continuava saindo do `curriculo_json` original — o texto do modelo, não
-    o meu. A correção era gravada e o documento que eu ia mandar não mudava.
+    """O texto que eu editei → `Curriculo`, sobre a base gerada.
 
     **Por que "sobre a base" e não do zero.** O texto não carrega tudo: `stack`
     e `link` de projeto, e o `cargo`/`periodo` de cada experiência, existem no

@@ -9,14 +9,12 @@ import { MUTOU } from "./api";
  *
  * Dois gatilhos, e cada um vê o que o outro não vê:
  *
- * - **o canal `MUTOU`**, onde o cliente da API anuncia toda escrita. Pega tanto
- *   o que outro componente desta aba escreveu — a tira de bancas, a gaveta da
- *   questão, o diálogo de apagar o tópico — quanto o que foi escrito em **outra
- *   aba**. Era o que faltava em 17/09/2026: 24 questões respondidas na aba da
- *   revisão, e o card de Módulos na outra aba ainda dizendo "108 hoje".
- * - **voltar para a aba**, que pega o que mudou sem passar por esta tela
- *   nenhuma: o `scripts/importar_questoes.py` que acabou de rodar, ou o dia que
- *   virou enquanto a aba dormia.
+ * - **o canal `MUTOU`**, onde o cliente da API anuncia toda escrita: a de outro
+ *   componente desta aba (a tira de bancas, a gaveta da questão) e a de **outra
+ *   aba**.
+ * - **voltar para a aba**, que pega o que mudou sem passar por tela nenhuma: o
+ *   `scripts/importar_questoes.py` que acabou de rodar, ou o dia que virou
+ *   enquanto a aba dormia.
  *
  * `carregar` precisa ser estável (`useCallback`) — é ela que entra e sai como
  * ouvinte.

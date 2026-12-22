@@ -10,12 +10,10 @@ em `estudo_tentativa`.
 `origem` não é enfeite: é o que me deixa desconfiar do gabarito. "COFFITO 2023,
 item 29, gabarito definitivo" é conferível; "achei na internet" não é.
 
-`Banca` é a terceira tabela e nasceu de um fato de calendário: eu estudo para
-uma banca por vez. A `origem` já dizia quem aplicou a prova, mas em texto livre
-— não dá para pedir ao banco "tire a Quadrix da fila enquanto eu faço o Avança
-SP" a partir de uma string. A banca vira linha própria justamente para ter onde
-guardar esse `ativa`, e ela fica na **questão**, não no módulo: o mesmo tópico
-recebe questão de banca diferente desde o primeiro dia do acervo.
+`Banca` é a terceira tabela porque eu estudo para uma banca por vez, e "tire a
+Quadrix da fila" precisa de uma linha com `ativa`, não de texto livre na
+`origem`. Ela fica na **questão**, não no módulo: o mesmo tópico recebe questão
+de bancas diferentes.
 """
 from __future__ import annotations
 

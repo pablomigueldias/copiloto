@@ -4,18 +4,14 @@
     python scripts/importar_mdx.py --todos          # tudo que está com draft: true
     python scripts/importar_mdx.py --todos --conferir   # só mostra o diagnóstico
 
-Serve duas vezes. A primeira é a mudança de casa: os rascunhos que hoje moram no
-repo do blog passam a morar no CMS, que é onde eles podem ser medidos. A segunda
-é o caminho de volta, no dia em que eu editar o `.mdx` à mão e quiser o texto
-de novo aqui.
+Serve para rascunho que nasceu no repo do blog, ou que eu editei à mão lá.
 
 Só importa **rascunho** por padrão. Post publicado não volta para a redação: o
 que está no ar é o arquivo no git, e ter duas fontes da verdade para o mesmo
 texto publicado é o jeito mais rápido de publicar a versão errada.
 
 O frontmatter é lido com um parser mínimo — o suficiente para o formato que o
-`app/dominios/blog/mdx.py` escreve, e nada além. Puxar um PyYAML para ler oito chaves
-seria pagar uma dependência para não escrever trinta linhas.
+`app/dominios/blog/mdx.py` escreve, e nada além.
 """
 from __future__ import annotations
 

@@ -10,11 +10,10 @@ from app.core.db.base import Base, UUIDPrimaryKeyMixin
 
 
 class AiCall(Base, UUIDPrimaryKeyMixin):
-    """Uma linha por chamada de LLM — inclusive as locais.
+    """Uma linha por chamada de LLM, de todo provider, com ou sem sucesso.
 
-    No repo antigo só o provider pago gravava aqui, o que tornava a tela de
-    observabilidade cega justamente no caminho que mais erra. O gateway da
-    Fase 1 grava em TODO caminho, com ou sem sucesso.
+    É a falha que mais interessa: sem ela, a tela de observabilidade fica cega
+    justamente onde o modelo mais erra.
     """
 
     __tablename__ = "ai_calls"
@@ -51,7 +50,6 @@ class AiCall(Base, UUIDPrimaryKeyMixin):
     error_message: Mapped[str | None] = mapped_column(Text)
 
     # Referência livre ao objeto da chamada (vaga:<uuid>, contato:<uuid>...).
-    # Substitui o `empresa_cnpj` do repo antigo, que só servia ao CRM de CNPJ.
     alvo_ref: Mapped[str | None] = mapped_column(String(120))
 
     created_at: Mapped[datetime] = mapped_column(

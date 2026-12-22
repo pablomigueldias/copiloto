@@ -37,8 +37,8 @@ class MensagemEntrada:
     contato_id: int | None
     telefone: str | None
     nome: str | None
-    # texto | audio | imagem | arquivo: o bot só entende texto por enquanto
-    # (o áudio transcrito é o passo 15), mas sabe o que recebeu.
+    # texto | audio | imagem | arquivo: o bot só entende texto, mas sabe o que
+    # recebeu.
     tipo: str
     texto: str | None
     status: str

@@ -2,8 +2,7 @@
 
 No Linux o "som do sistema" é o `.monitor` da saída padrão do Pulse. **No WSL
 esse monitor só ouve programa do próprio WSL**: a aula tocando no navegador do
-Windows gravava silêncio (-91 dB, medido em 17/12/2026) e a sessão acabava em
-"Nada foi transcrito". Ali quem captura é o Windows, por
+Windows gravaria silêncio. Ali quem captura é o Windows, por
 `scripts/capturar-som-windows.ps1`, e o `ffmpeg` lê o PCM por um pipe. O som do
 WSL também sai pelo Windows, então nada se perde.
 

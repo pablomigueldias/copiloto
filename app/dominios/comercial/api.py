@@ -1,11 +1,10 @@
 """Rotas do CRM comercial — /api/comercial/*.
 
-Empresas (Fase 1, passo 2): procurar na base e trazer para o CRM. Leads
-(passo 3): listar, ver a ficha e pesquisar. Redator (passo 4): escrever o
-e-mail 1 ou o lembrete para a fila, e marcar o aprovado como enviado. O cadastro
-(`/crm/*`): empresas, contatos, negócios e atividades com CRUD, a ficha de cada
-um com o que está ligado a ele, e o painel. As regras moram em
-`app/dominios/comercial/crm/`; aqui só a porta.
+Empresas: procurar na base e trazer para o CRM. Leads: listar, ver a ficha e
+pesquisar. Redator: escrever o e-mail 1 ou o lembrete como rascunho, e marcar como
+enviado. O cadastro (`/crm/*`): empresas, contatos, negócios e atividades com
+CRUD, a ficha de cada um com o que está ligado a ele, e o painel. As regras moram
+em `app/dominios/comercial/crm/`; aqui só a porta.
 """
 from __future__ import annotations
 

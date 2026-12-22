@@ -1,34 +1,27 @@
 """Do "pronto" ao "no ar": branch, commit, PR, checks e merge — sem terminal.
 
-Publicar um post eram oito passos à mão (exportar, criar branch, commitar,
-empurrar, abrir PR, esperar o CI, rebasear quando a `main` andou, mergear).
-Trabalho repetido é do sistema, não do autor. O que **não** muda é quem decide:
-abrir o PR e mergear são dois botões separados, e o segundo só acende com os
-checks verdes. O sistema prepara, eu executo — a mesma regra da fila.
+O trabalho repetido é do sistema; quem decide sou eu. Abrir o PR e mergear são
+dois botões separados, e o segundo só acende com os checks verdes.
 
 ## O que este módulo nunca faz
 
-1. **Não commita nada além do arquivo do post.** Nunca `git add -A`. Se o repo
-   do blog tiver outras mudanças em andamento, elas ficam onde estão — sweep de
-   working tree alheia é como segredo entra em commit sem ninguém ver.
+1. **Não commita nada além do arquivo do post.** Nunca `git add -A`: se o repo do
+   blog tiver outras mudanças em andamento, elas ficam onde estão.
 2. **Não toca na árvore de trabalho do blog.** Tudo acontece num `git worktree`
-   temporário criado a partir da `origin/main`. Você pode estar editando outra
-   coisa, em outra branch, com o `next dev` rodando: publicar não interrompe.
-3. **Não commita na `main`.** Ela é protegida (PR obrigatório, check `ci`,
-   histórico linear) e continua assim — o caminho é branch → PR → merge.
+   temporário criado a partir da `origin/main`. Publicar não interrompe quem
+   está editando em outra branch, com o `next dev` rodando.
+3. **Não commita na `main`.** O caminho é branch → PR → merge.
 4. **Não mergeia sozinho.** Nem quando tudo está verde.
 
 ## Por que branch nova da `origin/main` toda vez
 
-A proteção da `main` é `strict`: branch atrás da `main` não mergeia. Rebasear
-depois é o passo que mais dói (e o que mais me fez pedir ajuda). Criar a branch
-já a partir da `origin/main` faz o problema não existir.
+A proteção da `main` é `strict`: branch atrás da `main` não mergeia. Criar a
+branch já a partir da `origin/main` evita o rebase depois.
 
 ## `gh` e não a API do GitHub
 
 O `gh` já está autenticado nesta máquina, com o token no keyring. Falar direto
-com a API exigiria guardar um token no `.env` do Copiloto — um segredo a mais
-para vazar, para rotacionar e para explicar, em troca de nada.
+com a API exigiria guardar mais um segredo no `.env`.
 """
 from __future__ import annotations
 

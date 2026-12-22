@@ -24,16 +24,13 @@ from app.dominios.candidatura.perfil import normalizar
 
 # ── Separadores ───────────────────────────────────────────────────
 #
-# O ponto médio (`·`) saiu. Ele não é ASCII, e o risco é duplo: virar caractere
-# de substituição em extração malfeita, ou colar dois termos ("PythonFastAPI")
-# quando o extrator descarta o glifo sem pôr espaço no lugar. Uma habilidade
-# perdida na seção mais lida pelo ATS é caro demais para um enfeite.
+# Só ASCII, sem ponto médio (`·`): extração malfeita o troca por caractere de
+# substituição, ou o descarta e cola dois termos ("PythonFastAPI").
 #
 # São dois, e a diferença importa: vírgula separa itens do MESMO tipo (é o que
 # a triagem por skills espera ler); barra vertical separa CAMPOS diferentes na
-# mesma linha. Usar vírgula nos dois casos quebraria justamente o campo novo —
-# "Santo André, SP" já tem vírgula dentro, e a linha de contato viraria uma
-# lista de seis coisas sem dono.
+# mesma linha. Com vírgula nos dois casos, "Santo André, SP" viraria dois campos
+# na linha de contato.
 SEP_LISTA = ", "
 SEP_CAMPO = " | "
 
@@ -86,14 +83,9 @@ def contato_ordenado(contato: dict) -> list[tuple[str, str]]:
 
     **A ordem não sobrevive ao armazenamento.** `perfil_mestre.contato` é uma
     coluna `jsonb`, e o Postgres guarda chave de objeto ordenada por tamanho e
-    depois por byte: o que entra como `localizacao, telefone, email, linkedin,
-    github` volta como `email, github, linkedin, telefone, localizacao`. Quem
-    itera `contato.items()` herda essa ordem sem perceber, e foi o que
-    aconteceu — o PDF saía com o e-mail na frente e a cidade no fim.
-
-    Isso custa: muitos ATS filtram por localização antes de ler qualquer outra
-    coisa, e palavra-chave no começo da linha pesa mais que a mesma palavra no
-    fim. `ROTULOS_CONTATO` **é** a ordem pretendida, então ela manda aqui.
+    depois por byte. Iterar `contato.items()` poria o e-mail na frente e a
+    cidade no fim, e muitos ATS filtram por localização antes de tudo.
+    `ROTULOS_CONTATO` **é** a ordem pretendida, então ela manda aqui.
 
     Chave que não está no mapa vai para o fim, com o nome que tem: perder um
     contato porque ninguém cadastrou o rótulo seria pior que exibi-lo cru.
@@ -321,18 +313,11 @@ _TABELA: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 # **A ordem desta tupla é a ordem impressa, e ela é posicionamento.**
 #
-# Era relevância: as categorias saíam ordenadas pelo número de itens que casavam
-# com a vaga. Medido na vaga da Contoso, isso significou "DevOps" na frente
-# por **um** item ("Observabilidade") enquanto todas as outras tinham zero — e a
-# primeira linha depois do resumo, num currículo de engenharia de dados,
-# abrindo com Docker, WordPress e WHM.
+# Não é por relevância: ordenar pelo número de itens que casam com a vaga deixa
+# UM item decidir a primeira linha do currículo quando as outras categorias têm
+# zero. A relevância manda **dentro** da linha, onde não depende de empate.
 #
-# Uma linha decidida por um termo não é relevância, é sorteio. A relevância
-# continua mandando **dentro** da linha (o que a vaga pediu vem primeiro entre
-# os itens), que é onde ela não depende de empate.
-#
-# O custo assumido: numa vaga de infraestrutura, DevOps sai em quinto. Os itens
-# que a vaga pediu continuam na frente da linha dele, e cinco linhas ainda é o
+# O custo assumido: numa vaga de infraestrutura, DevOps sai em quinto, ainda no
 # topo da página.
 CATEGORIAS: tuple[str, ...] = tuple(c for c, _ in _TABELA) + (FERRAMENTAS,)
 
@@ -361,9 +346,8 @@ _BARRA_SEPARADORA = re.compile(r"\s+/\s+")
 def separar_pares(itens: list[str]) -> list[str]:
     """`["pandas / numpy"]` → `["pandas", "numpy"]`, sem repetir.
 
-    Um item por termo é o que a triagem por skills espera ler, e é o que o
-    `SEP_LISTA` já fazia entre itens — a barra era a mesma junção acontecendo
-    *dentro* de um, onde ninguém tinha olhado.
+    Um item por termo é o que a triagem por skills espera ler; a barra é a mesma
+    junção que o `SEP_LISTA` evita, só que *dentro* de um item.
     """
     saida: list[str] = []
     vistos: set[str] = set()

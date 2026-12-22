@@ -23,11 +23,13 @@ volto para corrigir — e nome ruim de nota é o que faz a busca não achar depo
 
 ## Por que Whisper local e não uma API
 
-Reunião de trabalho e aula com dados de cliente não saem desta máquina. E desde
-que o Whisper foi para a GPU, "local" deixou de custar qualidade: `--arquivo`
-usa o `large-v3` inteiro, e a gravação ao vivo usa o `turbo`, que acompanha
-a aula com folga. `--modelo` e `--dispositivo` forçam outra escolha numa
-rodada, para medir uma contra a outra sem editar o `.env`.
+Porque o áudio não sai desta máquina, e a GPU dá conta: `--arquivo` usa o
+`large-v3` inteiro, e a gravação ao vivo usa o `turbo`, que acompanha a aula com
+folga. `--modelo` e `--dispositivo` forçam outra escolha numa rodada, para medir
+uma contra a outra sem editar o `.env`.
+
+**O texto transcrito sai**: é o Claude que o organiza. Leve isso em conta antes de
+gravar uma reunião com dado de cliente.
 """
 from __future__ import annotations
 

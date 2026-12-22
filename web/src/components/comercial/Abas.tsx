@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// As seções do CRM, na ordem do CRM do prospector, mais a base de prospecção,
+// As seções do CRM, mais a base de prospecção,
 // de onde as clínicas vêm. O negócio é o lead: a página completa dele
 // (`/comercial/leads/[id]`, Pesquisador e Redator) acende a aba Negócios.
 const ABAS = [

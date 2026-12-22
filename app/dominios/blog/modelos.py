@@ -100,7 +100,7 @@ class BlogPost(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     #
     # O post do LinkedIn que sai deste post: gerado, editado por mim e colado à
     # mão — o Copiloto não posta em rede social nenhuma. `linkedin_em` é o dia
-    # marcado para postar (a rotina da Etapa 11: quarta ou quinta seguinte).
+    # marcado para postar (quarta ou quinta seguinte).
     linkedin_texto: Mapped[str | None] = mapped_column(Text)
     linkedin_em: Mapped[date | None] = mapped_column(Date)
     # Quando eu disse que postei. Sem ele o painel cobraria o mesmo post para

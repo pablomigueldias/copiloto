@@ -1,10 +1,7 @@
 """O ponto único de LLM do sistema.
 
-Nenhum agente fala com um modelo direto: todo mundo passa por `gerar()`
-(docs/adr/0001-gateway-unico-de-llm.md). Foi a
-ausência disso no repo antigo que produziu quatro caminhos diferentes de
-chamada, dos quais só um gravava observabilidade — justamente o pago, deixando
-cego o caminho que mais erra.
+Nenhum agente fala com um modelo direto: todo mundo passa por `gerar()`. O
+porquê está em docs/adr/0001-gateway-unico-de-llm.md.
 
 Quatro responsabilidades, nesta ordem:
 
@@ -15,12 +12,11 @@ Quatro responsabilidades, nesta ordem:
 
 ## Quem atende
 
-O Claude, pelo `claude -p` (login da assinatura, sem chave): Haiku no leve,
-Sonnet no geral, Opus só nos agentes de `CLAUDE_DETALHADO`. LLM local e
-Gemini saíram: docs/adr/0002 e 0003.
+O Claude, pelo `claude -p` (docs/adr/0003-claude-pelo-cli-sem-chave.md): Haiku
+no leve, Sonnet no geral, Opus só nos agentes de `CLAUDE_DETALHADO`.
 
-Currículo e texto (`LIVRE_AGENTES`) tentam antes os modelos gratuitos do
-FreeLLMAPI, para poupar o limite do Claude, que fica de reserva.
+Os agentes de `LIVRE_AGENTES` tentam antes os modelos gratuitos do FreeLLMAPI,
+para poupar o limite do Claude, que fica de reserva.
 """
 from __future__ import annotations
 
@@ -151,7 +147,7 @@ def _validar_schema(dado: dict | list, schema: dict) -> str | None:
 
     Não é JSON Schema completo de propósito: o que o retry precisa saber é
     "faltou chave" ou "veio do tipo errado". Sem isso, `{"erro": "não sei"}`
-    passa como sucesso — que era exatamente o buraco do repo antigo.
+    passaria como sucesso.
     """
     obrigatorias = schema.get("required") or list((schema.get("properties") or {}).keys())
     if not isinstance(dado, dict):

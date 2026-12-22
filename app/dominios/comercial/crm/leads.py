@@ -2,7 +2,7 @@
 
 Três regras moram aqui, e em nenhum outro lugar:
 
-1. **Supressão vence tudo (D9).** Quem pediu para sair não vira lead de novo,
+1. **Supressão vence tudo.** Quem pediu para sair não vira lead de novo,
    nem trazido da base, nem digitado à mão. O e-mail e o telefone são
    conferidos contra o hash de `prospeccao_supressao` antes de gravar.
 2. **Estágio anda por transição permitida.** O LLM pode sugerir; quem muda é o

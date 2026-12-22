@@ -55,10 +55,8 @@ def _agrupar_por_taxonomia(nomes: list[str], requisitos: Requisitos) -> list[dic
         itens.sort(key=lambda i: not _casa_com_a_vaga(i, pedido))
 
     # A ordem das categorias é a canônica de `ats.CATEGORIAS`, que é
-    # posicionamento — ver o comentário lá. Ordenar por número de itens que
-    # casam parecia relevância e era sorteio: na vaga da Contoso uma
-    # categoria ganhava a primeira linha por UM item, com todas as outras em
-    # zero. A relevância continua mandando dentro da linha, logo acima.
+    # posicionamento — ver o comentário lá. A relevância manda dentro da linha,
+    # logo acima.
     ordenados = sorted(grupos, key=lambda c: ordem_canonica.get(c, len(ordem_canonica)))
     saida = [
         {"categoria": c, "itens": grupos[c][:MAX_ITENS_CATEGORIA]} for c in ordenados
@@ -117,9 +115,6 @@ def _mesmo_termo(a: str, b: str) -> bool:
 
         "scikit-learn" ⊂ "machine learning (scikit-learn)"  → mesmo termo ✓
         "sql"          ⊂ "sqlalchemy 2.0 async"             → termos DIFERENTES
-
-    Na primeira versão isto era `a in b`, e "SQL" — requisito obrigatório da
-    vaga — sumia do currículo por ser prefixo de "SQLAlchemy".
     """
     curto, longo = sorted((a, b), key=len)
     if curto == longo:

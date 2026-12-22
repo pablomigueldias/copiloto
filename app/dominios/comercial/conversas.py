@@ -1,7 +1,7 @@
 """Conversas-tipo: o conjunto de teste dos atendentes.
 
-As falas do atendente são a resposta de referência. As regras rodam sobre elas
-hoje, para a referência não ensinar o erro, e sobre as respostas do bot depois.
+As falas do atendente são a resposta de referência, e as regras rodam sobre elas
+para a referência não ensinar o erro.
 
 Regra com padrão em `PADROES` é verificada por regex, que não varia como um
 juiz LLM. As outras ("avaliou sintoma") não cabem num regex: ficam declaradas

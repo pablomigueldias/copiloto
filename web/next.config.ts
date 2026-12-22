@@ -1,20 +1,16 @@
 import type { NextConfig } from "next";
 
 /**
- * O front fala com o FastAPI pela **mesma origem**.
+ * O front fala com o FastAPI pela **mesma origem**: o cookie de sessão é
+ * httpOnly, e em origem cruzada exigiria HTTPS local
+ * (docs/adr/0004-front-em-nextjs.md).
  *
  * `next dev` sobe na 3010 (fixada no `package.json`, para não brigar com o
- * blog, que também é Next) e o backend na 8010. Sem esta reescrita, o browser
- * trataria `/api` como origem cruzada — e a autenticação do Copiloto é cookie
- * de sessão httpOnly. Cookie cross-origin custa SameSite=None, que custa HTTPS,
- * que custa certificado numa máquina local. Reescrever é uma linha.
+ * blog, que também é Next).
  *
- * **8010, e não uma porta qualquer.** É a que `scripts/copiloto.sh` sobe, e o
- * backend precisa ser *o mesmo processo* do painel antigo: o estado da gravação
- * mora em memória (`_sessao` global em `app/conhecimento/gravacao.py`), não no
- * banco. Com dois uvicorn, uma transcrição iniciada num é invisível no outro —
- * foi exatamente o que aconteceu em 22/08/2026, com o Next apontando para um
- * segundo processo na 8000.
+ * **8010, e não uma porta qualquer.** É a que `scripts/copiloto.sh` sobe, e tem
+ * de ser o mesmo processo que está gravando: o estado da gravação mora na memória
+ * dele (`app/dominios/transcricao/gravacao.py`), não no banco.
  *
  * `API_URL` sobrescreve quando a porta estiver ocupada.
  */
@@ -41,14 +37,10 @@ const nextConfig: NextConfig = {
   // se o backend tivesse caído, e no backend não aparece erro nenhum — o
   // cancelamento chega como desconexão do cliente e a corrotina só para.
   //
-  // Só que quase nada em `/api/vagas` cabe em 30 s. Em 27/08/2026 o
-  // "analisar + gerar" da BRQ levou 1 min 13 pelo CLI, e `analisar` sozinho
-  // levou 38 s — as duas rotas morreram no proxy com o trabalho já feito.
-  // O orçamento do Claude é `claude_timeout_s`, 180 s por chamada.
-  //
-  // 10 min cobre a pior cadeia (extrair + classificar + redigir) com
-  // folga. Não é um teto de segurança — é o proxy deixando de ser o mais
-  // impaciente da pilha, que é o único papel que ele não deveria ter.
+  // Rota que espera o LLM passa disso fácil: "analisar + gerar" leva mais de um
+  // minuto, e o limite de uma chamada é `claude_timeout_s`. 10 min cobrem a
+  // cadeia (extrair + classificar + redigir) com folga: o proxy não deve ser o
+  // mais impaciente da pilha.
   experimental: { proxyTimeout: 600_000 },
 
   async rewrites() {

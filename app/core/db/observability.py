@@ -1,10 +1,5 @@
 """Observabilidade — toda chamada de LLM e todo evento de pipeline gravados.
 
-Diferença deliberada em relação ao repo antigo: aqui é **async nativo**. Lá
-havia uma ponte `thread + asyncio.run()` e um engine `NullPool` paralelo
-(`sync_bridge`) só porque o pipeline era síncrono e gravava de fora do event
-loop. Nesta base tudo é async (FastAPI + worker), então some a ponte inteira.
-
 Registrar nunca pode derrubar quem chamou: falha aqui vira warning no log.
 """
 from __future__ import annotations

@@ -5,9 +5,8 @@
     python scripts/importar_perfil.py --conferir         # só mostra o que falta
 
 O arquivo é a versão editável; o banco é a versão que os agentes leem. Rodar de
-novo **atualiza** o perfil ativo em vez de criar outro — perfil duplicado faria
-a F2.5 indexar duas versões de mim, e a busca devolveria a errada metade das
-vezes.
+novo **atualiza** o perfil ativo em vez de criar outro — com dois, os agentes
+poderiam ler a versão errada.
 
 Depois de importar, `python scripts/ingerir.py --fonte perfil` põe o perfil no
 índice de conhecimento (ou o worker faz isso sozinho em até 10 min).

@@ -1,8 +1,6 @@
 """Configuração da aplicação — tudo vem do .env, nada hardcoded.
 
-Regra desta base: uma chave só entra aqui quando existe código que a lê. Foi o
-inchaço do arquivo equivalente no repo antigo (292 linhas, com IDs de workspace
-de terceiros hardcoded) que motivou a reconstrução.
+Uma chave só entra aqui quando existe código que a lê.
 """
 import os
 from pathlib import Path
@@ -43,8 +41,7 @@ class Settings(BaseSettings):
 
     # ── Claude, quem escreve tudo ─────────────────────────────────
     # Pelo Claude Code desta máquina (`claude -p`), com o login da assinatura:
-    # sem chave de API. O LLM local saiu em 17/12/2026 — o computador não dá
-    # conta dele. Ver `app/core/llm/providers/claude_cli.py`.
+    # docs/adr/0003-claude-pelo-cli-sem-chave.md.
     # Três tamanhos, pelo peso do serviço.
     claude_modelo: str = "sonnet"            # redigir / resumir / compreender
     claude_modelo_extracao: str = "haiku"    # classificar / extrair → JSON
@@ -113,7 +110,7 @@ class Settings(BaseSettings):
     def vault_dir(self) -> Path:
         return Path(self.vault).expanduser()
 
-    # ── Worker (Fase 4) ───────────────────────────────────────────
+    # ── Worker ───────────────────────────────────────────
     # Porta 6380 no compose: a 6379 pode estar ocupada por outro projeto.
     redis_url: str = "redis://localhost:6380"
 
@@ -133,14 +130,11 @@ class Settings(BaseSettings):
     admin_senha_inicial: str = ""
 
     # ── Front ─────────────────────────────────────────────────────
-    # Para onde a raiz do FastAPI redireciona. O painel é um app Next.js
-    # próprio (`web/`), servido pelo `next dev`/`next start`.
+    # Para onde a raiz do FastAPI redireciona: o app Next.js de `web/`.
     #
-    # **3010 e não 3000** (mudou em 22/09/2026): o blog `pabloortiz.dev` também
-    # é Next e também quer a 3000. Com os dois abertos, quem subisse depois caía
-    # na 3001 — e o CORS, o `front_url` e o favorito continuavam apontando para
-    # o outro projeto. A porta está fixada em `web/package.json` (`next dev -p`),
-    # porque Next escolhido por sorteio é o problema, não a solução.
+    # **3010 e não 3000**: o blog também é Next e usa a 3000. Com os dois abertos,
+    # quem subisse depois mudaria de porta sozinho, e o CORS e esta URL apontariam
+    # para o projeto errado. A porta está fixada em `web/package.json`.
     front_url: str = "http://localhost:3010"
 
     # ── Blog (a redação, `app/dominios/blog/`) ─────────────────────────────

@@ -25,10 +25,10 @@ STATUS_VAGA = (
 
 
 class Vaga(Base, UUIDPrimaryKeyMixin, TimestampMixin):
-    """Vaga-alvo do agente de candidatura (Fase 3).
+    """Vaga-alvo do agente de candidatura.
 
-    A JD entra colada ou raspada de uma URL; o extrator a destrincha em
-    ``analise_json`` e o cruzamento com o Perfil Mestre vira ``match_json``.
+    A descrição entra colada; o extrator a destrincha em ``analise_json`` e o
+    cruzamento com o Perfil Mestre vira ``match_json``.
     """
 
     __tablename__ = "pessoal_vagas"

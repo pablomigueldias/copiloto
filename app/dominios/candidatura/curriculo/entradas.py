@@ -46,10 +46,9 @@ def _bullets_limpos(
 def _bullets_do_perfil(descricao: str | None) -> list[str]:
     """A descrição do perfil virando bullets — quando o modelo não entregou nada.
 
-    Uma frase por bullet, e cada uma passa pela conversão de voz. Antes o
-    fallback era a descrição INTEIRA num bullet só: um parágrafo de quatro
-    linhas com um marcador na frente, que o recrutador pula e o parser conta
-    como uma realização única — na seção que mais pesa.
+    Uma frase por bullet, e cada uma passa pela conversão de voz. A descrição
+    inteira num bullet só é um parágrafo que o recrutador pula e o parser conta
+    como uma realização única.
     """
     frases = [f.strip() for f in re.split(r"(?<=[.!?])\s+", str(descricao or "")) if f.strip()]
     return [primeira_pessoa(f) for f in frases][:MAX_BULLETS]
@@ -60,14 +59,11 @@ def _empresa_conhecida(escrita: str, por_empresa: dict[str, dict]) -> str | None
 
     Casamento exato primeiro; depois, o nome do perfil **contido** no que o
     modelo escreveu. O segundo caminho existe porque o modelo junta cargo e
-    empresa quando o nome da empresa não parece nome de empresa: com a entrada
-    "Desenvolvedor — Projetos de IA e Automação | Autônomo", ele devolveu
-    `empresa: "Projetos de IA e Automação na Autônomo"`, e a experiência inteira
-    era rejeitada por não bater string com string.
+    empresa quando o nome da empresa não parece nome de empresa: "Autônomo" volta
+    como "Projetos de IA e Automação na Autônomo".
 
     Rejeitar aqui não protege de invenção — empresa, cargo e período vêm do
-    perfil de qualquer jeito, algumas linhas abaixo. O único efeito era perder
-    os bullets e cair para o texto cru da descrição.
+    perfil de qualquer jeito, algumas linhas abaixo. Só perderia os bullets.
     """
     n = normalizar(escrita)
     if not n:

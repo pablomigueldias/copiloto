@@ -1,16 +1,15 @@
 """O cadastro do CRM: empresas, contatos, negócios e atividades, com CRUD.
 
-O CRM do prospector ensinou o formato que funciona no dia a dia: uma tabela por
-entidade, editável no lugar, e uma ficha lateral que mostra o registro e tudo o
-que está ligado a ele, com um clique para ir de um para o outro. A regra mora
-aqui; `app/dominios/comercial/api.py` é só a porta.
+Uma tabela por entidade, editável no lugar, e uma ficha lateral que mostra o
+registro e tudo o que está ligado a ele. A regra mora aqui;
+`app/dominios/comercial/api.py` é só a porta.
 
-O negócio é o `comercial_lead` (migration 0015): a conversa que anda pelo funil,
-da empresa, com um contato dela. A atividade é a `comercial_tarefa`.
+O negócio é o `comercial_lead`: a conversa que anda pelo funil, da empresa, com um
+contato dela. A atividade é a `comercial_tarefa`.
 
 O que o CRUD não pode furar:
 
-- **Supressão vence tudo (D9)**, também no cadastro à mão: contato com e-mail
+- **Supressão vence tudo**, também no cadastro à mão: contato com e-mail
   ou telefone suprimido não nasce, nem recebe esse dado numa edição.
 - **Estágio só muda por `leads.mover`**, com a transição registrada. A edição
   genérica não conhece o campo `estagio`.

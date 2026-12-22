@@ -121,13 +121,8 @@ def _bloco(nome: str):
 async def get_painel(usuario: UsuarioLogado, blocos: str | None = None) -> dict:
     """Os blocos do painel. `?blocos=saude,modelo` traz só os pedidos.
 
-    O filtro existe desde que as candidaturas ganharam página própria: cada
-    bloco custa consulta ao banco, e `/candidaturas/` não tem onde pintar
-    o modelo. Buscar todos a cada 15 s para jogar fora o que não aparece é
-    trabalho que ninguém vê.
-
-    Sem o parâmetro vêm todos — o contrato antigo continua valendo para quem
-    chama a API de fora da tela.
+    Cada bloco custa consulta ao banco, e a tela pede de novo a cada 15 s: quem
+    não mostra um bloco não deve pagar por ele. Sem o parâmetro, vêm todos.
     """
     pedidos = [n.strip() for n in (blocos or "").split(",") if n.strip()]
     desconhecidos = [n for n in pedidos if n not in BLOCOS]

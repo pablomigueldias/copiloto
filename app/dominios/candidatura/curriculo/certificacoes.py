@@ -9,21 +9,15 @@ from app.dominios.candidatura.perfil import Fatos, normalizar
 
 # Palavras que toda vaga usa e que não dizem nada sobre o assunto dela.
 #
-# Elas vêm dos requisitos escritos em prosa ("Garantir observabilidade, testes e
-# qualidade de código") e, contadas como se fossem termo técnico, elegem
-# certificação por acaso: "Do Figma ao código" entrou por **código**, e
-# "Coaching para Alta Performance em TI" por **alta** e **performance** — numa
-# vaga de engenharia de dados.
+# Elas vêm dos requisitos escritos em prosa e, contadas como termo técnico, elegem
+# certificação por acaso: "Do Figma ao código" entraria por **código** numa vaga
+# de engenharia de dados. Pior, quase tudo empata em 1 ponto e quem desempata é a
+# ordem do banco.
 #
-# O efeito era pior que uma lista ruim: quase toda certificação empatava em 1
-# ponto, e o desempate era a ordem em que elas saíam do banco. Reimportar o
-# perfil trocava as certificações do currículo sem ninguém mexer em nada.
+# Duas famílias:
 #
-# Duas famílias, e as duas apareceram numa vaga real:
-#
-# - **funcional**: "Infraestrutura como código" traz `como`, que elegeu
-#   "DIO Agent: Nunca Mais Estude". O filtro de `len > 3` não pega essas —
-#   `como`, `mais`, `para` e `entre` têm quatro ou mais letras.
+# - **funcional**: `como`, `mais`, `para`, `entre` — têm quatro ou mais letras, e
+#   o filtro de `len > 3` não as pega;
 # - **de processo**: "Garantir observabilidade, testes e qualidade de código"
 #   traz `garantir`, `qualidade` e `codigo`.
 _PALAVRAS_DE_PROCESSO = frozenset({
@@ -110,9 +104,8 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
     def entra(c: dict) -> bool:
         """Um termo genérico sozinho não é evidência de relevância.
 
-        Foi assim que "Do Figma ao código" entrou numa vaga de dados: casou em
-        **design**, porque a vaga dizia "Design de plataformas SaaS". Um acerto
-        de palavra solta é o mesmo sorteio de antes, com outra roupa.
+        "Do Figma ao código" casaria em **design** com uma vaga de dados que diz
+        "Design de plataformas SaaS".
 
         Passa quem casa um nome próprio de tecnologia da vaga (aí não há
         coincidência) ou pelo menos dois termos de assunto (aí não é acaso).

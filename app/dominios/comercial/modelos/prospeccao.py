@@ -10,12 +10,11 @@ Três regras moldam as tabelas:
 - **Supressão vence importação.** `prospeccao_supressao` guarda só o hash do
   valor: quem pediu para sair continua bloqueado sem que o dado dele fique.
 
-Estabelecimento não é lead. O CRM da Fase 1 aponta para cá; aqui não entra
+Estabelecimento não é lead. O CRM aponta para cá; aqui não entra
 conversa, estágio nem nota comercial.
 
-Desvio da especificação: `prospeccao_atividade` ganhou `id` próprio. A
-especificação dava PK composta, mas `prospeccao_origem.entidade_id` precisa de
-um id único para apontar para a atividade.
+`prospeccao_atividade` tem `id` próprio, e não PK composta, porque
+`prospeccao_origem.entidade_id` precisa de um id único para apontar para ela.
 """
 from __future__ import annotations
 

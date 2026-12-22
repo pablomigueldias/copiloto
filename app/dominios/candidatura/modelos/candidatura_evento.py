@@ -1,11 +1,8 @@
 """O histórico de cada candidatura — o filme, não a foto.
 
 `Vaga.status` responde *onde está*. Isto responde *quanto tempo levou para
-chegar ali* e *quantas viraram entrevista* — e essas duas perguntas são a razão
-de existir a parte de métricas da F5.
-
-Sem tabela de evento, "tempo médio até a primeira resposta" é impossível de
-calcular depois: a informação não foi guardada quando existia.
+chegar ali* e *quantas viraram entrevista*. Sem tabela de evento, "tempo médio
+até a primeira resposta" é impossível de calcular depois.
 """
 from __future__ import annotations
 
@@ -24,7 +21,7 @@ EVENTOS = (
     "editada",       # corrigi um campo na tela (fora do funil: não é progresso)
     "analisada",     # requisitos extraídos + match calculado
     "gerada",        # currículo e carta prontos
-    "enviada",       # eu mandei (a F5 não manda; ela registra que eu mandei)
+    "enviada",       # eu mandei (o Copiloto não manda; ele registra)
     "visualizada",   # recrutador abriu / visualizou
     "respondida",    # veio resposta humana
     "entrevista",

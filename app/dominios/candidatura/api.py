@@ -263,10 +263,9 @@ async def patch_vaga(vaga_id: UUID, req: VagaPatch, _: UsuarioLogado, session: S
     summary="Apaga a vaga e o histórico dela",
 )
 async def delete_vaga(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> None:
-    """Vaga colada errada ficava para sempre — não havia como remover.
+    """Remove a vaga e o histórico dela (`ON DELETE CASCADE`). Irreversível.
 
-    Leva o histórico junto (`ON DELETE CASCADE`), e é irreversível: quem
-    confirma é a tela, com o aviso de que os eventos vão junto.
+    Quem confirma é a tela, com o aviso de que os eventos vão junto.
     """
     try:
         await vagas.apagar(session, vaga_id)
@@ -382,9 +381,8 @@ async def put_curriculo_texto(
 
     **A anti-alucinação não roda aqui, e é deliberado.** Ela existe para impedir
     que o *modelo* invente tecnologia que eu não tenho; quem escreveu agora fui
-    eu, que sou a autoridade sobre o meu próprio currículo. Rejeitar o meu texto
-    porque ele cita algo fora do Perfil Mestre seria o filtro trabalhando contra
-    o dono dele — o certo é o perfil ganhar o dado que falta.
+    eu. Se o meu texto cita algo fora do Perfil Mestre, o certo é o perfil ganhar
+    o dado que falta.
 
     Devolve o texto relido do JSON gravado, e não o que foi enviado: o que o
     `de_texto` não conseguiu ler continua como estava, e a tela precisa mostrar

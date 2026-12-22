@@ -4,8 +4,7 @@
 só o hash, que o importador consulta antes de gravar. Suprimir um CNPJ ou CNES
 apaga o estabelecimento inteiro; suprimir um telefone ou e-mail apaga só o canal.
 
-`aplicar_retencao` apaga o estabelecimento inativo há mais de 12 meses. Quando o
-CRM da Fase 1 existir, estabelecimento com lead fica de fora (especificação).
+`aplicar_retencao` apaga o estabelecimento inativo há mais de 12 meses.
 """
 from __future__ import annotations
 

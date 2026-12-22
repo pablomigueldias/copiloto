@@ -4,8 +4,8 @@
 #   docker compose down       # para (mantém dados)
 #   docker compose down -v    # para e APAGA dados
 #
-# Portas deslocadas de propósito (5434/6380): o `reative-db` do prospector
-# antigo continua no ar em 5433 enquanto a migração acontece.
+# Portas deslocadas de propósito (5434/6380), para não brigar com um Postgres ou
+# Redis que já rode na máquina.
 
 services:
   db:
@@ -27,7 +27,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Broker do worker `arq` (Fase 4). Sobe desde já para não haver surpresa de
+  # Broker do worker `arq`. Sobe desde já para não haver surpresa de
   # infra no meio de uma fase de código.
   redis:
     image: redis:7-alpine

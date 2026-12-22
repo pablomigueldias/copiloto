@@ -11,8 +11,8 @@ class PerfilMestre(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     """Quem EU sou — o insumo central dos agentes pessoais.
 
     A fonte factual de tudo que os agentes escrevem sobre mim. A regra
-    anti-alucinação da Fase 3 depende disto: o gerador SELECIONA e reformula
-    itens daqui, nunca inventa. Costuma existir um só perfil com ``ativo=True``.
+    anti-alucinação depende disto: o gerador SELECIONA e reformula itens daqui,
+    nunca inventa. Costuma existir um só perfil com ``ativo=True``.
     """
 
     __tablename__ = "pessoal_perfil_mestre"
