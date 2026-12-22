@@ -8,6 +8,17 @@ import { api, ApiErro } from "@/lib/api";
 import { Icone } from "./icones";
 import { Sidebar } from "./Sidebar";
 
+/** Só no `copiloto.sh demo`, que liga a variável. No login, diz como entrar. */
+function FaixaDemo({ login = false }: { login?: boolean }) {
+  if (process.env.NEXT_PUBLIC_MODO_DEMO !== "1") return null;
+  return (
+    <p role="note" className="border-b border-divider px-3 py-1.5 text-center text-[13px]">
+      <strong>Modo demo.</strong> Pessoas, empresas e respostas são fictícias.
+      {login && " Entre com ana@exemplo.com.br e a senha demo-do-copiloto."}
+    </p>
+  );
+}
+
 /**
  * O casco: sidebar + conteúdo, e o portão de autenticação.
  *
@@ -57,7 +68,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       });
   }, [ehLogin, router]);
 
-  if (ehLogin) return <main className="ground min-h-screen">{children}</main>;
+  if (ehLogin)
+    return (
+      <>
+        <FaixaDemo login />
+        <main className="ground min-h-screen">{children}</main>
+      </>
+    );
 
   if (estado !== "dentro") {
     return (
@@ -92,7 +109,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         />
       )}
       <Sidebar aberta={menu} onFechar={() => setMenu(false)} />
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1">
+        <FaixaDemo />
+        {children}
+      </main>
     </div>
   );
 }

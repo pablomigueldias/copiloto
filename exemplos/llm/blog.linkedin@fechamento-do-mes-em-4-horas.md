@@ -14,4 +14,4 @@ Um script em Python lê as planilhas, confere os totais e aponta a loja que veio
 
 Contei como ficou, com o código, no post:
 
-https://pabloortiz.dev/blog/fechamento-do-mes-em-4-horas
+https://blog.test/blog/fechamento-do-mes-em-4-horas

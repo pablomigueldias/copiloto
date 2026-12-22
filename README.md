@@ -207,6 +207,21 @@ JavaScript de ontem. Nenhuma suíte que não abre um Chromium pegaria os dois.
 ---
 ---
 
+## Experimentar
+
+```bash
+git clone https://github.com/pablomigueldias/copiloto && cd copiloto
+./scripts/copiloto.sh demo        # precisa de Docker, Node e Python 3.12 ou 3.13 (ou do uv)
+```
+
+Sobe o sistema inteiro com uma pessoa inventada (perfil, vagas, posts, clientes) e o
+acervo público de questões, em **http://127.0.0.1:3020**. A IA responde com textos
+prontos de `exemplos/llm/`, então não precisa de login nenhum. Quem tem o Claude Code
+logado troca `LLM_PROVIDER` para `claude` no `.env.demo`.
+
+O demo usa outro banco, outras portas e o `.env.demo`: não lê o `.env` nem encosta no
+sistema pessoal. Para parar: `./scripts/copiloto.sh demo down`.
+
 ## Rodar
 
 ```bash

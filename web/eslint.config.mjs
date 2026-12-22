@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     // O diretório de build da suíte de navegador — ver `distDir` no
     // next.config.ts e `tests/ui/conftest.py`.
     ".next-teste/**",
+    ".next-demo/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
