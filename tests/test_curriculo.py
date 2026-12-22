@@ -14,6 +14,7 @@ from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 from app.dominios.candidatura import ats as ats_mod
 from app.dominios.candidatura import curriculo as cur
+from app.dominios.candidatura.curriculo import certificacoes, competencias, geracao, verificacao
 from app.dominios.candidatura.extrator import Requisitos
 from app.dominios.candidatura.match import Match
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
@@ -221,13 +222,13 @@ async def test_tudo_rejeitado_ainda_produz_curriculo():
 
 
 def test_verificar_aponta_a_primeira_invencao():
-    assert cur.verificar("Usei FastAPI e Kubernetes", FATOS) == "kubernetes"
-    assert cur.verificar("Usei FastAPI com PostgreSQL", FATOS) is None
+    assert verificacao.verificar("Usei FastAPI e Kubernetes", FATOS) == "kubernetes"
+    assert verificacao.verificar("Usei FastAPI com PostgreSQL", FATOS) is None
 
 
 def test_verificar_nao_confunde_portugues_com_tecnologia():
     # Sem isto, "Desenvolvi" e "Automatizei" virariam "tecnologia inventada".
-    assert cur.verificar("Desenvolvi APIs REST e automatizei o Pipeline", FATOS) is None
+    assert verificacao.verificar("Desenvolvi APIs REST e automatizei o Pipeline", FATOS) is None
 
 
 # ── Degradação ────────────────────────────────────────────────────
@@ -265,7 +266,7 @@ def test_certificacoes_relevantes_primeiro():
     o SQL vinha primeiro só por ser o primeiro da lista de entrada. Agora a
     vaga pede o que o certificado tem.
     """
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     escolhidas = _selecionar_certificacoes(FATOS, Requisitos(stack=["SQL"]))
     assert [c["nome"] for c in escolhidas] == ["SQL 2016 - T-SQL"]
@@ -279,7 +280,7 @@ def test_palavra_de_processo_nao_elege_certificacao():
     acaso — pior, quase todas empatavam em 1 ponto e o desempate era a ordem do
     banco: reimportar o perfil trocava as certificações do currículo.
     """
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -301,7 +302,7 @@ def test_palavra_de_processo_nao_elege_certificacao():
 
 def test_selecao_de_certificacao_e_estavel():
     """Mesma entrada, mesma saída — inclusive com empate."""
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     req = Requisitos(obrigatorios=["Criar soluções"])
     uma = [c["nome"] for c in _selecionar_certificacoes(FATOS, req)]
@@ -318,7 +319,7 @@ def test_competencia_nao_repete_entre_categorias():
         {"categoria": "Banco de Dados", "itens": ["PostgreSQL", "Python"]},
         {"categoria": "Backend", "itens": ["Python", "FastAPI"]},
     ]
-    grupos = cur._competencias_limpas(bruto, FATOS, REQ)
+    grupos = competencias._competencias_limpas(bruto, FATOS, REQ)
     todos = [i for g in grupos for i in g["itens"]]
     assert todos.count("Python") == 1
 
@@ -326,7 +327,7 @@ def test_competencia_nao_repete_entre_categorias():
 def test_competencia_nao_repete_o_termo_dentro_de_outro():
     """'Machine Learning (scikit-learn)' e 'scikit-learn' são o mesmo termo."""
     bruto = [{"categoria": "IA", "itens": ["Python", "Python (async)"]}]
-    grupos = cur._competencias_limpas(bruto, FATOS, REQ)
+    grupos = competencias._competencias_limpas(bruto, FATOS, REQ)
     itens = grupos[0]["itens"]
     assert len(itens) == 1
     # Fica o mais informativo dos dois.
@@ -337,7 +338,7 @@ def test_nome_de_projeto_nao_vira_competencia():
     """'Churn Prediction' na linha de habilidades manda o recrutador procurar
     uma tecnologia que não existe. O projeto tem seção própria."""
     bruto = [{"categoria": "Ciência de Dados", "itens": ["Churn Prediction", "Python"]}]
-    grupos = cur._competencias_limpas(bruto, FATOS, REQ)
+    grupos = competencias._competencias_limpas(bruto, FATOS, REQ)
     todos = [i for g in grupos for i in g["itens"]]
     assert "Churn Prediction" not in todos
     assert "Python" in todos
@@ -348,19 +349,19 @@ def test_grupo_que_esvaziou_nao_vira_categoria_vazia():
         {"categoria": "Fantasmas", "itens": ["Churn Prediction"]},
         {"categoria": "Backend", "itens": ["Python"]},
     ]
-    grupos = cur._competencias_limpas(bruto, FATOS, REQ)
+    grupos = competencias._competencias_limpas(bruto, FATOS, REQ)
     assert [g["categoria"] for g in grupos] == ["Linguagens"]
 
 
 def test_sql_nao_e_confundido_com_sqlalchemy():
     """O bug que a primeira versão do filtro criou: 'SQL' é prefixo de
     'SQLAlchemy', e sumia do currículo — sendo requisito obrigatório da vaga."""
-    assert not cur._mesmo_termo("sql", "sqlalchemy 2.0 async")
-    assert cur._mesmo_termo("scikit-learn", "machine learning scikit-learn")
-    assert cur._mesmo_termo("python", "python async")
+    assert not competencias._mesmo_termo("sql", "sqlalchemy 2.0 async")
+    assert competencias._mesmo_termo("scikit-learn", "machine learning scikit-learn")
+    assert competencias._mesmo_termo("python", "python async")
 
     bruto = [{"categoria": "Banco de Dados", "itens": ["SQL", "PostgreSQL"]}]
-    itens = cur._competencias_limpas(bruto, FATOS, REQ)[0]["itens"]
+    itens = competencias._competencias_limpas(bruto, FATOS, REQ)[0]["itens"]
     assert "PostgreSQL" in itens
 
 
@@ -677,7 +678,7 @@ async def test_descricao_do_certificado_conta_no_ranqueamento():
         ],
     )
     req = Requisitos(obrigatorios=["monitoramento"], stack=[])
-    escolhidas = cur._selecionar_certificacoes(montar_fatos(perfil), req)
+    escolhidas = certificacoes._selecionar_certificacoes(montar_fatos(perfil), req)
     assert escolhidas[0]["nome"] == "Fundamentos de SOC"
 
 
@@ -701,7 +702,7 @@ def test_categoria_de_um_item_so_sai_se_o_termo_estiver_em_outro_lugar():
     Sair é seguro **porque o termo está no bullet da Sechat** — o documento não
     perde a palavra-chave, só a linha fraca.
     """
-    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo.competencias import _sem_categoria_orfa
 
     grupos = [
         {"categoria": "Linguagens", "itens": ["Python", "SQL"]},
@@ -713,7 +714,7 @@ def test_categoria_de_um_item_so_sai_se_o_termo_estiver_em_outro_lugar():
 
 def test_categoria_orfa_fica_se_o_termo_nao_aparece_em_mais_lugar_nenhum():
     # Perder a palavra-chave é pior que a linha feia.
-    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo.competencias import _sem_categoria_orfa
 
     grupos = [{"categoria": "Ferramentas", "itens": ["Zoho One"]}]
     assert _sem_categoria_orfa(grupos, pedido=set(), resto_do_texto="nada aqui") == grupos
@@ -721,7 +722,7 @@ def test_categoria_orfa_fica_se_o_termo_nao_aparece_em_mais_lugar_nenhum():
 
 def test_categoria_orfa_fica_se_a_vaga_pediu_aquilo():
     # Numa vaga de CRM, "Zoho One" é o item mais importante do currículo.
-    from app.dominios.candidatura.curriculo import _sem_categoria_orfa
+    from app.dominios.candidatura.curriculo.competencias import _sem_categoria_orfa
 
     grupos = [{"categoria": "Ferramentas", "itens": ["Zoho One"]}]
     saida = _sem_categoria_orfa(grupos, pedido={"zoho one"}, resto_do_texto="Administrei o Zoho One")
@@ -734,7 +735,10 @@ def test_categoria_nao_passa_de_oito_itens():
     O corte é seguro porque os itens já vêm com o que a vaga pediu na frente:
     o que cai fora é, por construção, o que não casa com a vaga.
     """
-    from app.dominios.candidatura.curriculo import MAX_ITENS_CATEGORIA, _agrupar_por_taxonomia
+    from app.dominios.candidatura.curriculo.competencias import (
+        MAX_ITENS_CATEGORIA,
+        _agrupar_por_taxonomia,
+    )
     from app.dominios.candidatura.extrator import Requisitos
 
     nomes = ["Python", "TypeScript", "SQL", "Java", "Go", "PHP", "Bash", "HTML", "CSS"]
@@ -753,7 +757,7 @@ def test_um_termo_generico_sozinho_nao_elege_certificacao():
     sorteio com outra roupa — passa quem casa um nome próprio de tecnologia da
     vaga, ou pelo menos dois termos de assunto.
     """
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -774,7 +778,7 @@ def test_um_termo_generico_sozinho_nao_elege_certificacao():
 
 def test_palavra_funcional_do_portugues_nao_elege():
     """"Infraestrutura como código" traz `como`, que tem 4 letras e passava."""
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -791,7 +795,7 @@ def test_palavra_funcional_do_portugues_nao_elege():
 
 def test_certificacao_com_mostrar_false_nunca_entra():
     """A curadoria é minha: "mostrar": false tira do currículo mesmo casando a vaga."""
-    from app.dominios.candidatura.curriculo import _selecionar_certificacoes
+    from app.dominios.candidatura.curriculo.certificacoes import _selecionar_certificacoes
 
     perfil = PerfilMestre(
         nome=PERFIL.nome, resumo=PERFIL.resumo, contato=PERFIL.contato,
@@ -813,8 +817,8 @@ def test_cargo_e_termo_comum_nao_sao_tecnologia_inventada():
         habilidades=[{"nome": "Python"}, {"nome": "IA"}],
     ))
     texto = "Atuei como Analista no Back-end em Python com IA Generativa"
-    assert cur.verificar(texto, fatos) is None
-    assert cur.verificar("Atuei com Kubernetes no Back-end", fatos) == "kubernetes"
+    assert verificacao.verificar(texto, fatos) is None
+    assert verificacao.verificar("Atuei com Kubernetes no Back-end", fatos) == "kubernetes"
 
 
 def test_certificado_de_abertura_sai_e_o_mais_longo_vem_antes():
@@ -856,7 +860,7 @@ def test_baixar_certificado_so_da_pasta_e_com_nome_limpo(tmp_path, monkeypatch):
 
 
 def test_titulo_de_varios_niveis_vira_um():
-    t = cur.titulo_de_um_nivel
+    t = geracao.titulo_de_um_nivel
     assert t("Cientista de Dados Júnior, Pleno e Sênior", "junior") == "Cientista de Dados Júnior"
     assert t("Dev Pleno/Sênior Python", None) == "Dev Pleno Python"
     assert t("Desenvolvedor Full Stack - Junior", "junior") == "Desenvolvedor Full Stack - Junior"

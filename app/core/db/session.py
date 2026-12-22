@@ -53,6 +53,15 @@ async def get_session() -> AsyncIterator[AsyncSession]:
         await session.close()
 
 
+async def na_sessao(servico, *args, **kwargs):
+    """Chama um serviço numa sessão curta, só dele: `await na_sessao(vagas.obter, id)`.
+
+    Para quem não é rota: worker, CLI e fluxo que espera o LLM entre duas leituras.
+    """
+    async with get_session() as session:
+        return await servico(session, *args, **kwargs)
+
+
 async def dispose_engine() -> None:
     logger.info("Fechando engine do Postgres...")
     await engine.dispose()

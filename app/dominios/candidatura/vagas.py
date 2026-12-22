@@ -17,8 +17,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.db.session import get_session
 from app.core.logger import get_logger
 from app.dominios.candidatura.modelos.candidatura_evento import EVENTOS, CandidaturaEvento
 from app.dominios.candidatura.modelos.vaga import STATUS_VAGA, Vaga
@@ -80,6 +80,7 @@ def _titulo_provavel(texto: str) -> str:
 
 
 async def registrar_evento(
+    session: AsyncSession,
     vaga_id: UUID,
     evento: str,
     *,
@@ -97,28 +98,28 @@ async def registrar_evento(
     if evento not in EVENTOS:
         raise VagaErro(f"Evento desconhecido: {evento}. Use um de {list(EVENTOS)}.")
 
-    async with get_session() as session:
-        vaga = await session.get(Vaga, vaga_id)
-        if vaga is None:
-            raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
+    vaga = await session.get(Vaga, vaga_id)
+    if vaga is None:
+        raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
 
-        novo = STATUS_POR_EVENTO.get(evento)
-        if novo and STATUS_VAGA.index(novo) > STATUS_VAGA.index(vaga.status):
-            vaga.status = novo
+    novo = STATUS_POR_EVENTO.get(evento)
+    if novo and STATUS_VAGA.index(novo) > STATUS_VAGA.index(vaga.status):
+        vaga.status = novo
 
-        registro = CandidaturaEvento(
-            vaga_id=vaga_id, evento=evento, detalhe=detalhe,
-            ocorreu_em=ocorreu_em or datetime.now(UTC),
-        )
-        session.add(registro)
-        await session.commit()
-        await session.refresh(registro)
+    registro = CandidaturaEvento(
+        vaga_id=vaga_id, evento=evento, detalhe=detalhe,
+        ocorreu_em=ocorreu_em or datetime.now(UTC),
+    )
+    session.add(registro)
+    await session.commit()
+    await session.refresh(registro)
 
     logger.info(f"Vaga {str(vaga_id)[:8]}: {evento}")
     return registro
 
 
 async def criar(
+    session: AsyncSession,
     *,
     descricao: str,
     titulo: str | None = None,
@@ -135,32 +136,30 @@ async def criar(
     if len(descricao) < 50:
         raise VagaErro("Descrição curta demais para extrair requisitos (mínimo 50 caracteres).")
 
-    async with get_session() as session:
-        vaga = Vaga(
-            titulo=(titulo or _titulo_provavel(descricao))[:300],
-            empresa=empresa,
-            link=link,
-            fonte=fonte,
-            localizacao=localizacao,
-            modelo=modelo,
-            senioridade=senioridade,
-            # E-mail no corpo da vaga é o contato de candidatura em metade dos
-            # casos — regex resolve, LLM seria desperdício.
-            contato_email=contato_email or next(iter(_EMAIL.findall(descricao)), None),
-            descricao=descricao,
-        )
-        session.add(vaga)
-        await session.commit()
-        await session.refresh(vaga)
+    vaga = Vaga(
+        titulo=(titulo or _titulo_provavel(descricao))[:300],
+        empresa=empresa,
+        link=link,
+        fonte=fonte,
+        localizacao=localizacao,
+        modelo=modelo,
+        senioridade=senioridade,
+        # E-mail no corpo da vaga é o contato de candidatura em metade dos
+        # casos — regex resolve, LLM seria desperdício.
+        contato_email=contato_email or next(iter(_EMAIL.findall(descricao)), None),
+        descricao=descricao,
+    )
+    session.add(vaga)
+    await session.commit()
+    await session.refresh(vaga)
 
-    await registrar_evento(vaga.id, "salva")
+    await registrar_evento(session, vaga.id, "salva")
     logger.info(f"Vaga salva: {vaga.titulo!r} ({vaga.empresa or 'sem empresa'})")
     return vaga
 
 
-async def obter(vaga_id: UUID) -> Vaga:
-    async with get_session() as session:
-        vaga = await session.get(Vaga, vaga_id)
+async def obter(session: AsyncSession, vaga_id: UUID) -> Vaga:
+    vaga = await session.get(Vaga, vaga_id)
     if vaga is None:
         raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
     return vaga
@@ -183,7 +182,7 @@ _TAMANHOS = {
 }
 
 
-async def atualizar(vaga_id: UUID, campos: dict) -> Vaga:
+async def atualizar(session: AsyncSession, vaga_id: UUID, campos: dict) -> Vaga:
     """Edita a vaga campo a campo — o que o painel salva ao sair do input.
 
     Só o que veio no dicionário é tocado: um PATCH que zera o que não foi
@@ -199,42 +198,42 @@ async def atualizar(vaga_id: UUID, campos: dict) -> Vaga:
     if "descricao" in campos and len((campos["descricao"] or "").strip()) < 50:
         raise VagaErro("Descrição curta demais (mínimo 50 caracteres).")
 
-    async with get_session() as session:
-        vaga = await session.get(Vaga, vaga_id)
-        if vaga is None:
-            raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
+    vaga = await session.get(Vaga, vaga_id)
+    if vaga is None:
+        raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
 
-        mudou = []
-        antes = vaga.status
-        for campo, valor in campos.items():
-            if isinstance(valor, str):
-                valor = valor.strip()[: _TAMANHOS.get(campo)] or None
-            if campo == "titulo" and not valor:
-                raise VagaErro("A vaga precisa de um título.")
-            if getattr(vaga, campo) != valor:
-                setattr(vaga, campo, valor)
-                mudou.append(campo)
+    mudou = []
+    antes = vaga.status
+    for campo, valor in campos.items():
+        if isinstance(valor, str):
+            valor = valor.strip()[: _TAMANHOS.get(campo)] or None
+        if campo == "titulo" and not valor:
+            raise VagaErro("A vaga precisa de um título.")
+        if getattr(vaga, campo) != valor:
+            setattr(vaga, campo, valor)
+            mudou.append(campo)
 
-        if not mudou:
-            return vaga
-        await session.commit()
-        await session.refresh(vaga)
-        avancou = STATUS_VAGA.index(vaga.status) > STATUS_VAGA.index(antes)
+    if not mudou:
+        return vaga
+    await session.commit()
+    await session.refresh(vaga)
+    avancou = STATUS_VAGA.index(vaga.status) > STATUS_VAGA.index(antes)
 
     if avancou:
         mudou.remove("status")
-        await registrar_evento(vaga_id, EVENTO_POR_STATUS[vaga.status])
+        await registrar_evento(session, vaga_id, EVENTO_POR_STATUS[vaga.status])
         if not mudou:
             return vaga
 
     # Histórico: editei a vaga e o quê. Sem isso, "por que o score mudou?" não
     # tem resposta quando a edição foi na descrição.
-    await registrar_evento(vaga_id, "editada", detalhe=", ".join(mudou))
+    await registrar_evento(session, vaga_id, "editada", detalhe=", ".join(mudou))
     logger.info(f"Vaga {str(vaga_id)[:8]} editada: {', '.join(mudou)}")
     return vaga
 
 
 async def listar(
+    session: AsyncSession,
     *,
     status: str | Sequence[str] | None = None,
     limite: int = 50,
@@ -245,52 +244,49 @@ async def listar(
         alvos = [status] if isinstance(status, str) else list(status)
         filtros.append(Vaga.status.in_(alvos))
 
-    async with get_session() as session:
-        total = await session.scalar(select(func.count(Vaga.id)).where(*filtros)) or 0
-        itens = (
-            await session.scalars(
-                select(Vaga)
-                .where(*filtros)
-                # Maior aderência primeiro; sem match calculado, a mais recente.
-                .order_by(Vaga.match_score.desc().nullslast(), Vaga.created_at.desc())
-                .limit(limite)
-                .offset(offset)
-            )
-        ).all()
+    total = await session.scalar(select(func.count(Vaga.id)).where(*filtros)) or 0
+    itens = (
+        await session.scalars(
+            select(Vaga)
+            .where(*filtros)
+            # Maior aderência primeiro; sem match calculado, a mais recente.
+            .order_by(Vaga.match_score.desc().nullslast(), Vaga.created_at.desc())
+            .limit(limite)
+            .offset(offset)
+        )
+    ).all()
     return int(total), list(itens)
 
 
-async def apagar(vaga_id: UUID) -> None:
+async def apagar(session: AsyncSession, vaga_id: UUID) -> None:
     """Tira a vaga do banco. O histórico vai junto, pelo `ON DELETE CASCADE`.
 
     Existe porque colar a vaga errada era permanente: a lista é a tela que eu
     olho todo dia, e uma linha que eu não posso remover suja a métrica de funil
     para sempre.
     """
-    async with get_session() as session:
-        vaga = await session.get(Vaga, vaga_id)
-        if vaga is None:
-            raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
-        titulo = vaga.titulo
-        await session.delete(vaga)
-        await session.commit()
+    vaga = await session.get(Vaga, vaga_id)
+    if vaga is None:
+        raise VagaNaoEncontrada(f"Vaga {vaga_id} não existe.")
+    titulo = vaga.titulo
+    await session.delete(vaga)
+    await session.commit()
     logger.info(f"Vaga apagada: {titulo!r}")
 
 
-async def historico(vaga_id: UUID) -> list[CandidaturaEvento]:
-    async with get_session() as session:
-        return list(
-            (
-                await session.scalars(
-                    select(CandidaturaEvento)
-                    .where(CandidaturaEvento.vaga_id == vaga_id)
-                    .order_by(CandidaturaEvento.ocorreu_em)
-                )
-            ).all()
-        )
+async def historico(session: AsyncSession, vaga_id: UUID) -> list[CandidaturaEvento]:
+    return list(
+        (
+            await session.scalars(
+                select(CandidaturaEvento)
+                .where(CandidaturaEvento.vaga_id == vaga_id)
+                .order_by(CandidaturaEvento.ocorreu_em)
+            )
+        ).all()
+    )
 
 
-async def followup_vencido(*, dias: int = DIAS_PARA_FOLLOWUP) -> list[tuple[Vaga, int]]:
+async def followup_vencido(session: AsyncSession, *, dias: int = DIAS_PARA_FOLLOWUP) -> list[tuple[Vaga, int]]:
     """Candidaturas enviadas há mais de N dias sem nenhuma resposta.
 
     É a lista que justifica o projeto inteiro: currículo eu faço à mão em uma
@@ -298,38 +294,37 @@ async def followup_vencido(*, dias: int = DIAS_PARA_FOLLOWUP) -> list[tuple[Vaga
     """
     limite = datetime.now(UTC) - timedelta(days=dias)
 
-    async with get_session() as session:
-        # O último contato de cada vaga.
-        ultimo = (
-            select(
-                CandidaturaEvento.vaga_id,
-                func.max(CandidaturaEvento.ocorreu_em).label("em"),
-            )
-            .where(CandidaturaEvento.evento.in_(EVENTOS_DE_CONTATO))
-            .group_by(CandidaturaEvento.vaga_id)
-            .subquery()
+    # O último contato de cada vaga.
+    ultimo = (
+        select(
+            CandidaturaEvento.vaga_id,
+            func.max(CandidaturaEvento.ocorreu_em).label("em"),
         )
-        linhas = (
-            await session.execute(
-                select(Vaga, ultimo.c.em)
-                .join(ultimo, ultimo.c.vaga_id == Vaga.id)
-                .where(Vaga.status == "candidatei", ultimo.c.em < limite)
-                .order_by(ultimo.c.em)
-            )
-        ).all()
+        .where(CandidaturaEvento.evento.in_(EVENTOS_DE_CONTATO))
+        .group_by(CandidaturaEvento.vaga_id)
+        .subquery()
+    )
+    linhas = (
+        await session.execute(
+            select(Vaga, ultimo.c.em)
+            .join(ultimo, ultimo.c.vaga_id == Vaga.id)
+            .where(Vaga.status == "candidatei", ultimo.c.em < limite)
+            .order_by(ultimo.c.em)
+        )
+    ).all()
 
     agora = datetime.now(UTC)
     return [(vaga, (agora - em).days) for vaga, em in linhas]
 
 
-async def marcar_sem_retorno(*, dias: int = DIAS_PARA_FOLLOWUP) -> int:
+async def marcar_sem_retorno(session: AsyncSession, *, dias: int = DIAS_PARA_FOLLOWUP) -> int:
     """Registra o vencimento — uma vez por vaga, não a cada passada do worker."""
     marcadas = 0
-    for vaga, parada_ha in await followup_vencido(dias=dias):
-        ja = [e for e in await historico(vaga.id) if e.evento == "sem_retorno"]
+    for vaga, parada_ha in await followup_vencido(session, dias=dias):
+        ja = [e for e in await historico(session, vaga.id) if e.evento == "sem_retorno"]
         if ja:
             continue
-        await registrar_evento(
+        await registrar_evento(session,
             vaga.id, "sem_retorno", detalhe=f"{parada_ha} dias sem resposta"
         )
         marcadas += 1

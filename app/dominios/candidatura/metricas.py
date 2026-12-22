@@ -14,8 +14,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.db.session import get_session
 from app.dominios.candidatura import acompanhamento
 from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
 from app.dominios.candidatura.modelos.vaga import Vaga
@@ -42,73 +42,70 @@ class Metricas:
         return asdict(self)
 
 
-async def _funil() -> dict[str, int]:
-    async with get_session() as session:
-        linhas = await session.execute(
-            select(
-                CandidaturaEvento.evento,
-                func.count(func.distinct(CandidaturaEvento.vaga_id)),
-            ).group_by(CandidaturaEvento.evento)
-        )
+async def _funil(session: AsyncSession) -> dict[str, int]:
+    linhas = await session.execute(
+        select(
+            CandidaturaEvento.evento,
+            func.count(func.distinct(CandidaturaEvento.vaga_id)),
+        ).group_by(CandidaturaEvento.evento)
+    )
     contagem = {evento: int(n) for evento, n in linhas}
     return {etapa: contagem.get(etapa, 0) for etapa in FUNIL}
 
 
-async def _tempo_ate_resposta() -> float | None:
+async def _tempo_ate_resposta(session: AsyncSession) -> float | None:
     """Média de dias entre enviar e receber a primeira resposta.
 
     Só das que responderam — misturar as sem resposta puxaria a média para o
     infinito e esconderia a informação.
     """
-    async with get_session() as session:
-        envios = (
-            select(
-                CandidaturaEvento.vaga_id,
-                func.min(CandidaturaEvento.ocorreu_em).label("em"),
-            )
-            .where(CandidaturaEvento.evento == "enviada")
-            .group_by(CandidaturaEvento.vaga_id)
-            .subquery()
+    envios = (
+        select(
+            CandidaturaEvento.vaga_id,
+            func.min(CandidaturaEvento.ocorreu_em).label("em"),
         )
-        respostas = (
-            select(
-                CandidaturaEvento.vaga_id,
-                func.min(CandidaturaEvento.ocorreu_em).label("em"),
-            )
-            .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
-            .group_by(CandidaturaEvento.vaga_id)
-            .subquery()
+        .where(CandidaturaEvento.evento == "enviada")
+        .group_by(CandidaturaEvento.vaga_id)
+        .subquery()
+    )
+    respostas = (
+        select(
+            CandidaturaEvento.vaga_id,
+            func.min(CandidaturaEvento.ocorreu_em).label("em"),
         )
-        media = await session.scalar(
-            select(func.avg(respostas.c.em - envios.c.em))
-            .select_from(envios)
-            .join(respostas, respostas.c.vaga_id == envios.c.vaga_id)
-        )
+        .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
+        .group_by(CandidaturaEvento.vaga_id)
+        .subquery()
+    )
+    media = await session.scalar(
+        select(func.avg(respostas.c.em - envios.c.em))
+        .select_from(envios)
+        .join(respostas, respostas.c.vaga_id == envios.c.vaga_id)
+    )
     return round(media.total_seconds() / 86400, 1) if media else None
 
 
-async def _paradas(*, dias: int = 14, limite: int = 10) -> list[dict]:
+async def _paradas(session: AsyncSession, *, dias: int = 14, limite: int = 10) -> list[dict]:
     """Vagas sem nenhum evento há muito tempo — o que caiu do radar."""
     corte = datetime.now(UTC) - timedelta(days=dias)
 
-    async with get_session() as session:
-        ultimo = (
-            select(
-                CandidaturaEvento.vaga_id,
-                func.max(CandidaturaEvento.ocorreu_em).label("em"),
-            )
-            .group_by(CandidaturaEvento.vaga_id)
-            .subquery()
+    ultimo = (
+        select(
+            CandidaturaEvento.vaga_id,
+            func.max(CandidaturaEvento.ocorreu_em).label("em"),
         )
-        linhas = (
-            await session.execute(
-                select(Vaga, ultimo.c.em)
-                .join(ultimo, ultimo.c.vaga_id == Vaga.id)
-                .where(Vaga.status.notin_(("fim", "entrevista")), ultimo.c.em < corte)
-                .order_by(ultimo.c.em)
-                .limit(limite)
-            )
-        ).all()
+        .group_by(CandidaturaEvento.vaga_id)
+        .subquery()
+    )
+    linhas = (
+        await session.execute(
+            select(Vaga, ultimo.c.em)
+            .join(ultimo, ultimo.c.vaga_id == Vaga.id)
+            .where(Vaga.status.notin_(("fim", "entrevista")), ultimo.c.em < corte)
+            .order_by(ultimo.c.em)
+            .limit(limite)
+        )
+    ).all()
 
     agora = datetime.now(UTC)
     return [
@@ -123,16 +120,15 @@ async def _paradas(*, dias: int = 14, limite: int = 10) -> list[dict]:
     ]
 
 
-async def _gaps_frequentes(*, limite: int = 12) -> list[dict]:
+async def _gaps_frequentes(session: AsyncSession, *, limite: int = 12) -> list[dict]:
     """O que mais me faltou, somando todas as vagas analisadas.
 
     Vira lista de estudo: se "Kubernetes" apareceu em 8 das 12 vagas, ele deixou
     de ser opinião sobre o mercado e virou dado sobre ele.
     """
-    async with get_session() as session:
-        matches = (
-            await session.scalars(select(Vaga.match_json).where(Vaga.match_json.is_not(None)))
-        ).all()
+    matches = (
+        await session.scalars(select(Vaga.match_json).where(Vaga.match_json.is_not(None)))
+    ).all()
 
     contagem: Counter[str] = Counter()
     for m in matches:
@@ -146,34 +142,33 @@ async def _gaps_frequentes(*, limite: int = 12) -> list[dict]:
     ]
 
 
-async def calcular() -> Metricas:
-    funil = await _funil()
+async def calcular(session: AsyncSession) -> Metricas:
+    funil = await _funil(session)
     enviadas = funil.get("enviada", 0)
 
-    async with get_session() as session:
-        # Vagas distintas: quem respondeu e depois chamou para entrevista é uma.
-        responderam = int(await session.scalar(
-            select(func.count(func.distinct(CandidaturaEvento.vaga_id)))
-            .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
-        ) or 0)
-        por_status = {
-            s: int(n)
-            for s, n in await session.execute(
-                select(Vaga.status, func.count()).group_by(Vaga.status)
-            )
-        }
-        score_medio = await session.scalar(
-            select(func.avg(Vaga.match_score)).where(Vaga.match_score.is_not(None))
+    # Vagas distintas: quem respondeu e depois chamou para entrevista é uma.
+    responderam = int(await session.scalar(
+        select(func.count(func.distinct(CandidaturaEvento.vaga_id)))
+        .where(CandidaturaEvento.evento.in_(("respondida", "entrevista", "recusada")))
+    ) or 0)
+    por_status = {
+        s: int(n)
+        for s, n in await session.execute(
+            select(Vaga.status, func.count()).group_by(Vaga.status)
         )
+    }
+    score_medio = await session.scalar(
+        select(func.avg(Vaga.match_score)).where(Vaga.match_score.is_not(None))
+    )
 
     return Metricas(
         funil=funil,
         por_status=por_status,
         taxa_resposta=round(100 * responderam / enviadas, 1) if enviadas else None,
-        dias_ate_resposta=await _tempo_ate_resposta(),
-        followup_vencido=len(await followup_vencido(dias=DIAS_PARA_FOLLOWUP)),
-        para_fazer=await acompanhamento.para_fazer(),
-        paradas=await _paradas(),
-        gaps_frequentes=await _gaps_frequentes(),
+        dias_ate_resposta=await _tempo_ate_resposta(session),
+        followup_vencido=len(await followup_vencido(session, dias=DIAS_PARA_FOLLOWUP)),
+        para_fazer=await acompanhamento.para_fazer(session),
+        paradas=await _paradas(session),
+        gaps_frequentes=await _gaps_frequentes(session),
         score_medio=round(float(score_medio), 1) if score_medio is not None else None,
     )

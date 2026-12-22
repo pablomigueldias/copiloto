@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.llm import gateway
 from app.core.llm.providers.claude_cli import _links
 from app.core.llm.tipos import RespostaCrua
@@ -69,12 +69,12 @@ def test_mediana_segura_o_site_otimista_e_aderencia_sobe_o_pedido():
 async def test_pesquisa_guarda_o_resultado_e_nao_manda_a_descricao(busca):
     p = busca([fonte("https://a.com", 3000, 4000), fonte("https://b.com", 3000, 5000)],
               ["https://a.com", "https://b.com"])
-    v = await vagas.criar(descricao=JD, titulo="Analista de Dados", empresa="Datanova")
+    v = await na_sessao(vagas.criar, descricao=JD, titulo="Analista de Dados", empresa="Datanova")
     r = await salario.pesquisar(v.id)
     assert p.opcoes == {"web": True}
     assert "SEGREDO" not in p.prompt and "Datanova" not in p.prompt
     assert r["na_vaga"] == "Faixa salarial: R$ 4.000 a R$ 5.000"
-    assert (await vagas.obter(v.id)).salario_json == r
+    assert (await na_sessao(vagas.obter, v.id)).salario_json == r
 
 
 def test_vaga_sem_nivel_usa_o_meu_tempo_de_carreira():
@@ -91,7 +91,7 @@ def test_vaga_sem_nivel_usa_o_meu_tempo_de_carreira():
 async def test_nivel_da_vaga_vale_mais_e_o_suposto_aparece(busca):
     fontes = [fonte("https://a.com", 3000, 4000), fonte("https://b.com", 3000, 5000)]
     p = busca(fontes, ["https://a.com", "https://b.com"])
-    v = await vagas.criar(descricao=JD, titulo="Analista")
+    v = await na_sessao(vagas.criar, descricao=JD, titulo="Analista")
     for dito, nivel, suposto in (("nao_informado", "júnior", True), ("senior", "senior", False)):
         async with get_session() as s:
             (await s.get(Vaga, v.id)).analise_json = {"senioridade": dito}
@@ -103,10 +103,10 @@ async def test_nivel_da_vaga_vale_mais_e_o_suposto_aparece(busca):
 
 async def test_uma_fonte_so_nao_vira_sugestao(busca):
     busca([fonte("https://a.com", 3000, 4000)], ["https://a.com"])
-    v = await vagas.criar(descricao=JD, titulo="Analista")
+    v = await na_sessao(vagas.criar, descricao=JD, titulo="Analista")
     with pytest.raises(salario.SemDados):
         await salario.pesquisar(v.id)
-    assert (await vagas.obter(v.id)).salario_json is None
+    assert (await na_sessao(vagas.obter, v.id)).salario_json is None
 
 
 def test_links_vem_do_resultado_da_busca_e_nao_do_modelo():
