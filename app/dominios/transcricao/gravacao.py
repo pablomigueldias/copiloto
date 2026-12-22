@@ -27,7 +27,7 @@ com a GPU tendo ficado ociosa os 26 minutos anteriores.
 
 Agora cada bloco vai para o LLM **no instante em que fecha**, com o vídeo ainda
 rodando. Ao apertar parar sobra um bloco (o último, incompleto) e o fichamento:
-~1 min em vez de 3 min 30. Ver docs/fase-transcricao.md §P1.
+~1 min em vez de 3 min 30.
 
 São duas tarefas, e a separação é o ponto: `_consumir` transcreve
 (faster-whisper) e `_reescrever_ao_vivo` reescreve (Claude). Se a inferência
@@ -124,7 +124,7 @@ class Sessao:
     parou_em: float | None = None
     erro: str | None = None
 
-    # ── a reescrita que acontece durante a aula (§P1) ──
+    # ── a reescrita que acontece durante a aula ──
     # `[(segundo, texto)]` dos blocos que o LLM já devolveu, na ordem.
     blocos: list[tuple[int, str]] = field(default_factory=list)
     # Quantos blocos já foram fechados e mandados para a fila. Junto com
@@ -241,7 +241,7 @@ async def _consumir(sessao: Sessao) -> None:
             atual.unlink(missing_ok=True)
             i += 1
             # Fora do `try` de propósito: um erro daqui não é pedaço perdido, e
-            # contá-lo como tal falsearia justo a medida que decide o §P1.
+            # contá-lo como tal falsearia justo a medida que decide se a reescrita ao vivo compensa.
             await _fechar_bloco_se_cheio(sessao)
         # Parando e o pedaço `i` nem existe: o ffmpeg já fechou tudo e não vem
         # mais nada. É a única saída do laço — sem ela ele giraria para sempre.
@@ -256,7 +256,7 @@ def _palavras_pendentes(sessao: Sessao) -> int:
 
 
 async def _fechar_bloco_se_cheio(sessao: Sessao) -> None:
-    """O gatilho do §P1: ~600 palavras acumuladas já são um bloco.
+    """O gatilho da reescrita ao vivo: ~600 palavras acumuladas já são um bloco.
 
     O mesmo corte da reescrita em lote (`tr.PALAVRAS_POR_BLOCO`), porque o bloco
     que nasce aqui é o mesmo — só nasce durante a aula em vez de depois dela.
@@ -299,7 +299,7 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
     """Drena a fila de blocos fechados e reescreve cada um, na ordem.
 
     Um por vez, e sem paralelismo: o semáforo do gateway é 1 por causa dos 6 GB
-    de VRAM, e isso continua certo. O ganho do §P1 não é paralelismo — é
+    de VRAM, e isso continua certo. O ganho da reescrita ao vivo não é paralelismo — é
     **quando**: o trabalho acontece enquanto eu assisto, não depois.
 
     A sentinela `None` é o fim da fila, posta pelo `_organizar` quando o último
@@ -516,7 +516,7 @@ async def parar() -> Sessao:
 async def _organizar(sessao: Sessao) -> None:
     """O que sobrou para depois do `parar`: o último bloco e o fichamento.
 
-    Roda em segundo plano. Antes do §P1 esta função era a transcrição inteira —
+    Roda em segundo plano. Antes da reescrita ao vivo esta função era a transcrição inteira —
     seis blocos e o fichamento, 3 min 30 de espera. Hoje os blocos já estão
     prontos e ela costura.
     """
@@ -630,7 +630,7 @@ async def descartar_trecho(indice: int) -> Sessao:
     tem que apagar o terceiro item, não o que estiver na terceira posição
     quando o clique chegar ao servidor.
 
-    **Trecho que já entrou num bloco reescrito não corta mais.** Desde o §P1 o
+    **Trecho que já entrou num bloco reescrito não corta mais.** O
     bloco vai para o LLM no minuto 5 da aula, e cortar depois obrigaria a pagar a
     reescrita de novo. O ✕ existe para o anúncio, que eu vejo em 20 s.
     """
@@ -654,7 +654,7 @@ async def descartar_trecho(indice: int) -> Sessao:
 def estado() -> dict:
     """O que a tela pinta. Chamado de segundo em segundo durante a gravação.
 
-    `etapa`, `bloco` e `blocos` são o §U1: o servidor sempre soube em que bloco
+    `etapa`, `bloco` e `blocos` são o progresso na tela: o servidor sempre soube em que bloco
     estava — `logger.info("bloco 3/6 pronto")` — e a tela dizia "organizando…"
     por três minutos, que é onde eu penso que travou.
     """

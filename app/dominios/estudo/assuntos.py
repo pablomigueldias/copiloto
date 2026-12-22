@@ -12,7 +12,7 @@ A estrutura tem três níveis, e cada um serve a uma decisão:
 - **matéria** — o quadro do edital (CRECI-SP 01/2026, PAS – Analista de TI –
   Banco de Dados, cap. 11): PT 10, MAT 10, Inglês técnico 10, Específicos 30.
 - **grupo** — onde mora o peso. Em PT e MAT é o assunto como a Avança SP o
-  cobrou nas 14 provas (`docs/avanca-sp/avanca-sp-peso-questoes.md`); em BD é a
+  cobrou nas 14 provas; em BD é a
   linha do edital, com o precedente da banca somado a um piso, porque o edital
   promete backup e administração e a banca quase nunca cobrou — "estude pelo
   edital, não pelo histórico". Inglês não tem precedente nenhum (zero em 680

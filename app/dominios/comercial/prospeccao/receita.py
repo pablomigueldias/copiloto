@@ -1,7 +1,7 @@
 """Fonte Receita: os arquivos abertos do CNPJ → `Registro`.
 
-Colunas conforme o dicionário oficial (`receita-cnpj-metadados.pdf`, guardado no
-1.2.6). Regras que vêm do 1.2.6 §4:
+Colunas conforme o dicionário oficial (`receita-cnpj-metadados.pdf`, no site da
+Receita). Regras:
 
 - **Empresário individual (natureza 2135) e MEI são pessoa física.**
 - **CPF no fim do nome empresarial sai antes de gravar.** A Receita mascara o
@@ -9,7 +9,7 @@ Colunas conforme o dicionário oficial (`receita-cnpj-metadados.pdf`, guardado n
 - **Sócios não entram.** Este módulo nem lê o arquivo de sócios.
 
 Os arquivos são lidos do disco, em streaming e filtrados antes de virar
-registro. Baixá-los é passo separado (pendência P16 do 1.2.8).
+registro. Baixá-los é passo separado.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ S_BASICO, S_MEI = 0, 4
 SITUACAO_ATIVA = "02"
 NATUREZA_EMPRESARIO_INDIVIDUAL = "2135"
 
-# Classe CNAE (5 primeiros dígitos da subclasse) → nicho e segmento (1.2.1 §1.1).
+# Classe CNAE (5 primeiros dígitos da subclasse) → nicho e segmento.
 CLASSES = {
     "86305": (Nicho.CLINICA, "clinica_medica_odontologica"),
     "86500": (Nicho.CLINICA, "outros_profissionais_saude"),
@@ -45,7 +45,7 @@ CLASSES = {
     "68226": (Nicho.IMOBILIARIA, "administracao_imoveis"),
 }
 
-# Código de município da Receita → IBGE. Só a capital está conferida (1.2.6 §2);
+# Código de município da Receita → IBGE. Só a capital está conferida;
 # o de-para completo é a pendência P13.
 MUNICIPIO_RECEITA_IBGE = {"7107": "3550308"}
 

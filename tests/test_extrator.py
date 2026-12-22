@@ -107,7 +107,7 @@ def test_como_json_e_o_que_vai_para_o_banco():
     assert d["obrigatorios"] == ["Python"] and d["stack"] == []
 
 
-# ── Benefício não é requisito (§6.1 da Fase C) ────────────────────
+# ── Benefício não é requisito ────────────────────
 #
 # A vaga real que motivou o filtro: "Engenheiro de Dados - IA/ML" da Contoso,
 # cujos 12 desejáveis eram todos benefícios. O score caía 9 pontos de graça e o

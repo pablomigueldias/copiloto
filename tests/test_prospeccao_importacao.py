@@ -1,4 +1,4 @@
-"""Importação contra o Postgres de verdade — o aceite do 1.2.9.
+"""Importação contra o Postgres de verdade.
 
 Registros inventados no formato da API do CNES e da Receita. O que se prova:
 rodar duas vezes não duplica, o mesmo CNPJ de duas fontes vira um

@@ -10,13 +10,13 @@ CPU **de propósito** — a 2060 inteira era do modelo de reescrita, e o `small`
 6,6× tempo real acompanhava a aula ao vivo com folga. O preço era a qualidade da
 transcrição bruta, que é a raiz de tudo que vem depois: o `small` ouviu
 `Vera Ficha` no lugar de "V → F" e "15% de 30% é igual a 45%" no lugar de
-"15% de 30 é 4,5" (fase-transcricao §6.6). Erro assim não tem conserto adiante —
+"15% de 30 é 4,5". Erro assim não tem conserto adiante —
 o glossário substitui palavra, não reconstrói número.
 
 ## Dois modelos, porque são duas situações de VRAM
 
 Durante a gravação a placa é **dividida**: o `gemma4:e4b` reescreve os blocos ao
-vivo (§P1) e come ~4 GB dos 6. Depois do `parar` — e no caminho de arquivo — não
+vivo e come ~4 GB dos 6. Depois do `parar` — e no caminho de arquivo — não
 há mais nada na GPU, e o Whisper pode ocupar tudo.
 
 Medido nesta máquina em 17/08/2026 (`nvidia-smi` depois da primeira inferência,
@@ -112,7 +112,7 @@ def escolher(
 
     `modelo` e `dispositivo` existem para as flags da CLI mandarem mais que o
     `.env` numa rodada — medir `turbo` contra `large-v3` na mesma aula é
-    exatamente o que o §P3 do plano pede, e editar o `.env` entre as duas
+    uma comparação que vale repetir, e editar o `.env` entre as duas
     medidas é o tipo de atrito que faz não medir.
     """
     modelo = modelo or (

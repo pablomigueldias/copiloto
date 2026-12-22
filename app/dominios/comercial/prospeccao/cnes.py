@@ -1,6 +1,6 @@
 """Fonte CNES: a API aberta do Ministério da Saúde → `Registro`.
 
-Clínica e consultório são os tipos de unidade 36 e 22 (1.2.1 §2.3). Entram só
+Clínica e consultório são os tipos de unidade 36 e 22. Entram só
 os **ativos**, os sem motivo de desabilitação; quem some da API vira inativo
 pela regra das duas importações.
 

@@ -1,6 +1,7 @@
 """O ponto único de LLM do sistema.
 
-Nenhum agente fala com um modelo direto: todo mundo passa por `gerar()`. Foi a
+Nenhum agente fala com um modelo direto: todo mundo passa por `gerar()`
+(docs/adr/0001-gateway-unico-de-llm.md). Foi a
 ausência disso no repo antigo que produziu quatro caminhos diferentes de
 chamada, dos quais só um gravava observabilidade — justamente o pago, deixando
 cego o caminho que mais erra.
@@ -15,8 +16,8 @@ Quatro responsabilidades, nesta ordem:
 ## Quem atende
 
 O Claude, pelo `claude -p` (login da assinatura, sem chave): Haiku no leve,
-Sonnet no geral, Opus só nos agentes de `CLAUDE_DETALHADO`. O Ollama ficou só
-com o embedding da busca. LLM local e Gemini saíram em 17/12/2026.
+Sonnet no geral, Opus só nos agentes de `CLAUDE_DETALHADO`. LLM local e
+Gemini saíram: docs/adr/0002 e 0003.
 
 Currículo e texto (`LIVRE_AGENTES`) tentam antes os modelos gratuitos do
 FreeLLMAPI, para poupar o limite do Claude, que fica de reserva.

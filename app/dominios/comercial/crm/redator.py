@@ -1,7 +1,6 @@
 """Redator (N0): o e-mail 1 e o lembrete, como rascunho na ficha (Fase 1, passo 4).
 
-O esqueleto é o modelo do 1.2.7 §1.4, que já passou pelas regras da forma
-(`data/comercial/base/regras-prospeccao.md` §3): quem sou, **de onde tirei o
+O esqueleto é um modelo que já passou pelas regras da forma: quem sou, **de onde tirei o
 contato**, o que faço, um pedido só, e o opt-out. A IA escreve **só a
 abertura**, uma ou duas frases sobre a clínica, a partir de um fato da ficha que
 tem fonte. É o único trecho que muda de clínica para clínica, e é o que a voz
@@ -9,7 +8,7 @@ pede ("a primeira frase menciona algo concreto do destinatário"). O resto é
 texto que eu revisei, não texto que um modelo de 4B improvisa.
 
 O lembrete não tem IA: volta uma vez ao e-mail 1, repete a oferta e avisa que é
-o último. Sai só 5 dias úteis depois do e-mail 1 (§2).
+o último. Sai só 5 dias úteis depois do e-mail 1.
 
 Nada é enviado daqui (D16). O texto vira um rascunho na ficha do lead (uma
 `Interacao` com `tipo="rascunho"`): eu edito ou descarto, copio para o webmail
@@ -54,7 +53,7 @@ DIAS_ATE_O_LEMBRETE = 5
 ASSUNTO = "pacientes que escrevem e não conseguem marcar"
 OPT_OUT = 'Se não fizer sentido, é só responder "não" que eu não escrevo mais.'
 ASSINATURA = "Pablo · pabloortiz.dev"
-# O modelo do 1.2.7, que eu revisei, tem ~134 palavras sem a abertura: passa das
+# O modelo que eu revisei tem ~134 palavras sem a abertura: passa das
 # 120 da voz. O teto do frio é o modelo mais a abertura, que tem até 40.
 MAX_PALAVRAS = 175
 MAX_PALAVRAS_ABERTURA = 40
@@ -392,7 +391,7 @@ async def escrever(
         extra = {"abertura_fonte": fonte}
     else:
         if LEMBRETE in ja:
-            raise NaoPode("o lembrete já foi enviado: depois dele, nada (regras §2)")
+            raise NaoPode("o lembrete já foi enviado: depois dele, nada")
         primeiro = next((i for i in enviados if i.tipo == EMAIL), None)
         if primeiro is None:
             raise NaoPode("o lembrete vem depois do e-mail 1, que ainda não foi enviado")

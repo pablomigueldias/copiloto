@@ -8,7 +8,7 @@ Três regras moram aqui, e em nenhum outro lugar:
 2. **Estágio anda por transição permitida.** O LLM pode sugerir; quem muda é o
    código, e cada mudança fica em `comercial_transicao` com o motivo. Pular de
    `prospect` para `proposta` não é atalho, é dado errado no painel.
-3. **"Não agora" volta em 90 dias** (README §3), sozinho, a não ser que a
+3. **"Não agora" volta em 90 dias**, sozinho, a não ser que a
    pessoa tenha pedido para sair nesse meio tempo.
 """
 from __future__ import annotations

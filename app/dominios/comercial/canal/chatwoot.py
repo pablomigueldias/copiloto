@@ -1,4 +1,4 @@
-"""O Chatwoot como canal do bot comercial (passo 1 do `docs/bot-comercial/07`).
+"""O Chatwoot como canal do bot comercial.
 
 O WhatsApp (Cloud API) entrega a mensagem ao **Chatwoot**, que guarda a conversa
 e a mostra para mim; o Copiloto entra como **Agent Bot**: o Chatwoot chama o

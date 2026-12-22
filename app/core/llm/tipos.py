@@ -56,7 +56,7 @@ class RespostaCrua:
 
 @runtime_checkable
 class Provider(Protocol):
-    """Implementado pelo Claude (texto) e pelo Ollama (embedding).
+    """Implementado por cada arquivo de `providers/`.
     """
 
     nome: str

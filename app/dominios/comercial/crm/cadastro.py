@@ -16,7 +16,7 @@ O que o CRUD não pode furar:
   genérica não conhece o campo `estagio`.
 - **Negócio que já recebeu contato não se apaga**: vai para `perdido`. Apagar
   deixaria a clínica voltar da base como nova e receber outro e-mail 1, o
-  terceiro contato que a regra §2 proíbe.
+  terceiro contato que a regra de contato proíbe.
 - **Empresa com negócio não se apaga**: os negócios primeiro.
 """
 from __future__ import annotations

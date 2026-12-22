@@ -1,6 +1,6 @@
 """Vagas: entrada, máquina de estados e histórico.
 
-A entrada é **texto colado**. O plano decidiu isso na §7: LinkedIn é o ambiente
+A entrada é **texto colado**. LinkedIn é o ambiente
 mais hostil a automação que existe, e a assimetria é péssima — economiza minutos
 por dia e arrisca o perfil profissional que levou anos para construir. Colar
 sempre funciona, não quebra quando o site muda e não dá ban.

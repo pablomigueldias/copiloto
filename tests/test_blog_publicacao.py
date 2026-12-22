@@ -148,7 +148,7 @@ async def test_nao_commita_na_main(pronto, git):
 
 
 async def test_o_pr_leva_o_checklist_de_privacidade_do_blog(pronto, git):
-    """Com `--body`, o `gh` ignora o template do repo. O checklist da §10.5
+    """Com `--body`, o `gh` ignora o template do repo. O checklist
     precisa vir no corpo, lido do blog e não copiado para cá."""
     await fluxo.abrir_pr(pronto.id)
 

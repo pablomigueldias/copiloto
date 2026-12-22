@@ -4,8 +4,6 @@ Quatro tabelas `comercial_*`. O lead aponta para `prospeccao_estabelecimento`
 com `ON DELETE SET NULL`: a base pode apagar o estabelecimento (retenção,
 supressão) sem apagar a conversa que já aconteceu.
 
-Plano: `docs/motor-comercial/fase-1/00-visao-geral.md`.
-
 Revision ID: 0013_crm
 Revises: 0012_pendencia
 Create Date: 2026-09-26

@@ -1,7 +1,7 @@
 """As cinco camadas — a régua que diz se o post já serve a quem vai ler.
 
-O blog tem quatro leitores e eles chegam ao mesmo texto por motivos diferentes
-(`docs/fase-blog.md` §2). Um post bom atende os quatro em camadas, na ordem em
+O blog tem quatro leitores e eles chegam ao mesmo texto por motivos diferentes.
+Um post bom atende os quatro em camadas, na ordem em
 que eles desistem de ler:
 
     abertura    entusiasta   uma cena concreta, não "neste post vou falar"

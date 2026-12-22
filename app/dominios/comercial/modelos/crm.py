@@ -1,6 +1,6 @@
 """O CRM da Fase 1: quem está em conversa, em que pé, e o que fazer a seguir.
 
-Plano em `docs/motor-comercial/fase-1/00-visao-geral.md`, passo 1. Três regras:
+Três regras:
 
 - **Estabelecimento não é lead (D9).** A base de prospecção é o universo do que
   existe; o lead é quem eu trouxe para conversar. `estabelecimento_id` aponta
@@ -190,13 +190,13 @@ class Lead(Base):
     telefone: Mapped[str | None] = mapped_column(String(20))
     site: Mapped[str | None] = mapped_column(Text)
     # Onde a própria clínica publica o e-mail (Pesquisador, passo 3). Nulo = não
-    # confirmado, e e-mail não confirmado não vira destinatário (regras §4).
+    # confirmado, e e-mail não confirmado não vira destinatário.
     email_fonte: Mapped[str | None] = mapped_column(Text)
     pesquisado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     estagio: Mapped[str] = mapped_column(String(12), nullable=False, default="prospect")
     proxima_acao: Mapped[str | None] = mapped_column(Text)
     proxima_em: Mapped[date | None] = mapped_column(Date)
-    # `nao_agora` volta a ser prospect nesta data (90 dias, README §3).
+    # `nao_agora` volta a ser prospect nesta data (90 dias).
     volta_em: Mapped[date | None] = mapped_column(Date)
     motivo_perda: Mapped[str | None] = mapped_column(Text)
     # O negócio é da empresa, e fala com um contato dela. Os dois ficam nulos

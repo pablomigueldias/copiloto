@@ -2,6 +2,7 @@
 
 Usa o login que já existe na máquina, então gasta o limite da assinatura, e não
 uma conta por token. É o destino padrão de toda tarefa do gateway.
+A decisão: docs/adr/0003-claude-pelo-cli-sem-chave.md.
 
 ## O que a chamada desliga, e por quê
 

@@ -34,7 +34,7 @@ logger = get_logger()
 # reprompt. Não é truncamento: é modelo pequeno tratando instrução de quatro
 # partes como quatro pedidos e atendendo os dois primeiros.
 #
-# É a regra da §3 do plano aplicada aqui: tarefa pontual e bem delimitada. Duas
+# A regra do gateway aplicada aqui: tarefa pontual e bem delimitada. Duas
 # chamadas de 15 s que funcionam valem mais que uma de 24 s que cai no fallback.
 
 SCHEMA_TOPO = {

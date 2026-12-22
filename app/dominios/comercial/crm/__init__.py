@@ -1,1 +1,1 @@
-"""O CRM da Fase 1 do motor comercial (`docs/motor-comercial/fase-1/`)."""
+"""O CRM do motor comercial."""

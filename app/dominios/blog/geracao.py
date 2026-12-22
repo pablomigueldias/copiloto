@@ -14,7 +14,7 @@ O que torna isto diferente de colar a nota no chat:
    versão de antes fica guardada, e daí para a frente é o caminho de sempre —
    eu reescrevo, marco pronto, abro PR, mergeio.
 
-## O que sai da máquina (§10.3 C do plano do blog)
+## O que sai da máquina
 
 Só a matéria-prima lida da `origem` — nota de pasta liberada do vault, ou doc
 do próprio Copiloto — passada pelo `higienizar`, mais os posts **já publicados**

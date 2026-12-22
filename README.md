@@ -139,7 +139,6 @@ Publicar é um botão. A esteira faz os oito passos repetidos — branch da
 eu decidir: o merge é um segundo botão, que só acende com o CI verde. Nada toca
 na minha árvore de trabalho (tudo acontece num `git worktree` temporário), nada
 entra na `main` sem clique, e o deploy de produção continua sendo da Cloudflare.
-Ver `docs/fase-blog.md`.
 
 ### 6. Para e espera por mim
 
@@ -179,10 +178,12 @@ modelo são o combustível da arquitetura, não a falência dela.
 
 ## Decisões que valem explicação
 
+As principais estão registradas, com contexto e custo, em [`docs/adr/`](docs/adr/README.md).
+
 **Transcrição na máquina, escrita fora dela.** O projeto nasceu com LLM local em
 6 GB de VRAM. Em 17/12/2026 ele saiu: o computador não dava conta, e a medida já
 era contra ele — numa aula de lógica o `llama3.1:8b` escreveu *"a negação de P ou
-Q é P e Q"*, uma Lei de Morgan falsa. O Whisper e o embedding da busca continuam
+Q é P e Q"*, uma Lei de Morgan falsa. O Whisper continua
 na máquina; **o texto que o LLM lê vai para a Anthropic**.
 
 **Todo LLM passa por um gateway.** JSON com retry e reprompt, circuit breaker por modelo, e

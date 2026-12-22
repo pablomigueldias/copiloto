@@ -1,7 +1,7 @@
 """Recorta a figura de uma questão do caderno do Instituto Avança SP.
 
     .venv/bin/python scripts/oneoff/recortar_figura_avanca_sp.py \
-        docs/avanca-sp/Provas/amparo-2022-analista-de-ti.pdf 41 \
+        ~/.local/share/copiloto/docs/avanca-sp/Provas/amparo-2022-analista-de-ti.pdf 41 \
         data/estudo/imagens/avanca-sp/amparo-2022-topologia-b.png
 
 A prova é de duas colunas, e é por isso que este script existe: recortar "a

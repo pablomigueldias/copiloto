@@ -1,17 +1,16 @@
 """Do vault à pauta: as notas marcadas `blog: ideia`, e só das pastas liberadas.
 
-A ponte entre estudar e escrever era a memória. A convenção já existia no plano
-do blog (§9.3): uma propriedade `blog: ideia | rascunho | publicado` na nota do
+A ponte entre estudar e escrever era a memória. A convenção é uma propriedade `blog: ideia | rascunho | publicado` na nota do
 Obsidian. Este módulo é o que faz ela chegar à redação.
 
 ## Duas travas, e as duas precisam abrir
 
 1. **Lista branca de pastas.** O vault é um repo **público**, mas mora no
    mesmo `Pessoal/` que `Curriculos/`, `Concurso/` e `Planos/` — que ficam fora
-   do git e nunca podem virar matéria-prima de post. Lista branca e não negra
-   (§10.2 do plano do blog): pasta nova criada amanhã começa bloqueada.
+   do git e nunca podem virar matéria-prima de post. Lista branca e não negra:
+   pasta nova criada amanhã começa bloqueada.
 2. **A marca explícita.** Nota da pasta liberada sem `blog: ideia` não aparece.
-   Nada é puxado por busca semântica sem a marca (§10.3 C).
+   Nada é puxado por busca semântica sem a marca.
 
 A matéria-prima **não** é copiada para o post. O post guarda só o caminho
 relativo em `origem`, e a geração relê a nota na hora — assim a nota pode

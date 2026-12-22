@@ -23,7 +23,7 @@ Origens que ele já viu em rodadas anteriores (não repetir a ideia delas):
 - Varie a forma de cobrar entre as 5: a mesma regra vista de ângulos diferentes, incluindo exatamente a pegadinha em que ele caiu.
 - Explicação em português, SEM negrito (`**` é recusado), começando por reabrir o problema em uma linha, com tabela Markdown quando houver enumeração, nomeando a pegadinha e terminando com o atalho. Use `{G}` no lugar da letra certa.
 - Cada questão funciona sozinha (nunca "a questão anterior").
-- Gabarito verificado: SQL com `verificar=confere(sql, esperado)` (roda no SQLite com as tabelas de `base.py`); conta com `assert` em Python no próprio arquivo, usando `fractions` quando houver divisão. Português pela norma-padrão e pelo Manual de Redação da Presidência (3ª ed.) — nada discutível entre gramáticos. Inglês técnico no padrão de `docs/avanca-sp/ingles-tecnico-padrao.md`.
+- Gabarito verificado: SQL com `verificar=confere(sql, esperado)` (roda no SQLite com as tabelas de `base.py`); conta com `assert` em Python no próprio arquivo, usando `fractions` quando houver divisão. Português pela norma-padrão e pelo Manual de Redação da Presidência (3ª ed.) — nada discutível entre gramáticos. Inglês técnico no padrão das bancas: texto com perguntas em inglês (Cesgranrio) ou perguntas em português (FCC, Vunesp).
 
 ## Os passos, nesta ordem
 

@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     claude_bin: str = ""                     # vazio = o `claude` do PATH
 
     # Prefixos de agente que NUNCA saem da máquina. Dados de lead e cliente são de
-    # terceiros. Está no padrão, e não só no `.env`, para um `.env` incompleto não
+    # terceiros (docs/adr/0006-comercial-bloqueado-para-o-llm.md). Está no padrão, e não só no `.env`, para um `.env` incompleto não
     # abrir a porta.
     claude_bloqueado: str = "comercial,redator_comercial"
 
@@ -165,7 +165,7 @@ class Settings(BaseSettings):
         """`<repo>/content/blog` — onde o `.mdx` de cada post é escrito."""
         return Path(self.blog_repo_dir).expanduser() / "content" / "blog"
 
-    # ── Bot comercial: o Chatwoot (`docs/bot-comercial/07`, passo 1) ──
+    # ── Bot comercial: o Chatwoot ──
     # O Chatwoot é a caixa de entrada; o Copiloto entra nele como Agent Bot.
     # `scripts/comercial/chatwoot.py setup` preenche os três últimos no `.env`.
     chatwoot_url: str = "http://127.0.0.1:3100"

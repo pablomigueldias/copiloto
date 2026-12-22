@@ -1,7 +1,6 @@
 """Base de prospecção: o universo de negócios públicos, um fato por linha.
 
-Especificação em `docs/motor-comercial/fase-0/base-prospeccao.md` (D9). Três
-regras moldam as tabelas:
+Três regras moldam as tabelas:
 
 - **Atômico.** Telefone, e-mail, CNPJ e CNAE são linhas, não colunas nem JSON.
   É o que deixa responder "de onde veio este telefone?" e apagar só ele.

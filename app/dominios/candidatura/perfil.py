@@ -8,7 +8,7 @@ Duas responsabilidades:
    certificação que realmente existe. É a lista branca da regra
    anti-alucinação: o que não está aqui, o gerador não pode escrever.
 
-A terceira camada da defesa (§2 de `docs/fase05.md`) depende inteiramente
+A terceira camada da defesa contra invenção (`curriculo/verificacao.py`) depende inteiramente
 disto. Prompt pedindo "não invente" reduz a frequência; só a verificação contra
 esta lista dá garantia — e um 4B vai querer acrescentar "Kubernetes" porque
 combina com o resto.

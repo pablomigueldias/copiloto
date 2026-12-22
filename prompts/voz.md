@@ -7,8 +7,7 @@ Não é "seja profissional" — isso não diz nada a um modelo. É específica e
 **negativa**: o que não pode aparecer é mais fácil de obedecer (e de verificar)
 do que o que deveria aparecer.
 
-> Este arquivo é versionado de propósito: é o degrau 1 da escada da qualidade
-> (§4 do plano).
+> Este arquivo é versionado de propósito: é o degrau 1 da escada da qualidade.
 
 ## Forma
 
