@@ -3,9 +3,8 @@
 Oito tabelas, uma por tipo de fato: fonte, importação, estabelecimento,
 identificador (CNES/CNPJ), atividade (CNAE), canal (telefone, e-mail, site),
 origem (de onde veio cada linha) e supressão (quem pediu para sair, só o hash).
-Especificação: `docs/motor-comercial/fase-0/base-prospeccao.md`.
 
-As duas fontes aprovadas no 1.2.6 entram já cadastradas: CNES e a base aberta do
+As duas fontes aprovadas entram já cadastradas: CNES e a base aberta do
 CNPJ, as duas CC-BY no dados.gov.br.
 
 Revision ID: 0011_prospeccao

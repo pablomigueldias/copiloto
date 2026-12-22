@@ -4,7 +4,8 @@
 painel apagava, a cada 15 segundos, o texto que eu estava digitando — e
 enquanto o botão "colar vaga" simplesmente não aparecia para quem tinha a aba
 aberta desde antes do último deploy. Nenhum teste que não abre um navegador ia
-pegar qualquer um dos dois. Ver `docs/fase06.md` §2 e §E1.
+pegar qualquer um dos dois. Ver
+`docs/adr/0005-testes-de-navegador.md`.
 
 **Por que dois processos agora.** O painel deixou de ser HTML servido pelo
 próprio FastAPI e virou um app Next.js em `web/`. Então a sessão sobe os dois:

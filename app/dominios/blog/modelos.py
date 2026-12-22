@@ -63,7 +63,7 @@ class BlogPost(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     # [{"vault": "Machine Learning/..."}, {"copiloto": "docs/fase03.md"}].
     # Caminho **relativo**: absoluto expõe a estrutura da minha máquina, e o
-    # schema do blog recusa (§10 do plano do blog).
+    # schema do blog recusa.
     origem: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
 
     # A data que vai no frontmatter. Fica em aberto até haver o que datar.

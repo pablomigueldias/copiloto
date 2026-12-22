@@ -57,7 +57,7 @@ transcricao-gpu = [
     "nvidia-cudnn-cu12>=9,<10",
 ]
 # Testes de navegador (tests/ui). Separado do `dev` porque baixa ~130 MB de
-# Chromium e porque a suíte padrão não depende dele — ver docs/fase06.md §E1.
+# Chromium e porque a suíte padrão não depende dele: docs/adr/0005.
 #   pip install -e ".[dev,ui]" && playwright install chromium
 ui = [
     "playwright==1.58.0",
@@ -89,7 +89,7 @@ known-first-party = ["app"]
 testpaths = ["tests"]
 # Os testes de navegador ficam de fora do `pytest` puro: sobem um uvicorn e um
 # Chromium, e levam ~30 s. Rode-os de propósito com `pytest -m ui` quando mexer
-# no front — ver docs/fase06.md §E1.
+# no front: docs/adr/0005.
 addopts = "-q -p no:cacheprovider -m 'not ui'"
 markers = [
     "ui: teste de navegador (precisa de `pip install -e '.[ui]'` + playwright install chromium)",

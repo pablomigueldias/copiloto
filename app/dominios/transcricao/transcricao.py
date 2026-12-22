@@ -32,7 +32,7 @@ divide o módulo em duas metades encaixáveis:
 - **gravação pela tela** — as etapas 1 a 4 rodam **durante a aula**, um bloco por
   vez (`limpar` + `reescrever_um`, chamados por `gravacao.py`), e ao apertar
   parar só sobra `juntar_blocos` + `catalogar`. Esperar 3 min 30 depois do parar
-  virou esperar ~1 min: docs/fase-transcricao.md §P1.
+  virou esperar ~1 min.
 
 ## Onde a nota mora
 
@@ -345,8 +345,8 @@ def limpar(texto: str, glossario: dict[str, str]) -> tuple[str, list[str], list[
 
     Existe como função porque agora há **dois** lugares que precisam desta
     sequência exata: `processar`, com o texto inteiro, e a gravação ao vivo, com
-    um bloco de ~600 palavras que fechou no meio da aula
-    (docs/fase-transcricao.md §P1). Duas cópias da sequência é como uma delas
+    um bloco de ~600 palavras que fechou no meio da aula.
+    Duas cópias da sequência é como uma delas
     fica para trás no dia em que a quarta etapa aparecer.
     """
     texto, corrigidos = aplicar_glossario(texto, glossario)
@@ -603,7 +603,7 @@ async def reescrever_um(
 
     Público porque é o ponto de entrada da reescrita ao vivo: a gravação fecha um
     bloco no minuto 5 da aula e chama isto ali mesmo, enquanto o vídeo continua
-    rodando (docs/fase-transcricao.md §P1). `reescrever` é o laço em cima dele,
+    rodando. `reescrever` é o laço em cima dele,
     para quem tem o texto inteiro de uma vez (arquivo, YouTube).
 
     `anterior` é o bloco **cru** que veio antes — cru, e não o já reescrito,
@@ -812,7 +812,7 @@ def _amostra_para_fichar(corpo: str) -> str:
 
 # Número e potência: o que uma aula ou disse, ou não disse, sem meio-termo.
 # Comparados como TOKEN e não como substring — "2" casava dentro de "2019" e
-# deixava passar o `2^n` do §7.3, que é justamente o caso que isto existe para
+# deixava passar o `2^n` inventado, que é justamente o caso que isto existe para
 # pegar.
 _NUMERO = re.compile(r"\d+(?:[.,]\d+)?%?|\^\s*\w+")
 
@@ -848,7 +848,7 @@ def ancorar(destaques: list[str], corpo: str) -> tuple[list[str], list[str]]:
 
     **O que este teste pega, e o que ele não pega — a distinção importa.**
 
-    Pega a *invenção de fato*: o §7.3 dos docs registra dois destaques que não
+    Pega a *invenção de fato*: já houve dois destaques que não
     existiam na aula ("o número de linhas de uma tabela verdade é 2^n",
     "sentença aberta com incógnita não é proposição"). Eram verdade sobre
     lógica e vieram do que o modelo já sabia. Dois sinais os denunciam:
@@ -866,7 +866,7 @@ def ancorar(destaques: list[str], corpo: str) -> tuple[list[str], list[str]]:
     duas classes de erro. Fingir que este filtro resolve tudo seria pior que
     não tê-lo: eu pararia de conferir.
 
-    Marca, não apaga — a regra do §Q3. O modelo pode estar certo e o corpo
+    Marca, não apaga. O modelo pode estar certo e o corpo
     incompleto (o Whisper perde número o tempo todo); quem decide sou eu.
     """
     numeros_corpo = {n.replace(" ", "") for n in _NUMERO.findall(corpo)}

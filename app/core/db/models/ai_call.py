@@ -22,7 +22,7 @@ class AiCall(Base, UUIDPrimaryKeyMixin):
     agente: Mapped[str] = mapped_column(
         String(50), default="desconhecido", server_default="desconhecido"
     )
-    # Casa com o contrato do gateway (§7): classificar | extrair | redigir |
+    # Casa com o contrato do gateway: classificar | extrair | redigir |
     # resumir. É por este campo que se responde "qual tarefa gasta token".
     tarefa: Mapped[str | None] = mapped_column(String(50))
 
@@ -36,8 +36,7 @@ class AiCall(Base, UUIDPrimaryKeyMixin):
     resposta_chars: Mapped[int | None] = mapped_column(Integer)
 
     # ── Custo ─────────────────────────────────────────────────────
-    # Modelo local custa zero; o campo existe para a fase de coleta (§7), em
-    # que a API externa escreve e é exatamente aí que o custo importa.
+    # Zero no login da assinatura (docs/adr/0003); existe para um provider pago.
     tokens_input: Mapped[int | None] = mapped_column(Integer)
     tokens_output: Mapped[int | None] = mapped_column(Integer)
     tokens_total: Mapped[int | None] = mapped_column(Integer)

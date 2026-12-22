@@ -33,7 +33,7 @@ def verificar(texto: str, fatos: Fatos, *, extras: frozenset[str] = frozenset())
         if termo in extras or termo in cargos or fatos.conheco(termo):
             continue
         # Escrever a sigla por extenso não é inventar: é a mesma coisa que o
-        # `expansor()` faz, e por regra do próprio ATS (§2.2).
+        # `expansor()` faz, e por regra do próprio ATS.
         if all(p in _PALAVRAS_DE_EXPANSAO for p in normalizar(termo).split()):
             continue
         return termo

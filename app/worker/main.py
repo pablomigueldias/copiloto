@@ -2,7 +2,7 @@
 
     arq app.worker.main.WorkerSettings
 
-Roda junto do PC ligado (§2 do plano): não há servidor 24/7, e isso é decisão,
+Roda junto do PC ligado: não há servidor 24/7, e isso é decisão,
 não limitação. O que o worker garante é que, quando eu abro a máquina, o que
 precisava acontecer desde a última sessão já aconteceu.
 

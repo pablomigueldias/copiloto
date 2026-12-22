@@ -13,7 +13,7 @@ divisão é de propósito:
   das URLs lidas. Sem fonte, o campo fica vazio. Se a IA falhar, a ficha sai
   do mesmo jeito, só sem os dois campos.
 
-E a regra que fecha o passo (`regras-prospeccao.md` §4): **o e-mail só vira
+E a regra que fecha o passo: **o e-mail só vira
 destinatário se a clínica o publica no próprio site.** O e-mail da base que
 não aparece lá não é usado; se o site mostra outro, é o do site que vale.
 """
@@ -63,8 +63,8 @@ _AGENDA = re.compile(
     r"doctoralia|agende|agendar|agendamento online|marque sua (?:consulta|sessão)|calendly|cal\.com|agenda online",
     re.I,
 )
-# O site precisa ser da clínica. O e-mail da base às vezes é do contador (a H18
-# do 1.2.8): o domínio dele leva a um site de contabilidade, que publica o
+# O site precisa ser da clínica. O e-mail da base às vezes é do contador:
+# o domínio dele leva a um site de contabilidade, que publica o
 # mesmo e-mail e "confirmaria" um destinatário que não é da clínica. Visto na
 # primeira rodada com dado real, em 27/09/2026.
 _PSICOLOGIA = re.compile(r"psic[oó]log|psicoterap|\bCRP\b", re.I)
@@ -286,7 +286,7 @@ async def pesquisar(
     if usar_ia and da_clinica:
         await resumir(ficha, paginas, alvo_ref=f"comercial_lead:{lead.id}")
 
-    # A regra do §4: vale o e-mail que a clínica publica, e só ele.
+    # Vale o e-mail que a clínica publica, e só ele.
     publicados = {f.valor: f.fonte for f in ficha.emails}
     confirmado = False
     if not da_clinica:

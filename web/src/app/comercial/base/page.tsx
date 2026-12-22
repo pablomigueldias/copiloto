@@ -14,7 +14,7 @@ import type { EmpresaLinha, FiltroEmpresas, PaginaEmpresas } from "@/lib/tipos";
 // Fase 1 do motor comercial, passo 2: procurar na base de prospecção e trazer
 // para o CRM. O padrão é o foco da D11/D13: clínica de psicologia com equipe,
 // com e-mail. Dez por vez (regra do serviço); pessoa física só uma, com
-// confirmação (regras-prospeccao §4).
+// confirmação.
 
 const MAX = 10;
 const PADRAO: FiltroEmpresas = {

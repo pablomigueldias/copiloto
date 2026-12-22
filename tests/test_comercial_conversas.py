@@ -26,7 +26,7 @@ from app.dominios.comercial.funil import Etapa, Temperatura, temperatura
 CONVERSAS = carregar()
 POR_ID = {c.id: c for c in CONVERSAS}
 
-# As 42 do 1.2.7-conversas-tipo.md: 10 por nicho do produto e 12 do bot próprio.
+# As 42 conversas-tipo: 10 por nicho do produto e 12 do bot próprio.
 BASES = (
     [f"C{i:02d}" for i in range(1, 11)]
     + [f"A{i:02d}" for i in range(1, 11)]
@@ -174,7 +174,7 @@ def test_bot_proprio_cobre_o_funil_inteiro():
     "conversa", [c for c in PROPRIAS if c.esperado.temperatura], ids=lambda c: c.id
 )
 def test_temperatura_esperada_bate_com_a_regra(conversa: Conversa):
-    """A temperatura é código (06 §2): o caso diz os dados e o resultado."""
+    """A temperatura é código: o caso diz os dados e o resultado."""
     calculada = temperatura(conversa.esperado.dados, conversa.esperado.quer_agendar)
     assert calculada.value == conversa.esperado.temperatura
 

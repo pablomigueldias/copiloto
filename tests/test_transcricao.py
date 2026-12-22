@@ -277,7 +277,7 @@ async def test_contexto_e_a_cauda_crua_e_nao_a_reescrita(espiao):
     assert "p540 p541" in contexto2
 
 
-# ── onde a nota mora (fase06 §6.6) ────────────────────────────────
+# ── onde a nota mora ────────────────────────────────
 
 
 def test_pastas_do_vault_nao_tem_limite_de_profundidade(tmp_path):
@@ -387,7 +387,7 @@ def test_pasta_sem_indice_nao_quebra(tmp_path):
     assert tr.salvar(nota, raiz=tmp_path, fonte="x").exists()
 
 
-# ── timestamps e destaques (fase06 §6.8) ──────────────────────────
+# ── timestamps e destaques ──────────────────────────
 
 
 def test_blocos_com_tempo_agrupam_pedacos_inteiros():
@@ -479,7 +479,7 @@ async def test_fichamento_com_lista_no_lugar_do_objeto_nao_derruba(llm):
     assert ficha.titulo == "Meu Tema"
 
 
-# ── ruído de vídeo (fase06 §6.7) ──────────────────────────────────
+# ── ruído de vídeo ──────────────────────────────────
 
 
 def test_ruido_de_video_sai_por_codigo():
@@ -727,7 +727,7 @@ Em 2019 e 2020 choveram questões de negação do bicondicional.
 
 
 def test_destaque_com_formula_ausente_fica_suspeito():
-    """O caso do §7.3: "o número de linhas é 2^n" numa aula que nunca disse isso.
+    """Destaque inventado: "o número de linhas é 2^n" numa aula que nunca disse isso.
 
     Era verdade sobre lógica e veio do que o modelo já sabia. O que o denuncia é
     o token raro — `2^n` não existe em lugar nenhum daquela transcrição.
@@ -781,7 +781,7 @@ def test_simbolo_logico_nao_e_ancora_de_proposito():
 
 
 def test_vocabulario_estranho_a_aula_fica_suspeito():
-    """O segundo caso do §7.3, que número nenhum denunciaria.
+    """O segundo destaque inventado, que número nenhum denunciaria.
 
     "Sentença aberta (com incógnita) não é proposição" é verdade sobre lógica e
     não foi dito naquela aula. Quem entrega é o vocabulário próprio: "sentença",
@@ -813,7 +813,7 @@ def test_vizinho_carrega_o_trecho_e_ele_vai_para_o_prompt():
     )
     assert "¬P ∧ ¬Q" in bloco
     # E o prompt tem que dizer que aquilo NÃO é fonte de destaque, senão o
-    # contexto vira a próxima causa do §7.3.
+    # contexto vira a próxima causa de destaque inventado.
     assert "PROIBIDO tirar destaque daqui" in bloco
 
 

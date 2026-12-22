@@ -4,6 +4,4 @@
     camadas.py    a régua dos quatro públicos
     mdx.py        linha do banco → arquivo .mdx
     servico.py    criar, salvar, versionar, mudar de estado, exportar
-
-Ver `docs/fase-blog.md`.
 """

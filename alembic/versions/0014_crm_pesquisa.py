@@ -2,7 +2,7 @@
 
 - `comercial_lead.email_fonte`: a URL onde a própria clínica publica o e-mail.
   Nulo quer dizer "não confirmado", e e-mail não confirmado não vira
-  destinatário (`regras-prospeccao.md` §4).
+  destinatário.
 - `comercial_lead.pesquisado_em`: quando a ficha foi feita.
 - `comercial_interacao.dados`: a ficha estruturada, cada fato com a fonte.
 

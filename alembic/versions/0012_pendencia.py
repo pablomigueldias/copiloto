@@ -2,7 +2,7 @@
 
 Uma tabela: cada linha é um cartão de `/pendencias`, com tópico, o gatilho
 (`quando`, texto livre) e, quando houver, um `prazo` de verdade. As pendências
-que moravam em `docs/PENDENCIAS.md` entram por `scripts/importar_pendencias.py`.
+que moravam num arquivo entraram por um script de importação.
 
 Revision ID: 0012_pendencia
 Revises: 0011_prospeccao

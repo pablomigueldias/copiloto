@@ -1,6 +1,6 @@
 """Um post, uma saída a mais: o texto do LinkedIn, na mesma régua de voz.
 
-É o **N4** do plano do blog (§9.4) e a rotina da Etapa 11 (§11.5): a cada post
+A cada post
 publicado, um post próprio no LinkedIn — a cena da abertura, o número do
 resultado, uma frase do que aprendi, e o link no fim. Sem o código.
 
@@ -36,7 +36,7 @@ def url_do_post(slug: str) -> str:
 
 
 def proxima_data(publicado: date) -> date:
-    """Quarta seguinte à publicação — a rotina da Etapa 11 (§11.5)."""
+    """Quarta seguinte à publicação — a rotina de divulgação."""
     dias = (2 - publicado.weekday()) % 7 or 7
     return publicado + timedelta(days=dias)
 

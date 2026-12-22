@@ -1,4 +1,4 @@
-"""Parser da base do CNPJ — as regras do 1.2.6 §4, com linhas inventadas.
+"""Parser da base do CNPJ, com linhas inventadas.
 
 Nenhum arquivo real da Receita entra aqui: as linhas seguem o leiaute oficial e
 os valores são fictícios.

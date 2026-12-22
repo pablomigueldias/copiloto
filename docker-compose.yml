@@ -62,7 +62,7 @@ services:
     volumes:
       - copiloto_freellmapi_data:/app/server/data
 
-  # A caixa de entrada do bot comercial (`docs/bot-comercial/07`, passo 1).
+  # A caixa de entrada do bot comercial.
   # Só sobe de propósito:  python scripts/comercial/chatwoot.py subir
   #
   # CE e não `latest`: a `latest` traz a pasta `enterprise/`, que só vai para

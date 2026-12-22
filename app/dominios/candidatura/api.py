@@ -1,6 +1,6 @@
 """Rotas da candidatura — /api/vagas/*.
 
-A entrada é sempre texto colado (§7 do plano: zero automação de LinkedIn). O
+A entrada é sempre texto colado (zero automação de LinkedIn: o porquê está em `vagas.py`). O
 que a API faz é o que a CLI faz — analisar, gerar, registrar evento e medir.
 
 **Não existe rota de enviar.** O currículo vira PDF; o envio é por fora.

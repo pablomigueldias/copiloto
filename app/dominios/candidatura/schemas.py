@@ -152,7 +152,7 @@ class VagaLinha(BaseModel):
     `VagaResponse` carrega `analise_json`, `match_json` e `curriculo_json`, que
     somam 6,5 KB por vaga e não aparecem em lugar nenhum da listagem: 87% do
     tráfego era desperdício, e com 100 vagas isso vira 637 KB jogados fora a
-    cada refresco (medido — ver docs/fase06.md §2.3).
+    cada refresco (medido).
 
     Quem precisa dos blocos é a gaveta, e ela chama `/api/vagas/{id}`.
     """

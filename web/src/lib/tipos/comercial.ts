@@ -35,7 +35,7 @@ export type LeadLinha = {
   nome: string;
   estagio: string;
   email: string | null;
-  /** A clínica publica o e-mail no próprio site (regras-prospeccao §4). */
+  /** A clínica publica o e-mail no próprio site. */
   email_confirmado: boolean;
   site: string | null;
   proxima_acao: string | null;

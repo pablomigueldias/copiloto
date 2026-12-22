@@ -82,7 +82,7 @@ def test_cep():
 
 
 def test_cpf_no_fim_do_nome_sai():
-    """1.2.6 §3: 5.631 empresários individuais num arquivo só tinham isto."""
+    """5.631 empresários individuais num arquivo só tinham isto."""
     assert n.sem_cpf_no_nome("MARIA EXEMPLO 52998224725") == "MARIA EXEMPLO"
 
 

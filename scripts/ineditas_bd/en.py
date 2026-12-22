@@ -1,4 +1,4 @@
-"""Inglês técnico — inéditas, no padrão de docs/avanca-sp/ingles-tecnico-padrao.md.
+"""Inglês técnico — inéditas, no padrão das bancas.
 
 Textos de apoio escritos por mim, sobre BD, instalação, segurança e cloud. Os
 enunciados seguem a Cesgranrio (em inglês) na maioria, com alguns no estilo

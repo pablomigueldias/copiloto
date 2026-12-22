@@ -1,6 +1,6 @@
 """Vaga × Perfil Mestre: o que eu tenho, o que falta, quanto bate.
 
-O teste da §3 do plano — *isso é regra ou julgamento?* — aplicado item a item:
+O teste *isso é regra ou julgamento?*, aplicado item a item:
 
 | Pergunta | Quem responde |
 |---|---|

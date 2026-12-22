@@ -5,7 +5,7 @@ eu escolhi abordar. Esta tela é a ponte, e o padrão dela é o foco da D11/D13:
 **clínica de psicologia com equipe** (`clinica_especialidade` com "psic" no
 nome), com e-mail. Consultório isolado é o psicólogo solo, fora do foco.
 
-Duas regras de `regras-prospeccao.md` §4 moram aqui:
+Duas regras de prospecção moram aqui:
 
 - **Pessoa física só com revisão manual, uma por uma.** Trazer em lote pula
   quem é pessoa física; trazer uma só, com `confirmar_pessoa_fisica`, passa.
@@ -157,7 +157,7 @@ async def trazer(
     if len(ids) > MAX_POR_VEZ:
         raise leads.CrmErro(f"no máximo {MAX_POR_VEZ} por vez")
     if confirmar_pessoa_fisica and len(ids) != 1:
-        raise leads.CrmErro("pessoa física é uma por vez, com revisão (regras-prospeccao §4)")
+        raise leads.CrmErro("pessoa física é uma por vez, com revisão")
     hoje = hoje or date.today()
     resultado = Resultado()
     for est_id in ids:

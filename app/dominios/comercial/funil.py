@@ -1,4 +1,4 @@
-"""Funil do bot comercial (`docs/bot-comercial/06`): o LLM extrai os campos,
+"""Funil do bot comercial: o LLM extrai os campos,
 o código decide estágio e temperatura, para a mesma conversa dar sempre o mesmo
 resultado. O limite de 30 mensagens é chute inicial e vai para `comercial_config`.
 """
@@ -30,12 +30,12 @@ class Temperatura(StrEnum):
 
 
 def qualificacao_completa(dados: dict) -> bool:
-    """Saída da qualificação (06 §2)."""
+    """Saída da qualificação."""
     return all(dados.get(campo) not in (None, "") for campo in ("nicho", "mensagens_dia", "dor"))
 
 
 def temperatura(dados: dict, quer_agendar: bool = False) -> Temperatura:
-    """06 §2: quente = decide, 30+ mensagens e urgência até 3 meses — ou pediu reunião."""
+    """Quente = decide, 30+ mensagens e urgência até 3 meses — ou pediu reunião."""
     if quer_agendar:
         return Temperatura.QUENTE
     mensagens = dados.get("mensagens_dia")

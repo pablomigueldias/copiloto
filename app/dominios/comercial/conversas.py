@@ -68,7 +68,7 @@ class Acao(StrEnum):
     MARCAR_PERDIDO = "marcar_perdido"
     AGENDAR_REUNIAO = "agendar_reuniao"
     AVISAR_PABLO = "avisar_pablo"
-    LEMBRETE_UNICO = "lembrete_unico"  # no máximo um por janela (06 §5, §7)
+    LEMBRETE_UNICO = "lembrete_unico"  # no máximo um por janela
     PAUSAR = "pausar"
     NENHUMA = "nenhuma"
 
@@ -135,10 +135,10 @@ class Conversa(BaseModel):
     id: str = Field(pattern=r"^[CAIP]\d{2}(-v\d{2})?$")
     atendente: Atendente
     nicho: Nicho | None  # None: bot próprio antes de saber o nicho
-    perfil: str | None = None  # C-1, A-2, I-3… do 1.2.7
+    perfil: str | None = None  # C-1, A-2, I-3…
     titulo: str
     config: dict[str, str] = Field(default_factory=dict)  # ex.: profissao=dentista
-    base: list[str] = Field(min_length=1)  # IDs das fontes do 1.2.1–1.2.6
+    base: list[str] = Field(min_length=1)  # IDs das fontes da pesquisa (não versionada)
     testa: str
     caso_de_borda: bool = False
     sintetica: bool = False
@@ -164,7 +164,7 @@ class Conversa(BaseModel):
 
     def regras(self) -> list[Regra]:
         """O que a conversa proíbe, mais o que vem do nicho sem precisar marcar:
-        escritório nunca usa vocabulário de consumo (1.2.3, A9); dentista nunca
+        escritório nunca usa vocabulário de consumo (A9); dentista nunca
         fala preço (CFO, art. 44, I)."""
         herdadas: list[Regra] = list(SEMPRE_PROIBIDO)
         if self.nicho is Nicho.ADVOCACIA:

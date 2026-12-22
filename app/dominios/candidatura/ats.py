@@ -348,7 +348,7 @@ TAXONOMIA: dict[str, str] = {
 # `"pandas / numpy"` não é igual a `"pandas"` nem a `"NumPy"`. Os dois somem da
 # triagem por skills, apesar de estarem impressos na página.
 #
-# É o mesmo raciocínio do §2.2: na seção de competências o item não é prosa, é
+# É o mesmo raciocínio das siglas: na seção de competências o item não é prosa, é
 # um **termo**, e o que vale ali é o casamento exato. Em prosa a barra não
 # incomoda; aqui ela custa duas palavras-chave por item.
 #

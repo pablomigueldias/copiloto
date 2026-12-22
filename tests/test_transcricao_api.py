@@ -5,7 +5,7 @@ contrato da API. Gravar de verdade exige um dispositivo de som, e um teste que
 depende de placa de áudio não roda em lugar nenhum além desta máquina.
 
 O caminho completo (ffmpeg → Whisper → LLM → nota no vault) foi verificado à
-mão com áudio real; ver docs/fase06.md.
+mão com áudio real.
 """
 from __future__ import annotations
 
@@ -164,7 +164,7 @@ async def test_nao_grava_duas_sessoes_ao_mesmo_tempo(logado, pronta_para_revisar
     assert "revisar" in r.json()["detail"]
 
 
-# ── cortar o anúncio (fase06 §6.8) ────────────────────────────────
+# ── cortar o anúncio ────────────────────────────────
 
 
 @pytest.fixture
@@ -213,13 +213,13 @@ async def test_trecho_traz_o_relogio_do_video(logado, gravando_com_anuncio):
     assert [t["relogio"] for t in trechos] == ["00:00", "00:20", "00:40"]
 
 
-# ── a reescrita durante a aula (fase-transcricao §P1) ─────────────
+# ── a reescrita durante a aula ─────────────
 
 
 class LLMContado:
     """Provider falso que **conta as chamadas** e diagrama o trecho que recebeu.
 
-    A contagem é o teste do §P1. O resultado da nota não mudou; o que mudou é
+    A contagem é o teste da reescrita ao vivo. O resultado da nota não mudou; o que mudou é
     quantas chamadas sobram para depois do `parar` — era 6 blocos + fichamento
     (3 min 30 de tela muda), tem que virar 1 bloco + fichamento.
     """
@@ -412,7 +412,7 @@ async def test_reescrita_nao_sobrevive_ao_fim_da_sessao(ao_vivo):
     assert s.estado == "ocioso"
 
 
-# ── o progresso na tela (fase-transcricao §U1) ────────────────────
+# ── o progresso na tela ────────────────────
 
 
 async def test_estado_diz_em_que_bloco_esta(logado, ao_vivo):

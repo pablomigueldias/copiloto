@@ -16,8 +16,8 @@ from pathlib import Path
 
 from app.dominios.blog import taxonomia
 
-# O `lang` é fixo: o blog é PT-BR, e o inglês é uma decisão de daqui a uns anos
-# (§8 do plano do blog). Sai no frontmatter mesmo assim porque o schema tem o
+# O `lang` é fixo: o blog é PT-BR, e o inglês é uma decisão de daqui a uns anos.
+# Sai no frontmatter mesmo assim porque o schema tem o
 # campo, e escrevê-lo agora é o que torna a virada um `sed` em vez de um script.
 LANG = "pt-BR"
 

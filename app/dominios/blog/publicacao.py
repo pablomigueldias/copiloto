@@ -169,8 +169,8 @@ async def abrir_pr(post, *, repo: Path | None = None) -> dict:
 def _checklist_do_blog(trabalho: Path) -> str:
     """O checklist do template de PR do blog, do primeiro `## Checklist` em diante.
 
-    Com `--body`, o `gh` não usa o template, e o checklist de privacidade (§10.5
-    do plano) sumia justo dos PRs de post. Ler do worktree, e não copiar para
+    Com `--body`, o `gh` não usa o template, e o checklist de privacidade
+    sumia justo dos PRs de post. Ler do worktree, e não copiar para
     cá, mantém a lista num lugar só: mudou no blog, muda no próximo PR.
     """
     template = trabalho / ".github" / "pull_request_template.md"

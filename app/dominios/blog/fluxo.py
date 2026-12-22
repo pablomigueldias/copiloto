@@ -91,8 +91,8 @@ async def concluir(post_id: UUID) -> dict:
         alvo.branch = None
         await session.commit()
 
-    # A nota do vault que originou o post passa a `publicado` (§9.3 do plano do
-    # blog). Falhar aqui não desfaz o merge: é uma propriedade no Obsidian.
+    # A nota do vault que originou o post passa a `publicado`.
+    # Falhar aqui não desfaz o merge: é uma propriedade no Obsidian.
     for item in post.origem or []:
         if isinstance(item, dict) and item.get("vault"):
             try:

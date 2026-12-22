@@ -36,7 +36,7 @@ _TOKEN = re.compile(
 def higienizar(texto: str) -> str:
     """Tira do texto o que não pode sair da máquina nem entrar num post.
 
-    É a mesma lista do linter de privacidade do blog (§10.3 B), aplicada
+    É a mesma lista do linter de privacidade do blog, aplicada
     **antes** do prompt: o linter do blog barra no CI, mas aí o texto já teria
     ido para a API.
     """

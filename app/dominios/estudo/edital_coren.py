@@ -5,8 +5,7 @@ O simulado do edital (`simulado_edital.py`) sai inteiro daqui:
 - **matéria** — a quantidade de itens que ela tem na prova de verdade. O edital
   (nº 1, de 25/11/2026) fixa 40 básicos, 30 complementares e 50 específicos; a
   divisão dos 40 básicos em 20 de Português, 10 de RLM e 10 de Inglês é a que se
-  repete em todas as provas de conselho da Quadrix de 2023 a 2026
-  (`docs/quadrix/analise-coren-sp-2026-ciencia-de-dados.md`, seção 2).
+  repete em todas as provas de conselho da Quadrix de 2023 a 2026.
 - **tópico** — o tópico do acervo (o mesmo nome do módulo de estudo) e o peso
   dele dentro da matéria. O peso vem da frequência nas provas da Quadrix
   (seções 5.2, 5.5 e 6 da análise). Tópico novo, que ainda não está aqui, entra

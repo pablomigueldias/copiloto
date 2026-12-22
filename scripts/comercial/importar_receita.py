@@ -3,11 +3,11 @@
     python scripts/comercial/importar_receita.py PASTA [MUNICIPIO_RECEITA]
 
 PASTA tem os zips de um mês baixados da Receita (Estabelecimentos*.zip,
-Empresas*.zip, Simples.zip). O download é passo à parte (P16 do 1.2.8). O
+Empresas*.zip, Simples.zip). O download é passo à parte. O
 município usa o código da **Receita**: a capital de SP é 7107.
 
 Sócios não são lidos, e o CPF no nome do empresário individual sai antes de
-gravar (1.2.6 §4).
+gravar.
 """
 from __future__ import annotations
 

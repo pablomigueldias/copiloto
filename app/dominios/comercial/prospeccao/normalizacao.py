@@ -110,7 +110,7 @@ def cpf_valido(d: str) -> bool:
 
 
 def sem_cpf_no_nome(nome: str) -> str:
-    """Tira o CPF que o empresário individual põe no fim do nome (1.2.6 §3)."""
+    """Tira o CPF que o empresário individual põe no fim do nome."""
     m = re.search(r"\s*(\d{11})\s*$", nome)
     if m and cpf_valido(m.group(1)):
         return nome[: m.start()].strip()

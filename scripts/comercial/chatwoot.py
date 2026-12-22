@@ -1,4 +1,4 @@
-"""O Chatwoot local do bot comercial (`docs/bot-comercial/07`, passo 1).
+"""O Chatwoot local do bot comercial.
 
     python scripts/comercial/chatwoot.py subir     # banco, chave e contêineres
     python scripts/comercial/chatwoot.py setup     # conta, eu, caixa, Agent Bot
@@ -134,7 +134,7 @@ end
 
 bot = AgentBot.find_or_initialize_by(name: a["bot"], account_id: conta.id)
 bot.outgoing_url = a["webhook"]
-bot.description = "O bot comercial do Copiloto (docs/bot-comercial)"
+bot.description = "O bot comercial do Copiloto"
 bot.save!
 AgentBotInbox.find_or_create_by!(inbox: caixa, agent_bot: bot) { |abi| abi.account_id = conta.id }
 
