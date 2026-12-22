@@ -1,0 +1,22 @@
+[
+  {
+    "empresa": {"nome": "Clínica Girassol Exemplo", "segmento": "psicologia", "site": "https://girassol.test", "email": "contato@exemplo.com.br", "telefone": "(11) 90000-0010", "bairro": "Vila Mariana", "cidade": "São Paulo", "uf": "SP", "notas": "Três psicólogas e uma recepcionista."},
+    "contato": {"nome": "Marta Girassol", "cargo": "Sócia", "decisor": true, "email": "marta@exemplo.com.br", "telefone": "(11) 90000-0011"},
+    "negocio": {"nome": "Agenda com lembrete", "origem": "indicacao", "valor_estimado": "3500", "proxima_acao": "Enviar a proposta"},
+    "estagios": ["contatado", "respondeu", "reuniao"],
+    "atividade": {"tipo": "lembrete", "descricao": "Mandar a proposta da agenda", "dias": 1}
+  },
+  {
+    "empresa": {"nome": "Espaço Ipê Exemplo", "segmento": "fisioterapia", "site": "https://ipe.test", "email": "ipe@exemplo.com.br", "telefone": "(11) 90000-0020", "bairro": "Pinheiros", "cidade": "São Paulo", "uf": "SP"},
+    "contato": {"nome": "Rui Ipê", "cargo": "Gerente", "decisor": false, "email": "rui@exemplo.com.br", "telefone": "(11) 90000-0021"},
+    "negocio": {"nome": "Relatório de faltas", "origem": "site", "valor_estimado": "1800", "proxima_acao": "Ligar para saber se leu o e-mail"},
+    "estagios": ["contatado"],
+    "atividade": {"tipo": "ligar", "descricao": "Ligar para o Rui", "dias": 0}
+  },
+  {
+    "empresa": {"nome": "Consultório Lua Exemplo", "segmento": "nutrição", "site": "https://lua.test", "email": "lua@exemplo.com.br", "telefone": "(11) 90000-0030", "bairro": "Tatuapé", "cidade": "São Paulo", "uf": "SP"},
+    "contato": {"nome": "Clara Lua", "cargo": "Nutricionista", "decisor": true, "email": "clara@exemplo.com.br", "telefone": "(11) 90000-0031"},
+    "negocio": {"nome": "Página com agendamento", "origem": "indicacao", "valor_estimado": "2400", "proxima_acao": "Pesquisar antes do primeiro contato"},
+    "estagios": []
+  }
+]
