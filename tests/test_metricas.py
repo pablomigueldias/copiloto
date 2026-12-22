@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.candidatura import metricas, vagas
 from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
 from app.dominios.candidatura.modelos.vaga import Vaga
@@ -38,9 +38,9 @@ def sem_llm():
 
 
 async def vaga_com(eventos: list[str], *, titulo="Vaga", gaps=None, score=None):
-    v = await vagas.criar(descricao=JD, titulo=titulo)
+    v = await na_sessao(vagas.criar, descricao=JD, titulo=titulo)
     for e in eventos:
-        await vagas.registrar_evento(v.id, e)
+        await na_sessao(vagas.registrar_evento, v.id, e)
     if gaps is not None or score is not None:
         async with get_session() as s:
             await s.execute(
@@ -67,7 +67,7 @@ async def test_funil_conta_quem_chegou_em_cada_etapa():
     await vaga_com(["analisada", "gerada", "enviada"], titulo="Enviou")
     await vaga_com(["analisada"], titulo="Só analisou")
 
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     # 'salva' nasce com a vaga; as outras etapas contam quem passou por lá.
     assert m.funil["salva"] == 3
     assert m.funil["analisada"] == 3
@@ -81,24 +81,24 @@ async def test_taxa_de_resposta():
     await vaga_com(["enviada"])
     await vaga_com(["enviada"])
 
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     assert m.taxa_resposta == 25.0
 
 
 async def test_taxa_de_resposta_sem_envio_e_nula():
     await vaga_com(["analisada"])
-    assert (await metricas.calcular()).taxa_resposta is None
+    assert (await na_sessao(metricas.calcular)).taxa_resposta is None
 
 
 async def test_dias_ate_a_resposta_so_conta_quem_respondeu():
     v = await vaga_com(["enviada"])
     await envelhecer(v.id, 4)
-    await vagas.registrar_evento(v.id, "respondida")
+    await na_sessao(vagas.registrar_evento, v.id, "respondida")
     # Uma que nunca respondeu não pode puxar a média para o infinito.
     parada = await vaga_com(["enviada"])
     await envelhecer(parada.id, 60)
 
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     assert 3.5 <= m.dias_ate_resposta <= 4.5
 
 
@@ -107,7 +107,7 @@ async def test_gaps_frequentes_viram_lista_de_estudo():
     await vaga_com(["analisada"], gaps=["kubernetes", "Terraform"])
     await vaga_com(["analisada"], gaps=["Kubernetes"])
 
-    (primeiro, *resto) = (await metricas.calcular()).gaps_frequentes
+    (primeiro, *resto) = (await na_sessao(metricas.calcular)).gaps_frequentes
     # Apareceu em 3 de 3 vagas: virou dado sobre o mercado, não opinião.
     assert primeiro == {"requisito": "kubernetes", "vezes": 3, "das_vagas": 100}
     assert {g["requisito"] for g in resto} == {"inglês", "terraform"}
@@ -118,7 +118,7 @@ async def test_paradas_lista_o_que_caiu_do_radar():
     await envelhecer(esquecida.id, 30)
     await vaga_com(["analisada"], titulo="Recente")
 
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     assert [p["titulo"] for p in m.paradas] == ["Esquecida"]
     assert m.paradas[0]["parada_ha_dias"] >= 14
 
@@ -126,7 +126,7 @@ async def test_paradas_lista_o_que_caiu_do_radar():
 async def test_vaga_encerrada_nao_conta_como_parada():
     v = await vaga_com(["enviada", "recusada"], titulo="Recusada")
     await envelhecer(v.id, 40)
-    assert (await metricas.calcular()).paradas == []
+    assert (await na_sessao(metricas.calcular)).paradas == []
 
 
 async def test_score_medio_e_followup():
@@ -134,11 +134,11 @@ async def test_score_medio_e_followup():
     await vaga_com(["analisada"], score=40)
     await envelhecer(a.id, 10)
 
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     assert m.score_medio == 60.0
     assert m.followup_vencido == 1
 
 
 async def test_painel_vazio_nao_explode():
-    m = await metricas.calcular()
+    m = await na_sessao(metricas.calcular)
     assert m.funil["salva"] == 0 and m.taxa_resposta is None and m.gaps_frequentes == []

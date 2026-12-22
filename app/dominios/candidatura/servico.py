@@ -15,7 +15,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
-from app.core.db.session import get_session
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db.session import get_session, na_sessao
 from app.core.logger import get_logger
 from app.dominios.candidatura import curriculo as gerador
 from app.dominios.candidatura import extrator, match, pdf, perfil, vagas
@@ -41,8 +43,8 @@ async def analisar(vaga_id: UUID, *, forcar: bool = False) -> Analise:
     Guarda tudo na vaga: reanalisar custa duas inferências, e a segunda vez que
     eu abrir a mesma vaga não deveria pagar de novo.
     """
-    vaga = await vagas.obter(vaga_id)
-    fatos = await perfil.carregar()
+    vaga = await na_sessao(vagas.obter, vaga_id)
+    fatos = await na_sessao(perfil.carregar)
 
     if vaga.analise_json and not forcar:
         requisitos = extrator.Requisitos(**{
@@ -74,7 +76,8 @@ async def analisar(vaga_id: UUID, *, forcar: bool = False) -> Analise:
         await session.commit()
         await session.refresh(alvo)
 
-    await vagas.registrar_evento(
+    await na_sessao(
+        vagas.registrar_evento,
         vaga_id, "analisada", detalhe=f"score {resultado.score} · {len(resultado.gaps)} gaps"
     )
     return Analise(vaga=alvo, requisitos=requisitos, match=resultado)
@@ -89,8 +92,8 @@ class Gerado:
 
 async def gerar_curriculo(vaga_id: UUID, *, com_pdf: bool = True) -> Gerado:
     """Currículo adaptado e PDF ATS."""
-    vaga = await vagas.obter(vaga_id)
-    fatos = await perfil.carregar()
+    vaga = await na_sessao(vagas.obter, vaga_id)
+    fatos = await na_sessao(perfil.carregar)
 
     if not vaga.analise_json:
         analise = await analisar(vaga_id)
@@ -127,7 +130,8 @@ async def gerar_curriculo(vaga_id: UUID, *, com_pdf: bool = True) -> Gerado:
         alvo.curriculo_gerado_em = datetime.now(UTC)
         await session.commit()
 
-    await vagas.registrar_evento(
+    await na_sessao(
+        vagas.registrar_evento,
         vaga_id,
         "gerada",
         detalhe=f"{len(curriculo.rejeitados)} rejeitado(s) pela anti-alucinação",
@@ -136,7 +140,7 @@ async def gerar_curriculo(vaga_id: UUID, *, com_pdf: bool = True) -> Gerado:
     return saida
 
 
-async def texto_do_curriculo(vaga_id: UUID) -> str:
+async def texto_do_curriculo(session: AsyncSession, vaga_id: UUID) -> str:
     """O currículo gerado, em texto puro — o que a tela abre para eu editar.
 
     Vem do `curriculo_json`, e não do PDF:
@@ -144,15 +148,15 @@ async def texto_do_curriculo(vaga_id: UUID) -> str:
     editor é literalmente o que sai no papel. Qualquer outra fonte poderia estar
     um passo atrás.
     """
-    vaga = await vagas.obter(vaga_id)
+    vaga = await vagas.obter(session, vaga_id)
     if not vaga.curriculo_json:
         raise SemCurriculo(f"A vaga {vaga.titulo!r} ainda não tem currículo gerado.")
-    fatos = await perfil.carregar()
+    fatos = await perfil.carregar(session)
     return gerador.como_texto(gerador.Curriculo(**vaga.curriculo_json), fatos)
 
 
 async def aplicar_texto_aprovado(
-    vaga_id: UUID, texto: str, *, origem: str = "painel"
+    session: AsyncSession, vaga_id: UUID, texto: str, *, origem: str = "painel"
 ) -> Path | None:
     """O currículo que eu editei vira o currículo da vaga.
 
@@ -161,31 +165,29 @@ async def aplicar_texto_aprovado(
 
     Devolve o PDF reimpresso, ou `None` quando nada mudou.
     """
-    vaga = await vagas.obter(vaga_id)
+    vaga = await vagas.obter(session, vaga_id)
     if not vaga.curriculo_json or not (texto or "").strip():
         return None
 
-    fatos = await perfil.carregar()
+    fatos = await perfil.carregar(session)
     base = gerador.Curriculo(**vaga.curriculo_json)
     editado = gerador.de_texto(texto, base)
 
     if editado.como_json() == base.como_json():
         return None
 
-    async with get_session() as session:
-        alvo = await session.get(Vaga, vaga_id)
-        alvo.curriculo_json = editado.como_json()
-        await session.commit()
+    vaga.curriculo_json = editado.como_json()
+    await session.commit()
 
     caminho = pdf.gerar_pdf(editado, fatos, empresa=vaga.empresa)
     await vagas.registrar_evento(
-        vaga_id, "editada", detalhe=f"currículo corrigido ({origem})"
+        session, vaga_id, "editada", detalhe=f"currículo corrigido ({origem})"
     )
     logger.info(f"Currículo da vaga {str(vaga_id)[:8]} atualizado com o texto aprovado")
     return caminho
 
 
-async def pdf_da_vaga(vaga_id: UUID) -> tuple[Path, str]:
+async def pdf_da_vaga(session: AsyncSession, vaga_id: UUID) -> tuple[Path, str]:
     """O PDF do currículo já gerado — devolve o caminho e o nome para baixar.
 
     Renderiza a partir do `curriculo_json` guardado, em vez de confiar no
@@ -193,13 +195,13 @@ async def pdf_da_vaga(vaga_id: UUID) -> tuple[Path, str]:
     ou nem existir se a geração rodou com `com_pdf=False`. Reimprimir custa
     milissegundos e nenhuma inferência — o texto já está decidido.
     """
-    vaga = await vagas.obter(vaga_id)
+    vaga = await vagas.obter(session, vaga_id)
     if not vaga.curriculo_json:
         raise SemCurriculo(
             f"A vaga {vaga.titulo!r} ainda não tem currículo gerado."
         )
 
-    fatos = await perfil.carregar()
+    fatos = await perfil.carregar(session)
     curriculo = gerador.Curriculo(**vaga.curriculo_json)
     caminho = pdf.gerar_pdf(curriculo, fatos, empresa=vaga.empresa)
     return caminho, pdf.nome_do_arquivo(fatos.perfil.nome, curriculo.titulo, vaga.empresa)

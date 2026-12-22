@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.core.db.session import get_session  # noqa: E402
+from app.core.db.session import get_session, na_sessao  # noqa: E402
 from app.dominios.blog import servico  # noqa: E402
 from app.dominios.blog.modelos import BlogPost  # noqa: E402
 from app.dominios.blog.taxonomia import SLUG_RE  # noqa: E402
@@ -95,7 +95,8 @@ async def importar(caminho: Path, *, conferir: bool = False) -> None:
 
     ja = await existe(slug)
     if ja and not conferir:
-        post = await servico.salvar(
+        post = await na_sessao(
+            servico.salvar,
             ja.id,
             {
                 "titulo": fm.get("titulo", ja.titulo),
@@ -112,8 +113,9 @@ async def importar(caminho: Path, *, conferir: bool = False) -> None:
         post = ja
         print(f"  = {slug}: já está na redação")
     else:
-        novo = await servico.criar(titulo=fm.get("titulo", slug), pilar=fm.get("pilar"))
-        post = await servico.salvar(
+        novo = await na_sessao(servico.criar, titulo=fm.get("titulo", slug), pilar=fm.get("pilar"))
+        post = await na_sessao(
+            servico.salvar,
             novo.id,
             {
                 "slug": slug,

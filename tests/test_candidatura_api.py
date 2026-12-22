@@ -11,7 +11,7 @@ import json
 import pytest
 
 from app.core.auth.csrf import csrf_cookie_name
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
 from app.dominios.candidatura import vagas
@@ -116,7 +116,7 @@ async def test_descricao_curta_e_422(logado):
 
 
 async def test_analisar_preenche_requisitos_e_match(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.post(f"/api/vagas/{vaga.id}/analisar", headers=_csrf(logado))
     assert r.status_code == 200
 
@@ -127,7 +127,7 @@ async def test_analisar_preenche_requisitos_e_match(logado, perfil):
 
 
 async def test_gerar_curriculo_devolve_pdf(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
     assert r.status_code == 200
 
@@ -138,14 +138,14 @@ async def test_gerar_curriculo_devolve_pdf(logado, perfil):
 
 
 async def test_sem_perfil_mestre_e_409(logado):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.post(f"/api/vagas/{vaga.id}/analisar", headers=_csrf(logado))
     # Sem perfil não há currículo — e o erro precisa dizer o que fazer.
     assert r.status_code == 409 and "importar_perfil" in r.json()["detail"]
 
 
 async def test_registrar_evento_move_o_status(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.post(
         f"/api/vagas/{vaga.id}/evento", json={"evento": "enviada"}, headers=_csrf(logado)
     )
@@ -153,7 +153,7 @@ async def test_registrar_evento_move_o_status(logado, perfil):
 
 
 async def test_evento_invalido_e_422(logado):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.post(
         f"/api/vagas/{vaga.id}/evento", json={"evento": "contratado"}, headers=_csrf(logado)
     )
@@ -161,7 +161,7 @@ async def test_evento_invalido_e_422(logado):
 
 
 async def test_detalhe_traz_historico(logado):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     corpo = (await logado.get(f"/api/vagas/{vaga.id}")).json()
     assert corpo["descricao"].startswith("Analista")
     assert [e["evento"] for e in corpo["historico"]] == ["salva"]
@@ -174,8 +174,8 @@ async def test_vaga_inexistente_e_404(logado):
 
 
 async def test_metricas(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
-    await vagas.registrar_evento(vaga.id, "enviada")
+    vaga = await na_sessao(vagas.criar, descricao=JD)
+    await na_sessao(vagas.registrar_evento, vaga.id, "enviada")
 
     corpo = (await logado.get("/api/vagas/metricas")).json()
     assert corpo["funil"]["enviada"] == 1
@@ -186,7 +186,7 @@ async def test_metricas(logado, perfil):
 
 
 async def test_baixar_pdf_do_curriculo(logado, perfil):
-    vaga = await vagas.criar(descricao=JD, empresa="Nexus")
+    vaga = await na_sessao(vagas.criar, descricao=JD, empresa="Nexus")
     await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
 
     r = await logado.get(f"/api/vagas/{vaga.id}/curriculo.pdf")
@@ -200,7 +200,7 @@ async def test_baixar_pdf_do_curriculo(logado, perfil):
 async def test_pdf_e_reimpresso_mesmo_se_o_arquivo_sumiu(logado, perfil):
     from pathlib import Path
 
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     corpo = (await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))).json()
     Path(corpo["pdf"]).unlink()
 
@@ -210,13 +210,13 @@ async def test_pdf_e_reimpresso_mesmo_se_o_arquivo_sumiu(logado, perfil):
 
 
 async def test_pdf_de_vaga_sem_curriculo_e_409(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.get(f"/api/vagas/{vaga.id}/curriculo.pdf")
     assert r.status_code == 409 and "ainda não tem currículo" in r.json()["detail"]
 
 
 async def test_pdf_exige_sessao(client, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     assert (await client.get(f"/api/vagas/{vaga.id}/curriculo.pdf")).status_code == 401
 
 
@@ -346,7 +346,7 @@ async def test_listagem_nao_manda_os_blocos_json(logado, perfil):
 
 
 async def test_curriculo_em_texto_para_editar(logado, perfil):
-    vaga = await vagas.criar(descricao=JD, empresa="Nexus")
+    vaga = await na_sessao(vagas.criar, descricao=JD, empresa="Nexus")
     await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
 
     r = await logado.get(f"/api/vagas/{vaga.id}/curriculo.txt")
@@ -359,7 +359,7 @@ async def test_curriculo_em_texto_para_editar(logado, perfil):
 
 
 async def test_editar_o_curriculo_muda_o_pdf(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
     texto = (await logado.get(f"/api/vagas/{vaga.id}/curriculo.txt")).json()["texto"]
 
@@ -381,7 +381,7 @@ async def test_editar_o_curriculo_muda_o_pdf(logado, perfil):
 
 
 async def test_editar_sem_mudar_nada_nao_reimprime(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
     texto = (await logado.get(f"/api/vagas/{vaga.id}/curriculo.txt")).json()["texto"]
 
@@ -400,7 +400,7 @@ async def test_texto_meu_nao_passa_pela_anti_alucinacao(logado, perfil):
     com o resto. Aplicá-la ao que eu escrevi seria o filtro trabalhando contra
     o dono dele.
     """
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     await logado.post(f"/api/vagas/{vaga.id}/curriculo", headers=_csrf(logado))
     texto = (await logado.get(f"/api/vagas/{vaga.id}/curriculo.txt")).json()["texto"]
 
@@ -415,7 +415,7 @@ async def test_texto_meu_nao_passa_pela_anti_alucinacao(logado, perfil):
 
 
 async def test_editar_vaga_sem_curriculo_e_409(logado, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await logado.put(
         f"/api/vagas/{vaga.id}/curriculo", json={"texto": "qualquer"}, headers=_csrf(logado)
     )
@@ -423,6 +423,6 @@ async def test_editar_vaga_sem_curriculo_e_409(logado, perfil):
 
 
 async def test_editar_exige_sessao(client, perfil):
-    vaga = await vagas.criar(descricao=JD)
+    vaga = await na_sessao(vagas.criar, descricao=JD)
     r = await client.put(f"/api/vagas/{vaga.id}/curriculo", json={"texto": "x"})
     assert r.status_code in (401, 403)

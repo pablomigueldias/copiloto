@@ -15,7 +15,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core.config import settings
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.estudo import agendamento, servico
 from app.dominios.estudo.modelos.agenda import (
     INTERVALO_ACERTO,
@@ -26,7 +26,6 @@ from app.dominios.estudo.modelos.agenda import (
     Tentativa,
 )
 from app.dominios.estudo.modelos.questao import Banca, Modulo, Questao, Topico
-from tests.apoio import na_sessao
 
 HOJE = date(2026, 8, 21)
 

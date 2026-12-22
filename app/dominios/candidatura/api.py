@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, Response
 from app.core.auth.dependencia import usuario_atual
 from app.core.config import settings
 from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import Sessao, na_sessao
 from app.core.llm.tipos import LLMErro
 from app.dominios.candidatura import (
     acompanhamento,
@@ -73,9 +74,9 @@ def _linha(v, proximo: dict | None = None) -> VagaLinha:
 
 
 @router.post("", response_model=VagaResponse, status_code=201, summary="Cola uma vaga")
-async def post_vaga(_: UsuarioLogado, req: VagaRequest) -> VagaResponse:
+async def post_vaga(_: UsuarioLogado, session: Sessao, req: VagaRequest) -> VagaResponse:
     try:
-        vaga = await vagas.criar(**req.model_dump())
+        vaga = await vagas.criar(session, **req.model_dump())
     except vagas.VagaErro as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     return VagaResponse(**_json(vaga))
@@ -84,20 +85,21 @@ async def post_vaga(_: UsuarioLogado, req: VagaRequest) -> VagaResponse:
 @router.get("", response_model=PaginaVagas, summary="As vagas, mais aderentes primeiro")
 async def get_vagas(
     _: UsuarioLogado,
+    session: Sessao,
     status: str | None = None,
     limite: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PaginaVagas:
     if status and status not in STATUS_VAGA:
         raise HTTPException(status_code=422, detail=f"status inválido: {status}")
-    total, itens = await vagas.listar(status=status, limite=limite, offset=offset)
-    passos = await acompanhamento.passos(itens)
+    total, itens = await vagas.listar(session, status=status, limite=limite, offset=offset)
+    passos = await acompanhamento.passos(session, itens)
     return PaginaVagas(total=total, itens=[_linha(v, passos[v.id]) for v in itens])
 
 
 @router.get("/metricas", response_model=MetricasResponse, summary="Funil, gaps e follow-up")
-async def get_metricas(_: UsuarioLogado) -> MetricasResponse:
-    return MetricasResponse(**(await painel.calcular()).como_json())
+async def get_metricas(_: UsuarioLogado, session: Sessao) -> MetricasResponse:
+    return MetricasResponse(**(await painel.calcular(session)).como_json())
 
 
 def _mensagem(m) -> MensagemResponse:
@@ -127,8 +129,8 @@ async def post_email(_: UsuarioLogado) -> EmailSituacao:
 @router.get(
     "/mensagens", response_model=list[MensagemResponse], summary="Respostas sem vaga definida"
 )
-async def get_mensagens(_: UsuarioLogado) -> list[MensagemResponse]:
-    return [_mensagem(m) for m in await acompanhamento.sem_vaga()]
+async def get_mensagens(_: UsuarioLogado, session: Sessao) -> list[MensagemResponse]:
+    return [_mensagem(m) for m in await acompanhamento.sem_vaga(session)]
 
 
 @router.post(
@@ -150,9 +152,9 @@ async def post_vincular(mensagem_id: UUID, req: VincularRequest, _: UsuarioLogad
     "/mensagens/{mensagem_id}/desfazer", status_code=204, response_model=None,
     response_class=Response, summary="Desfaz o que a mensagem mudou",
 )
-async def post_desfazer(mensagem_id: UUID, _: UsuarioLogado) -> None:
+async def post_desfazer(mensagem_id: UUID, _: UsuarioLogado, session: Sessao) -> None:
     try:
-        await acompanhamento.desfazer(mensagem_id)
+        await acompanhamento.desfazer(session, mensagem_id)
     except acompanhamento.MensagemNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -165,7 +167,7 @@ async def post_mensagem(
     vaga_id: UUID, req: MensagemRequest, _: UsuarioLogado
 ) -> MensagemResponse:
     try:
-        vaga = await vagas.obter(vaga_id)
+        vaga = await na_sessao(vagas.obter, vaga_id)
         m = await acompanhamento.receber(vaga, req.texto, canal=req.canal)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
@@ -175,9 +177,9 @@ async def post_mensagem(
 
 
 @router.get("/certificado", response_class=FileResponse, summary="Baixa um certificado meu")
-async def get_certificado(nome: str, _: UsuarioLogado) -> FileResponse:
+async def get_certificado(nome: str, _: UsuarioLogado, session: Sessao) -> FileResponse:
     try:
-        achado = perfil.arquivo_do_certificado(await perfil.carregar(), nome)
+        achado = perfil.arquivo_do_certificado(await perfil.carregar(session), nome)
     except perfil.PerfilAusente as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     if achado is None:
@@ -186,15 +188,15 @@ async def get_certificado(nome: str, _: UsuarioLogado) -> FileResponse:
 
 
 @router.get("/{vaga_id}", response_model=VagaDetalheResponse, summary="Uma vaga, com histórico")
-async def get_vaga(vaga_id: UUID, _: UsuarioLogado) -> VagaDetalheResponse:
+async def get_vaga(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> VagaDetalheResponse:
     try:
-        vaga = await vagas.obter(vaga_id)
+        vaga = await vagas.obter(session, vaga_id)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
-    historico = await vagas.historico(vaga_id)
-    mensagens = await acompanhamento.mensagens_da_vaga(vaga_id)
+    historico = await vagas.historico(session, vaga_id)
+    mensagens = await acompanhamento.mensagens_da_vaga(session, vaga_id)
     try:
-        fatos = await perfil.carregar()
+        fatos = await perfil.carregar(session)
         certificados = [
             {**c, "tem_arquivo": perfil.arquivo_do_certificado(fatos, c["nome"]) is not None}
             for c in curriculo.certificacoes_da_vaga(fatos, vaga.analise_json)
@@ -232,7 +234,7 @@ async def post_salario(vaga_id: UUID, _: UsuarioLogado) -> Salario:
 
 
 @router.patch("/{vaga_id}", response_model=VagaResponse, summary="Corrige campos da vaga")
-async def patch_vaga(vaga_id: UUID, req: VagaPatch, _: UsuarioLogado) -> VagaResponse:
+async def patch_vaga(vaga_id: UUID, req: VagaPatch, _: UsuarioLogado, session: Sessao) -> VagaResponse:
     """Edição campo a campo, direto do painel.
 
     `exclude_unset` é o que separa "não mandei este campo" de "mandei vazio para
@@ -242,7 +244,7 @@ async def patch_vaga(vaga_id: UUID, req: VagaPatch, _: UsuarioLogado) -> VagaRes
     if not campos:
         raise HTTPException(status_code=422, detail="Nada para atualizar.")
     try:
-        vaga = await vagas.atualizar(vaga_id, campos)
+        vaga = await vagas.atualizar(session, vaga_id, campos)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except vagas.VagaErro as e:
@@ -260,14 +262,14 @@ async def patch_vaga(vaga_id: UUID, req: VagaPatch, _: UsuarioLogado) -> VagaRes
     response_class=Response,
     summary="Apaga a vaga e o histórico dela",
 )
-async def delete_vaga(vaga_id: UUID, _: UsuarioLogado) -> None:
+async def delete_vaga(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> None:
     """Vaga colada errada ficava para sempre — não havia como remover.
 
     Leva o histórico junto (`ON DELETE CASCADE`), e é irreversível: quem
     confirma é a tela, com o aviso de que os eventos vão junto.
     """
     try:
-        await vagas.apagar(vaga_id)
+        await vagas.apagar(session, vaga_id)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -311,7 +313,7 @@ async def post_curriculo(
         pdf=str(g.pdf) if g.pdf else None,
         rejeitados=g.curriculo.rejeitados,
         avisos=g.curriculo.avisos,
-        vaga=VagaResponse(**_json(await vagas.obter(vaga_id))),
+        vaga=VagaResponse(**_json(await na_sessao(vagas.obter, vaga_id))),
     )
 
 
@@ -320,7 +322,7 @@ async def post_curriculo(
     response_class=FileResponse,
     summary="Baixa o PDF do currículo gerado",
 )
-async def get_curriculo_pdf(vaga_id: UUID, _: UsuarioLogado) -> FileResponse:
+async def get_curriculo_pdf(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> FileResponse:
     """O arquivo, para conferir a formatação com os próprios olhos.
 
     É `GET` e devolve o PDF direto: assim o link abre no visualizador do
@@ -328,7 +330,7 @@ async def get_curriculo_pdf(vaga_id: UUID, _: UsuarioLogado) -> FileResponse:
     arquivo que eu estou vendo.
     """
     try:
-        caminho, nome = await servico.pdf_da_vaga(vaga_id)
+        caminho, nome = await servico.pdf_da_vaga(session, vaga_id)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.SemCurriculo as e:
@@ -349,14 +351,14 @@ async def get_curriculo_pdf(vaga_id: UUID, _: UsuarioLogado) -> FileResponse:
     response_model=CurriculoTextoResponse,
     summary="O currículo em texto, para editar",
 )
-async def get_curriculo_texto(vaga_id: UUID, _: UsuarioLogado) -> CurriculoTextoResponse:
+async def get_curriculo_texto(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> CurriculoTextoResponse:
     """O que a gaveta abre no editor.
 
     Sai do `curriculo_json`, a mesma fonte que o `curriculo.pdf` reimprime — o
     que eu leio aqui é o que sai no papel.
     """
     try:
-        texto = await servico.texto_do_curriculo(vaga_id)
+        texto = await servico.texto_do_curriculo(session, vaga_id)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.SemCurriculo as e:
@@ -372,7 +374,7 @@ async def get_curriculo_texto(vaga_id: UUID, _: UsuarioLogado) -> CurriculoTexto
     summary="Salva o currículo que eu editei à mão",
 )
 async def put_curriculo_texto(
-    vaga_id: UUID, req: CurriculoTexto, _: UsuarioLogado
+    vaga_id: UUID, req: CurriculoTexto, _: UsuarioLogado, session: Sessao
 ) -> CurriculoTextoResponse:
     """Substitui o texto do currículo e reimprime o PDF.
 
@@ -389,8 +391,8 @@ async def put_curriculo_texto(
     o que ficou de verdade.
     """
     try:
-        caminho = await servico.aplicar_texto_aprovado(vaga_id, req.texto, origem="painel")
-        texto = await servico.texto_do_curriculo(vaga_id)
+        caminho = await servico.aplicar_texto_aprovado(session, vaga_id, req.texto, origem="painel")
+        texto = await servico.texto_do_curriculo(session, vaga_id)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.SemCurriculo as e:
@@ -404,11 +406,11 @@ async def put_curriculo_texto(
 
 
 @router.post("/{vaga_id}/evento", response_model=VagaResponse, summary="Registra o que aconteceu")
-async def post_evento(vaga_id: UUID, req: EventoRequest, _: UsuarioLogado) -> VagaResponse:
+async def post_evento(vaga_id: UUID, req: EventoRequest, _: UsuarioLogado, session: Sessao) -> VagaResponse:
     try:
-        await vagas.registrar_evento(vaga_id, req.evento, detalhe=req.detalhe)
+        await vagas.registrar_evento(session, vaga_id, req.evento, detalhe=req.detalhe)
     except vagas.VagaNaoEncontrada as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except vagas.VagaErro as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
-    return VagaResponse(**_json(await vagas.obter(vaga_id)))
+    return VagaResponse(**_json(await vagas.obter(session, vaga_id)))

@@ -14,9 +14,11 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.config import settings
 from app.core.db.observability import registrar_evento
-from app.core.db.session import get_session
+from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.core.llm import voz as voz_mod
 from app.core.texto import higienizar, numeros_inventados
@@ -122,7 +124,7 @@ ESCOLHIDA: <número da fórmula> | <por que esta, em uma frase>
 
 async def gerar_linkedin(post_id: UUID) -> dict:
     """Gera o texto, mede, e se reprovar devolve ao modelo o que faltou — uma vez."""
-    post = await servico.obter(post_id)
+    post = await na_sessao(servico.obter, post_id)
     if post.estado not in ("pronto", "publicado"):
         raise geracao.GeracaoErro("o LinkedIn sai de post pronto ou publicado")
     if not post.slug:
@@ -155,7 +157,7 @@ async def gerar_linkedin(post_id: UUID) -> dict:
     if post.linkedin_em is None:
         base = post.publicado_em.date() if post.publicado_em else date.today()
         campos["linkedin_em"] = proxima_data(base).isoformat()
-    await servico.salvar(post.id, campos)
+    await na_sessao(servico.salvar, post.id, campos)
 
     await registrar_evento("blog.linkedin_gerado", status="ok", detalhe=post.slug)
     return {
@@ -166,13 +168,12 @@ async def gerar_linkedin(post_id: UUID) -> dict:
     }
 
 
-async def marcar_postado(post_id: UUID) -> BlogPost:
+async def marcar_postado(session: AsyncSession, post_id: UUID) -> BlogPost:
     """Eu postei. O painel para de cobrar este post."""
-    await servico.obter(post_id)
-    async with get_session() as session:
-        alvo = await session.get(BlogPost, post_id)
-        alvo.linkedin_postado_em = datetime.now(UTC)
-        await session.commit()
-        await session.refresh(alvo)
+    await servico.obter(session, post_id)
+    alvo = await session.get(BlogPost, post_id)
+    alvo.linkedin_postado_em = datetime.now(UTC)
+    await session.commit()
+    await session.refresh(alvo)
     await registrar_evento("blog.linkedin_postado", status="ok", detalhe=alvo.slug or "")
     return alvo

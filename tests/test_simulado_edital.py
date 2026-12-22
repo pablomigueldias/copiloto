@@ -9,12 +9,11 @@ import random
 import uuid
 from collections import Counter
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.estudo import edital_coren as edital
 from app.dominios.estudo import servico
 from app.dominios.estudo import simulado_edital as sim
 from app.dominios.estudo.modelos.questao import Modulo, Topico
-from tests.apoio import na_sessao
 
 # ── Puras ────────────────────────────────────────────────────────────────
 

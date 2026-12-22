@@ -8,6 +8,7 @@ import json
 
 import pytest
 
+from app.core.db.session import na_sessao
 from app.dominios.blog import servico
 
 pytestmark = pytest.mark.ui
@@ -16,11 +17,11 @@ RESTO = "O meio do texto.\n\nhttps://pabloortiz.dev/blog/um-rag"
 
 
 async def test_clicar_numa_abertura_troca_so_o_primeiro_paragrafo(painel, servidor):
-    post = await servico.criar(titulo="Um RAG", pilar="ia-llms")
-    await servico.salvar(
+    post = await na_sessao(servico.criar, titulo="Um RAG", pilar="ia-llms")
+    await na_sessao(servico.salvar,
         post.id, {"slug": "um-rag", "corpo": "Corpo.", "linkedin_texto": f"Abertura A.\n\n{RESTO}"}
     )
-    await servico.mudar_estado(post.id, "publicado")
+    await na_sessao(servico.mudar_estado, post.id, "publicado")
 
     async def gerado(rota):
         await rota.fulfill(

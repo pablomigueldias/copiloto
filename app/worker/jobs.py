@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from app.core.db.observability import registrar_evento
+from app.core.db.session import na_sessao
 from app.core.logger import get_logger
 from app.dominios.candidatura import caixa, certificados, vagas
 from app.worker import vida
@@ -56,7 +57,7 @@ async def marcar_followup(ctx: dict) -> int:
     É a coisa que o sistema faz e eu nunca faria: currículo dá para escrever à
     mão em uma hora; lembrar da vaga de três semanas atrás, não.
     """
-    marcadas = await vagas.marcar_sem_retorno()
+    marcadas = await na_sessao(vagas.marcar_sem_retorno)
     if marcadas:
         await registrar_evento(
             "worker.followup", status="ok", detalhe=f"{marcadas} candidatura(s) sem retorno"

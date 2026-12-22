@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.candidatura import vagas
 from app.dominios.candidatura.acompanhamento import CandidaturaMensagem
 
@@ -21,8 +21,8 @@ async def abrir(p):
 
 async def test_cobrar_retorno_pela_tela(candidaturas):
     p = candidaturas
-    v = await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
-    await vagas.registrar_evento(
+    v = await na_sessao(vagas.criar, descricao=JD, titulo="Dev Python", empresa="Acme")
+    await na_sessao(vagas.registrar_evento,
         v.id, "enviada", ocorreu_em=datetime.now(UTC) - timedelta(days=9)
     )
     await abrir(p)
@@ -36,9 +36,9 @@ async def test_cobrar_retorno_pela_tela(candidaturas):
 
 async def test_etapa_e_proximo_passo_vindos_do_email_e_desfazer(candidaturas):
     p = candidaturas
-    v = await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
-    await vagas.registrar_evento(v.id, "enviada")
-    ev = await vagas.registrar_evento(v.id, "entrevista", detalhe="Chamaram para conversar")
+    v = await na_sessao(vagas.criar, descricao=JD, titulo="Dev Python", empresa="Acme")
+    await na_sessao(vagas.registrar_evento, v.id, "enviada")
+    ev = await na_sessao(vagas.registrar_evento, v.id, "entrevista", detalhe="Chamaram para conversar")
     async with get_session() as s:
         s.add(CandidaturaMensagem(
             vaga_id=v.id, canal="email", remetente="rh@acme.com", assunto="Entrevista",
@@ -58,7 +58,7 @@ async def test_etapa_e_proximo_passo_vindos_do_email_e_desfazer(candidaturas):
 
 async def test_email_sem_vaga_pergunta_de_qual_e(candidaturas):
     p = candidaturas
-    await vagas.criar(descricao=JD, titulo="Dev Python", empresa="Acme")
+    await na_sessao(vagas.criar, descricao=JD, titulo="Dev Python", empresa="Acme")
     async with get_session() as s:
         s.add(CandidaturaMensagem(
             canal="email", remetente="rh@x.com", assunto="Processo seletivo",

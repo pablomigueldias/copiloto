@@ -16,7 +16,7 @@ from sqlalchemy import select
 
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
-from app.core.db.session import get_session
+from app.core.db.session import Sessao, get_session
 from app.dominios.comercial.crm import cadastro, empresas, leads, pesquisador, redator
 from app.dominios.comercial.modelos.crm import Interacao, Lead, Tarefa
 from app.dominios.comercial.schemas import (
@@ -56,6 +56,7 @@ router = APIRouter(prefix="/api/comercial", tags=["comercial"])
 @router.get("/empresas", response_model=PaginaEmpresas, summary="Procurar na base de prospecção")
 async def get_empresas(
     _: UsuarioLogado,
+    session: Sessao,
     termo: str = "psic",
     segmento: Annotated[str | None, Query(description="clinica_especialidade | consultorio_isolado | todos")] = "clinica_especialidade",
     bairro: str | None = None,
@@ -68,21 +69,19 @@ async def get_empresas(
         segmento = None
     elif segmento and segmento not in empresas.SEGMENTOS:
         raise HTTPException(status_code=422, detail=f"segmento inválido: {segmento}")
-    async with get_session() as session:
-        total, linhas = await empresas.buscar(
-            session, termo=termo, segmento=segmento or None, bairro=bairro,
-            so_com_email=so_com_email, incluir_no_crm=incluir_no_crm, limite=limite, offset=offset,
-        )
+    total, linhas = await empresas.buscar(
+        session, termo=termo, segmento=segmento or None, bairro=bairro,
+        so_com_email=so_com_email, incluir_no_crm=incluir_no_crm, limite=limite, offset=offset,
+    )
     return PaginaEmpresas(total=total, itens=[EmpresaLinha(**vars(linha)) for linha in linhas])
 
 
 @router.post("/empresas/trazer", response_model=TrazerResposta, summary="Trazer para o CRM")
-async def post_trazer(req: TrazerRequest, _: UsuarioLogado) -> TrazerResposta:
-    async with get_session() as session:
-        try:
-            r = await empresas.trazer(session, req.ids, confirmar_pessoa_fisica=req.confirmar_pessoa_fisica)
-        except leads.CrmErro as e:
-            raise HTTPException(status_code=422, detail=str(e)) from e
+async def post_trazer(req: TrazerRequest, _: UsuarioLogado, session: Sessao) -> TrazerResposta:
+    try:
+        r = await empresas.trazer(session, req.ids, confirmar_pessoa_fisica=req.confirmar_pessoa_fisica)
+    except leads.CrmErro as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return TrazerResposta(trazidos=r.trazidos, pulados=r.pulados)
 
 
@@ -120,16 +119,14 @@ async def _detalhe(session, lead_id: int) -> LeadDetalhe:
 
 
 @router.get("/leads", response_model=list[LeadLinha], summary="Os leads do CRM, mais novos primeiro")
-async def get_leads(_: UsuarioLogado) -> list[LeadLinha]:
-    async with get_session() as session:
-        linhas = await session.scalars(select(Lead).order_by(Lead.criado_em.desc()).limit(500))
-        return [LeadLinha(**_linha(lead)) for lead in linhas]
+async def get_leads(_: UsuarioLogado, session: Sessao) -> list[LeadLinha]:
+    linhas = await session.scalars(select(Lead).order_by(Lead.criado_em.desc()).limit(500))
+    return [LeadLinha(**_linha(lead)) for lead in linhas]
 
 
 @router.get("/leads/{lead_id}", response_model=LeadDetalhe, summary="Um lead, com a ficha e a linha do tempo")
-async def get_lead(lead_id: int, _: UsuarioLogado) -> LeadDetalhe:
-    async with get_session() as session:
-        return await _detalhe(session, lead_id)
+async def get_lead(lead_id: int, _: UsuarioLogado, session: Sessao) -> LeadDetalhe:
+    return await _detalhe(session, lead_id)
 
 
 @router.post("/leads/{lead_id}/pesquisar", response_model=PesquisarResposta, summary="Pesquisador: a ficha da clínica")
@@ -207,104 +204,94 @@ async def get_opcoes(_: UsuarioLogado) -> dict[str, dict[str, str]]:
 
 
 @router.get("/crm/painel", response_model=PainelCrm, summary="Visão geral do CRM")
-async def get_painel(_: UsuarioLogado) -> PainelCrm:
-    async with get_session() as session:
-        return PainelCrm(**await cadastro.painel(session))
+async def get_painel(_: UsuarioLogado, session: Sessao) -> PainelCrm:
+    return PainelCrm(**await cadastro.painel(session))
 
 
 @router.get("/crm/empresas", response_model=PaginaEmpresasCrm, summary="Empresas do CRM")
 async def get_empresas_crm(
-    _: UsuarioLogado, busca: str | None = None, status: str | None = None
+    _: UsuarioLogado, session: Sessao, busca: str | None = None, status: str | None = None
 ) -> PaginaEmpresasCrm:
-    async with get_session() as session:
-        total, itens = await cadastro.listar_empresas(session, busca=busca, status=status)
+    total, itens = await cadastro.listar_empresas(session, busca=busca, status=status)
     return PaginaEmpresasCrm(total=total, itens=itens)
 
 
 @router.get("/crm/contatos", response_model=PaginaContatosCrm, summary="Contatos do CRM")
 async def get_contatos(
-    _: UsuarioLogado, busca: str | None = None, empresa_id: int | None = None
+    _: UsuarioLogado, session: Sessao, busca: str | None = None, empresa_id: int | None = None
 ) -> PaginaContatosCrm:
-    async with get_session() as session:
-        total, itens = await cadastro.listar_contatos(session, busca=busca, empresa_id=empresa_id)
+    total, itens = await cadastro.listar_contatos(session, busca=busca, empresa_id=empresa_id)
     return PaginaContatosCrm(total=total, itens=itens)
 
 
 @router.get("/crm/negocios", response_model=list[NegocioCrm], summary="Negócios, para o kanban e a lista")
 async def get_negocios(
-    _: UsuarioLogado, busca: str | None = None, empresa_id: int | None = None
+    _: UsuarioLogado, session: Sessao, busca: str | None = None, empresa_id: int | None = None
 ) -> list[NegocioCrm]:
-    async with get_session() as session:
-        return [NegocioCrm(**n) for n in await cadastro.listar_negocios(session, busca=busca, empresa_id=empresa_id)]
+    return [NegocioCrm(**n) for n in await cadastro.listar_negocios(session, busca=busca, empresa_id=empresa_id)]
 
 
 @router.get("/crm/atividades", response_model=list[AtividadeCrm], summary="Atividades (tarefas)")
 async def get_atividades(
     _: UsuarioLogado,
+    session: Sessao,
     situacao: Annotated[str, Query(description="abertas | atrasadas | feitas | todas")] = "abertas",
     lead_id: int | None = None,
 ) -> list[AtividadeCrm]:
-    async with get_session() as session:
-        try:
-            itens = await cadastro.listar_atividades(session, situacao=situacao, lead_id=lead_id)
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+    try:
+        itens = await cadastro.listar_atividades(session, situacao=situacao, lead_id=lead_id)
+    except leads.CrmErro as e:
+        raise _erro(e) from e
     return [AtividadeCrm(**a) for a in itens]
 
 
 @router.post("/crm/{tipo}", response_model=Criado, status_code=201, summary="Criar")
-async def post_registro(tipo: TipoRegistro, req: CamposRequest, _: UsuarioLogado) -> Criado:
-    async with get_session() as session:
-        try:
-            return Criado(id=await cadastro.criar(session, tipo, req.campos))
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def post_registro(tipo: TipoRegistro, req: CamposRequest, _: UsuarioLogado, session: Sessao) -> Criado:
+    try:
+        return Criado(id=await cadastro.criar(session, tipo, req.campos))
+    except leads.CrmErro as e:
+        raise _erro(e) from e
 
 
 @router.get("/crm/{tipo}/{id_}", response_model=Registro, summary="A ficha, com o que está ligado")
-async def get_registro(tipo: TipoRegistro, id_: int, _: UsuarioLogado) -> Registro:
-    async with get_session() as session:
-        try:
-            return Registro(**await cadastro.registro(session, tipo, id_))
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def get_registro(tipo: TipoRegistro, id_: int, _: UsuarioLogado, session: Sessao) -> Registro:
+    try:
+        return Registro(**await cadastro.registro(session, tipo, id_))
+    except leads.CrmErro as e:
+        raise _erro(e) from e
 
 
 @router.patch("/crm/{tipo}/{id_}", response_model=Registro, summary="Editar um ou mais campos")
-async def patch_registro(tipo: TipoRegistro, id_: int, req: CamposRequest, _: UsuarioLogado) -> Registro:
-    async with get_session() as session:
-        try:
-            await cadastro.editar(session, tipo, id_, req.campos)
-            return Registro(**await cadastro.registro(session, tipo, id_))
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def patch_registro(tipo: TipoRegistro, id_: int, req: CamposRequest, _: UsuarioLogado, session: Sessao) -> Registro:
+    try:
+        await cadastro.editar(session, tipo, id_, req.campos)
+        return Registro(**await cadastro.registro(session, tipo, id_))
+    except leads.CrmErro as e:
+        raise _erro(e) from e
 
 
 @router.delete("/crm/{tipo}/{id_}", status_code=204, summary="Excluir")
-async def delete_registro(tipo: TipoRegistro, id_: int, _: UsuarioLogado) -> Response:
-    async with get_session() as session:
-        try:
-            await cadastro.excluir(session, tipo, id_)
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def delete_registro(tipo: TipoRegistro, id_: int, _: UsuarioLogado, session: Sessao) -> Response:
+    try:
+        await cadastro.excluir(session, tipo, id_)
+    except leads.CrmErro as e:
+        raise _erro(e) from e
     return Response(status_code=204)
 
 
 @router.post("/crm/negocio/{id_}/mover", response_model=Registro, summary="Mudar o estágio, pela regra")
-async def post_mover(id_: int, req: MoverRequest, _: UsuarioLogado) -> Registro:
-    async with get_session() as session:
-        try:
-            await cadastro.mover(session, id_, req.para, req.motivo)
-            return Registro(**await cadastro.registro(session, "negocio", id_))
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def post_mover(id_: int, req: MoverRequest, _: UsuarioLogado, session: Sessao) -> Registro:
+    try:
+        await cadastro.mover(session, id_, req.para, req.motivo)
+        return Registro(**await cadastro.registro(session, "negocio", id_))
+    except leads.CrmErro as e:
+        raise _erro(e) from e
 
 
 @router.post("/crm/negocio/{id_}/registrar", response_model=Registro, summary="Nota ou contato feito fora")
-async def post_registrar(id_: int, req: RegistrarRequest, _: UsuarioLogado) -> Registro:
-    async with get_session() as session:
-        try:
-            await cadastro.registrar(session, id_, texto=req.texto, canal=req.canal, direcao=req.direcao)
-            return Registro(**await cadastro.registro(session, "negocio", id_))
-        except leads.CrmErro as e:
-            raise _erro(e) from e
+async def post_registrar(id_: int, req: RegistrarRequest, _: UsuarioLogado, session: Sessao) -> Registro:
+    try:
+        await cadastro.registrar(session, id_, texto=req.texto, canal=req.canal, direcao=req.direcao)
+        return Registro(**await cadastro.registro(session, "negocio", id_))
+    except leads.CrmErro as e:
+        raise _erro(e) from e

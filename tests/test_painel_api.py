@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 
 from app.core.config import settings
+from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.dominios.candidatura import vagas
 
@@ -53,8 +54,8 @@ async def test_traz_todos_os_blocos_num_request(logado):
 
 
 async def test_reflete_o_que_existe(logado):
-    vaga = await vagas.criar(descricao="Vaga de dados com Python e SQL. " * 3)
-    await vagas.registrar_evento(vaga.id, "enviada")
+    vaga = await na_sessao(vagas.criar, descricao="Vaga de dados com Python e SQL. " * 3)
+    await na_sessao(vagas.registrar_evento, vaga.id, "enviada")
 
     corpo = (await logado.get("/api/painel")).json()
     assert corpo["candidaturas"]["funil"]["enviada"] == 1

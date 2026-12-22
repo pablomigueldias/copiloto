@@ -15,7 +15,7 @@ from datetime import UTC, date, datetime
 from uuid import UUID
 
 from app.core.db.observability import registrar_evento
-from app.core.db.session import get_session
+from app.core.db.session import get_session, na_sessao
 from app.dominios.blog import publicacao, servico, vault
 from app.dominios.blog.modelos import BlogPost
 
@@ -27,7 +27,7 @@ async def abrir_pr(post_id: UUID) -> dict:
     cinco camadas e pelo frontmatter, e pedir revisão ao CI de um texto que a
     régua daqui já recusaria é gastar CI para ouvir o que eu já sabia.
     """
-    post = await servico.obter(post_id)
+    post = await na_sessao(servico.obter, post_id)
     if post.estado == "publicado":
         # Atualização de post no ar: o mesmo portão do `pronto`, e só se houver
         # o que publicar. A data da correção entra no frontmatter (`atualizado`).
@@ -43,7 +43,7 @@ async def abrir_pr(post_id: UUID) -> dict:
             alvo = await session.get(BlogPost, post_id)
             alvo.atualizado = max(date.today(), alvo.data_publicacao or date.today())
             await session.commit()
-        post = await servico.obter(post_id)
+        post = await na_sessao(servico.obter, post_id)
     elif post.estado != "pronto":
         raise servico.NaoEstaPronto(
             f"o post está como `{post.estado}` — marque pronto antes de publicar"
@@ -65,7 +65,7 @@ async def abrir_pr(post_id: UUID) -> dict:
 
 async def situacao(post_id: UUID) -> dict:
     """O que a tela mostra enquanto o CI roda."""
-    return await publicacao.estado_pr(await servico.obter(post_id))
+    return await publicacao.estado_pr(await na_sessao(servico.obter, post_id))
 
 
 async def concluir(post_id: UUID) -> dict:
@@ -74,7 +74,7 @@ async def concluir(post_id: UUID) -> dict:
     Só aqui o post vira `publicado`. Enquanto o PR está aberto ele continua
     `pronto`, porque PR aberto é texto esperando o CI, não texto publicado.
     """
-    post = await servico.obter(post_id)
+    post = await na_sessao(servico.obter, post_id)
     atualizacao = post.estado == "publicado"
     dados = await publicacao.mergear(post)
 

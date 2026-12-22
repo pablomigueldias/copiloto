@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
+from app.core.db.session import Sessao, na_sessao
 from app.core.llm.tipos import LLMErro
 from app.dominios.blog import camadas as camadas_mod
 from app.dominios.blog import distribuicao, fluxo, geracao, mdx, painel, publicacao, servico, vault
@@ -131,24 +132,25 @@ async def post_vault(req: ImportarNota, _: UsuarioLogado) -> PostDetalhe:
 @router.get("", response_model=PaginaPosts, summary="A redação inteira")
 async def get_posts(
     _: UsuarioLogado,
+    session: Sessao,
     estado: Annotated[str | None, Query(description="pauta | rascunho | pronto | publicado | arquivado")] = None,
     limite: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PaginaPosts:
     try:
-        total, itens = await servico.listar(estado=estado, limite=limite, offset=offset)
+        total, itens = await servico.listar(session, estado=estado, limite=limite, offset=offset)
     except servico.EstadoInvalido as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     return PaginaPosts(
         total=total,
-        por_estado=await servico.contar_por_estado(),
+        por_estado=await servico.contar_por_estado(session),
         itens=[PostLinha(**_linha(p)) for p in itens],
     )
 
 
 @router.post("", response_model=PostDetalhe, status_code=201, summary="Nova pauta")
-async def post_post(req: NovoPost, _: UsuarioLogado) -> PostDetalhe:
-    post = await servico.criar(
+async def post_post(req: NovoPost, _: UsuarioLogado, session: Sessao) -> PostDetalhe:
+    post = await servico.criar(session,
         titulo=req.titulo,
         pilar=req.pilar,
         corpo=req.corpo,
@@ -159,20 +161,20 @@ async def post_post(req: NovoPost, _: UsuarioLogado) -> PostDetalhe:
 
 
 @router.get("/{post_id}", response_model=PostDetalhe, summary="Um post, com o diagnóstico")
-async def get_post(post_id: UUID, _: UsuarioLogado) -> PostDetalhe:
+async def get_post(post_id: UUID, _: UsuarioLogado, session: Sessao) -> PostDetalhe:
     try:
-        return PostDetalhe(**_detalhe(await servico.obter(post_id)))
+        return PostDetalhe(**_detalhe(await servico.obter(session, post_id)))
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.patch("/{post_id}", response_model=PostDetalhe, summary="Salvar")
-async def patch_post(post_id: UUID, req: EdicaoPost, _: UsuarioLogado) -> PostDetalhe:
+async def patch_post(post_id: UUID, req: EdicaoPost, _: UsuarioLogado, session: Sessao) -> PostDetalhe:
     campos = req.model_dump(exclude_unset=True)
     if not campos:
         raise HTTPException(status_code=422, detail="nada para salvar")
     try:
-        post = await servico.salvar(post_id, campos)
+        post = await servico.salvar(session, post_id, campos)
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.BlogErro as e:
@@ -181,10 +183,10 @@ async def patch_post(post_id: UUID, req: EdicaoPost, _: UsuarioLogado) -> PostDe
 
 
 @router.post("/{post_id}/estado", response_model=PostDetalhe, summary="Mudar de estado")
-async def post_estado(post_id: UUID, req: EstadoRequest, _: UsuarioLogado) -> PostDetalhe:
+async def post_estado(post_id: UUID, req: EstadoRequest, _: UsuarioLogado, session: Sessao) -> PostDetalhe:
     """`pronto` só entra com as camadas verdes — o 409 lista o que falta."""
     try:
-        post = await servico.mudar_estado(post_id, req.estado)
+        post = await servico.mudar_estado(session, post_id, req.estado)
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except servico.NaoEstaPronto as e:
@@ -195,19 +197,19 @@ async def post_estado(post_id: UUID, req: EstadoRequest, _: UsuarioLogado) -> Po
 
 
 @router.get("/{post_id}/versoes", response_model=list[VersaoResponse], summary="O corpo de antes")
-async def get_versoes(post_id: UUID, _: UsuarioLogado) -> list[VersaoResponse]:
+async def get_versoes(post_id: UUID, _: UsuarioLogado, session: Sessao) -> list[VersaoResponse]:
     return [
         VersaoResponse(
             numero=v.numero, titulo=v.titulo, palavras=v.palavras, criada_em=v.criada_em
         )
-        for v in await servico.versoes(post_id)
+        for v in await servico.versoes(session, post_id)
     ]
 
 
 @router.get("/{post_id}/previa", response_model=PreviaResponse, summary="O MDX que sairia")
-async def get_previa(post_id: UUID, _: UsuarioLogado) -> PreviaResponse:
+async def get_previa(post_id: UUID, _: UsuarioLogado, session: Sessao) -> PreviaResponse:
     try:
-        return PreviaResponse(mdx=servico.previa(await servico.obter(post_id)))
+        return PreviaResponse(mdx=servico.previa(await servico.obter(session, post_id)))
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -226,7 +228,7 @@ async def post_previa_no_site(post_id: UUID, _: UsuarioLogado) -> PreviaSiteResp
     """
     try:
         return PreviaSiteResponse(
-            **await previa_mod.montar(await servico.obter(post_id))
+            **await previa_mod.montar(await na_sessao(servico.obter, post_id))
         )
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
@@ -294,10 +296,10 @@ async def post_publicar(post_id: UUID, _: UsuarioLogado) -> PublicadoResponse:
 
 
 @router.post("/{post_id}/exportar", response_model=ExportacaoResponse, summary="Escrever o .mdx")
-async def post_exportar(post_id: UUID, _: UsuarioLogado) -> ExportacaoResponse:
+async def post_exportar(post_id: UUID, _: UsuarioLogado, session: Sessao) -> ExportacaoResponse:
     """Escreve o arquivo no `content/blog/` do repo do blog. Não faz commit."""
     try:
-        return ExportacaoResponse(**await servico.exportar(post_id))
+        return ExportacaoResponse(**await servico.exportar(session, post_id))
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except mdx.ExportacaoErro as e:
@@ -317,10 +319,10 @@ def _erro_de_geracao(e: Exception) -> HTTPException:
 
 
 @router.get("/{post_id}/fonte", response_model=list[TrechoFonte], summary="A matéria-prima")
-async def get_fonte(post_id: UUID, _: UsuarioLogado) -> list[TrechoFonte]:
+async def get_fonte(post_id: UUID, _: UsuarioLogado, session: Sessao) -> list[TrechoFonte]:
     """Exatamente o que iria para o modelo — para eu ver antes de gerar."""
     try:
-        post = await servico.obter(post_id)
+        post = await servico.obter(session, post_id)
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     return [TrechoFonte(**t) for t in geracao.fonte_legivel(post)]
@@ -344,8 +346,8 @@ async def post_linkedin(post_id: UUID, _: UsuarioLogado) -> LinkedinGerado:
 
 
 @router.post("/{post_id}/linkedin/postado", response_model=PostDetalhe, summary="Postei")
-async def post_linkedin_postado(post_id: UUID, _: UsuarioLogado) -> PostDetalhe:
+async def post_linkedin_postado(post_id: UUID, _: UsuarioLogado, session: Sessao) -> PostDetalhe:
     try:
-        return PostDetalhe(**_detalhe(await distribuicao.marcar_postado(post_id)))
+        return PostDetalhe(**_detalhe(await distribuicao.marcar_postado(session, post_id)))
     except servico.PostNaoEncontrado as e:
         raise HTTPException(status_code=404, detail=str(e)) from e

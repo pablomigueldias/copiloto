@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
+from app.core.db.session import na_sessao
 from app.dominios.estudo import servico
-from tests.apoio import na_sessao
 from tests.test_simulado_edital import _topico
 
 pytestmark = pytest.mark.ui

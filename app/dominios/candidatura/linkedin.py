@@ -18,6 +18,7 @@ import json
 import re
 from dataclasses import dataclass
 
+from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.core.llm import voz as voz_mod
 from app.core.texto import higienizar, numeros_inventados
@@ -221,10 +222,10 @@ def _fatos_de(colado: str, mestre: perfil.Fatos | None) -> perfil.Fatos:
 async def avaliar(colado: Colado, respostas: dict) -> dict:
     texto = higienizar(colado.como_texto())
     try:
-        mestre = await perfil.carregar()
+        mestre = await na_sessao(perfil.carregar)
     except perfil.PerfilAusente:
         mestre = None
-    resumo = higienizar(curriculo._perfil_para_prompt(mestre, [])) if mestre else ""
+    resumo = higienizar(curriculo.perfil_para_prompt(mestre, [])) if mestre else ""
     bloco = f"\n## Outros fatos sobre mim (Perfil Mestre)\n\n{resumo}\n" if resumo else ""
     fonte = f"{texto}\n{resumo}"
     fatos = _fatos_de(texto, mestre)
