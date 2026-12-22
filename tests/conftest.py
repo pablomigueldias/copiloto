@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,9 @@ os.environ["CLAUDE_BIN"] = "/inexistente/claude"
 # Nem para os modelos gratuitos: quem os testa liga a chave e usa rede falsa.
 os.environ["LIVRE_CHAVE"] = ""
 os.environ["EMAIL_SENHA"] = ""
+# Os dados pessoais (currículos, certificados, estado da caixa) nunca são os
+# meus: cada sessão de teste escreve numa pasta temporária.
+os.environ["DADOS"] = tempfile.mkdtemp(prefix="copiloto-teste-")
 
 TABELAS_DE_DADOS = (
     "auth.sessoes",

@@ -36,7 +36,6 @@ class Leitor:
 @pytest.fixture
 def pasta(tmp_path, monkeypatch):
     (tmp_path / "data" / "certificados").mkdir(parents=True)
-    monkeypatch.setattr(c, "BASE_DIR", tmp_path)
     monkeypatch.setattr(c, "PASTA", tmp_path / "data" / "certificados")
     monkeypatch.setattr(c, "PERFIL", tmp_path / "data" / "perfil_mestre.json")
     monkeypatch.setattr(c, "PULADOS", tmp_path / "data" / "pulados.json")

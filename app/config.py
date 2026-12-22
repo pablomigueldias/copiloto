@@ -9,7 +9,8 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+# Conteúdo público, versionado: acervo de questões, glossário, conversas-tipo.
+REPO_DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"
 
 
@@ -79,6 +80,12 @@ class Settings(BaseSettings):
     email_host: str = "imap.hostinger.com"
     email_usuario: str = ""
     email_senha: str = ""
+
+    # ── Dados pessoais ────────────────────────────────────────────
+    # Perfil Mestre, currículos, certificados, estado da caixa, transcrições.
+    # Mora FORA do repositório, que é público: o que não está na pasta do repo
+    # não tem como entrar num commit.
+    dados: str = "~/.local/share/copiloto"
 
     # ── Second Brain ──────────────────────────────────────────────
     # O vault do Obsidian: onde o Transcrever grava a nota de aula, de onde o
@@ -170,3 +177,16 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def _dentro_do_repo(caminho: Path) -> bool:
+    return caminho.resolve().is_relative_to(BASE_DIR.resolve())
+
+
+# Dados pessoais. A trava abaixo é a camada 5 do plano de privacidade.
+DATA_DIR = Path(settings.dados).expanduser()
+if _dentro_do_repo(DATA_DIR):
+    raise RuntimeError(
+        f"DADOS={DATA_DIR} fica dentro do repositório, que é público. "
+        "Aponte para fora dele (padrão: ~/.local/share/copiloto)."
+    )

@@ -839,7 +839,6 @@ def test_certificado_de_abertura_sai_e_o_mais_longo_vem_antes():
 def test_baixar_certificado_so_da_pasta_e_com_nome_limpo(tmp_path, monkeypatch):
     from app.candidatura import perfil
 
-    monkeypatch.setattr(perfil, "BASE_DIR", tmp_path)
     monkeypatch.setattr(perfil, "DATA_DIR", tmp_path / "data")
     (tmp_path / "data/certificados").mkdir(parents=True)
     (tmp_path / "data/certificados/Programação.pdf").write_bytes(b"%PDF")
