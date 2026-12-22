@@ -37,7 +37,7 @@ Docker Compose · systemd · pytest · ruff · ESLint
 | **API assíncrona** | `app/api/` — FastAPI + SQLAlchemy 2.0 async, autenticação por cookie httpOnly com CSRF, schemas Pydantic, 8 routers |
 | **Modelagem e migrations** | `app/core/db/models/`, `alembic/` — 15 tabelas de domínio, migrations escritas à mão, `ON DELETE CASCADE` onde o domínio pede |
 | **Pipelines determinísticos** | `app/candidatura/`, `app/estudo/` — máquinas de estado no Postgres; o LLM entra em nós isolados, nunca no controle de fluxo |
-| **Processamento de áudio / ML aplicado** | `app/conhecimento/transcricao.py` — faster-whisper na GPU, reescrita em blocos durante a gravação, glossário de correção de termos técnicos |
+| **Processamento de áudio / ML aplicado** | `app/dominios/transcricao/transcricao.py` — faster-whisper na GPU, reescrita em blocos durante a gravação, glossário de correção de termos técnicos |
 | **Front-end** | `web/` — Next.js 16 (App Router), TypeScript estrito, design system em OKLCH, 9 telas |
 | **Qualidade e processo** | `tests/` — 70 arquivos, incluindo testes de navegador com Playwright; 1 passo = 1 commit, suíte verde em cada um |
 | **Infra** | `docker-compose.yml`, `scripts/copiloto.sh`, `scripts/systemd/` — sobe banco, fila, worker, API e front num comando |

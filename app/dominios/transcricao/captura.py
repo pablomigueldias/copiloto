@@ -19,7 +19,7 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-SCRIPT_WINDOWS = Path(__file__).resolve().parents[2] / "scripts" / "capturar-som-windows.ps1"
+SCRIPT_WINDOWS = Path(__file__).resolve().parents[3] / "scripts" / "capturar-som-windows.ps1"
 # Compilar o C# custa ~2 s; a folga é para a primeira vez, com antivírus olhando.
 ESPERA_WINDOWS_S = 30
 

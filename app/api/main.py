@@ -21,7 +21,6 @@ from app.api.routers import observabilidade as observabilidade_router
 from app.api.routers import painel as painel_router
 from app.api.routers import simulado as simulado_router
 from app.api.routers import simulado_edital as simulado_edital_router
-from app.api.routers import transcricao as transcricao_router
 from app.core.auth import api as auth_router
 from app.core.auth.cookie import cookie_name
 from app.core.auth.csrf import valido as csrf_valido
@@ -29,6 +28,7 @@ from app.core.config import BASE_DIR, settings
 from app.core.db.models.estudo.questao import IMAGENS_DIR
 from app.core.db.session import dispose_engine
 from app.core.logger import get_logger
+from app.dominios.transcricao import api as transcricao_router
 
 logger = get_logger()
 

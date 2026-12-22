@@ -33,7 +33,7 @@ dev = [
 ]
 # Transcrição de aula/reunião (scripts/transcrever.py). Fora do núcleo porque
 # arrasta ~200 MB de ctranslate2 + o peso do modelo, e o resto do sistema
-# funciona sem. O tratamento do texto (`app/conhecimento/transcricao.py`) não
+# funciona sem. O tratamento do texto (`app/dominios/transcricao/transcricao.py`) não
 # depende disto — só o passo de virar áudio em letra.
 transcricao = [
     "faster-whisper==1.2.1",
@@ -50,7 +50,7 @@ transcricao = [
 #
 # O ctranslate2 abre estas duas com `dlopen` na PRIMEIRA INFERÊNCIA, não ao
 # carregar o modelo: sem elas o `WhisperModel(device="cuda")` constrói normal e
-# só quebra ao transcrever. `app/conhecimento/whisper.py` as carrega no processo.
+# só quebra ao transcrever. `app/dominios/transcricao/whisper.py` as carrega no processo.
 transcricao-gpu = [
     "nvidia-cublas-cu12",
     "nvidia-cudnn-cu12>=9,<10",

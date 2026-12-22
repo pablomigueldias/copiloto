@@ -27,11 +27,11 @@ from pathlib import Path, PurePosixPath
 from sqlalchemy import select
 
 from app.blog import servico, taxonomia
-from app.conhecimento.fontes import IGNORAR, _frontmatter, _titulo
 from app.core.config import settings
 from app.core.db.models.blog import BlogPost
 from app.core.db.session import get_session
 from app.core.logger import get_logger
+from app.core.vault import IGNORAR, _frontmatter, _titulo
 
 logger = get_logger()
 
