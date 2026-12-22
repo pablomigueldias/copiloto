@@ -11,17 +11,17 @@ from datetime import date
 import pytest
 from sqlalchemy import select
 
-from app.comercial.crm import cadastro, empresas, leads
-from app.comercial.prospeccao import retencao
 from app.core.auth.csrf import csrf_cookie_name
-from app.core.db.models.comercial.crm import Contato, Empresa, Interacao, Lead, Tarefa
-from app.core.db.models.comercial.prospeccao import (
+from app.core.db.session import get_session
+from app.dominios.comercial.crm import cadastro, empresas, leads
+from app.dominios.comercial.modelos.crm import Contato, Empresa, Interacao, Lead, Tarefa
+from app.dominios.comercial.modelos.prospeccao import (
     Canal,
     Estabelecimento,
     MotivoSupressao,
     TipoSupressao,
 )
-from app.core.db.session import get_session
+from app.dominios.comercial.prospeccao import retencao
 
 HOJE = date(2026, 12, 1)
 

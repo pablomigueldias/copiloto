@@ -10,12 +10,12 @@ import json
 
 import pytest
 
-from app.candidatura import vagas
 from app.core.auth.csrf import csrf_cookie_name
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
+from app.dominios.candidatura import vagas
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 JD = """Analista de Automação e IA (Pleno)
 Requisitos: Python, FastAPI, PostgreSQL. Desejável: Docker.
@@ -306,8 +306,8 @@ async def test_apagar_vaga_leva_o_historico_junto(logado):
     # O evento 'salva' existia; o CASCADE tem que ter levado.
     from sqlalchemy import func, select
 
-    from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
     from app.core.db.session import get_session
+    from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
 
     async with get_session() as s:
         sobraram = await s.scalar(select(func.count(CandidaturaEvento.id)))

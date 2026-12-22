@@ -11,8 +11,8 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.db.session import get_session
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 _spec = importlib.util.spec_from_file_location(
     "importar_perfil", Path(__file__).resolve().parent.parent / "scripts" / "importar_perfil.py"

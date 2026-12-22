@@ -12,7 +12,7 @@ from collections import Counter
 
 import pytest
 
-from app.comercial.conversas import (
+from app.dominios.comercial.conversas import (
     Atendente,
     Conversa,
     Nicho,
@@ -21,7 +21,7 @@ from app.comercial.conversas import (
     dado_pessoal,
     violacoes,
 )
-from app.comercial.funil import Etapa, Temperatura, temperatura
+from app.dominios.comercial.funil import Etapa, Temperatura, temperatura
 
 CONVERSAS = carregar()
 POR_ID = {c.id: c for c in CONVERSAS}

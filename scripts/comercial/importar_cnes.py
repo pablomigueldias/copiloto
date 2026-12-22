@@ -11,9 +11,9 @@ from __future__ import annotations
 import asyncio
 import sys
 
-from app.comercial.prospeccao import cnes
-from app.comercial.prospeccao.importacao import importar
 from app.core.db.session import dispose_engine, get_session
+from app.dominios.comercial.prospeccao import cnes
+from app.dominios.comercial.prospeccao.importacao import importar
 
 MUNICIPIO_PADRAO = "355030"  # São Paulo, código de 6 dígitos que a API usa
 TIPOS_PADRAO = (36, 22)

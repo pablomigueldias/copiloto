@@ -1,6 +1,6 @@
 """A cópia das regras do blog, conferida contra o original.
 
-`app/blog/taxonomia.py` repete, em Python, as listas e os limites que o blog
+`app/dominios/blog/taxonomia.py` repete, em Python, as listas e os limites que o blog
 define em `src/content/schema.ts`. Cópia é dívida; este arquivo é o juro.
 
 Se o repo do blog não estiver na máquina, os testes de comparação pulam: dois
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from app.blog import taxonomia
+from app.dominios.blog import taxonomia
 
 BLOG = Path(
     os.getenv("BLOG_REPO_DIR", "~/Documentos/pabloortiz.dev")

@@ -7,12 +7,12 @@ from email.message import EmailMessage
 
 import pytest
 
-from app.candidatura import acompanhamento as ac
-from app.candidatura import caixa, metricas, vagas
-from app.candidatura.estudos import montar
 from app.core.config import settings
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.dominios.candidatura import acompanhamento as ac
+from app.dominios.candidatura import caixa, metricas, vagas
+from app.dominios.candidatura.estudos import montar
 
 JD = "Buscamos pessoa desenvolvedora com Python e FastAPI para o time de produto."
 AGORA = datetime.now(UTC)

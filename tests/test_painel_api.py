@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.candidatura import vagas
 from app.core.config import settings
 from app.core.llm import gateway
+from app.dominios.candidatura import vagas
 
 
 class SemOllama:

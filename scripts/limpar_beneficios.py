@@ -19,11 +19,11 @@ import asyncio
 
 from sqlalchemy import select
 
-from app.candidatura.extrator import _sem_beneficios
-from app.candidatura.match import Item, Match, _score
-from app.core.db.models.pessoal.vaga import Vaga
 from app.core.db.session import dispose_engine, get_session
 from app.core.logger import get_logger
+from app.dominios.candidatura.extrator import _sem_beneficios
+from app.dominios.candidatura.match import Item, Match, _score
+from app.dominios.candidatura.modelos.vaga import Vaga
 
 logger = get_logger()
 

@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from app.candidatura import linkedin
 from app.core.auth.csrf import csrf_cookie_name
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
+from app.dominios.candidatura import linkedin
 
 COLADO = linkedin.Colado(
     titulo="Desenvolvedor Python",

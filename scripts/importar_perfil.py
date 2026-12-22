@@ -26,8 +26,8 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.config import DATA_DIR
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.db.session import dispose_engine, get_session
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 PADRAO = DATA_DIR / "perfil_mestre.json"
 

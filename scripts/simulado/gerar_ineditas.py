@@ -2,7 +2,7 @@
 
     .venv/bin/python scripts/simulado/gerar_ineditas.py <geracao_id> [<geracao_id> ...]
 
-Disparado pela entrega do simulado do edital (`app/estudo/simulado_edital.py`)
+Disparado pela entrega do simulado do edital (`app/dominios/estudo/simulado_edital.py`)
 ou pelo botão da tela. Roda o Claude Code sem cabeça (`claude -p`) com o
 procedimento de `prompts/ineditas-coren.md` e as ferramentas travadas: ler o
 repositório, escrever só o JSON do lote e o script de conferência, rodar só a
@@ -29,14 +29,14 @@ sys.path.insert(0, str(RAIZ))
 from sqlalchemy import func, select  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
-from app.core.db.models.estudo.questao import Modulo, Questao, Topico  # noqa: E402
-from app.core.db.models.estudo.simulado_edital import (  # noqa: E402
+from app.core.db.session import dispose_engine, get_session  # noqa: E402
+from app.dominios.estudo import edital_coren as edital  # noqa: E402
+from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico  # noqa: E402
+from app.dominios.estudo.modelos.simulado_edital import (  # noqa: E402
     GeracaoInedita,
     SimuladoEditalItem,
 )
-from app.core.db.session import dispose_engine, get_session  # noqa: E402
-from app.estudo import edital_coren as edital  # noqa: E402
-from app.estudo.servico import _em_estudo  # noqa: E402
+from app.dominios.estudo.servico import _em_estudo  # noqa: E402
 
 LOGS = RAIZ / "logs" / "ineditas"
 PROMPT = RAIZ / "prompts" / "ineditas-coren.md"

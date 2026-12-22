@@ -7,7 +7,7 @@ o modelo ganha uma coluna, a migration não, e só o deploy descobre.
 """
 from sqlalchemy import text
 
-from app.core.db import models  # noqa: F401 — registra os modelos no metadata
+from app import modelos  # noqa: F401 — registra os modelos no metadata
 from app.core.db.base import Base
 from app.core.db.session import get_session
 

@@ -11,13 +11,13 @@ from dataclasses import replace
 
 import pytest
 
-from app.candidatura import match as m
-from app.candidatura.estudos import Estudos
-from app.candidatura.extrator import Requisitos
-from app.candidatura.perfil import montar_fatos, normalizar
-from app.core.db.models.pessoal.perfil_mestre import PerfilMestre
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
+from app.dominios.candidatura import match as m
+from app.dominios.candidatura.estudos import Estudos
+from app.dominios.candidatura.extrator import Requisitos
+from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
+from app.dominios.candidatura.perfil import montar_fatos, normalizar
 
 PERFIL = PerfilMestre(
     nome="Pablo",

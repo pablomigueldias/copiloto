@@ -6,12 +6,12 @@ from datetime import datetime
 
 import pytest
 
-from app.candidatura import salario, vagas
-from app.core.db.models.pessoal.vaga import Vaga
 from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.providers.claude_cli import _links
 from app.core.llm.tipos import RespostaCrua
+from app.dominios.candidatura import salario, vagas
+from app.dominios.candidatura.modelos.vaga import Vaga
 
 JD = "Buscamos pessoa com Python e SQL. SEGREDO-DA-DESCRICAO.\nFaixa salarial: R$ 4.000 a R$ 5.000"
 

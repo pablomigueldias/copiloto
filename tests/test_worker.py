@@ -40,8 +40,8 @@ async def test_marcar_followup_pega_candidatura_esquecida():
 
     from sqlalchemy import update
 
-    from app.candidatura import vagas
-    from app.core.db.models.pessoal.candidatura_evento import CandidaturaEvento
+    from app.dominios.candidatura import vagas
+    from app.dominios.candidatura.modelos.candidatura_evento import CandidaturaEvento
 
     v = await vagas.criar(descricao="Vaga de dados com Python e SQL. " * 3)
     await vagas.registrar_evento(v.id, "enviada")

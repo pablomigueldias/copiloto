@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from app.blog import servico
+from app.dominios.blog import servico
 
 pytestmark = pytest.mark.ui
 

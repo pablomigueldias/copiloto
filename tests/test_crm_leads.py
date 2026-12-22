@@ -10,11 +10,11 @@ from datetime import date
 import pytest
 from sqlalchemy import select
 
-from app.comercial.crm import leads
-from app.comercial.prospeccao import retencao
-from app.core.db.models.comercial.crm import Estagio, Lead, OrigemLead, Transicao
-from app.core.db.models.comercial.prospeccao import MotivoSupressao, TipoSupressao
 from app.core.db.session import get_session
+from app.dominios.comercial.crm import leads
+from app.dominios.comercial.modelos.crm import Estagio, Lead, OrigemLead, Transicao
+from app.dominios.comercial.modelos.prospeccao import MotivoSupressao, TipoSupressao
+from app.dominios.comercial.prospeccao import retencao
 
 HOJE = date(2026, 12, 1)
 
@@ -70,7 +70,7 @@ async def test_perdido_exige_motivo_e_e_final():
 
 async def test_estabelecimento_nao_tem_dois_leads_abertos():
     async with get_session() as s:
-        from app.core.db.models.comercial.prospeccao import Estabelecimento
+        from app.dominios.comercial.modelos.prospeccao import Estabelecimento
 
         est = Estabelecimento(nicho="clinica", pessoa_fisica=False, situacao="ativo", nome_fantasia="X")
         s.add(est)
@@ -83,7 +83,7 @@ async def test_estabelecimento_nao_tem_dois_leads_abertos():
 async def test_base_apagar_o_estabelecimento_nao_apaga_o_lead():
     """Retenção ou supressão na base não pode sumir com a conversa (SET NULL)."""
     async with get_session() as s:
-        from app.core.db.models.comercial.prospeccao import Estabelecimento
+        from app.dominios.comercial.modelos.prospeccao import Estabelecimento
 
         est = Estabelecimento(nicho="clinica", pessoa_fisica=False, situacao="ativo", nome_fantasia="Y")
         s.add(est)

@@ -15,9 +15,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-from app.comercial.prospeccao import receita
-from app.comercial.prospeccao.importacao import importar
 from app.core.db.session import dispose_engine, get_session
+from app.dominios.comercial.prospeccao import receita
+from app.dominios.comercial.prospeccao.importacao import importar
 
 
 async def main() -> int:
