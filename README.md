@@ -3,6 +3,7 @@
 [![CI](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml/badge.svg)](https://github.com/pablomigueldias/copiloto/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/next.js-16-black?logo=nextdotjs)
+[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **[Leia em português](README.pt-BR.md)** · The code, the docs and the interface are in Portuguese.
 
@@ -126,6 +127,11 @@ Counted by [`scripts/numeros.py`](scripts/numeros.py).
 [Architecture](docs/arquitetura.md) · [Decisions](docs/adr/README.md) ·
 [Contributing and running the tests](CONTRIBUTING.md) ·
 [Running it with your own data](README.pt-BR.md#rodar-com-os-seus-dados) (all in Portuguese)
+
+## License
+
+The code is [MIT](LICENSE). The past exam questions in `data/estudo/` belong to the boards
+that wrote them and are not covered by it.
 
 ---
 
