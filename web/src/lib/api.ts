@@ -468,6 +468,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ campo }),
     }),
+  cadastrarTodos: (tipo: string) =>
+    req<EstadoFormulario>("/formulario/cadastrar", {
+      method: "POST",
+      body: JSON.stringify({ tipo }),
+    }),
   pausarFormulario: (pausado: boolean) =>
     req<EstadoFormulario>("/formulario/pausa", {
       method: "POST",

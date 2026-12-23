@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -41,6 +41,10 @@ class CampoRequest(BaseModel):
     campo: str = Field(max_length=40)
 
 
+class CadastrarRequest(BaseModel):
+    tipo: Literal["curso", "exp", "form"]
+
+
 class PausaRequest(BaseModel):
     pausado: bool
 
@@ -76,6 +80,7 @@ class EstadoResponse(BaseModel):
     pedir_site: str = ""
     pausado: bool = False
     escrevendo: bool = False
+    adicionar: dict[str, int] = {}
     vaga_id: str | None = None
     plataforma_id: str | None = None
     campos: list[CampoLido] = []
@@ -145,6 +150,16 @@ async def post_rascunho(req: CampoRequest, _: UsuarioLogado) -> RascunhoResponse
     except LLMErro as e:
         raise HTTPException(status_code=502, detail=f"o Claude não respondeu: {e}") from e
     return RascunhoResponse(texto=texto, avisos=avisos)
+
+
+@router.post("/formulario/cadastrar", response_model=EstadoResponse,
+             summary="Cadastra todos os cursos, experiências ou formações que faltam")
+async def post_cadastrar(req: CadastrarRequest, _: UsuarioLogado) -> EstadoResponse:
+    try:
+        navegador.cadastrar_todos(req.tipo)
+    except navegador.NavegadorErro as e:
+        raise _conflito(e) from e
+    return EstadoResponse(**navegador.estado())
 
 
 @router.post("/formulario/pausa", response_model=EstadoResponse, summary="Pausa ou continua")
