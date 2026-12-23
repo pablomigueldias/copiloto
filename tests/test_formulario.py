@@ -73,6 +73,11 @@ def test_a_mesma_plataforma_em_empresas_diferentes():
 def test_formatos_que_o_perfil_nao_tem_viram_vazio():
     mes = f.Campo(id="1", rotulo="Início", tipo="month")
     dia = f.Campo(id="1", rotulo="Início", tipo="date")
+    # O ano sozinho: "12/2026" num campo de quatro letras virava "1220".
+    assert f.no_formato(f.Campo(id="1", rotulo="Ano de conclusão (ou previsão)", tipo="text"), "12/2026") == "2026"
+    assert f.no_formato(f.Campo(id="1", rotulo="Conclusão", tipo="text", so_ano=True), "12/2026") == "2026"
+    assert f.no_formato(f.Campo(id="1", rotulo="Mês e ano", tipo="text"), "12/2026") == "12/2026"
+    assert f.no_formato(f.Campo(id="1", rotulo="Fim", tipo="text", exemplo="dd/mm/aaaa"), "12/2026") == ""
     assert f.no_formato(mes, "10/2025") == "2025-10"
     assert f.no_formato(dia, "10/2025") == ""
     assert f.no_formato(dia, "03/10/2025") == "2025-10-03"
@@ -180,6 +185,17 @@ CURSOS = """<!doctype html><section><h2>Cursos e certificações</h2><div id=add
 <div id=lista></div><form id=fx hidden onsubmit="event.preventDefault();lista.innerHTML+='<p>'+n.value+'</p>';this.reset();fx.hidden=true">
 <label>Nome do curso<input id=n required></label><label>Instituição<input id=i></label><button>Salvar</button></form></section>
 <button onclick="document.title='ENVIOU'">Salvar currículo</button><button onclick="document.title='ENVIOU'">Avançar</button>"""
+DESENHADO = """<!doctype html><style>.b,.o{cursor:pointer}[hidden]{display:none}</style><section><h2>Formações</h2>
+<div><p>Nível do curso</p><div class=b id=nivel onclick="ops.hidden=!ops.hidden"><span>Selecione uma opção</span></div>
+<div id=ops hidden><div class=o onclick="nivel.innerText=innerText;ops.hidden=true">Médio</div>
+<div class=o onclick="nivel.innerText=innerText;ops.hidden=true">Superior - Tecnólogo</div></div></div>
+<label>Ano de conclusão<input id=ano maxlength=4></label>
+<div><p>Data de início</p><label>Mês<select id=m><option value="">Selecione<option value=1>Janeiro<option value=2>Fevereiro</select></label>
+<label>Ano<select id=a><option value="">Selecione<option>2019<option>2020</select></label></div>
+<div role=checkbox aria-checked=false id=formado onclick="ariaChecked=ariaChecked=='true'?'false':'true'">Já concluí este curso</div>
+<label><input type=checkbox id=py>Tenho experiência com Python</label>
+<label><input type=checkbox id=news>Quero receber novidades</label>
+<label><input type=checkbox id=termo>Li e aceito os termos</label></section>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
 <label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
@@ -209,7 +225,7 @@ async def janela(claude, monkeypatch, tmp_path):
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
         corpo = ("<input type=password>" if "entrar" in pedidos[-1]
-                 else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
+                 else DESENHADO if "desenhado" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -367,3 +383,24 @@ async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
     assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker"]
     assert "cadastrei 3" in nav.estado()["aviso"]
     assert await pagina.title() != "ENVIOU"
+
+
+@pytest.mark.ui
+async def test_seleciona_marca_e_poe_so_o_ano(janela, claude):
+    base, _ = janela
+    claude.chaves = {"Ano de conclusão": "form_fim", "Data de início Mês": "form_inicio", "Data de início Ano": "form_inicio"}
+    claude.respostas = {"Nível do curso": "Superior - Tecnólogo", "Já concluí este curso": "Sim",
+                        "Tenho experiência com Python": "Sim", "Quero receber novidades": "Sim", "Li e aceito os termos": "Sim"}
+    await nav.abrir(f"{base}/desenhado")
+    await esperar("esperando")
+    pagina = nav._pagina(nav._sessao())
+    try:
+        await pagina.wait_for_function("py.checked && nivel.innerText.includes('Superior')", timeout=15000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    assert await pagina.evaluate("[ano.value, m.value, a.value, formado.ariaChecked]") == ["2023", "1", "2020", "true"]
+    # Aceite e divulgação são decisão minha.
+    assert await pagina.evaluate("[news.checked, termo.checked]") == [False, False]
+    pedido = next(p for p in claude.prompts if "## As perguntas" in p)
+    assert "Unicamp" in pedido[pedido.rindex("## As perguntas"):]
+    assert list((nav.DATA_DIR / "formularios").glob("*-tela*.html"))
