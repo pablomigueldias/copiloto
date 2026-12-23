@@ -107,6 +107,12 @@ async def test_um_formulario_por_vez_usa_a_proxima_experiencia(claude):
     assert f.ja_na_pagina(fatos(), "Acme")["exp"] == []
 
 
+def test_nao_cadastra_sozinho_o_que_pode_ser_repetido():
+    usados = f.ja_na_pagina(fatos(), "Acme\nEngenheira")
+    assert f.talvez_repetido(fatos(), "exp", usados, "Acme\nEngenheira")
+    assert not f.talvez_repetido(fatos(), "exp", usados, "Nenhuma experiência")
+
+
 def test_a_secao_diz_de_quem_e_a_data():
     assert f.valor_da_chave("form_curso", fatos()) == "ADS"
     assert f.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
@@ -203,7 +209,7 @@ VARIAS = """<!doctype html><style>button{cursor:pointer}.l{overflow-y:auto;max-h
 <div class=l id=l1></div><span id=n1>0/2 Cargos</span></div>
 <div><label>Suas habilidades</label><div class=x><div id=c2><input id=hab></div></div><div class=l id=l2></div></div>
 <label>Competências<select multiple id=m><option>Java<option>Python<option>SQL</select></label></section>
-<section><h2>Cursos e certificações</h2><button type=button id=mais onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
+<section><h2>Cursos e certificações</h2><button type=button id=mais hidden onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
 <section><h2>Documentos</h2><button type=button onclick="document.title='ERRADO'"><i class="icon-plus"></i>&nbsp;</button></section>
 <div role=dialog id=d hidden><h2>Adicionar curso ou certificação</h2><label>Curso<input id=n></label>
 <label>Nível<select id=niv><option value="">Nível do curso<option>Certificação<option>Curso</select></label>
@@ -402,9 +408,7 @@ async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
     base, _ = janela
     await nav.abrir(f"{base}/cursos")
     await esperar("esperando")
-    assert nav.estado()["adicionar"] == {"curso": 3}
-    nav.cadastrar_todos("curso")
-    await asyncio.wait_for(nav._sessao().lote, 40)
+    await asyncio.wait_for(nav._sessao().lote, 40)  # começa sem eu pedir
     pagina = nav._pagina(nav._sessao())
     assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker na prática"]
     assert "cadastrei 3" in nav.estado()["aviso"]
@@ -451,11 +455,15 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
     pedido = next(p for p in claude.prompts if "## As perguntas" in p)
     assert "Advogado" not in pedido[pedido.rindex("## As perguntas"):]
 
-    assert nav.estado()["adicionar"] == {"curso": 3}
     antes = len(claude.prompts)
-    nav.cadastrar_todos("curso")
+    await pagina.evaluate("mais.hidden = false; document.querySelector('section').insertAdjacentHTML('beforeend', '<label>Apelido<input></label>')")
+    for _ in range(100):
+        if nav._sessao().lote:
+            break
+        await asyncio.sleep(0.1)
     await asyncio.wait_for(nav._sessao().lote, 50)
     assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - Curso", "SQL Avançado - Curso", "Docker na prática - Curso"], nav.estado()
     assert await pagina.title() != "ERRADO"
-    assert len(claude.prompts) - antes <= 1  # não repete a pergunta a cada curso
+    # "Apelido" (dado e resposta) e "Descrição" (dado): nada se repete a cada curso.
+    assert len(claude.prompts) - antes <= 3
     assert len(await pagina.evaluate(escolhas, "#c1 .chip")) == 2
