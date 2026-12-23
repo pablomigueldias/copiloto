@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from app.core.config import DATA_DIR
 from app.core.db.session import na_sessao
 from app.core.logger import get_logger
 from app.dominios.candidatura import formulario, perfil, servico, vagas
@@ -19,8 +20,9 @@ from app.dominios.candidatura.formulario import Campo, plataforma
 
 logger = get_logger(__name__)
 
-# Fora da pasta de dados: os logins ficam no cache e não entram no backup.
-SESSAO = Path("~/.cache/copiloto/navegador-vagas").expanduser()
+# Fora da pasta de dados: os logins ficam no cache e não entram no backup. O nome
+# vem da pasta de dados para o demo não usar os meus logins.
+SESSAO = Path("~/.cache/copiloto").expanduser() / f"navegador-{'-'.join(DATA_DIR.parts[-2:])}"
 LER = (Path(__file__).parent / "formulario.js").read_text(encoding="utf-8")
 SEM_JANELA = False  # os testes ligam
 BLOQUEADOS = {"linkedin.com"}

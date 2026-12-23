@@ -18,7 +18,10 @@ export function CampoPendente({
   onErro: (msg: string, e?: unknown) => void;
 }) {
   const [valor, setValor] = useState(campo.valor);
-  const [guardar, setGuardar] = useState(campo.chave === "pergunta");
+  const [guardar, setGuardar] = useState(
+    // Texto longo costuma falar da empresa: só vira padrão se eu marcar.
+    campo.chave === "pergunta" && campo.tipo !== "textarea",
+  );
   const [fazendo, setFazendo] = useState<"escrever" | "rascunho" | null>(null);
   const [avisos, setAvisos] = useState<string[]>([]);
 
