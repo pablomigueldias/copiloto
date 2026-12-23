@@ -25,6 +25,8 @@ export type EstadoFormulario = {
   pausado: boolean;
   /** O Claude está respondendo as perguntas abertas. */
   escrevendo: boolean;
+  /** Quantos itens do meu perfil faltam, onde a página tem um "adicionar". */
+  adicionar: Partial<Record<"curso" | "exp" | "form", number>>;
   vaga_id: string | null;
   plataforma_id: string | null;
   campos: CampoFormulario[];

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import shutil
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -34,6 +35,18 @@ TELA = SESSAO.with_name(f"{SESSAO.name}-tela")
 SEM_JANELA = False  # os testes ligam
 BLOQUEADOS = {"linkedin.com"}
 INTERVALO = 1.5
+
+# Cadastrar todos os cursos (ou experiências) é o único momento em que clico em
+# botão, e só a seu pedido: abrir o próximo item e salvá-lo. Nada de enviar ou avançar.
+ABRIR = {
+    "curso": re.compile(r"^\W*(adicionar|incluir|inserir|nov[oa])\b.*(curso|certifica)", re.I),
+    "exp": re.compile(r"^\W*(adicionar|incluir|inserir|nov[oa])\b.*experi", re.I),
+    "form": re.compile(r"^\W*(adicionar|incluir|inserir|nov[oa])\b.*(forma[cç]|gradua)", re.I),
+}
+SALVAR = re.compile(
+    r"^\s*(salvar|adicionar|incluir|confirmar|concluir)(\s+(curso|certifica\w*|experi\w*|forma\w*))?\s*$", re.I
+)
+NOME_DO_ITEM = {"curso": "curso_nome", "exp": "exp_empresa", "form": "form_instituicao"}
 
 # O mouse do Playwright não aparece na tela: este ponto mostra onde ele está.
 CURSOR = """() => {
@@ -76,6 +89,9 @@ class Sessao:
     # O site limpa o campo depois de receber o arquivo: sem isto eu anexaria de novo.
     anexados: set[tuple] = field(default_factory=set)
     escrevendo: bool = False
+    usados: dict = field(default_factory=dict)  # o que o site já mostra como cadastrado
+    adicionar: dict[str, int] = field(default_factory=dict)  # quantos faltam, onde há "adicionar"
+    lote: asyncio.Task | None = None  # cadastrando todos
     tarefa: asyncio.Task | None = None
     pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
     respostas: asyncio.Task | None = None  # o que o Claude responde por mim
@@ -154,7 +170,7 @@ def _fechou(contexto) -> None:
     global _atual
     if _atual and _atual.contexto is contexto:
         s, _atual = _atual, None
-        for t in (s.tarefa, s.pesquisa, s.respostas):
+        for t in (s.tarefa, s.pesquisa, s.respostas, s.lote):
             if t:
                 t.cancel()
         shutil.rmtree(TELA, ignore_errors=True)
@@ -202,7 +218,7 @@ async def _responder_por_mim(s: Sessao, campos: list[Campo], assinatura: tuple) 
 
 
 async def _parar_tarefa(s: Sessao) -> None:
-    for t in (s.pesquisa, s.respostas):
+    for t in (s.pesquisa, s.respostas, s.lote):
         if t:
             t.cancel()
     if s.tarefa:
@@ -301,6 +317,12 @@ async def _passo(s: Sessao) -> None:
         s.fase, s.campos, s.assinatura = "liberar", [], ()
         return
     usados = formulario.ja_na_pagina(s.fatos, texto)
+    s.usados = usados
+    linhas = [x.strip() for x in texto.splitlines()]
+    s.adicionar = {
+        k: n for k, padrao in ABRIR.items()
+        if (n := formulario.quantos_faltam(s.fatos, k, usados)) and any(padrao.search(x) for x in linhas)
+    }
     # Entra na assinatura: o site pode reusar o mesmo formulário para o próximo item.
     assinatura = (_pagina(s).url, str(usados), tuple((c.id, c.rotulo, tuple(c.opcoes)) for c in campos))
     if assinatura == s.assinatura:
@@ -318,7 +340,7 @@ async def _passo(s: Sessao) -> None:
     for c in campos:
         if s.pausado:
             break
-        if c.situacao == "pronto" and (_pagina(s).url, c.chave, c.rotulo) in s.anexados:
+        if c.situacao == "pronto" and (_pagina(s).url, c.rotulo, c.valor) in s.anexados:
             c.situacao, c.atual = "preenchido", "anexado"
         elif c.situacao == "pronto":
             await _escrever(s, c)
@@ -358,7 +380,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
     if c.tipo == "file":
         await alvo.set_input_files(await _arquivo(s, c), timeout=8000)
         c.atual = c.atual or "anexado"
-        s.anexados.add((pagina.url, c.chave, c.rotulo))
+        s.anexados.add((pagina.url, c.rotulo, c.valor))
         return
     if c.tipo == "radio":
         opcoes = quadro.locator(f'[data-copiloto-grupo="{n}"]')
@@ -506,6 +528,82 @@ async def guardar_estrutura() -> None:
     await asyncio.to_thread((pasta / nome).write_text, "\n".join(partes), encoding="utf-8")
 
 
+def cadastrar_todos(prefixo: str) -> None:
+    s = _sessao()
+    if not s.adicionar.get(prefixo):
+        raise NavegadorErro("Não achei o botão de adicionar nesta página.")
+    if s.lote and not s.lote.done():
+        raise NavegadorErro("Já estou cadastrando.")
+    s.lote = asyncio.create_task(_cadastrar_todos(s, prefixo))
+
+
+async def _cadastrar_todos(s: Sessao, prefixo: str) -> None:
+    from playwright.async_api import Error
+
+    feitos = 0
+    try:
+        while nome := formulario.proximo(s.fatos, prefixo, s.usados):
+            s.aviso = f"Cadastrando: {nome} (faltam {formulario.quantos_faltam(s.fatos, prefixo, s.usados)})"
+            campo = await _formulario_aberto(s, prefixo, nome)
+            await _clicar_salvar(s, campo)
+            await _ate(s, lambda: formulario.proximo(s.fatos, prefixo, s.usados) != nome,
+                       f"O site não mostrou '{nome}' como salvo. Veja se falta um campo obrigatório nele.")
+            feitos += 1
+        s.aviso = f"Pronto: cadastrei {feitos}. Confira a lista antes de avançar."
+    except NavegadorErro as e:
+        s.aviso = f"Parei depois de {feitos}. {e}"
+    except Error as e:
+        logger.warning(f"Formulário: parei de cadastrar ({type(e).__name__})")
+        s.aviso = f"Parei depois de {feitos}: o site não respondeu ao clique."
+
+
+async def _ate(s: Sessao, pronto, erro: str) -> None:
+    """Espera o acompanhamento ler a página de novo e a condição valer."""
+    for _ in range(int(20 / INTERVALO)):
+        if s.pausado:
+            raise NavegadorErro("Você pausou.")
+        if pronto():
+            return
+        await asyncio.sleep(INTERVALO)
+    raise NavegadorErro(erro)
+
+
+async def _formulario_aberto(s: Sessao, prefixo: str, nome: str) -> Campo:
+    """Abre o formulário do próximo item, se preciso, e espera ele ser preenchido."""
+    def achar() -> Campo | None:
+        return next((c for c in s.campos if c.chave == NOME_DO_ITEM[prefixo] and c.valor == nome
+                     and c.situacao == "preenchido"), None)
+
+    if not achar():
+        async with s.trava:
+            for quadro in _pagina(s).frames:
+                if plataforma(quadro.url) not in s.liberados:
+                    continue
+                botao = quadro.get_by_text(ABRIR[prefixo]).locator("visible=true").last
+                if await botao.count():
+                    await _mouse_ate(_pagina(s), botao)
+                    await botao.click(timeout=5000)
+                    break
+    await _ate(s, lambda: achar() and s.fase == "esperando", f"O formulário de '{nome}' não abriu ou não aceitou o nome.")
+    faltou = [c.rotulo for c in s.campos if c.obrigatorio and not c.atual and c.secao == achar().secao]
+    if faltou:
+        raise NavegadorErro(f"Em '{nome}', preencha: {', '.join(faltou)}. Salve e me peça de novo.")
+    return achar()
+
+
+async def _clicar_salvar(s: Sessao, campo: Campo) -> None:
+    """O "Salvar" do mesmo formulário: o mais próximo do campo do nome."""
+    async with s.trava:
+        alvo = s.quadros[campo.id].locator(f'[data-copiloto="{campo.id.split("-", 1)[1]}"]')
+        for nivel in range(1, 12):
+            botao = alvo.locator(f"xpath=ancestor::*[{nivel}]").get_by_role("button", name=SALVAR).locator("visible=true")
+            if await botao.count():
+                await _mouse_ate(_pagina(s), botao.last)
+                await botao.last.click(timeout=5000)
+                return
+    raise NavegadorErro("Não achei o botão de salvar deste formulário. Salve você e me peça de novo.")
+
+
 def pausar(pausado: bool) -> None:
     s = _sessao()
     s.pausado = pausado
@@ -530,6 +628,7 @@ def estado() -> dict:
     return {
         "aberto": True, "fase": s.fase, "aviso": s.aviso, "url": url,
         "pedir_site": s.pedir_site, "pausado": s.pausado, "escrevendo": s.escrevendo,
+        "adicionar": {} if s.lote and not s.lote.done() else s.adicionar,
         "vaga_id": s.vaga_id, "plataforma_id": s.plataforma_id,
         "campos": [asdict(c) for c in s.campos if c.situacao != "ignorado"],
     }

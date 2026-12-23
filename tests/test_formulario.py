@@ -21,6 +21,9 @@ PERFIL = {
                 "linkedin": "https://linkedin.com/in/ana", "localizacao": "Campinas, SP"},
     "experiencias": [{"empresa": "Acme", "cargo": "Dev", "periodo": "10/2025 – atual"},
                      {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
+    "certificacoes": [
+        {"nome": "Python 3", "instituicao": "Escola A"}, {"nome": "Boas-vindas", "cadastro": False},
+        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker", "instituicao": "Escola C"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
 
@@ -173,6 +176,10 @@ UM_POR_VEZ = """<!doctype html><h2>Experiências</h2><div id=cartoes></div>
 <form onsubmit="event.preventDefault();cartoes.innerHTML+='<p>'+cargo.value+'</p><p>'+empresa.value+'</p>';this.reset()">
 <label>Empresa<input id=empresa></label><label>Cargo<input id=cargo></label>
 <label>Data de início<input id=ini></label><button>Salvar</button></form>"""
+CURSOS = """<!doctype html><section><h2>Cursos e certificações</h2><div id=add onclick="fx.hidden=false">Adicionar curso ou certificação +</div>
+<div id=lista></div><form id=fx hidden onsubmit="event.preventDefault();lista.innerHTML+='<p>'+n.value+'</p>';this.reset();fx.hidden=true">
+<label>Nome do curso<input id=n required></label><label>Instituição<input id=i></label><button>Salvar</button></form></section>
+<button onclick="document.title='ENVIOU'">Salvar currículo</button><button onclick="document.title='ENVIOU'">Avançar</button>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
 <label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
@@ -202,7 +209,7 @@ async def janela(claude, monkeypatch, tmp_path):
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
         corpo = ("<input type=password>" if "entrar" in pedidos[-1]
-                 else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
+                 else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -346,3 +353,17 @@ async def test_salvei_a_primeira_experiencia_e_vem_a_segunda(janela, claude):
     await pagina.click("button")
     await pagina.wait_for_function("empresa.value == 'Beta' && ini.value == '04/2024'", timeout=15000)
     assert await pagina.input_value("#cargo") == "Analista"
+
+
+@pytest.mark.ui
+async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
+    base, _ = janela
+    await nav.abrir(f"{base}/cursos")
+    await esperar("esperando")
+    assert nav.estado()["adicionar"] == {"curso": 3}
+    nav.cadastrar_todos("curso")
+    await asyncio.wait_for(nav._sessao().lote, 40)
+    pagina = nav._pagina(nav._sessao())
+    assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker"]
+    assert "cadastrei 3" in nav.estado()["aviso"]
+    assert await pagina.title() != "ENVIOU"

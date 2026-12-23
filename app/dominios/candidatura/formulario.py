@@ -25,7 +25,7 @@ from app.core.texto import numeros_inventados
 from app.dominios.candidatura import curriculo
 from app.dominios.candidatura.modelos.formulario import FormularioCampo, FormularioResposta
 from app.dominios.candidatura.modelos.vaga import Vaga
-from app.dominios.candidatura.perfil import Fatos, normalizar
+from app.dominios.candidatura.perfil import Fatos, arquivo_do_certificado, normalizar
 
 logger = get_logger(__name__)
 
@@ -153,7 +153,8 @@ def _itens(fatos: Fatos, prefixo: str) -> tuple[list[dict], tuple[str, ...]]:
             {**x, "curso": re.sub(r"\s*\(.*?\)\s*$", "", x.get("curso") or "")}
             for x in fatos.perfil.formacao or []
         ], ("instituicao", "curso")
-    return fatos.certificacoes, ("nome",)
+    # `"cadastro": false` no perfil: o curso é meu, mas não vale uma linha no cadastro.
+    return [c for c in fatos.certificacoes if c.get("cadastro", True)], ("nome",)
 
 
 def ja_na_pagina(fatos: Fatos, texto: str) -> dict[str, list[int]]:
@@ -170,6 +171,16 @@ def ja_na_pagina(fatos: Fatos, texto: str) -> dict[str, list[int]]:
             if all(item.get(c) and normalizar(item[c]) in pagina for c in chaves)
         ]
     return usados
+
+
+def quantos_faltam(fatos: Fatos, prefixo: str, usados: dict) -> int:
+    return len(_itens(fatos, prefixo)[0]) - len(usados[prefixo])
+
+
+def proximo(fatos: Fatos, prefixo: str, usados: dict) -> str | None:
+    """O nome do próximo item a cadastrar, ou None se já estão todos na página."""
+    itens, chaves = _itens(fatos, prefixo)
+    return next((str(x.get(chaves[0])) for i, x in enumerate(itens) if i not in usados[prefixo]), None)
 
 
 def _periodo(texto: str) -> tuple[str, str]:
@@ -366,6 +377,11 @@ def decidir(
     if c.tipo == "file":
         c.situacao = "pronto" if c.chave == "curriculo" and vaga and vaga.curriculo_json else "perguntar"
         c.valor = str(vaga.id) if c.situacao == "pronto" else ""
+        if c.chave in ("certificado", "arquivo") and _SECOES[0][0].search(normalizar(c.secao)):
+            # O anexo do curso que está sendo cadastrado agora.
+            nome = valor_da_chave("curso_nome", fatos, 0, usados)
+            if nome and arquivo_do_certificado(fatos, nome):
+                c.valor, c.situacao = f"certificado:{nome}", "pronto"
         if c.chave == "foto" and FOTO.is_file():
             c.valor, c.situacao = "foto", "pronto"
         if c.atual:

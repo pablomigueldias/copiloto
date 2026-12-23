@@ -23,6 +23,8 @@ const FASE: Record<EstadoFormulario["fase"], string> = {
   erro: "Não consegui ler esta página.",
 };
 
+const ADICIONAR = { exp: "experiências", form: "formações", curso: "cursos" } as const;
+
 const PENDENTES = ["perguntar", "diferente", "falhou"];
 
 function lista(v: unknown): string[] {
@@ -167,6 +169,29 @@ function Painel() {
             >
               Pode preencher
             </button>
+          </div>
+        )}
+        {desta && !estado.pausado && (
+          <div className="flex flex-wrap gap-2">
+            {(["exp", "form", "curso"] as const)
+              .filter((t) => estado.adicionar[t])
+              .map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={fazendo !== null}
+                  onClick={() =>
+                    void fazer(
+                      "cadastrar",
+                      async () => setEstado(await api.cadastrarTodos(t)),
+                      "Não comecei",
+                    )
+                  }
+                >
+                  Cadastrar {ADICIONAR[t]} que faltam ({estado.adicionar[t]})
+                </button>
+              ))}
           </div>
         )}
         <div className="flex flex-wrap gap-2">
