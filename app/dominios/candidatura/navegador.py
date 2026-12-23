@@ -73,8 +73,10 @@ class Sessao:
     quadros: dict[str, object] = field(default_factory=dict)
     assinatura: tuple = ()
     pausado: bool = False
+    escrevendo: bool = False
     tarefa: asyncio.Task | None = None
     pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
+    respostas: asyncio.Task | None = None  # o que o Claude responde por mim
     trava: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -103,6 +105,7 @@ async def abrir(
     validar_link(link)
     async with _abrindo:
         fatos = await na_sessao(perfil.carregar)
+        perfil._guardar_do_texto(fatos, formulario.como_trabalho())
         vaga = await na_sessao(vagas.obter, vaga_id) if vaga_id else None
         antiga = _atual
         if antiga:
@@ -149,7 +152,7 @@ def _fechou(contexto) -> None:
     global _atual
     if _atual and _atual.contexto is contexto:
         s, _atual = _atual, None
-        for t in (s.tarefa, s.pesquisa):
+        for t in (s.tarefa, s.pesquisa, s.respostas):
             if t:
                 t.cancel()
         shutil.rmtree(TELA, ignore_errors=True)
@@ -160,15 +163,46 @@ async def _pesquisar_salario(s: Sessao) -> None:
     s.aviso = "Pesquisando quanto pedir nesta vaga. O campo de salário é preenchido em seguida."
     try:
         s.vaga.salario_json = await salario.pesquisar(s.vaga.id)
-        s.aviso, s.assinatura = "", ()  # relê a tela, agora com o valor
+        s.aviso = ""
+        async with s.trava:
+            for c in s.campos:
+                if c.chave == "salario" and not c.atual and c.situacao == "perguntar":
+                    formulario.decidir(c, fatos=s.fatos, vaga=s.vaga, respostas={})
+                    if c.situacao == "pronto":
+                        await _escrever(s, c, depois="conferir")
     except (salario.SemDados, LLMErro) as e:
         logger.info(f"Formulário: sem salário pesquisado ({type(e).__name__})")
         s.aviso = "Não achei quanto pedir nesta vaga. Responda o campo de salário."
 
 
+async def _responder_por_mim(s: Sessao, campos: list[Campo], assinatura: tuple) -> None:
+    """Fora da trava: enquanto o Claude escreve, eu continuo usando a tela."""
+    s.escrevendo = True
+    try:
+        prontas = await formulario.responder(campos, fatos=s.fatos, vaga=s.vaga)
+    except LLMErro as e:
+        logger.warning(f"Formulário: o Claude não respondeu as perguntas ({type(e).__name__})")
+        return
+    finally:
+        s.escrevendo = False
+    async with s.trava:
+        if s.assinatura != assinatura:
+            return
+        _atualizar(s, (await _ler(s))[0])
+        for c in campos:
+            # O que eu escrevi nesse meio-tempo vale mais.
+            if c.id in prontas and c.situacao == "perguntar" and not c.atual:
+                if s.pausado:
+                    return
+                c.valor, c.avisos = prontas[c.id]
+                c.origem = "Claude"
+                await _escrever(s, c, depois="conferir")
+
+
 async def _parar_tarefa(s: Sessao) -> None:
-    if s.pesquisa:
-        s.pesquisa.cancel()
+    for t in (s.pesquisa, s.respostas):
+        if t:
+            t.cancel()
     if s.tarefa:
         s.tarefa.cancel()
         await asyncio.gather(s.tarefa, return_exceptions=True)
@@ -282,6 +316,11 @@ async def _passo(s: Sessao) -> None:
         if c.situacao == "pronto":
             await _escrever(s, c)
     s.fase = "parado" if s.pausado else "esperando"
+    faltam = [c for c in campos if formulario.da_para_responder(c)]
+    if s.respostas:
+        s.respostas.cancel()
+    if faltam and not s.pausado:
+        s.respostas = asyncio.create_task(_responder_por_mim(s, faltam, assinatura))
 
 
 def _atualizar(s: Sessao, lidos: list[Campo]) -> None:
@@ -289,17 +328,17 @@ def _atualizar(s: Sessao, lidos: list[Campo]) -> None:
     agora = {c.id: c.atual for c in lidos}
     for c in s.campos:
         c.atual = agora.get(c.id, c.atual)
-        if c.id in agora and c.atual and c.situacao in ("perguntar", "confirmar", "falhou"):
+        if c.id in agora and c.atual and c.situacao in ("perguntar", "falhou"):
             c.situacao = "preenchido"
     s.fase = "esperando"
 
 
-async def _escrever(s: Sessao, c: Campo) -> None:
+async def _escrever(s: Sessao, c: Campo, *, depois: str = "preenchido") -> None:
     from playwright.async_api import Error
 
     try:
         await _no_campo(s, c)
-        c.situacao = "preenchido"
+        c.situacao = depois
     except (Error, NavegadorErro, servico.SemCurriculo) as e:
         logger.info(f"Formulário: campo do tipo {c.tipo} não aceitou ({type(e).__name__})")
         c.situacao = "falhou"
@@ -480,7 +519,7 @@ def estado() -> dict:
     url = s.contexto.pages[-1].url if s.contexto.pages else ""
     return {
         "aberto": True, "fase": s.fase, "aviso": s.aviso, "url": url,
-        "pedir_site": s.pedir_site, "pausado": s.pausado,
+        "pedir_site": s.pedir_site, "pausado": s.pausado, "escrevendo": s.escrevendo,
         "vaga_id": s.vaga_id, "plataforma_id": s.plataforma_id,
         "campos": [asdict(c) for c in s.campos if c.situacao != "ignorado"],
     }

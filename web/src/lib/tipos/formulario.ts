@@ -7,8 +7,10 @@ export type CampoFormulario = {
   atual: string;
   chave: string;
   valor: string;
-  situacao: "pronto" | "perguntar" | "confirmar" | "diferente" | "preenchido" | "falhou";
+  situacao: "pronto" | "perguntar" | "conferir" | "diferente" | "preenchido" | "falhou";
   origem: string;
+  /** O que a conferência automática estranhou na resposta escrita por mim. */
+  avisos: string[];
 };
 
 export type EstadoFormulario = {
@@ -21,6 +23,8 @@ export type EstadoFormulario = {
   /** Site para onde a página foi e que ainda não liberei. */
   pedir_site: string;
   pausado: boolean;
+  /** O Claude está respondendo as perguntas abertas. */
+  escrevendo: boolean;
   vaga_id: string | null;
   plataforma_id: string | null;
   campos: CampoFormulario[];

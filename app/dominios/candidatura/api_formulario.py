@@ -65,6 +65,7 @@ class CampoLido(BaseModel):
     valor: str
     situacao: str
     origem: str
+    avisos: list[str] = []
 
 
 class EstadoResponse(BaseModel):
@@ -74,6 +75,7 @@ class EstadoResponse(BaseModel):
     url: str = ""
     pedir_site: str = ""
     pausado: bool = False
+    escrevendo: bool = False
     vaga_id: str | None = None
     plataforma_id: str | None = None
     campos: list[CampoLido] = []

@@ -23,7 +23,7 @@ export function CampoPendente({
     campo.chave === "pergunta" && campo.tipo !== "textarea",
   );
   const [fazendo, setFazendo] = useState<"escrever" | "rascunho" | null>(null);
-  const [avisos, setAvisos] = useState<string[]>([]);
+  const [avisos, setAvisos] = useState<string[]>(campo.avisos);
 
   const arquivo = campo.tipo === "file";
   const escolha = arquivo
@@ -118,7 +118,7 @@ export function CampoPendente({
         >
           {fazendo === "escrever"
             ? "Preenchendo…"
-            : campo.situacao === "diferente" ? "Trocar no site" : "Preencher"}
+            : ["diferente", "conferir"].includes(campo.situacao) ? "Trocar no site" : "Preencher"}
         </button>
         {aberta && (
           <button
@@ -127,7 +127,7 @@ export function CampoPendente({
             disabled={fazendo !== null}
             onClick={() => void rascunhar()}
           >
-            {fazendo === "rascunho" ? "Escrevendo…" : "Rascunhar com o Claude"}
+            {fazendo === "rascunho" ? "Escrevendo…" : campo.situacao === "conferir" ? "Escrever outra" : "Rascunhar com o Claude"}
           </button>
         )}
         {podeGuardar && (

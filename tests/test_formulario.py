@@ -29,10 +29,14 @@ class Classificador:
     nome = "falso"
 
     def __init__(self):
-        self.prompts, self.chaves = [], {}
+        self.prompts, self.chaves, self.respostas = [], {}, {}
 
     async def gerar(self, prompt, *, modelo, **_):
         self.prompts.append(prompt)
+        if "## As perguntas" in prompt:
+            itens = json.loads(prompt[prompt.rindex("## As perguntas") + 16:])
+            r = [{"n": i["n"], "resposta": self.respostas.get(i["pergunta"], "")} for i in itens]
+            return RespostaCrua(texto=json.dumps({"respostas": r}), modelo=modelo)
         itens = json.loads(prompt[prompt.rindex("\n\n") + 2:])
         campos = [{"n": i["n"], "chave": self.chaves.get(i["rotulo"], "pergunta")} for i in itens]
         return RespostaCrua(texto=json.dumps({"campos": campos}), modelo=modelo)
@@ -114,6 +118,24 @@ async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
     assert (r[0].valor, r[0].situacao) == ("Parda", "pronto")
 
 
+async def test_o_claude_responde_pelo_perfil_sem_inventar(claude):
+    claude.respostas = {
+        "Seu nível?": "Pleno", "Seu inglês?": "Nativo", "Conte um projeto": "Fiz 97 sistemas em Kubernetes.",
+    }
+    campos = await resolver(
+        {"rotulo": "Seu nível?", "tipo": "radio", "opcoes": ["Júnior", "Pleno"]},
+        {"rotulo": "Seu inglês?", "tipo": "radio", "opcoes": ["Básico"]},
+        {"rotulo": "Conte um projeto", "tipo": "textarea"},
+        {"rotulo": "CPF", "tipo": "text"}, {"rotulo": "Pretensão salarial", "tipo": "text"},
+        {"rotulo": "Possui deficiência?", "tipo": "radio", "opcoes": ["Sim", "Não"]},
+    )
+    pode = [c for c in campos if f.da_para_responder(c)]
+    assert [c.rotulo for c in pode] == ["Seu nível?", "Seu inglês?", "Conte um projeto"]
+    r = await f.responder(pode, fatos=fatos(), vaga=None)
+    assert r["0"] == ("Pleno", []) and "1" not in r  # opção que não existe não entra
+    assert len(r["2"][1]) == 2  # número e tecnologia fora do perfil: avisa
+
+
 async def test_o_que_ja_esta_escrito_nao_e_trocado_sozinho(claude):
     r = await resolver(
         {"rotulo": "Cidade", "tipo": "text", "atual": "São Paulo"},
@@ -187,8 +209,9 @@ async def esperar(fase):
 
 
 @pytest.mark.ui
-async def test_preenche_de_verdade_e_nunca_envia(janela, monkeypatch):
+async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
     base, pedidos = janela
+    claude.respostas = {"Seu inglês?": "Básico"}
     v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
     async def pesquisar(_):
         return {"pedir": 4200}
@@ -217,7 +240,12 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, monkeypatch):
 
     # Campo sem rótulo ligado a ele: vale a pergunta escrita em volta.
     assert campos["CPF"]["situacao"] == "perguntar"
-    assert campos["Seu inglês?"]["opcoes"] == ["Básico", "Fluente"]
+    for _ in range(80):
+        ingles = next(c for c in nav.estado()["campos"] if c["rotulo"] == "Seu inglês?")
+        if ingles["situacao"] == "conferir":
+            break
+        await asyncio.sleep(0.1)
+    assert ingles["atual"] == "Básico"
     assert campos["Anexe seu currículo Escolha um arquivo"]["chave"] == "curriculo"
 
     await nav.responder(campos["Aceita viajar?"]["id"], "Não", guardar=True)
