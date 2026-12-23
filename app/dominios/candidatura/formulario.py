@@ -84,6 +84,7 @@ SENSIVEL = re.compile(
 SALARIO = re.compile(r"pretens|salari|remunera|salary")
 SENHA = re.compile(r"senha|password|captcha|codigo de verificacao|cartao|cvv")
 ACEITE = re.compile(r"\b(aceito|concordo|autorizo|li e|termos|politica de privacidade|consent\w*|agree)\b")
+DIVULGACAO = re.compile(r"\b(receber|newsletter|novidades|ofertas|promoc\w*|compartilh\w*|declaro)\b")
 _CV = re.compile(r"curricul|\bcv\b|resume|curriculum")
 _FOTO = re.compile(r"\bfotos?\b|avatar|photo|picture|imagem de perfil")
 _CERTIFICADO = re.compile(r"certificad|diploma")
@@ -101,6 +102,9 @@ class Campo:
     atual: str = ""
     secao: str = ""
     so_imagem: bool = False  # anexo que só aceita imagem
+    exemplo: str = ""  # o texto cinza: "dd/mm/aaaa"
+    so_ano: bool = False  # cabem só quatro letras
+    dado: str = ""  # o que o perfil diz, quando não é uma das opções do campo
     ordem: int = 0  # o segundo "Empresa" da página é a segunda experiência
     chave: str = "pergunta"
     valor: str = ""
@@ -210,14 +214,35 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
     }.get(chave, contato.get(chave)) or "")
 
 
+MESES = ("janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto",
+         "setembro", "outubro", "novembro", "dezembro")
+
+
+def pedaco(campo: Campo) -> str:
+    """"mes" ou "ano" quando o campo pede só uma parte da data."""
+    r = rotulo_limpo(campo.rotulo)
+    ano, mes = re.search(r"\b(ano|year)\b", r), re.search(r"\b(mes|month)\b", r)
+    if campo.so_ano or re.fullmatch(r"a{4}|y{4}|\d{4}", normalizar(campo.exemplo)):
+        return "ano"
+    return "" if bool(ano) == bool(mes) else "ano" if ano else "mes"
+
+
 def no_formato(campo: Campo, valor: str) -> str:
     """O valor como o campo aceita; vazio se não couber sem inventar."""
     if not valor:
         return ""
+    data = re.fullmatch(r"(\d{2})/(\d{4})", valor)
     if campo.opcoes:
-        alvo = normalizar(valor)
-        return next((o for o in campo.opcoes if normalizar(o) == alvo), "")
-    if m := re.fullmatch(r"(\d{2})/(\d{4})", valor):
+        servem = [normalizar(valor)]
+        if data:
+            nome = MESES[(int(data[1]) - 1) % 12]
+            servem += [data[2], nome, nome[:3], data[1], str(int(data[1]))]
+        return next((o for s in servem for o in campo.opcoes if normalizar(o) == s), "")
+    if m := data:
+        if parte := pedaco(campo):
+            return m[2] if parte == "ano" else m[1]
+        if re.match(r"dd?\W", normalizar(campo.exemplo)):  # pede o dia
+            return ""
         if campo.tipo == "month":
             return f"{m[2]}-{m[1]}"
         if campo.tipo in ("date", "number"):  # pede um dia que o perfil não tem
@@ -356,15 +381,17 @@ async def resolver(
     anexos = [c for c in campos if c.tipo == "file"]
     if len(anexos) == 1 and anexos[0].chave == "arquivo":
         anexos[0].chave = "curriculo"  # o único anexo de uma candidatura
-    vistos: dict[str, int] = {}
+    vistos: dict[tuple[str, str], int] = {}
     for c in campos:
         c.chave = na_secao(c.chave, c.secao)
         if ler_opcoes and not c.atual and c.chave != "ignorar" and (
             c.tipo == "lista" or (c.tipo == "combo" and c.chave in ("salario", "pergunta"))
         ):
             await ler_opcoes(c)
-        c.ordem = vistos.get(c.chave, 0)
-        vistos[c.chave] = c.ordem + 1
+        # Mês e ano da mesma data são dois campos, não duas experiências.
+        parte = (c.chave, pedaco(c))
+        c.ordem = vistos.get(parte, 0)
+        vistos[parte] = c.ordem + 1
         decidir(c, fatos=fatos, vaga=vaga, respostas=respostas, usados=usados)
 
 
@@ -397,8 +424,16 @@ def decidir(
         c.valor, c.origem = no_formato(c, salvo), "resposta minha"
         c.situacao = "pronto" if c.valor else "perguntar"
     elif c.chave not in ("pergunta", "aberta"):
-        c.valor = no_formato(c, valor_da_chave(c.chave, fatos, c.ordem, usados))
+        c.dado = valor_da_chave(c.chave, fatos, c.ordem, usados)
+        c.valor = no_formato(c, c.dado)
         c.situacao = "pronto" if c.valor else "perguntar"
+    else:
+        # "Nível" dentro de "Formações" é o desta formação.
+        s = normalizar(c.secao)
+        prefixo = next((p for padrao, p in _SECOES if padrao.search(s)), "")
+        falta = [x for i, x in enumerate(_itens(fatos, prefixo)[0]) if i not in (usados or {}).get(prefixo, [])] if prefixo else []
+        if falta:
+            c.dado = json.dumps({k: v for k, v in falta[0].items() if k != "prova"}, ensure_ascii=False)
     if c.atual:
         igual = not c.valor or normalizar(c.atual) == normalizar(c.valor)
         so_numeros = re.sub(r"\D", "", c.atual)
@@ -452,9 +487,12 @@ REGRAS_DE_RESPOSTA = (
 def da_para_responder(c: Campo) -> bool:
     """Pergunta que o Claude pode responder por mim: nada sensível, legal ou de dinheiro."""
     r = rotulo_limpo(c.rotulo)
+    # O perfil tem o dado, mas a lista do site usa outras palavras.
+    outras_palavras = bool(c.dado and c.opcoes) and c.situacao in ("perguntar", "falhou")
     return (
-        c.situacao == "perguntar" and not c.atual and bool(r)
-        and c.chave in ("pergunta", "aberta") and c.tipo not in ("file", "checkbox")
+        (c.situacao == "perguntar" and c.chave in ("pergunta", "aberta") or outras_palavras)
+        and not c.atual and bool(r) and c.tipo != "file"
+        and not (c.tipo == "checkbox" and DIVULGACAO.search(r))
         and not (SENSIVEL.search(r) or ACEITE.search(r) or SALARIO.search(r) or SENHA.search(r))
     )
 
@@ -462,13 +500,17 @@ def da_para_responder(c: Campo) -> bool:
 async def responder(campos: list[Campo], *, fatos: Fatos, vaga: Vaga | None) -> dict[str, tuple[str, list[str]]]:
     """Responde de uma vez as perguntas da tela: id do campo → (resposta, avisos)."""
     lista = [
-        {"n": i, "pergunta": c.rotulo, "tipo": c.tipo, "opcoes": c.opcoes[:60]}
+        {"n": i, "pergunta": c.rotulo, "tipo": c.tipo, "opcoes": c.opcoes[:60],
+         **({"parte_da_pagina": c.secao} if c.secao else {}), **({"dado": c.dado} if c.dado else {})}
         for i, c in enumerate(campos)
     ]
     sobre, da_vaga = _sobre_mim(fatos), _da_vaga(vaga)
     r = await gateway.gerar(
         f"{REGRAS_DE_RESPOSTA}\n"
         "- Pergunta com opções: copie uma delas, exatamente.\n"
+        '- "dado" é o que o meu perfil diz para este campo ou para o item que está sendo cadastrado: '
+        "escolha a opção que quer dizer o mesmo; se nenhuma quiser, devolva vazia.\n"
+        '- Caixa de marcar (checkbox): "Sim" só se for verdade pelo que está abaixo; na dúvida, vazia.\n'
         "- Tempo de experiência: conte pelos períodos dos meus trabalhos. Hoje é "
         f"{datetime.now():%d/%m/%Y}.\n"
         "- Nota de 0 a 10 ou nível: estime pelo que os projetos e cursos mostram, sem exagerar.\n"

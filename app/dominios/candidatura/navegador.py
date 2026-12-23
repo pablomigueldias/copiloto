@@ -11,6 +11,7 @@ import asyncio
 import json
 import re
 import shutil
+import zlib
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -209,7 +210,7 @@ async def _responder_por_mim(s: Sessao, campos: list[Campo], assinatura: tuple) 
         _atualizar(s, (await _ler(s))[0])
         for c in campos:
             # O que eu escrevi nesse meio-tempo vale mais.
-            if c.id in prontas and c.situacao == "perguntar" and not c.atual:
+            if c.id in prontas and c.situacao in ("perguntar", "falhou") and not c.atual:
                 if s.pausado:
                     return
                 c.valor, c.avisos = prontas[c.id]
@@ -350,6 +351,10 @@ async def _passo(s: Sessao) -> None:
         s.respostas.cancel()
     if faltam and not s.pausado:
         s.respostas = asyncio.create_task(_responder_por_mim(s, faltam, assinatura))
+    if campos:
+        # Guarda as últimas telas de cada site (até 10): a janela fecha antes de eu ver o que faltou.
+        vaga_na_fila = zlib.crc32("".join(c.rotulo for c in campos).encode()) % 10
+        await guardar_estrutura(f"{plataforma(_pagina(s).url)}-tela{vaga_na_fila}.html")
 
 
 def _atualizar(s: Sessao, lidos: list[Campo]) -> None:
@@ -391,7 +396,13 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
         else:
             raise NavegadorErro("opção não encontrada")
     await _mouse_ate(pagina, alvo)
-    if c.tipo in ("radio", "checkbox"):
+    if c.tipo in ("radio", "checkbox") and await alvo.evaluate("e => e.tagName !== 'INPUT'"):
+        marcar = "true" if c.tipo == "radio" or c.valor == "Sim" else "false"
+        if (await alvo.get_attribute("aria-checked") or "false") != marcar:
+            await alvo.click(timeout=5000)
+        if (await alvo.get_attribute("aria-checked") or "false") != marcar:
+            raise NavegadorErro("a opção não ficou marcada")
+    elif c.tipo in ("radio", "checkbox"):
         # `set_checked` clicaria no input, que costuma estar atrás do rótulo.
         marcar = c.tipo == "radio" or c.valor == "Sim"
         if await alvo.is_checked() != marcar:
@@ -399,6 +410,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
         if await alvo.is_checked() != marcar:
             raise NavegadorErro("a opção não ficou marcada")
     elif c.tipo == "lista":
+        await quadro.evaluate(ANTES)
         await alvo.click(timeout=5000)
         await _escolher_da_lista(quadro, c)
     elif c.tipo == "select":
@@ -408,19 +420,46 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
     else:
         await alvo.click(timeout=5000)
         await alvo.fill("", timeout=5000)
+        await quadro.evaluate(ANTES)
         if len(c.valor) > 200:
             await alvo.fill(c.valor)
         else:
             await alvo.press_sequentially(c.valor, delay=25)
+        if re.fullmatch(r"[\d/]+", c.valor) and c.chave.endswith(("_inicio", "_fim", "_ano")):
+            # O campo só de ano corta "12/2026" em "1220": melhor vazio do que errado.
+            ficou = await alvo.input_value()
+            if re.sub(r"\D", "", ficou) != re.sub(r"\D", "", c.valor):
+                await alvo.fill("")
+                raise NavegadorErro("o campo cortou a data")
         if c.tipo == "combo":
             await _escolher_da_lista(quadro, c)
     c.atual = c.valor
 
 
+# Muita lista desenhada não diz quais são as opções: são os textos que aparecem ao abrir.
+_FOLHAS = """[...document.querySelectorAll("li,div,span,button,a,p")].filter((e) =>
+  e.innerText && e.innerText.trim() && e.innerText.length < 120 && e.checkVisibility({visibilityProperty: true, opacityProperty: true})
+  && ![...e.children].some((f) => (f.innerText || "").trim()))"""
+ANTES = f"() => {{ window.__copilotoAntes = new Set({_FOLHAS}); }}"
+_NOVAS = f"""() => {{
+  document.querySelectorAll("[data-copiloto-novo]").forEach((e) => e.removeAttribute("data-copiloto-novo"));
+  if ([...document.querySelectorAll('[role="option"]')].some((e) => e.checkVisibility())) return true;
+  const novas = {_FOLHAS}.filter((e) => !window.__copilotoAntes?.has(e) && !e.closest("[data-copiloto-lista]")
+    && getComputedStyle(e).cursor === "pointer");
+  novas.forEach((e) => {{ e.dataset.copilotoNovo = "1"; }});
+  return novas.length > 1;
+}}"""
+
+
+async def _opcoes_abertas(quadro, espera: int):
+    """As opções da lista que acabou de abrir."""
+    await quadro.wait_for_function(_NOVAS, timeout=espera, polling=150)
+    return quadro.locator('[role="option"]:visible, [data-copiloto-novo]')
+
+
 async def _escolher_da_lista(quadro, c: Campo) -> None:
     """Lista que filtra enquanto se digita: só vale a opção com o texto igual."""
-    opcoes = quadro.locator('[role="option"]:visible')
-    await opcoes.first.wait_for(timeout=4000)
+    opcoes = await _opcoes_abertas(quadro, 4000)
     alvo = perfil.normalizar(c.valor)
     textos = await opcoes.all_inner_texts()
     for i, t in enumerate(textos):
@@ -437,13 +476,13 @@ async def _ler_opcoes(quadro, c: Campo) -> None:
     from playwright.async_api import Error
 
     alvo = quadro.locator(f'[data-copiloto="{c.id.split("-", 1)[1]}"]')
-    opcoes = quadro.locator('[role="option"]:visible')
     try:
+        await quadro.evaluate(ANTES)
         await alvo.click(timeout=3000)
-        await opcoes.first.wait_for(timeout=1500)
+        opcoes = await _opcoes_abertas(quadro, 1500)
         c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := " ".join(x.split()))][:200]
-        await alvo.press("Escape")
-        if await opcoes.count():
+        await quadro.page.keyboard.press("Escape")
+        if await opcoes.count() and await opcoes.first.is_visible():
             await alvo.click(timeout=2000)
     except Error:
         logger.info("Formulário: a lista não abriu para leitura")
@@ -514,7 +553,7 @@ ESTRUTURA = """() => {
 }"""
 
 
-async def guardar_estrutura() -> None:
+async def guardar_estrutura(nome: str = "") -> None:
     """A página como o leitor a vê, sem o que foi digitado, para consertar o leitor."""
     s = _sessao()
     partes = []
@@ -524,7 +563,7 @@ async def guardar_estrutura() -> None:
     partes += [f"<!-- lido: {c.tipo} | {c.rotulo} | {c.chave} | {c.situacao} -->" for c in s.campos]
     pasta = DATA_DIR / "formularios"
     pasta.mkdir(parents=True, exist_ok=True)
-    nome = f"{plataforma(_pagina(s).url)}-{datetime.now():%Y%m%d-%H%M%S}.html"
+    nome = nome or f"{plataforma(_pagina(s).url)}-{datetime.now():%Y%m%d-%H%M%S}.html"
     await asyncio.to_thread((pasta / nome).write_text, "\n".join(partes), encoding="utf-8")
 
 
