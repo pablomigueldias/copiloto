@@ -207,7 +207,8 @@ VARIAS = """<!doctype html><style>button{cursor:pointer}.l{overflow-y:auto;max-h
 .l.aberta{max-height:200px}.l button{display:block}</style>
 <section><h2>Sobre você</h2><div><label>Cargos de interesse</label><div class=x><div id=c1><input id=cargo></div></div>
 <div class=l id=l1></div><span id=n1>0/2 Cargos</span></div>
-<div><label>Suas habilidades</label><div class=x><div id=c2><input id=hab></div></div><div class=l id=l2></div></div>
+<div><p>Adicione uma nova habilidade</p><div class=x><div><input id=hab placeholder="Pesquise uma habilidade"></div></div>
+<div id=l2></div></div><div id=c2></div>
 <label>Competências<select multiple id=m><option>Java<option>Python<option>SQL</select></label></section>
 <section><h2>Cursos e certificações</h2><button type=button id=mais hidden onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
 <section><h2>Documentos</h2><button type=button onclick="document.title='ERRADO'"><i class="icon-plus"></i>&nbsp;</button></section>
@@ -226,7 +227,11 @@ function monta(campo,lista,caixa,nomes,conta){
   campo.oninput=()=>{lista.classList.add('aberta');for(const b of lista.children)b.hidden=!b.textContent.toLowerCase().includes(campo.value.toLowerCase())};
 }
 monta(cargo,l1,c1,[...Array(300).keys()].map(i=>'Advogado '+i).concat(['Desenvolvedor(a) de IA','Desenvolvedor(a) Python']),n1);
-monta(hab,l2,c2,['Excel','Python','PostgreSQL','Docker']);
+// Como no site real: ao focar vem só sugestão, a busca demora e a escolha aparece longe do campo.
+const mostra=(nomes)=>{l2.innerHTML='';nomes.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;
+  b.onclick=()=>{c2.innerHTML+='<span class=chip>'+o+'</span>';hab.value='';l2.innerHTML=''};l2.append(b)})};
+hab.onfocus=()=>mostra(['Autoconfiança','Empatia']);l2.onmousedown=(e)=>e.preventDefault();hab.onblur=()=>setTimeout(()=>l2.innerHTML='',50);
+hab.oninput=()=>{const q=hab.value;setTimeout(()=>q&&q===hab.value&&mostra(['Excel','Python','PostgreSQL','Docker'].filter(x=>x.toLowerCase().includes(q.toLowerCase()))),400)};
 </script>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
@@ -467,3 +472,4 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
     # "Apelido" (dado e resposta) e "Descrição" (dado): nada se repete a cada curso.
     assert len(claude.prompts) - antes <= 3
     assert len(await pagina.evaluate(escolhas, "#c1 .chip")) == 2
+    assert len(await pagina.evaluate(escolhas, "#c2 .chip")) == 2  # a tela mudou e não escolheu de novo

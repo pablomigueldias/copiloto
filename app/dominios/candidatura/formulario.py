@@ -335,7 +335,7 @@ def chave_por_regra(campo: Campo) -> str | None:
         return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
     if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
         return "exp_atual"
-    if campo.tipo == "varios" and re.search(r"habilidades|competencias|skills|tecnologias", r):
+    if campo.tipo == "varios" and re.search(r"habilidade|competencia|skill|tecnologia", r):
         return "habilidades"
     # O "nível" de um certificado é o tipo dele; o da formação está no perfil.
     if re.fullmatch(r"(nivel|tipo)( do curso| da formacao)?|escolaridade", r):
@@ -483,7 +483,9 @@ def decidir(
         c.situacao = "pronto" if c.valor else "perguntar"
     elif c.chave == "habilidades" and c.tipo == "varios":
         c.dado = SEPARADOR.join(habilidades_da_vaga(fatos, vaga))
-        c.valor, c.origem = no_formato(c, c.dado), "perfil"
+        # A lista aberta pode trazer só sugestões: sem nenhuma minha, digito para buscar.
+        c.valor = no_formato(c, c.dado) or SEPARADOR.join(c.dado.split(SEPARADOR)[:c.max or 15])
+        c.origem = "perfil"
         c.situacao = "pronto" if c.valor else "perguntar"
         c.opcoes = mais_parecidas(c.opcoes, c.dado)
     elif c.chave not in ("pergunta", "aberta"):

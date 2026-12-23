@@ -54,9 +54,12 @@
     return emVolta(e, [limpo(e.placeholder), ...etiquetas.split("\n").map(limpo), limpo(etiquetas)].filter(Boolean));
   };
   // O texto de exemplo vem depois: "000.000.000-00" não diz que o campo é o CPF.
+  const VARIOS = /habilidades?\b|compet[eê]ncias|\bskills?\b|cargos de interesse|\bidiomas?\b/i;
   const base = (e) =>
     e.type === "file"
       ? limpo(`${emVolta(e, [proprio(e)])} ${proprio(e) || e.name}`)
+      // Busca de habilidade: o texto em volta vira a lista de sugestões ao abrir.
+      : e.tagName === "INPUT" && !proprio(e) && VARIOS.test(e.placeholder) ? limpo(e.placeholder)
       : proprio(e) || semRotulo(e) || limpo(e.placeholder) || limpo(e.name || e.id);
   // "Mês" e "Ano" sozinhos não dizem de quê: vale a linha de cima ("Data de início").
   const PEDACO = /^(m[eê]s|ano|month|year)\W*$/i;
@@ -109,7 +112,6 @@
     return "";
   };
   // Campo de várias escolhas: cada uma vira uma etiqueta ao lado de onde se digita.
-  const VARIOS = /habilidades|compet[eê]ncias|\bskills\b|cargos de interesse/i;
   const contador = (e) => {
     for (let p = e.parentElement, i = 0; p && i < 6; p = p.parentElement, i++) {
       if ([...p.querySelectorAll("input:not([type=hidden]),textarea,select")].some((x) => x !== e)) return null;
