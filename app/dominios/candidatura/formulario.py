@@ -33,6 +33,7 @@ AGENTE_CAMPOS = "candidatura.formulario"
 AGENTE_RESPOSTA = "candidatura.resposta"
 # Texto meu, editável: como trabalho, casos reais. O perfil não conta isso.
 COMO_TRABALHO = DATA_DIR / "como_trabalho.md"
+FOTO = DATA_DIR / "foto.jpg"
 
 # Rótulo → dado. A primeira que casar vence: do mais específico ao mais geral.
 REGRAS: tuple[tuple[str, str], ...] = (
@@ -84,6 +85,7 @@ SALARIO = re.compile(r"pretens|salari|remunera|salary")
 SENHA = re.compile(r"senha|password|captcha|codigo de verificacao|cartao|cvv")
 ACEITE = re.compile(r"\b(aceito|concordo|autorizo|li e|termos|politica de privacidade|consent\w*|agree)\b")
 _CV = re.compile(r"curricul|\bcv\b|resume|curriculum")
+_FOTO = re.compile(r"\bfotos?\b|avatar|photo|picture|imagem de perfil")
 _CERTIFICADO = re.compile(r"certificad|diploma")
 
 
@@ -98,6 +100,7 @@ class Campo:
     obrigatorio: bool = False
     atual: str = ""
     secao: str = ""
+    so_imagem: bool = False  # anexo que só aceita imagem
     ordem: int = 0  # o segundo "Empresa" da página é a segunda experiência
     chave: str = "pergunta"
     valor: str = ""
@@ -245,6 +248,8 @@ def chave_por_regra(campo: Campo) -> str | None:
     if SENHA.search(r):
         return "ignorar"
     if campo.tipo == "file":
+        if _FOTO.search(r) or (campo.so_imagem and not _CERTIFICADO.search(r)):
+            return "foto"
         return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
     if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
         return "exp_atual"
@@ -361,6 +366,8 @@ def decidir(
     if c.tipo == "file":
         c.situacao = "pronto" if c.chave == "curriculo" and vaga and vaga.curriculo_json else "perguntar"
         c.valor = str(vaga.id) if c.situacao == "pronto" else ""
+        if c.chave == "foto" and FOTO.is_file():
+            c.valor, c.situacao = "foto", "pronto"
         if c.atual:
             c.situacao = "preenchido"
         return

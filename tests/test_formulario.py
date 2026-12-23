@@ -188,6 +188,7 @@ PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
  onclick="ops.hidden=!ops.hidden" onkeydown="if(event.key=='Escape')ops.hidden=true">Selecione</button>
 <ul id=ops role=listbox hidden><li role=option onclick="lista.innerText=innerText;ops.hidden=true">Médio</li>
 <li role=option onclick="lista.innerText=innerText;ops.hidden=true">Superior</li></ul>
+<label>Sua imagem <input type=file id=foto accept="image/*" onchange="window.vezes=(window.vezes||0)+1"></label>
 <label>Crie uma senha <input type=password id=senha></label>
 <label>Por que esta vaga? <textarea id=porque></textarea></label>
 <button>Enviar</button></form>"""
@@ -233,10 +234,14 @@ async def esperar(fase):
 
 
 @pytest.mark.ui
-async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
+async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch, tmp_path):
     base, pedidos = janela
     claude.respostas = {"Seu inglês?": "Básico"}
     v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
+    foto = tmp_path / "foto.jpg"
+    foto.write_bytes(b"jpg")
+    monkeypatch.setattr(f, "FOTO", foto)
+
     async def pesquisar(_):
         return {"pedir": 4200}
 
@@ -257,6 +262,15 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
     assert campos["Aceita viajar?"]["opcoes"] == ["Sim", "Não"]
 
     assert await pagina.input_value("#sal") == "2"
+    assert await pagina.evaluate("[foto.files[0].name, window.vezes]") == ["foto.jpg", 1]
+    # O site esvazia o campo e muda a tela: não anexa outra vez.
+    await pagina.evaluate("foto.value=''; document.forms[0].insertAdjacentHTML('afterbegin','<label>Apelido<input></label>')")
+    for _ in range(50):
+        if any(c["rotulo"] == "Apelido" for c in nav.estado()["campos"]):
+            break
+        await asyncio.sleep(0.1)
+    campos = await esperar("esperando")
+    assert await pagina.evaluate("window.vezes") == 1
     assert not any("senha" in r.lower() for r in campos)
     assert campos["Escolaridade"]["opcoes"] == ["Médio", "Superior"]
     await nav.responder(campos["Escolaridade"]["id"], "Superior", guardar=False)

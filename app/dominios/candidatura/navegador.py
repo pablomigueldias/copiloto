@@ -73,6 +73,8 @@ class Sessao:
     quadros: dict[str, object] = field(default_factory=dict)
     assinatura: tuple = ()
     pausado: bool = False
+    # O site limpa o campo depois de receber o arquivo: sem isto eu anexaria de novo.
+    anexados: set[tuple] = field(default_factory=set)
     escrevendo: bool = False
     tarefa: asyncio.Task | None = None
     pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
@@ -316,7 +318,9 @@ async def _passo(s: Sessao) -> None:
     for c in campos:
         if s.pausado:
             break
-        if c.situacao == "pronto":
+        if c.situacao == "pronto" and (_pagina(s).url, c.chave, c.rotulo) in s.anexados:
+            c.situacao, c.atual = "preenchido", "anexado"
+        elif c.situacao == "pronto":
             await _escrever(s, c)
     s.fase = "parado" if s.pausado else "esperando"
     faltam = [c for c in campos if formulario.da_para_responder(c)]
@@ -354,6 +358,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
     if c.tipo == "file":
         await alvo.set_input_files(await _arquivo(s, c), timeout=8000)
         c.atual = c.atual or "anexado"
+        s.anexados.add((pagina.url, c.chave, c.rotulo))
         return
     if c.tipo == "radio":
         opcoes = quadro.locator(f'[data-copiloto-grupo="{n}"]')
@@ -432,7 +437,9 @@ async def _mouse_ate(pagina, alvo) -> None:
 
 async def _arquivo(s: Sessao, c: Campo) -> dict:
     """O anexo, com o nome limpo. `valor` é o id de uma vaga ou o nome de um certificado."""
-    if c.valor.startswith("certificado:"):
+    if c.valor == "foto":
+        caminho, nome = formulario.FOTO, "foto.jpg"
+    elif c.valor.startswith("certificado:"):
         achado = perfil.arquivo_do_certificado(s.fatos, c.valor.removeprefix("certificado:"))
         if achado is None:
             raise NavegadorErro("não achei o arquivo deste certificado")

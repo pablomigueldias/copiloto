@@ -110,6 +110,7 @@
     campos.push({
       id: marca(e),
       rotulo: tipo === "checkbox" && dono ? limpo(`${dono}: ${rotulo(e)}`) : rotulo(e),
+      so_imagem: tipo === "file" && /^\s*(image\/|\.(png|jpe?g|webp))/i.test(e.accept) && !/pdf|doc/i.test(e.accept),
       tipo: tipo === "select" ? "select" : combo ? "combo" : tipo,
       opcoes:
         tipo === "select" ? [...e.options].filter((o) => o.value && !o.disabled && escolhido(o.text)).map((o) => limpo(o.text))
