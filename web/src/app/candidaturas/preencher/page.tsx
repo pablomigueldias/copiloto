@@ -23,7 +23,7 @@ const FASE: Record<EstadoFormulario["fase"], string> = {
   erro: "Não consegui ler esta página.",
 };
 
-const PENDENTES = ["perguntar", "confirmar", "diferente", "falhou"];
+const PENDENTES = ["perguntar", "diferente", "falhou"];
 
 function lista(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
@@ -119,6 +119,7 @@ function Painel() {
     (vagaId ? estado.vaga_id === vagaId : estado.plataforma_id === plataformaId);
   const campos = desta ? estado.campos : [];
   const pendentes = campos.filter((c) => PENDENTES.includes(c.situacao));
+  const conferir = campos.filter((c) => c.situacao === "conferir");
   const prontos = campos.filter((c) => c.situacao === "preenchido");
   const analise = vaga?.analise_json ?? {};
   const match = vaga?.match_json ?? {};
@@ -141,7 +142,11 @@ function Painel() {
         <div className="text-[15px]">
           {fazendo === "preparar"
             ? "Analisando a vaga e gerando o currículo. Leva alguns minutos."
-            : desta ? FASE[estado.fase] : "Pronto para começar."}
+            : desta
+                ? estado.escrevendo && estado.fase === "esperando"
+                  ? "Escrevendo as respostas pelo seu perfil. Leva cerca de um minuto…"
+                  : FASE[estado.fase]
+                : "Pronto para começar."}
         </div>
         {desta && estado.aviso && <div className="text-[13px] text-accent-300">{estado.aviso}</div>}
         {desta && estado.pedir_site && (
@@ -207,6 +212,24 @@ function Painel() {
           >
             Pular
           </button>
+          {desta && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() =>
+                void fazer(
+                  "estrutura",
+                  async () => {
+                    await api.guardarEstrutura();
+                    ok("Página guardada para eu corrigir a leitura");
+                  },
+                  "Não guardei a página",
+                )
+              }
+            >
+              Faltou um campo
+            </button>
+          )}
           {estado?.aberto && (
             <button
               type="button"
@@ -226,6 +249,26 @@ function Painel() {
           <h2 className="m-0 mb-3 text-[17px]">Falta você ({pendentes.length})</h2>
           <div className="flex flex-col gap-3">
             {pendentes.map((c) => (
+              <CampoPendente
+                key={`${estado?.url}-${c.id}-${c.situacao}`}
+                campo={c}
+                arquivos={arquivos}
+                onEstado={setEstado}
+                onErro={falhou}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {conferir.length > 0 && (
+        <section className="mb-6">
+          <h2 className="m-0 mb-1 text-[17px]">Respondi por você: confira ({conferir.length})</h2>
+          <p className="m-0 mb-3 text-[13px] text-neutral-400">
+            Já está no site. Se algo não for verdade, corrija aqui e troque.
+          </p>
+          <div className="flex flex-col gap-3">
+            {conferir.map((c) => (
               <CampoPendente
                 key={`${estado?.url}-${c.id}-${c.situacao}`}
                 campo={c}

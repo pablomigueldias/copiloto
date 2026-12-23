@@ -478,6 +478,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ site }),
     }),
+  guardarEstrutura: () => req<void>("/formulario/estrutura", { method: "POST" }),
   fecharFormulario: () => req<EstadoFormulario>("/formulario/fechar", { method: "POST" }),
   arquivosFormulario: () => req<{ valor: string; nome: string }[]>("/formulario/arquivos"),
   plataformas: () => req<Plataforma[]>("/plataformas"),

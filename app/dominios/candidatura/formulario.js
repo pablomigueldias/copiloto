@@ -5,7 +5,9 @@
     limpo((id || "").split(/\s+/).map((i) => document.getElementById(i)?.innerText || "").join(" "));
   const visivel = (e) => {
     const r = e.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    // Um <select> transparente por cima de um desenho é a lista de verdade.
+    return r.width > 1 && r.height > 1 &&
+      e.checkVisibility({ opacityProperty: e.tagName !== "SELECT", visibilityProperty: true });
   };
   const legenda = (e) =>
     limpo(e.closest("fieldset")?.querySelector("legend")?.innerText) ||
@@ -48,14 +50,31 @@
     const irmaos = [...document.querySelectorAll('input[type="radio"]')].filter((x) => x.name === e.name);
     return legenda(e) || emVolta(e, irmaos.flatMap((x) => [proprio(x), limpo(x.value)])) || limpo(e.name);
   };
+  // "Selecione…" na lista é o mesmo que vazio.
+  const escolhido = (t) => (/^(selecion|escolh|select|choose|-+$)/i.test(limpo(t)) ? "" : limpo(t));
+  // A lista que o site desenha com botão ou caixa, em vez de um <select>.
+  const LISTA = '[role="combobox"],[aria-haspopup="listbox"]';
   window.__copiloto ??= 0;
   const marca = (e) => (e.dataset.copiloto ??= String(++window.__copiloto));
 
   const campos = [];
   const grupos = new Map();
-  for (const e of document.querySelectorAll('input,textarea,select,[contenteditable="true"]')) {
+  for (const e of document.querySelectorAll(`input,textarea,select,[contenteditable="true"],${LISTA}`)) {
+    const lista = e.matches(LISTA) && (e.tagName !== "INPUT" || e.readOnly) && e.tagName !== "SELECT";
+    if (lista) {
+      // A caixa que embrulha um campo de busca já entra pelo próprio campo.
+      if (!visivel(e) || e.getAttribute("aria-disabled") === "true" || e.disabled) continue;
+      if (e.querySelector("input:not([type=hidden]):not([aria-hidden=true]),select")) continue;
+      const mostra = e.tagName === "INPUT" ? e.value : e.innerText;
+      campos.push({
+        id: marca(e), rotulo: proprio(e).replace(limpo(mostra), "").trim() || emVolta(e, [limpo(mostra)]) || limpo(e.placeholder),
+        tipo: "lista", opcoes: [], obrigatorio: e.getAttribute("aria-required") === "true",
+        atual: escolhido(mostra),
+      });
+      continue;
+    }
     const tipo = e.tagName === "INPUT" ? e.type : e.tagName === "SELECT" ? "select" : "textarea";
-    if (["hidden", "submit", "button", "reset", "image", "search"].includes(tipo)) continue;
+    if (["hidden", "submit", "button", "reset", "image", "search", "password"].includes(tipo)) continue;
     // Rádio, caixa e arquivo costumam ser escondidos atrás de um desenho.
     const disfarcado = ["radio", "checkbox"].includes(tipo) && [...(e.labels || [])].some(visivel);
     if (e.disabled || e.readOnly || (tipo !== "file" && !visivel(e) && !disfarcado)) continue;
@@ -82,12 +101,12 @@
       rotulo: tipo === "checkbox" && dono ? limpo(`${dono}: ${rotulo(e)}`) : rotulo(e),
       tipo: tipo === "select" ? "select" : combo ? "combo" : tipo,
       opcoes:
-        tipo === "select" ? [...e.options].filter((o) => o.value && !o.disabled).map((o) => limpo(o.text))
+        tipo === "select" ? [...e.options].filter((o) => o.value && !o.disabled && escolhido(o.text)).map((o) => limpo(o.text))
         : tipo === "checkbox" ? ["Sim", "Não"] : [],
       obrigatorio,
       atual:
         tipo === "checkbox" ? (e.checked ? "Sim" : "")
-        : tipo === "select" ? (e.value ? limpo(e.selectedOptions[0]?.text) : "")
+        : tipo === "select" ? (e.value ? escolhido(e.selectedOptions[0]?.text) : "")
         : tipo === "file" ? limpo([...e.files].map((f) => f.name).join(", "))
         : (e.value ?? e.innerText ?? "").trim().slice(0, 5000),
     });

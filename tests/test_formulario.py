@@ -29,10 +29,14 @@ class Classificador:
     nome = "falso"
 
     def __init__(self):
-        self.prompts, self.chaves = [], {}
+        self.prompts, self.chaves, self.respostas = [], {}, {}
 
     async def gerar(self, prompt, *, modelo, **_):
         self.prompts.append(prompt)
+        if "## As perguntas" in prompt:
+            itens = json.loads(prompt[prompt.rindex("## As perguntas") + 16:])
+            r = [{"n": i["n"], "resposta": self.respostas.get(i["pergunta"], "")} for i in itens]
+            return RespostaCrua(texto=json.dumps({"respostas": r}), modelo=modelo)
         itens = json.loads(prompt[prompt.rindex("\n\n") + 2:])
         campos = [{"n": i["n"], "chave": self.chaves.get(i["rotulo"], "pergunta")} for i in itens]
         return RespostaCrua(texto=json.dumps({"campos": campos}), modelo=modelo)
@@ -91,6 +95,16 @@ async def test_aprende_a_interface_e_nao_pergunta_de_novo(claude):
     assert (de_novo.valor, de_novo.origem, len(claude.prompts)) == ("Campinas", "memória", 1)
 
 
+@pytest.mark.parametrize("opcoes, certa", [
+    (["Até R$ 3.000,00", "De R$ 3.000,01 a R$ 4.500,00", "Acima de R$ 4.500,00"], 1),
+    (["R$ 1.000", "R$ 3.000", "R$ 5.000"], 1),
+    (["A partir de 2 mil", "A partir de 4 mil", "A partir de 6 mil"], 1),
+    (["1.000 - 2.000", "2.000 - 3.000"], None),
+])
+def test_salario_escolhe_a_faixa(opcoes, certa):
+    assert f.faixa(4200, opcoes) == ("" if certa is None else opcoes[certa])
+
+
 async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
     r = await resolver(
         {"rotulo": "Raça/cor", "tipo": "select", "opcoes": ["Branca", "Parda"]},
@@ -102,6 +116,24 @@ async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
     await na_sessao(f.guardar_resposta, "Raça/cor", "Parda")
     r = await resolver({"rotulo": "Raça/cor *", "tipo": "select", "opcoes": ["Branca", "Parda"]})
     assert (r[0].valor, r[0].situacao) == ("Parda", "pronto")
+
+
+async def test_o_claude_responde_pelo_perfil_sem_inventar(claude):
+    claude.respostas = {
+        "Seu nível?": "Pleno", "Seu inglês?": "Nativo", "Conte um projeto": "Fiz 97 sistemas em Kubernetes.",
+    }
+    campos = await resolver(
+        {"rotulo": "Seu nível?", "tipo": "radio", "opcoes": ["Júnior", "Pleno"]},
+        {"rotulo": "Seu inglês?", "tipo": "radio", "opcoes": ["Básico"]},
+        {"rotulo": "Conte um projeto", "tipo": "textarea"},
+        {"rotulo": "CPF", "tipo": "text"}, {"rotulo": "Pretensão salarial", "tipo": "text"},
+        {"rotulo": "Possui deficiência?", "tipo": "radio", "opcoes": ["Sim", "Não"]},
+    )
+    pode = [c for c in campos if f.da_para_responder(c)]
+    assert [c.rotulo for c in pode] == ["Seu nível?", "Seu inglês?", "Conte um projeto"]
+    r = await f.responder(pode, fatos=fatos(), vaga=None)
+    assert r["0"] == ("Pleno", []) and "1" not in r  # opção que não existe não entra
+    assert len(r["2"][1]) == 2  # número e tecnologia fora do perfil: avisa
 
 
 async def test_o_que_ja_esta_escrito_nao_e_trocado_sozinho(claude):
@@ -128,6 +160,12 @@ PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <div><p>CPF</p><div><input placeholder="000.000.000-00"></div></div>
 <div><p>Seu inglês?</p><div><label><input type=radio name=i>Básico</label><label><input type=radio name=i>Fluente</label></div></div>
 <div><p>Anexe seu currículo</p><label>Escolha um arquivo<input type=file style="display:none"></label></div>
+<label>Pretensão salarial <select id=sal><option value=0>Selecione<option value=1>Até R$ 3.000<option value=2>De R$ 3.001 a R$ 5.000</select></label>
+<p id=l>Escolaridade</p><button type=button id=lista aria-haspopup=listbox aria-labelledby=l
+ onclick="ops.hidden=!ops.hidden" onkeydown="if(event.key=='Escape')ops.hidden=true">Selecione</button>
+<ul id=ops role=listbox hidden><li role=option onclick="lista.innerText=innerText;ops.hidden=true">Médio</li>
+<li role=option onclick="lista.innerText=innerText;ops.hidden=true">Superior</li></ul>
+<label>Crie uma senha <input type=password id=senha></label>
 <label>Por que esta vaga? <textarea id=porque></textarea></label>
 <button>Enviar</button></form>"""
 
@@ -150,6 +188,7 @@ async def janela(claude, monkeypatch, tmp_path):
     monkeypatch.setattr(nav, "SEM_JANELA", True)
     monkeypatch.setattr(nav, "INTERVALO", 0.1)
     monkeypatch.setattr(nav, "SESSAO", tmp_path / "navegador")
+    monkeypatch.setattr(nav, "TELA", tmp_path / "tela")
 
     async def criar(session):
         session.add(PerfilMestre(ativo=True, **PERFIL))
@@ -170,10 +209,20 @@ async def esperar(fase):
 
 
 @pytest.mark.ui
-async def test_preenche_de_verdade_e_nunca_envia(janela):
+async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
     base, pedidos = janela
+    claude.respostas = {"Seu inglês?": "Básico"}
     v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
+    async def pesquisar(_):
+        return {"pedir": 4200}
+
+    monkeypatch.setattr(nav.salario, "pesquisar", pesquisar)
     await nav.abrir(v.link, vaga_id=str(v.id))
+    await esperar("esperando")
+    for _ in range(80):  # a pesquisa de salário termina depois da primeira leitura
+        if await nav._pagina(nav._sessao()).input_value("#sal") == "2":
+            break
+        await asyncio.sleep(0.1)
     campos = await esperar("esperando")
     pagina = nav._pagina(nav._sessao())
     assert await pagina.input_value("#nome") == "Ana Souza Lima"
@@ -183,9 +232,20 @@ async def test_preenche_de_verdade_e_nunca_envia(janela):
     assert campos["E-mail"]["situacao"] == "diferente"
     assert campos["Aceita viajar?"]["opcoes"] == ["Sim", "Não"]
 
+    assert await pagina.input_value("#sal") == "2"
+    assert not any("senha" in r.lower() for r in campos)
+    assert campos["Escolaridade"]["opcoes"] == ["Médio", "Superior"]
+    await nav.responder(campos["Escolaridade"]["id"], "Superior", guardar=False)
+    assert await pagina.inner_text("#lista") == "Superior"
+
     # Campo sem rótulo ligado a ele: vale a pergunta escrita em volta.
     assert campos["CPF"]["situacao"] == "perguntar"
-    assert campos["Seu inglês?"]["opcoes"] == ["Básico", "Fluente"]
+    for _ in range(80):
+        ingles = next(c for c in nav.estado()["campos"] if c["rotulo"] == "Seu inglês?")
+        if ingles["situacao"] == "conferir":
+            break
+        await asyncio.sleep(0.1)
+    assert ingles["atual"] == "Básico"
     assert campos["Anexe seu currículo Escolha um arquivo"]["chave"] == "curriculo"
 
     await nav.responder(campos["Aceita viajar?"]["id"], "Não", guardar=True)
@@ -194,6 +254,17 @@ async def test_preenche_de_verdade_e_nunca_envia(janela):
     assert await pagina.input_value("#e") == "ana@exemplo.com.br"
     with pytest.raises(nav.NavegadorErro):
         await nav.responder(campos["Aceita viajar?"]["id"], "Talvez", guardar=False)
+
+    for _ in range(50):
+        if (nav.TELA / "campos.json").exists():
+            break
+        await asyncio.sleep(0.1)
+    assert (nav.TELA / "pagina.png").read_bytes()[:4] == b"\x89PNG"
+    assert nav.TELA.stat().st_mode & 0o077 == 0
+
+    await nav.guardar_estrutura()
+    guardada = next((nav.DATA_DIR / "formularios").glob("*.html")).read_text(encoding="utf-8")
+    assert "Escolaridade" in guardada and "ana@exemplo" not in guardada and "Ana Souza" not in guardada
 
     # O que eu escrevo na janela deixa de ser pergunta no painel.
     await pagina.fill("#porque", "Porque sim")
@@ -204,6 +275,8 @@ async def test_preenche_de_verdade_e_nunca_envia(janela):
     else:
         raise AssertionError(nav.estado())
     assert not any("enviado" in p for p in pedidos)
+    await nav.fechar()
+    assert not nav.TELA.exists()
 
 
 @pytest.mark.ui

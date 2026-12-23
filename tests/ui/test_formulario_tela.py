@@ -14,7 +14,7 @@ pytestmark = pytest.mark.ui
 
 def campo(id_, rotulo, situacao, **extra):
     return {"id": id_, "rotulo": rotulo, "tipo": "text", "opcoes": [], "obrigatorio": False,
-            "atual": "", "chave": "pergunta", "valor": "", "situacao": situacao, "origem": "", **extra}
+            "atual": "", "chave": "pergunta", "valor": "", "situacao": situacao, "origem": "", "avisos": [], **extra}
 
 
 async def test_da_vaga_ao_painel_responde_e_vai_para_a_proxima(candidaturas):
@@ -27,7 +27,7 @@ async def test_da_vaga_ao_painel_responde_e_vai_para_a_proxima(candidaturas):
         ids.append(str(v.id))
     abertas, respostas = [], []
     estado = {"aberto": False, "fase": "fechado", "aviso": "", "url": "", "pedir_site": "",
-              "pausado": False, "vaga_id": None, "plataforma_id": None, "campos": []}
+              "pausado": False, "escrevendo": False, "vaga_id": None, "plataforma_id": None, "campos": []}
 
     async def api(rota):
         url = rota.request.url
@@ -37,11 +37,12 @@ async def test_da_vaga_ao_painel_responde_e_vai_para_a_proxima(candidaturas):
             abertas.append(rota.request.post_data_json)
             estado.update(aberto=True, fase="esperando", vaga_id=abertas[-1]["vaga_id"], campos=[
                 campo("0-1", "Nome", "preenchido", atual="Ana Souza"),
+                campo("0-3", "Seu nível?", "conferir", atual="Júnior", valor="Júnior"),
                 campo("0-2", "Aceita viajar?", "perguntar", tipo="radio", opcoes=["Sim", "Não"]),
             ])
         if url.endswith("/responder"):
             respostas.append(rota.request.post_data_json)
-            estado["campos"][1].update(situacao="preenchido", atual="Não")
+            estado["campos"][2].update(situacao="preenchido", atual="Não")
         await rota.fulfill(content_type="application/json", body=json.dumps(estado))
 
     await p.context.route("**/api/formulario**", api)
@@ -59,6 +60,7 @@ async def test_da_vaga_ao_painel_responde_e_vai_para_a_proxima(candidaturas):
     await painel.get_by_label("Aceita viajar?").select_option("Não")
     await painel.get_by_role("button", name="Preencher", exact=True).click()
     await painel.get_by_text("Preenchidos (2)").wait_for(timeout=10000)
+    assert await painel.get_by_label("Seu nível?").input_value() == "Júnior"
     assert respostas == [{"campo": "0-2", "valor": "Não", "guardar": True}]
 
     await painel.get_by_role("button", name="Enviei, próxima").click()

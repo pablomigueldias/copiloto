@@ -65,6 +65,7 @@ class CampoLido(BaseModel):
     valor: str
     situacao: str
     origem: str
+    avisos: list[str] = []
 
 
 class EstadoResponse(BaseModel):
@@ -74,6 +75,7 @@ class EstadoResponse(BaseModel):
     url: str = ""
     pedir_site: str = ""
     pausado: bool = False
+    escrevendo: bool = False
     vaga_id: str | None = None
     plataforma_id: str | None = None
     campos: list[CampoLido] = []
@@ -161,6 +163,15 @@ async def post_liberar(req: LiberarRequest, _: UsuarioLogado) -> EstadoResponse:
     except navegador.NavegadorErro as e:
         raise _conflito(e) from e
     return EstadoResponse(**navegador.estado())
+
+
+@router.post("/formulario/estrutura", status_code=204, response_model=None,
+             summary="Guarda a página que não foi bem lida")
+async def post_estrutura(_: UsuarioLogado) -> None:
+    try:
+        await navegador.guardar_estrutura()
+    except navegador.NavegadorErro as e:
+        raise _conflito(e) from e
 
 
 @router.post("/formulario/fechar", response_model=EstadoResponse, summary="Fecha a janela")
