@@ -16,7 +16,7 @@
   // Sem rótulo de verdade, o texto do bloco em volta, enquanto ele só tiver este
   // campo (ou este grupo de rádios). `fora` é o que já se sabe não ser a pergunta.
   const sobra = (linha, fora) =>
-    !/^\d+\s*\/\s*\d+$/.test(linha) && // contador de letras: "0/5000"
+    !/^\d+\s*\/\s*\d+(\s+\p{L}+)?$/u.test(linha) && // contador: "0/5000", "0/3 Cargos"
     !fora.some((f) => f.includes(linha)) &&
     /[\p{L}\p{N}]/u.test(fora.filter(Boolean).reduce((t, f) => t.replaceAll(f, ""), linha));
   const emVolta = (e, fora = []) => {
@@ -24,7 +24,10 @@
     for (let p = e.parentElement, i = 0; p && i < 9; p = p.parentElement, i++) {
       if (![...p.querySelectorAll("input:not([type=hidden]),textarea,select")].every(meu)) return "";
       const linhas = (p.innerText || "").split("\n").map(limpo).filter((l) => sobra(l, fora));
-      if (linhas.length) return limpo(linhas.slice(0, 2).join(" "));
+      // As opções da lista do site não fazem parte da pergunta.
+      const botoes = new Set([...p.querySelectorAll('button,[role="option"]')].map((b) => limpo(b.innerText)));
+      const pergunta = linhas.filter((l) => !botoes.has(l));
+      if (linhas.length) return limpo((pergunta.length ? pergunta : linhas).slice(0, 2).join(" "));
     }
     return "";
   };
@@ -40,7 +43,15 @@
     limpo(e.getAttribute("aria-label"));
   const semRotulo = (e) => {
     if (e.tagName === "SELECT") return emVolta(e, [...e.options].map((o) => limpo(o.text)));
-    return emVolta(e, [limpo(e.placeholder)]);
+    // O <label> que o site não ligou ao campo vale mais que o texto em volta, que
+    // muda quando as escolhas viram etiquetas ali do lado.
+    for (let p = e.parentElement, i = 0; p && i < 6; p = p.parentElement, i++) {
+      if ([...p.querySelectorAll("input:not([type=hidden]),textarea,select")].some((x) => x !== e)) break;
+      const l = [...p.querySelectorAll("label")].find((x) => !x.control && !x.htmlFor);
+      if (l && limpo(l.innerText)) return limpo(l.innerText);
+    }
+    const etiquetas = e.closest("[data-copiloto-escolhidos]")?.innerText || "";
+    return emVolta(e, [limpo(e.placeholder), ...etiquetas.split("\n").map(limpo), limpo(etiquetas)].filter(Boolean));
   };
   // O texto de exemplo vem depois: "000.000.000-00" não diz que o campo é o CPF.
   const base = (e) =>
@@ -97,6 +108,47 @@
     }
     return "";
   };
+  // Campo de várias escolhas: cada uma vira uma etiqueta ao lado de onde se digita.
+  const VARIOS = /habilidades|compet[eê]ncias|\bskills\b|cargos de interesse/i;
+  const contador = (e) => {
+    for (let p = e.parentElement, i = 0; p && i < 6; p = p.parentElement, i++) {
+      if ([...p.querySelectorAll("input:not([type=hidden]),textarea,select")].some((x) => x !== e)) return null;
+      // "0/3 Cargos"; "0/300" sozinho é contador de letras.
+      const m = [...p.querySelectorAll("span,p,div,small")].filter((x) => !x.children.length)
+        .map((x) => limpo(x.textContent).match(/^(\d+)\s*\/\s*(\d{1,2})\s+\p{L}/u)).find(Boolean);
+      if (m) return { feitas: +m[1], max: +m[2] };
+    }
+    return null;
+  };
+  const varios = (e, nome) => {
+    if (e.tagName === "SELECT") return e.multiple ? { max: 0, atual: [...e.selectedOptions].map((o) => limpo(o.text)).join(" | ") } : null;
+    const lista = document.getElementById(e.getAttribute("aria-controls") || "");
+    const n = contador(e);
+    if (!n && !VARIOS.test(nome) && lista?.getAttribute("aria-multiselectable") !== "true") return null;
+    if (e.tagName !== "INPUT") return { max: n?.max || 0, atual: escolhido(e.innerText) };
+    e.parentElement.dataset.copilotoEscolhidos = "1";
+    return { max: n?.max || 0, atual: limpo(e.parentElement.innerText) || (n?.feitas ? `${n.feitas} escolhidos` : "") };
+  };
+  // O "+" sem texto: vale pelo título da parte da página em que está.
+  const MAIS = /(^|[-_ ])(add|plus|adicionar|incluir)([-_ ]|$)/i;
+  const PARTES = [["curso", /certifica|cursos/i], ["form", /forma[cç]|acad[eê]mic|gradua/i], ["exp", /experi[eê]nc/i]];
+  const adicionar = {};
+  document.querySelectorAll("[data-copiloto-adicionar]").forEach((e) => e.removeAttribute("data-copiloto-adicionar"));
+  for (const e of document.querySelectorAll('button,a,[role="button"],[onclick]')) {
+    const t = limpo(e.innerText);
+    if (t.length > 20 || !visivel(e) || e.disabled || e.type === "submit") continue;
+    const sinais = [e, ...e.querySelectorAll("*")].flatMap((x) =>
+      [x.getAttribute("aria-label"), x.getAttribute("title"), x.dataset.icon, x.dataset.testid, x.getAttribute("class")]);
+    const desenho = [...e.querySelectorAll("path")].some((p) => /^M(19 13h-6v6|12 4(\.5)?v1[56]|12 5v14)/.test(p.getAttribute("d") || ""));
+    if (!/^(\+|add|add_circle(_outline)?)$/.test(t) && (t || !(desenho || sinais.some((x) => MAIS.test(x || ""))))) continue;
+    const onde = `${e.getAttribute("aria-label") || ""} ${e.title || ""}`;
+    let parte = PARTES.find(([, r]) => r.test(onde))?.[0];
+    for (let p = e.parentElement, i = 0; !parte && p && p !== document.body && i < 5; p = p.parentElement, i++) {
+      const linha = (p.innerText || "").split("\n").map(limpo).find((l) => l.length > 3 && !/^add/.test(l));
+      if (linha) { parte = linha.length < 80 ? PARTES.find(([, r]) => r.test(linha))?.[0] : null; break; }
+    }
+    if (parte && !adicionar[parte]) { adicionar[parte] = true; e.dataset.copilotoAdicionar = parte; }
+  }
   const campos = [];
   const grupos = new Map();
   for (const e of document.querySelectorAll(`input,textarea,select,[contenteditable="true"],${LISTA},${CAIXA}`)) {
@@ -136,6 +188,7 @@
         id: marca(e), rotulo: rotulo(e, meu),
         tipo: "lista", opcoes: [], obrigatorio: e.getAttribute("aria-required") === "true",
         atual: escolhido(mostra), secao: secao(e),
+        ...((v) => v && { ...v, tipo: "varios" })(e.tagName === "INPUT" ? null : varios(e, meu)),
       });
       continue;
     }
@@ -179,7 +232,9 @@
         : tipo === "select" ? (e.value ? escolhido(e.selectedOptions[0]?.text) : "")
         : tipo === "file" ? limpo([...e.files].map((f) => f.name).join(", "))
         : (e.value ?? e.innerText ?? "").trim().slice(0, 5000),
+      ...((v) => v && { ...v, tipo: "varios" })(
+        tipo === "select" || ["text", "search"].includes(tipo) ? varios(e, rotulo(e)) : null),
     });
   }
-  return { texto: document.body.innerText, campos, senha: [...document.querySelectorAll('input[type="password"]')].some(visivel) };
+  return { texto: document.body.innerText, campos, adicionar: Object.keys(adicionar), senha: [...document.querySelectorAll('input[type="password"]')].some(visivel) };
 }

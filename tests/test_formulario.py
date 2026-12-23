@@ -21,9 +21,10 @@ PERFIL = {
                 "linkedin": "https://linkedin.com/in/ana", "localizacao": "Campinas, SP"},
     "experiencias": [{"empresa": "Acme", "cargo": "Dev", "periodo": "10/2025 – atual"},
                      {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
+    "titulo": "Desenvolvedora de IA", "habilidades": [{"nome": "Terraform"}, {"nome": "Python"}, {"nome": "Docker"}],
     "certificacoes": [
         {"nome": "Python 3", "instituicao": "Escola A"}, {"nome": "Boas-vindas", "cadastro": False},
-        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker", "instituicao": "Escola C"}],
+        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
 
@@ -196,6 +197,31 @@ DESENHADO = """<!doctype html><style>.b,.o{cursor:pointer}[hidden]{display:none}
 <label><input type=checkbox id=py>Tenho experiência com Python</label>
 <label><input type=checkbox id=news>Quero receber novidades</label>
 <label><input type=checkbox id=termo>Li e aceito os termos</label></section>"""
+VARIAS = """<!doctype html><style>button{cursor:pointer}.l{overflow-y:auto;max-height:0;position:absolute;z-index:2;background:#fff}
+.l.aberta{max-height:200px}.l button{display:block}</style>
+<section><h2>Sobre você</h2><div><label>Cargos de interesse</label><div class=x><div id=c1><input id=cargo></div></div>
+<div class=l id=l1></div><span id=n1>0/2 Cargos</span></div>
+<div><label>Suas habilidades</label><div class=x><div id=c2><input id=hab></div></div><div class=l id=l2></div></div>
+<label>Competências<select multiple id=m><option>Java<option>Python<option>SQL</select></label></section>
+<section><h2>Cursos e certificações</h2><button type=button id=mais onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
+<section><h2>Documentos</h2><button type=button onclick="document.title='ERRADO'"><i class="icon-plus"></i>&nbsp;</button></section>
+<div role=dialog id=d hidden><h2>Adicionar curso ou certificação</h2><label>Curso<input id=n></label>
+<label>Nível<select id=niv><option value="">Nível do curso<option>Certificação<option>Curso</select></label>
+<label>Descrição das atividades<textarea id=desc></textarea></label>
+<button type=button onclick="if(!niv.value)return;lista.innerHTML+='<p>'+n.value+' - '+niv.value+desc.value+'</p>';n.value=niv.value=desc.value='';d.hidden=true">Salvar</button></div>
+<script>
+function monta(campo,lista,caixa,nomes,conta){
+  nomes.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=()=>{
+    const e=document.createElement('span');e.className='chip';e.textContent=o;caixa.insertBefore(e,campo);campo.value='';
+    lista.classList.remove('aberta');if(conta)conta.textContent=caixa.querySelectorAll('.chip').length+'/2 Cargos'};lista.append(b)});
+  campo.onfocus=()=>lista.classList.add('aberta');campo.onclick=campo.onfocus;
+  campo.onblur=()=>setTimeout(()=>lista.classList.remove('aberta'),50);
+  lista.onmousedown=(e)=>e.preventDefault();
+  campo.oninput=()=>{lista.classList.add('aberta');for(const b of lista.children)b.hidden=!b.textContent.toLowerCase().includes(campo.value.toLowerCase())};
+}
+monta(cargo,l1,c1,[...Array(300).keys()].map(i=>'Advogado '+i).concat(['Desenvolvedor(a) de IA','Desenvolvedor(a) Python']),n1);
+monta(hab,l2,c2,['Excel','Python','PostgreSQL','Docker']);
+</script>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
 <label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
@@ -225,7 +251,7 @@ async def janela(claude, monkeypatch, tmp_path):
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
         corpo = ("<input type=password>" if "entrar" in pedidos[-1]
-                 else DESENHADO if "desenhado" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
+                 else VARIAS if "varias" in pedidos[-1] else DESENHADO if "desenhado" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -380,7 +406,7 @@ async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
     nav.cadastrar_todos("curso")
     await asyncio.wait_for(nav._sessao().lote, 40)
     pagina = nav._pagina(nav._sessao())
-    assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker"]
+    assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker na prática"]
     assert "cadastrei 3" in nav.estado()["aviso"]
     assert await pagina.title() != "ENVIOU"
 
@@ -404,3 +430,32 @@ async def test_seleciona_marca_e_poe_so_o_ano(janela, claude):
     pedido = next(p for p in claude.prompts if "## As perguntas" in p)
     assert "Unicamp" in pedido[pedido.rindex("## As perguntas"):]
     assert list((nav.DATA_DIR / "formularios").glob("*-tela*.html"))
+
+
+@pytest.mark.ui
+async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
+    base, _ = janela
+    claude.chaves = {"Descrição das atividades": "exp_descricao"}
+    claude.respostas = {"Cargos de interesse": "Desenvolvedor(a) Python | Astronauta | Desenvolvedor(a) de IA"}
+    await nav.abrir(f"{base}/varias")
+    pagina = nav._pagina(nav._sessao())
+    try:
+        await pagina.wait_for_function("n1.textContent == '2/2 Cargos'", timeout=20000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await esperar("esperando")
+    escolhas = "(q) => [...document.querySelectorAll(q)].map((e) => e.textContent)"
+    assert await pagina.evaluate(escolhas, "#c1 .chip") == ["Desenvolvedor(a) Python", "Desenvolvedor(a) de IA"]
+    assert await pagina.evaluate(escolhas, "#c2 .chip") == ["Python", "Docker"]  # Terraform não está na lista
+    assert await pagina.evaluate("[...m.selectedOptions].map((o) => o.text)") == ["Python"]
+    pedido = next(p for p in claude.prompts if "## As perguntas" in p)
+    assert "Advogado" not in pedido[pedido.rindex("## As perguntas"):]
+
+    assert nav.estado()["adicionar"] == {"curso": 3}
+    antes = len(claude.prompts)
+    nav.cadastrar_todos("curso")
+    await asyncio.wait_for(nav._sessao().lote, 50)
+    assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - Curso", "SQL Avançado - Curso", "Docker na prática - Curso"], nav.estado()
+    assert await pagina.title() != "ERRADO"
+    assert len(claude.prompts) - antes <= 1  # não repete a pergunta a cada curso
+    assert len(await pagina.evaluate(escolhas, "#c1 .chip")) == 2
