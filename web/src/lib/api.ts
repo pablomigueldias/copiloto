@@ -22,6 +22,7 @@ import type {
   TipoRegistro,
   Banca,
   CandidataVault,
+  EstadoFormulario,
   EstadoTranscricao,
   Geracao,
   LinkedinGerado,
@@ -37,6 +38,7 @@ import type {
   PaginaEmpresas,
   PainelBlog,
   PesquisarResposta,
+  Plataforma,
   PostDetalhe,
   PostLinha,
   Questao,
@@ -444,6 +446,46 @@ export const api = {
   urlCertificado: (nome: string) =>
     `/api/vagas/certificado?nome=${encodeURIComponent(nome)}`,
   urlCurriculoPdf: (id: string) => `/api/vagas/${id}/curriculo.pdf`,
+
+  // ── preencher a candidatura no navegador ──
+  estadoFormulario: () => req<EstadoFormulario>("/formulario"),
+  abrirFormulario: (alvo: { vaga_id: string | null; plataforma_id: string | null }) =>
+    req<EstadoFormulario>("/formulario/abrir", {
+      method: "POST",
+      body: JSON.stringify({
+        ...alvo,
+        largura: Math.floor(screen.availWidth / 2),
+        altura: screen.availHeight,
+      }),
+    }),
+  responderCampo: (campo: string, valor: string, guardar: boolean) =>
+    req<EstadoFormulario>("/formulario/responder", {
+      method: "POST",
+      body: JSON.stringify({ campo, valor, guardar }),
+    }),
+  rascunharCampo: (campo: string) =>
+    req<{ texto: string; avisos: string[] }>("/formulario/rascunho", {
+      method: "POST",
+      body: JSON.stringify({ campo }),
+    }),
+  pausarFormulario: (pausado: boolean) =>
+    req<EstadoFormulario>("/formulario/pausa", {
+      method: "POST",
+      body: JSON.stringify({ pausado }),
+    }),
+  liberarSite: (site: string) =>
+    req<EstadoFormulario>("/formulario/liberar", {
+      method: "POST",
+      body: JSON.stringify({ site }),
+    }),
+  fecharFormulario: () => req<EstadoFormulario>("/formulario/fechar", { method: "POST" }),
+  arquivosFormulario: () => req<{ valor: string; nome: string }[]>("/formulario/arquivos"),
+  plataformas: () => req<Plataforma[]>("/plataformas"),
+  criarPlataforma: (corpo: { nome: string; link: string }) =>
+    req<Plataforma>("/plataformas", { method: "POST", body: JSON.stringify(corpo) }),
+  plataformaAtualizada: (id: string) =>
+    req<void>(`/plataformas/${id}/atualizada`, { method: "POST" }),
+  apagarPlataforma: (id: string) => req<void>(`/plataformas/${id}`, { method: "DELETE" }),
 
   // ── a redação (posts do blog) ──
   posts: (estado?: string) =>

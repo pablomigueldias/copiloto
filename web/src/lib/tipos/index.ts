@@ -3,6 +3,7 @@ export * from "./blog";
 export * from "./candidatura";
 export * from "./comercial";
 export * from "./estudo";
+export * from "./formulario";
 export * from "./simulado";
 export * from "./transcricao";
 export * from "./usuario";

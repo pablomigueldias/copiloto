@@ -20,7 +20,9 @@ from app.core.db.session import dispose_engine
 from app.core.logger import get_logger
 from app.dominios.blog import api as blog_router
 from app.dominios.candidatura import api as candidatura_router
+from app.dominios.candidatura import api_formulario as formulario_router
 from app.dominios.candidatura import api_linkedin as linkedin_router
+from app.dominios.candidatura import navegador
 from app.dominios.comercial import api as comercial_router
 from app.dominios.comercial import api_bot as comercial_bot_router
 from app.dominios.estudo import api as estudo_router
@@ -36,6 +38,7 @@ logger = get_logger()
 async def lifespan(app: FastAPI):
     logger.info("Copiloto subindo...")
     yield
+    await navegador.fechar()
     await dispose_engine()
     logger.info("Copiloto encerrando.")
 
@@ -93,6 +96,7 @@ app.include_router(simulado_edital_router.router)
 app.include_router(blog_router.router)
 app.include_router(candidatura_router.router)
 app.include_router(linkedin_router.router)
+app.include_router(formulario_router.router)
 app.include_router(painel_router.router)
 app.include_router(transcricao_router.router)
 app.include_router(comercial_router.router)

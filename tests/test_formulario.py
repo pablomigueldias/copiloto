@@ -1,0 +1,224 @@
+"""O preenchimento de formulário: o que vai em cada campo, e o navegador de verdade."""
+from __future__ import annotations
+
+import asyncio
+import json
+
+import pytest
+
+from app.core.db.session import na_sessao
+from app.core.llm import gateway
+from app.core.llm.tipos import RespostaCrua
+from app.dominios.candidatura import formulario as f
+from app.dominios.candidatura import navegador as nav
+from app.dominios.candidatura import vagas
+from app.dominios.candidatura.modelos import PerfilMestre
+from app.dominios.candidatura.perfil import montar_fatos
+
+PERFIL = {
+    "nome": "Ana Souza Lima", "resumo": "Desenvolvedora Python.",
+    "contato": {"email": "ana@exemplo.com.br", "telefone": "(11) 90000-0000",
+                "linkedin": "https://linkedin.com/in/ana", "localizacao": "Campinas, SP"},
+    "experiencias": [{"empresa": "Acme", "cargo": "Dev", "periodo": "10/2025 – atual"},
+                     {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
+    "formacao": [{"instituicao": "Unicamp", "curso": "ADS", "periodo": "01/2020 – 12/2023"}],
+}
+
+
+class Classificador:
+    nome = "falso"
+
+    def __init__(self):
+        self.prompts, self.chaves = [], {}
+
+    async def gerar(self, prompt, *, modelo, **_):
+        self.prompts.append(prompt)
+        itens = json.loads(prompt[prompt.rindex("\n\n") + 2:])
+        campos = [{"n": i["n"], "chave": self.chaves.get(i["rotulo"], "pergunta")} for i in itens]
+        return RespostaCrua(texto=json.dumps({"campos": campos}), modelo=modelo)
+
+
+@pytest.fixture
+def claude():
+    gateway.resetar_breakers()
+    p = Classificador()
+    gateway.usar_provider(p)
+    yield p
+    gateway.usar_provider(None)
+    gateway.resetar_breakers()
+
+
+def fatos():
+    return montar_fatos(PerfilMestre(**PERFIL))
+
+
+async def resolver(*campos, site="gupy.io"):
+    lista = [f.Campo(id=str(i), **c) for i, c in enumerate(campos)]
+    await f.resolver(lista, site=site, fatos=fatos(), vaga=None)
+    return lista
+
+
+def test_a_mesma_plataforma_em_empresas_diferentes():
+    assert f.plataforma("https://empresa-a.gupy.io/job/1") == f.plataforma("https://empresa-b.gupy.io/x")
+    assert f.plataforma("https://www.vagas.com.br/vaga") == "vagas.com.br"
+
+
+def test_formatos_que_o_perfil_nao_tem_viram_vazio():
+    mes = f.Campo(id="1", rotulo="Início", tipo="month")
+    dia = f.Campo(id="1", rotulo="Início", tipo="date")
+    assert f.no_formato(mes, "10/2025") == "2025-10"
+    assert f.no_formato(dia, "10/2025") == ""
+    assert f.no_formato(dia, "03/10/2025") == "2025-10-03"
+    assert f.no_formato(f.Campo(id="1", rotulo="UF", tipo="select", opcoes=["RJ"]), "SP") == ""
+
+
+async def test_regras_nao_chamam_o_claude_e_repetido_e_a_segunda_experiencia(claude):
+    r = await resolver(
+        {"rotulo": "Nome completo *", "tipo": "text"}, {"rotulo": "E-mail", "tipo": "email"},
+        {"rotulo": "Empresa", "tipo": "text"}, {"rotulo": "Empresa", "tipo": "text"},
+        {"rotulo": "Empresa", "tipo": "text"},
+    )
+    assert [c.valor for c in r] == ["Ana Souza Lima", "ana@exemplo.com.br", "Acme", "Beta", ""]
+    assert r[4].situacao == "perguntar"
+    assert claude.prompts == []
+
+
+async def test_aprende_a_interface_e_nao_pergunta_de_novo(claude):
+    claude.chaves = {"Onde você reside hoje": "cidade"}
+    campo = {"rotulo": "Onde você reside hoje", "tipo": "text"}
+    assert (await resolver(campo))[0].valor == "Campinas"
+    de_novo = (await resolver(campo))[0]
+    assert (de_novo.valor, de_novo.origem, len(claude.prompts)) == ("Campinas", "memória", 1)
+
+
+async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
+    r = await resolver(
+        {"rotulo": "Raça/cor", "tipo": "select", "opcoes": ["Branca", "Parda"]},
+        {"rotulo": "CPF", "tipo": "text"},
+        {"rotulo": "Pretensão salarial", "tipo": "text"},
+        {"rotulo": "Aceito os termos", "tipo": "checkbox", "opcoes": ["Sim", "Não"]},
+    )
+    assert {c.situacao for c in r} == {"perguntar"} and claude.prompts == []
+    await na_sessao(f.guardar_resposta, "Raça/cor", "Parda")
+    r = await resolver({"rotulo": "Raça/cor *", "tipo": "select", "opcoes": ["Branca", "Parda"]})
+    assert (r[0].valor, r[0].situacao) == ("Parda", "pronto")
+
+
+async def test_o_que_ja_esta_escrito_nao_e_trocado_sozinho(claude):
+    r = await resolver(
+        {"rotulo": "Cidade", "tipo": "text", "atual": "São Paulo"},
+        {"rotulo": "Telefone", "tipo": "text", "atual": "+55 11 90000-0000"},
+    )
+    assert [c.situacao for c in r] == ["diferente", "preenchido"]
+
+
+def test_link_que_nao_abre():
+    for link in (None, "", "file:///etc/passwd", "javascript:1", "https://www.linkedin.com/jobs/1"):
+        with pytest.raises(nav.NavegadorErro):
+            nav.validar_link(link)
+
+
+PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
+<label>Nome completo <input id=nome></label>
+<label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
+<label>Estado <select id=uf><option value="">Escolha<option value=1>RJ<option value=2>SP</select></label>
+<fieldset><legend>Aceita viajar?</legend>
+<label><input type=radio name=v value=s>Sim</label><label><input type=radio name=v value=n>Não</label></fieldset>
+<input id=isca name=nome_completo style="display:none">
+<div><p>CPF</p><div><input placeholder="000.000.000-00"></div></div>
+<div><p>Seu inglês?</p><div><label><input type=radio name=i>Básico</label><label><input type=radio name=i>Fluente</label></div></div>
+<div><p>Anexe seu currículo</p><label>Escolha um arquivo<input type=file style="display:none"></label></div>
+<label>Por que esta vaga? <textarea id=porque></textarea></label>
+<button>Enviar</button></form>"""
+
+
+@pytest.fixture
+async def janela(claude, monkeypatch, tmp_path):
+    pytest.importorskip("playwright")
+    pedidos = []
+
+    async def atender(leitor, escritor):
+        pedidos.append((await leitor.readline()).decode().split(" ")[1])
+        corpo = ("<input type=password>" if "entrar" in pedidos[-1] else PAGINA).encode()
+        escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
+                       + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
+        await escritor.drain()
+        escritor.close()
+
+    servidor = await asyncio.start_server(atender, "127.0.0.1", 0)
+    base = f"http://127.0.0.1:{servidor.sockets[0].getsockname()[1]}"
+    monkeypatch.setattr(nav, "SEM_JANELA", True)
+    monkeypatch.setattr(nav, "INTERVALO", 0.1)
+    monkeypatch.setattr(nav, "SESSAO", tmp_path / "navegador")
+
+    async def criar(session):
+        session.add(PerfilMestre(ativo=True, **PERFIL))
+        await session.commit()
+
+    await na_sessao(criar)
+    yield base, pedidos
+    await nav.fechar()
+    servidor.close()
+
+
+async def esperar(fase):
+    for _ in range(150):
+        if nav.estado()["fase"] == fase:
+            return {c["rotulo"]: c for c in nav.estado()["campos"]}
+        await asyncio.sleep(0.1)
+    raise AssertionError(nav.estado())
+
+
+@pytest.mark.ui
+async def test_preenche_de_verdade_e_nunca_envia(janela):
+    base, pedidos = janela
+    v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
+    await nav.abrir(v.link, vaga_id=str(v.id))
+    campos = await esperar("esperando")
+    pagina = nav._pagina(nav._sessao())
+    assert await pagina.input_value("#nome") == "Ana Souza Lima"
+    assert await pagina.input_value("#uf") == "2"
+    assert await pagina.input_value("#e") == "outro@exemplo.com.br"
+    assert await pagina.input_value("#isca") == ""
+    assert campos["E-mail"]["situacao"] == "diferente"
+    assert campos["Aceita viajar?"]["opcoes"] == ["Sim", "Não"]
+
+    # Campo sem rótulo ligado a ele: vale a pergunta escrita em volta.
+    assert campos["CPF"]["situacao"] == "perguntar"
+    assert campos["Seu inglês?"]["opcoes"] == ["Básico", "Fluente"]
+    assert campos["Anexe seu currículo Escolha um arquivo"]["chave"] == "curriculo"
+
+    await nav.responder(campos["Aceita viajar?"]["id"], "Não", guardar=True)
+    await nav.responder(campos["E-mail"]["id"], "ana@exemplo.com.br", guardar=False)
+    assert await pagina.is_checked('input[value="n"]')
+    assert await pagina.input_value("#e") == "ana@exemplo.com.br"
+    with pytest.raises(nav.NavegadorErro):
+        await nav.responder(campos["Aceita viajar?"]["id"], "Talvez", guardar=False)
+
+    # O que eu escrevo na janela deixa de ser pergunta no painel.
+    await pagina.fill("#porque", "Porque sim")
+    for _ in range(50):
+        if {c["rotulo"]: c for c in nav.estado()["campos"]}["Por que esta vaga?"]["situacao"] == "preenchido":
+            break
+        await asyncio.sleep(0.1)
+    else:
+        raise AssertionError(nav.estado())
+    assert not any("enviado" in p for p in pedidos)
+
+
+@pytest.mark.ui
+async def test_espera_o_login_continua_depois_e_nao_escreve_em_outro_site(janela):
+    base, _ = janela
+    await nav.abrir(f"{base}/entrar")
+    await esperar("login")
+    pagina = nav._pagina(nav._sessao())
+    await pagina.goto(f"{base}/vaga")
+    await esperar("esperando")
+    assert await pagina.input_value("#nome") == "Ana Souza Lima"
+
+    await pagina.goto(f"{base.replace('127.0.0.1', 'localhost')}/vaga")
+    await esperar("liberar")
+    assert await pagina.input_value("#nome") == ""
+    nav.liberar(nav.estado()["pedir_site"])
+    await esperar("esperando")
+    assert await pagina.input_value("#nome") == "Ana Souza Lima"

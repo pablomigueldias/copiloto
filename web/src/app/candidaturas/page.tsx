@@ -340,6 +340,9 @@ export default function Candidaturas() {
         <Link href="/candidaturas/linkedin" className="btn btn-secondary">
           Nota do meu LinkedIn
         </Link>
+        <Link href="/candidaturas/plataformas" className="btn btn-secondary">
+          Plataformas
+        </Link>
         {email?.configurado ? (
           <>
             <button

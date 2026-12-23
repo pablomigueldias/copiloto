@@ -65,6 +65,14 @@ async def test_logout_revoga_a_sessao(client, usuario):
     assert (await client.get("/api/auth/me")).status_code == 401
 
 
+async def test_carregar_outra_janela_nao_troca_o_token(client, usuario):
+    u, senha = usuario
+    await _login(client, u.email, senha)
+    token = client.cookies.get(csrf_cookie_name())
+    await client.get("/api/auth/me")
+    assert client.cookies.get(csrf_cookie_name()) == token
+
+
 async def test_troca_de_senha_invalida_a_senha_antiga(client, usuario):
     u, senha = usuario
     await _login(client, u.email, senha)

@@ -16,7 +16,7 @@ from app.core.auth.cookie import (
     cookie_name,
     set_session_cookie,
 )
-from app.core.auth.csrf import set_csrf_cookie
+from app.core.auth.csrf import csrf_cookie_name, set_csrf_cookie
 from app.core.auth.dependencia import usuario_atual
 from app.core.auth.login_service import Bloqueado, CredenciaisInvalidas
 from app.core.auth.schemas import (
@@ -56,8 +56,9 @@ async def login(body: LoginRequest, request: Request, response: Response) -> Usu
 
 
 @router.get("/me", response_model=UsuarioResponse, summary="Usuário logado")
-async def me(response: Response, usuario: UsuarioLogado) -> UsuarioResponse:
-    set_csrf_cookie(response)  # garante o cookie CSRF a cada carga do app
+async def me(request: Request, response: Response, usuario: UsuarioLogado) -> UsuarioResponse:
+    # Renova o mesmo token: um novo faria falhar o clique que já saiu com o antigo.
+    set_csrf_cookie(response, request.cookies.get(csrf_cookie_name()))
     return usuario_service.to_response(usuario)
 
 
