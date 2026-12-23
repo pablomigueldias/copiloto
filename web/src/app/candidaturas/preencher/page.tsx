@@ -189,7 +189,7 @@ function Painel() {
                     )
                   }
                 >
-                  Cadastrar {ADICIONAR[t]} que faltam ({estado.adicionar[t]})
+                  Continuar a cadastrar {ADICIONAR[t]} ({estado.adicionar[t]})
                 </button>
               ))}
           </div>

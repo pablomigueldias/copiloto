@@ -57,7 +57,7 @@ async def test_da_vaga_ao_painel_responde_e_vai_para_a_proxima(candidaturas):
     await painel.get_by_text("Ana Souza").wait_for(timeout=20000)
     assert abertas[0]["vaga_id"] == ids[0] and abertas[0]["largura"] > 0
 
-    assert await painel.get_by_role("button", name="Cadastrar cursos que faltam (3)").is_visible()
+    assert await painel.get_by_role("button", name="Continuar a cadastrar cursos (3)").is_visible()
     await painel.get_by_label("Aceita viajar?").select_option("Não")
     await painel.get_by_role("button", name="Preencher", exact=True).click()
     await painel.get_by_text("Preenchidos (2)").wait_for(timeout=10000)

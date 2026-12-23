@@ -37,8 +37,8 @@ SEM_JANELA = False  # os testes ligam
 BLOQUEADOS = {"linkedin.com"}
 INTERVALO = 1.5
 
-# Cadastrar todos os cursos (ou experiências) é o único momento em que clico em
-# botão, e só a seu pedido: abrir o próximo item e salvá-lo. Nada de enviar ou avançar.
+# Cadastrar o que falta (experiências, formações, cursos) é o único momento em que
+# clico em botão: abrir o próximo item e salvá-lo. Nada de enviar ou avançar.
 ABRIR = {
     "curso": re.compile(r"^\W*(adicionar|incluir|inserir|nov[oa])\b.*(curso|certifica)", re.I),
     "exp": re.compile(r"^\W*(adicionar|incluir|inserir|nov[oa])\b.*experi", re.I),
@@ -95,6 +95,8 @@ class Sessao:
     icones: set[str] = field(default_factory=set)  # partes com um "+" sem texto
     opcoes: dict[tuple, list[str]] = field(default_factory=dict)  # listas grandes que já abri
     sem_resposta: set[tuple] = field(default_factory=set)  # o Claude já disse que não sabe
+    escolhidos: set[tuple] = field(default_factory=set)  # campos de várias escolhas já feitos
+    tentados: set[tuple] = field(default_factory=set)  # o que já comecei a cadastrar sozinho
     lote: asyncio.Task | None = None  # cadastrando todos
     tarefa: asyncio.Task | None = None
     pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
@@ -354,6 +356,9 @@ async def _passo(s: Sessao) -> None:
             break
         if c.situacao == "pronto" and (_pagina(s).url, c.rotulo, c.valor) in s.anexados:
             c.situacao, c.atual = "preenchido", "anexado"
+        elif c.tipo == "varios" and not c.atual and (_pagina(s).url, c.rotulo) in s.escolhidos:
+            # O site mostra as escolhas longe do campo, que volta a ficar vazio.
+            c.situacao, c.atual = "preenchido", "já escolhidas"
         elif c.situacao == "pronto":
             await _escrever(s, c)
     s.fase = "parado" if s.pausado else "esperando"
@@ -362,6 +367,14 @@ async def _passo(s: Sessao) -> None:
         s.respostas.cancel()
     if faltam and not s.pausado:
         s.respostas = asyncio.create_task(_responder_por_mim(s, faltam, assinatura))
+    if not s.pausado and not (s.lote and not s.lote.done()):
+        for k in ("exp", "form", "curso"):
+            chave = (_pagina(s).url, k)
+            # Uma vez por página: se eu parar no meio ou apagar um item, não insisto.
+            if s.adicionar.get(k) and chave not in s.tentados and not formulario.talvez_repetido(s.fatos, k, usados, texto):
+                s.tentados.add(chave)
+                s.lote = asyncio.create_task(_cadastrar_todos(s, k))
+                break
     if campos:
         # Guarda as últimas telas de cada site (até 10): a janela fecha antes de eu ver o que faltou.
         vaga_na_fila = zlib.crc32("".join(c.rotulo for c in campos).encode()) % 10
@@ -422,6 +435,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
             raise NavegadorErro("a opção não ficou marcada")
     elif c.tipo == "varios":
         await _escolher_varios(quadro, alvo, c)
+        s.escolhidos.add((pagina.url, c.rotulo))
     elif c.tipo == "lista":
         await quadro.evaluate(ANTES)
         await alvo.click(timeout=5000)
@@ -513,11 +527,14 @@ async def _escolher_varios(quadro, alvo, c: Campo) -> None:
                 await alvo.press_sequentially(v, delay=25)
             elif not feitas or not await quadro.evaluate(_NOVAS, 1):
                 await alvo.click(timeout=5000)
-            opcoes = await _opcoes_abertas(quadro, 2500, 1)
-            textos = [perfil.normalizar(t) for t in await opcoes.all_inner_texts()]
-            if perfil.normalizar(v) in textos:
-                await opcoes.nth(textos.index(perfil.normalizar(v))).click(timeout=3000)
-                feitas.append(v)
+            for _ in range(8):  # a busca no servidor demora: até lá a lista é a anterior
+                opcoes = await _opcoes_abertas(quadro, 2500, 1)
+                textos = [perfil.normalizar(t) for t in await opcoes.all_inner_texts()]
+                if perfil.normalizar(v) in textos:
+                    await opcoes.nth(textos.index(perfil.normalizar(v))).click(timeout=3000)
+                    feitas.append(v)
+                    break
+                await asyncio.sleep(0.3)
         except Error:
             continue  # o site não conhece esta: vai para a próxima
     if digita:
@@ -661,6 +678,7 @@ async def _cadastrar_todos(s: Sessao, prefixo: str) -> None:
                        f"O site não mostrou '{nome}' como salvo. Veja se falta um campo obrigatório nele.")
             feitos += 1
         s.aviso = f"Pronto: cadastrei {feitos}. Confira a lista antes de avançar."
+        s.assinatura = ()  # lê a página de novo e passa para a próxima parte
     except NavegadorErro as e:
         s.aviso = f"Parei depois de {feitos}. {e}"
     except Error as e:

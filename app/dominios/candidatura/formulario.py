@@ -184,6 +184,18 @@ def quantos_faltam(fatos: Fatos, prefixo: str, usados: dict) -> int:
     return len(_itens(fatos, prefixo)[0]) - len(usados[prefixo])
 
 
+def talvez_repetido(fatos: Fatos, prefixo: str, usados: dict, texto: str) -> bool:
+    """A empresa ou faculdade já aparece, mas com outro cargo ou curso: pode ser a mesma."""
+    if prefixo == "curso":
+        return False
+    itens, chaves = _itens(fatos, prefixo)
+    pagina = normalizar(texto)
+    return any(
+        x.get(chaves[0]) and normalizar(x[chaves[0]]) in pagina
+        for i, x in enumerate(itens) if i not in usados[prefixo]
+    )
+
+
 def proximo(fatos: Fatos, prefixo: str, usados: dict) -> str | None:
     """O nome do próximo item a cadastrar, ou None se já estão todos na página."""
     itens, chaves = _itens(fatos, prefixo)
@@ -207,8 +219,11 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
         item = lista[ordem] if ordem < len(lista) else {}
         if parte == "atual":
             return "Sim" if "atual" in str(item.get("periodo") or "") else ""
-        if parte == "nivel":  # "Certificação" seria prova de fabricante; os meus são cursos
-            return "Curso" if prefixo == "curso" and item else re.sub(r"\s*\(.*", "", item.get("nivel") or "")
+        if parte == "nivel":
+            return "Certificação" if prefixo == "curso" and item else re.sub(r"\s*\(.*", "", item.get("nivel") or "")
+        if prefixo == "curso" and parte == "descricao" and item and not item.get("descricao"):
+            carga = f"Carga horária: {item['carga']}." if item.get("carga") else ""
+            return " ".join(x for x in (f"{item['tema']}." if item.get("tema") else "", carga) if x)
         if parte in ("inicio", "fim"):
             return _periodo(item.get("periodo") or "")[parte == "fim"]
         return str(item.get(parte) or "")
@@ -320,7 +335,7 @@ def chave_por_regra(campo: Campo) -> str | None:
         return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
     if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
         return "exp_atual"
-    if campo.tipo == "varios" and re.search(r"habilidades|competencias|skills|tecnologias", r):
+    if campo.tipo == "varios" and re.search(r"habilidade|competencia|skill|tecnologia", r):
         return "habilidades"
     # O "nível" de um certificado é o tipo dele; o da formação está no perfil.
     if re.fullmatch(r"(nivel|tipo)( do curso| da formacao)?|escolaridade", r):
@@ -468,7 +483,9 @@ def decidir(
         c.situacao = "pronto" if c.valor else "perguntar"
     elif c.chave == "habilidades" and c.tipo == "varios":
         c.dado = SEPARADOR.join(habilidades_da_vaga(fatos, vaga))
-        c.valor, c.origem = no_formato(c, c.dado), "perfil"
+        # A lista aberta pode trazer só sugestões: sem nenhuma minha, digito para buscar.
+        c.valor = no_formato(c, c.dado) or SEPARADOR.join(c.dado.split(SEPARADOR)[:c.max or 15])
+        c.origem = "perfil"
         c.situacao = "pronto" if c.valor else "perguntar"
         c.opcoes = mais_parecidas(c.opcoes, c.dado)
     elif c.chave not in ("pergunta", "aberta"):

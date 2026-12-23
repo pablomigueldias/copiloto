@@ -23,7 +23,7 @@ PERFIL = {
                      {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
     "titulo": "Desenvolvedora de IA", "habilidades": [{"nome": "Terraform"}, {"nome": "Python"}, {"nome": "Docker"}],
     "certificacoes": [
-        {"nome": "Python 3", "instituicao": "Escola A"}, {"nome": "Boas-vindas", "cadastro": False},
+        {"nome": "Python 3", "instituicao": "Escola A", "tema": "Python", "carga": "40h"}, {"nome": "Boas-vindas", "cadastro": False},
         {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
@@ -107,8 +107,16 @@ async def test_um_formulario_por_vez_usa_a_proxima_experiencia(claude):
     assert f.ja_na_pagina(fatos(), "Acme")["exp"] == []
 
 
+def test_nao_cadastra_sozinho_o_que_pode_ser_repetido():
+    usados = f.ja_na_pagina(fatos(), "Acme\nEngenheira")
+    assert f.talvez_repetido(fatos(), "exp", usados, "Acme\nEngenheira")
+    assert not f.talvez_repetido(fatos(), "exp", usados, "Nenhuma experiência")
+
+
 def test_a_secao_diz_de_quem_e_a_data():
     assert f.valor_da_chave("form_curso", fatos()) == "ADS"
+    assert f.valor_da_chave("curso_descricao", fatos()) == "Python. Carga horária: 40h."
+    assert f.valor_da_chave("curso_nivel", fatos()) == "Certificação"
     assert f.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
     assert f.na_secao("form_curso", "Cursos e certificações") == "curso_nome"
     assert f.na_secao("exp_inicio", "Experiências") == "exp_inicio"
@@ -201,9 +209,10 @@ VARIAS = """<!doctype html><style>button{cursor:pointer}.l{overflow-y:auto;max-h
 .l.aberta{max-height:200px}.l button{display:block}</style>
 <section><h2>Sobre você</h2><div><label>Cargos de interesse</label><div class=x><div id=c1><input id=cargo></div></div>
 <div class=l id=l1></div><span id=n1>0/2 Cargos</span></div>
-<div><label>Suas habilidades</label><div class=x><div id=c2><input id=hab></div></div><div class=l id=l2></div></div>
+<div><p>Adicione uma nova habilidade</p><div class=x><div><input id=hab placeholder="Pesquise uma habilidade"></div></div>
+<div id=l2></div></div><div id=c2></div>
 <label>Competências<select multiple id=m><option>Java<option>Python<option>SQL</select></label></section>
-<section><h2>Cursos e certificações</h2><button type=button id=mais onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
+<section><h2>Cursos e certificações</h2><button type=button id=mais hidden onclick="d.hidden=false"><i class="icon icon-plus"></i>&nbsp;</button><div id=lista></div></section>
 <section><h2>Documentos</h2><button type=button onclick="document.title='ERRADO'"><i class="icon-plus"></i>&nbsp;</button></section>
 <div role=dialog id=d hidden><h2>Adicionar curso ou certificação</h2><label>Curso<input id=n></label>
 <label>Nível<select id=niv><option value="">Nível do curso<option>Certificação<option>Curso</select></label>
@@ -220,7 +229,11 @@ function monta(campo,lista,caixa,nomes,conta){
   campo.oninput=()=>{lista.classList.add('aberta');for(const b of lista.children)b.hidden=!b.textContent.toLowerCase().includes(campo.value.toLowerCase())};
 }
 monta(cargo,l1,c1,[...Array(300).keys()].map(i=>'Advogado '+i).concat(['Desenvolvedor(a) de IA','Desenvolvedor(a) Python']),n1);
-monta(hab,l2,c2,['Excel','Python','PostgreSQL','Docker']);
+// Como no site real: ao focar vem só sugestão, a busca demora e a escolha aparece longe do campo.
+const mostra=(nomes)=>{l2.innerHTML='';nomes.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;
+  b.onclick=()=>{c2.innerHTML+='<span class=chip>'+o+'</span>';hab.value='';l2.innerHTML=''};l2.append(b)})};
+hab.onfocus=()=>mostra(['Autoconfiança','Empatia']);l2.onmousedown=(e)=>e.preventDefault();hab.onblur=()=>setTimeout(()=>l2.innerHTML='',50);
+hab.oninput=()=>{const q=hab.value;setTimeout(()=>q&&q===hab.value&&mostra(['Excel','Python','PostgreSQL','Docker'].filter(x=>x.toLowerCase().includes(q.toLowerCase()))),400)};
 </script>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
@@ -402,9 +415,7 @@ async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
     base, _ = janela
     await nav.abrir(f"{base}/cursos")
     await esperar("esperando")
-    assert nav.estado()["adicionar"] == {"curso": 3}
-    nav.cadastrar_todos("curso")
-    await asyncio.wait_for(nav._sessao().lote, 40)
+    await asyncio.wait_for(nav._sessao().lote, 40)  # começa sem eu pedir
     pagina = nav._pagina(nav._sessao())
     assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker na prática"]
     assert "cadastrei 3" in nav.estado()["aviso"]
@@ -451,11 +462,16 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
     pedido = next(p for p in claude.prompts if "## As perguntas" in p)
     assert "Advogado" not in pedido[pedido.rindex("## As perguntas"):]
 
-    assert nav.estado()["adicionar"] == {"curso": 3}
     antes = len(claude.prompts)
-    nav.cadastrar_todos("curso")
+    await pagina.evaluate("mais.hidden = false; document.querySelector('section').insertAdjacentHTML('beforeend', '<label>Apelido<input></label>')")
+    for _ in range(100):
+        if nav._sessao().lote:
+            break
+        await asyncio.sleep(0.1)
     await asyncio.wait_for(nav._sessao().lote, 50)
-    assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - Curso", "SQL Avançado - Curso", "Docker na prática - Curso"], nav.estado()
+    assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - CertificaçãoPython. Carga horária: 40h.", "SQL Avançado - Certificação", "Docker na prática - Certificação"], nav.estado()
     assert await pagina.title() != "ERRADO"
-    assert len(claude.prompts) - antes <= 1  # não repete a pergunta a cada curso
+    # "Apelido" (dado e resposta) e "Descrição" (dado): nada se repete a cada curso.
+    assert len(claude.prompts) - antes <= 3
     assert len(await pagina.evaluate(escolhas, "#c1 .chip")) == 2
+    assert len(await pagina.evaluate(escolhas, "#c2 .chip")) == 2  # a tela mudou e não escolheu de novo
