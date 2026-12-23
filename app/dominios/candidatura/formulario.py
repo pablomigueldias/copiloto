@@ -147,6 +147,32 @@ def no_formato(campo: Campo, valor: str) -> str:
     return valor
 
 
+def _reais(texto: str) -> list[float]:
+    return [
+        float(n.replace(".", "").replace(",", ".")) * (1000 if mil else 1)
+        for n, mil in re.findall(r"(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:,\d{1,2})?)\s*(mil\b)?", texto.lower())
+    ]
+
+
+def faixa(valor: float, opcoes: list[str]) -> str:
+    """A opção de salário em que o valor cai; vazio se nenhuma servir."""
+    soltos: list[tuple[float, str]] = []
+    for o in opcoes:
+        n, t = _reais(o), normalizar(o)
+        if len(n) >= 2:
+            if n[0] <= valor <= n[1]:
+                return o
+        elif n and re.search(r"\b(ate|menos|abaixo)\b", t):
+            if valor <= n[0]:
+                return o
+        elif n and re.search(r"\b(acima|mais|partir|superior)\b", t):
+            # "A partir de 3.000", "a partir de 4.000": vale a maior que ainda serve.
+            soltos.append((n[0], o))
+        elif n:
+            soltos.append((n[0], o))
+    return max((s for s in soltos if s[0] <= valor), default=(0, ""))[1]
+
+
 def chave_por_regra(campo: Campo) -> str | None:
     r = rotulo_limpo(campo.rotulo)
     if SENHA.search(r):
@@ -214,8 +240,14 @@ async def _perguntar_chaves(campos: list[Campo]) -> dict[str, str]:
     return achados
 
 
-async def resolver(campos: list[Campo], *, site: str, fatos: Fatos, vaga: Vaga | None) -> None:
-    """Preenche `chave`, `valor` e `situacao` de cada campo, no lugar."""
+async def resolver(
+    campos: list[Campo], *, site: str, fatos: Fatos, vaga: Vaga | None, ler_opcoes=None
+) -> None:
+    """Preenche `chave`, `valor` e `situacao` de cada campo, no lugar.
+
+    `ler_opcoes(campo)` abre a lista desenhada pelo site, que só existe na página
+    enquanto está aberta.
+    """
     aprendidas, respostas = await na_sessao(_memoria, site)
     novos: list[Campo] = []
     for c in campos:
@@ -237,6 +269,10 @@ async def resolver(campos: list[Campo], *, site: str, fatos: Fatos, vaga: Vaga |
 
     vistos: dict[str, int] = {}
     for c in campos:
+        if ler_opcoes and not c.atual and c.chave != "ignorar" and (
+            c.tipo == "lista" or (c.tipo == "combo" and c.chave in ("salario", "pergunta"))
+        ):
+            await ler_opcoes(c)
         c.ordem = vistos.get(c.chave, 0)
         vistos[c.chave] = c.ordem + 1
         _decidir(c, fatos=fatos, vaga=vaga, respostas=respostas)
@@ -254,9 +290,10 @@ def _decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, 
         return
     salvo = respostas.get(rotulo_limpo(c.rotulo))
     if c.chave == "salario":
-        # O valor muda de vaga para vaga: sugerido, mas nunca escrito sem o meu ok.
-        pedir = ((vaga.salario_json or {}).get("pedir") if vaga else None) or ""
-        c.valor, c.situacao = str(pedir), "confirmar" if pedir else "perguntar"
+        # O "quanto pedir" pesquisado para esta vaga; na lista, a faixa em que ele cai.
+        pedir = ((vaga.salario_json or {}).get("pedir") if vaga else None) or 0
+        c.valor = "" if not pedir else faixa(pedir, c.opcoes) if c.opcoes else str(pedir)
+        c.situacao, c.origem = "pronto" if c.valor else "perguntar", "salário pesquisado"
     elif salvo:
         c.valor, c.origem = no_formato(c, salvo), "resposta minha"
         c.situacao = "pronto" if c.valor else "perguntar"

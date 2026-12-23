@@ -91,6 +91,16 @@ async def test_aprende_a_interface_e_nao_pergunta_de_novo(claude):
     assert (de_novo.valor, de_novo.origem, len(claude.prompts)) == ("Campinas", "memória", 1)
 
 
+@pytest.mark.parametrize("opcoes, certa", [
+    (["Até R$ 3.000,00", "De R$ 3.000,01 a R$ 4.500,00", "Acima de R$ 4.500,00"], 1),
+    (["R$ 1.000", "R$ 3.000", "R$ 5.000"], 1),
+    (["A partir de 2 mil", "A partir de 4 mil", "A partir de 6 mil"], 1),
+    (["1.000 - 2.000", "2.000 - 3.000"], None),
+])
+def test_salario_escolhe_a_faixa(opcoes, certa):
+    assert f.faixa(4200, opcoes) == ("" if certa is None else opcoes[certa])
+
+
 async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
     r = await resolver(
         {"rotulo": "Raça/cor", "tipo": "select", "opcoes": ["Branca", "Parda"]},
@@ -128,6 +138,12 @@ PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <div><p>CPF</p><div><input placeholder="000.000.000-00"></div></div>
 <div><p>Seu inglês?</p><div><label><input type=radio name=i>Básico</label><label><input type=radio name=i>Fluente</label></div></div>
 <div><p>Anexe seu currículo</p><label>Escolha um arquivo<input type=file style="display:none"></label></div>
+<label>Pretensão salarial <select id=sal><option value=0>Selecione<option value=1>Até R$ 3.000<option value=2>De R$ 3.001 a R$ 5.000</select></label>
+<p id=l>Escolaridade</p><button type=button id=lista aria-haspopup=listbox aria-labelledby=l
+ onclick="ops.hidden=!ops.hidden" onkeydown="if(event.key=='Escape')ops.hidden=true">Selecione</button>
+<ul id=ops role=listbox hidden><li role=option onclick="lista.innerText=innerText;ops.hidden=true">Médio</li>
+<li role=option onclick="lista.innerText=innerText;ops.hidden=true">Superior</li></ul>
+<label>Crie uma senha <input type=password id=senha></label>
 <label>Por que esta vaga? <textarea id=porque></textarea></label>
 <button>Enviar</button></form>"""
 
@@ -170,10 +186,19 @@ async def esperar(fase):
 
 
 @pytest.mark.ui
-async def test_preenche_de_verdade_e_nunca_envia(janela):
+async def test_preenche_de_verdade_e_nunca_envia(janela, monkeypatch):
     base, pedidos = janela
     v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
+    async def pesquisar(_):
+        return {"pedir": 4200}
+
+    monkeypatch.setattr(nav.salario, "pesquisar", pesquisar)
     await nav.abrir(v.link, vaga_id=str(v.id))
+    await esperar("esperando")
+    for _ in range(80):  # a pesquisa de salário termina depois da primeira leitura
+        if await nav._pagina(nav._sessao()).input_value("#sal") == "2":
+            break
+        await asyncio.sleep(0.1)
     campos = await esperar("esperando")
     pagina = nav._pagina(nav._sessao())
     assert await pagina.input_value("#nome") == "Ana Souza Lima"
@@ -182,6 +207,12 @@ async def test_preenche_de_verdade_e_nunca_envia(janela):
     assert await pagina.input_value("#isca") == ""
     assert campos["E-mail"]["situacao"] == "diferente"
     assert campos["Aceita viajar?"]["opcoes"] == ["Sim", "Não"]
+
+    assert await pagina.input_value("#sal") == "2"
+    assert not any("senha" in r.lower() for r in campos)
+    assert campos["Escolaridade"]["opcoes"] == ["Médio", "Superior"]
+    await nav.responder(campos["Escolaridade"]["id"], "Superior", guardar=False)
+    assert await pagina.inner_text("#lista") == "Superior"
 
     # Campo sem rótulo ligado a ele: vale a pergunta escrita em volta.
     assert campos["CPF"]["situacao"] == "perguntar"
@@ -194,6 +225,10 @@ async def test_preenche_de_verdade_e_nunca_envia(janela):
     assert await pagina.input_value("#e") == "ana@exemplo.com.br"
     with pytest.raises(nav.NavegadorErro):
         await nav.responder(campos["Aceita viajar?"]["id"], "Talvez", guardar=False)
+
+    await nav.guardar_estrutura()
+    guardada = next((nav.DATA_DIR / "formularios").glob("*.html")).read_text(encoding="utf-8")
+    assert "Escolaridade" in guardada and "ana@exemplo" not in guardada and "Ana Souza" not in guardada
 
     # O que eu escrevo na janela deixa de ser pergunta no painel.
     await pagina.fill("#porque", "Porque sim")

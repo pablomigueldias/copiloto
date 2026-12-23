@@ -163,6 +163,15 @@ async def post_liberar(req: LiberarRequest, _: UsuarioLogado) -> EstadoResponse:
     return EstadoResponse(**navegador.estado())
 
 
+@router.post("/formulario/estrutura", status_code=204, response_model=None,
+             summary="Guarda a página que não foi bem lida")
+async def post_estrutura(_: UsuarioLogado) -> None:
+    try:
+        await navegador.guardar_estrutura()
+    except navegador.NavegadorErro as e:
+        raise _conflito(e) from e
+
+
 @router.post("/formulario/fechar", response_model=EstadoResponse, summary="Fecha a janela")
 async def post_fechar(_: UsuarioLogado) -> EstadoResponse:
     await navegador.fechar()

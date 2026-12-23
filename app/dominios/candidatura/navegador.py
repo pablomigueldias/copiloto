@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from app.core.config import DATA_DIR
 from app.core.db.session import na_sessao
+from app.core.llm.tipos import LLMErro
 from app.core.logger import get_logger
-from app.dominios.candidatura import formulario, perfil, servico, vagas
+from app.dominios.candidatura import formulario, perfil, salario, servico, vagas
 from app.dominios.candidatura.formulario import Campo, plataforma
 
 logger = get_logger(__name__)
@@ -67,6 +69,7 @@ class Sessao:
     assinatura: tuple = ()
     pausado: bool = False
     tarefa: asyncio.Task | None = None
+    pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
     trava: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -141,12 +144,25 @@ def _fechou(contexto) -> None:
     global _atual
     if _atual and _atual.contexto is contexto:
         s, _atual = _atual, None
-        if s.tarefa:
-            s.tarefa.cancel()
+        for t in (s.tarefa, s.pesquisa):
+            if t:
+                t.cancel()
         s.fecho = asyncio.create_task(s.pw.stop())
 
 
+async def _pesquisar_salario(s: Sessao) -> None:
+    s.aviso = "Pesquisando quanto pedir nesta vaga. O campo de salário é preenchido em seguida."
+    try:
+        s.vaga.salario_json = await salario.pesquisar(s.vaga.id)
+        s.aviso, s.assinatura = "", ()  # relê a tela, agora com o valor
+    except (salario.SemDados, LLMErro) as e:
+        logger.info(f"Formulário: sem salário pesquisado ({type(e).__name__})")
+        s.aviso = "Não achei quanto pedir nesta vaga. Responda o campo de salário."
+
+
 async def _parar_tarefa(s: Sessao) -> None:
+    if s.pesquisa:
+        s.pesquisa.cancel()
     if s.tarefa:
         s.tarefa.cancel()
         await asyncio.gather(s.tarefa, return_exceptions=True)
@@ -197,14 +213,15 @@ async def _acompanhar(s: Sessao, link: str) -> None:
 
 
 async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
-    """Os campos dos quadros liberados; e, se houver, o site que falta liberar."""
-    campos, quadros, senha, barrado = [], {}, False, ""
+    """Os campos liberados; se é tela de login; e, se houver, o site que falta liberar."""
+    campos, quadros, senha, barrado, vistos = [], {}, False, "", 0
     pagina = _pagina(s)
     for i, quadro in enumerate(pagina.frames):
         if not quadro.url.startswith("http"):
             continue
         lido = await quadro.evaluate(LER)
         senha = senha or lido["senha"]
+        vistos += len(lido["campos"])
         site = plataforma(quadro.url)
         if site not in s.liberados:
             # Quadro de anúncio ou captcha tem um campo ou outro; formulário tem mais.
@@ -215,13 +232,14 @@ async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
             c["id"] = f"{i}-{c['id']}"
             campos.append(Campo(**c))
             quadros[c["id"]] = quadro
-    return campos, quadros, senha, barrado
+    # Cadastro também tem senha: só é login se quase não houver outro campo.
+    return campos, quadros, senha and vistos <= 2, barrado
 
 
 async def _passo(s: Sessao) -> None:
-    campos, quadros, senha, barrado = await _ler(s)
+    campos, quadros, login, barrado = await _ler(s)
     s.pedir_site = barrado
-    if senha:
+    if login:
         s.fase, s.campos, s.assinatura = "login", [], ()
         return
     if barrado and not campos:
@@ -232,8 +250,13 @@ async def _passo(s: Sessao) -> None:
         _atualizar(s, campos)
         return
     s.fase = "lendo"
-    await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga)
+    await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga,
+                              ler_opcoes=lambda c: _ler_opcoes(quadros[c.id], c))
     s.campos, s.quadros, s.assinatura = campos, quadros, assinatura
+    if s.vaga and not s.vaga.salario_json and not s.pesquisa and any(
+        c.chave == "salario" and not c.atual for c in campos
+    ):
+        s.pesquisa = asyncio.create_task(_pesquisar_salario(s))
     s.fase = "preenchendo"
     for c in campos:
         if s.pausado:
@@ -248,7 +271,7 @@ def _atualizar(s: Sessao, lidos: list[Campo]) -> None:
     agora = {c.id: c.atual for c in lidos}
     for c in s.campos:
         c.atual = agora.get(c.id, c.atual)
-        if c.atual and c.situacao in ("perguntar", "confirmar", "falhou"):
+        if c.id in agora and c.atual and c.situacao in ("perguntar", "confirmar", "falhou"):
             c.situacao = "preenchido"
     s.fase = "esperando"
 
@@ -288,6 +311,9 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
             await alvo.evaluate("e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()")
         if await alvo.is_checked() != marcar:
             raise NavegadorErro("a opção não ficou marcada")
+    elif c.tipo == "lista":
+        await alvo.click(timeout=5000)
+        await _escolher_da_lista(quadro, c)
     elif c.tipo == "select":
         await alvo.select_option(label=c.valor, timeout=5000)
     elif c.tipo in ("date", "month", "time", "number", "range", "color"):
@@ -317,6 +343,23 @@ async def _escolher_da_lista(quadro, c: Campo) -> None:
             return
     c.opcoes = [" ".join(t.split()) for t in textos[:30]]
     raise NavegadorErro("a lista não tem esta opção")
+
+
+async def _ler_opcoes(quadro, c: Campo) -> None:
+    """Abre a lista, anota as opções e fecha."""
+    from playwright.async_api import Error
+
+    alvo = quadro.locator(f'[data-copiloto="{c.id.split("-", 1)[1]}"]')
+    opcoes = quadro.locator('[role="option"]:visible')
+    try:
+        await alvo.click(timeout=3000)
+        await opcoes.first.wait_for(timeout=1500)
+        c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := " ".join(x.split()))][:200]
+        await alvo.press("Escape")
+        if await opcoes.count():
+            await alvo.click(timeout=2000)
+    except Error:
+        logger.info("Formulário: a lista não abriu para leitura")
 
 
 async def _mouse_ate(pagina, alvo) -> None:
@@ -350,7 +393,7 @@ async def responder(campo_id: str, valor: str, *, guardar: bool) -> None:
         c = next((c for c in s.campos if c.id == campo_id), None)
         if c is None:
             raise NavegadorErro("A página mudou. Veja os campos de novo.")
-        if c.opcoes and c.tipo != "combo" and valor not in c.opcoes:
+        if c.opcoes and c.tipo not in ("combo", "lista") and valor not in c.opcoes:
             raise NavegadorErro("Escolha uma das opções do campo.")
         c.valor = valor if c.opcoes or c.tipo == "file" else formulario.no_formato(c, valor)
         if not c.valor:
@@ -369,6 +412,31 @@ async def rascunho(campo_id: str) -> tuple[str, list[str]]:
     if c is None:
         raise NavegadorErro("A página mudou. Veja os campos de novo.")
     return await formulario.rascunho(c.rotulo, fatos=s.fatos, vaga=s.vaga)
+
+
+ESTRUTURA = """() => {
+  const c = document.body.cloneNode(true);
+  c.querySelectorAll("script,style,svg,img,video,noscript").forEach((e) => e.remove());
+  c.querySelectorAll("input,textarea,[contenteditable]").forEach((e) => {
+    if (!["radio", "checkbox"].includes(e.type)) e.removeAttribute("value");
+    if (e.tagName !== "INPUT") e.textContent = "";
+  });
+  return c.innerHTML;
+}"""
+
+
+async def guardar_estrutura() -> None:
+    """A página como o leitor a vê, sem o que foi digitado, para consertar o leitor."""
+    s = _sessao()
+    partes = []
+    for q in _pagina(s).frames:
+        if plataforma(q.url) in s.liberados:
+            partes.append(f"<!-- {plataforma(q.url)} -->\n{await q.evaluate(ESTRUTURA)}")
+    partes += [f"<!-- lido: {c.tipo} | {c.rotulo} | {c.chave} | {c.situacao} -->" for c in s.campos]
+    pasta = DATA_DIR / "formularios"
+    pasta.mkdir(parents=True, exist_ok=True)
+    nome = f"{plataforma(_pagina(s).url)}-{datetime.now():%Y%m%d-%H%M%S}.html"
+    await asyncio.to_thread((pasta / nome).write_text, "\n".join(partes), encoding="utf-8")
 
 
 def pausar(pausado: bool) -> None:

@@ -207,6 +207,24 @@ function Painel() {
           >
             Pular
           </button>
+          {desta && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() =>
+                void fazer(
+                  "estrutura",
+                  async () => {
+                    await api.guardarEstrutura();
+                    ok("Página guardada para eu corrigir a leitura");
+                  },
+                  "Não guardei a página",
+                )
+              }
+            >
+              Faltou um campo
+            </button>
+          )}
           {estado?.aberto && (
             <button
               type="button"
