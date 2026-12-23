@@ -219,8 +219,8 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
         item = lista[ordem] if ordem < len(lista) else {}
         if parte == "atual":
             return "Sim" if "atual" in str(item.get("periodo") or "") else ""
-        if parte == "nivel":  # "Certificação" seria prova de fabricante; os meus são cursos
-            return "Curso" if prefixo == "curso" and item else re.sub(r"\s*\(.*", "", item.get("nivel") or "")
+        if parte == "nivel":
+            return "Certificação" if prefixo == "curso" and item else re.sub(r"\s*\(.*", "", item.get("nivel") or "")
         if prefixo == "curso" and parte == "descricao" and item and not item.get("descricao"):
             carga = f"Carga horária: {item['carga']}." if item.get("carga") else ""
             return " ".join(x for x in (f"{item['tema']}." if item.get("tema") else "", carga) if x)

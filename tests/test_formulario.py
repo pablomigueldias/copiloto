@@ -23,7 +23,7 @@ PERFIL = {
                      {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
     "titulo": "Desenvolvedora de IA", "habilidades": [{"nome": "Terraform"}, {"nome": "Python"}, {"nome": "Docker"}],
     "certificacoes": [
-        {"nome": "Python 3", "instituicao": "Escola A"}, {"nome": "Boas-vindas", "cadastro": False},
+        {"nome": "Python 3", "instituicao": "Escola A", "tema": "Python", "carga": "40h"}, {"nome": "Boas-vindas", "cadastro": False},
         {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
@@ -115,6 +115,8 @@ def test_nao_cadastra_sozinho_o_que_pode_ser_repetido():
 
 def test_a_secao_diz_de_quem_e_a_data():
     assert f.valor_da_chave("form_curso", fatos()) == "ADS"
+    assert f.valor_da_chave("curso_descricao", fatos()) == "Python. Carga horária: 40h."
+    assert f.valor_da_chave("curso_nivel", fatos()) == "Certificação"
     assert f.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
     assert f.na_secao("form_curso", "Cursos e certificações") == "curso_nome"
     assert f.na_secao("exp_inicio", "Experiências") == "exp_inicio"
@@ -467,7 +469,7 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
             break
         await asyncio.sleep(0.1)
     await asyncio.wait_for(nav._sessao().lote, 50)
-    assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - Curso", "SQL Avançado - Curso", "Docker na prática - Curso"], nav.estado()
+    assert await pagina.evaluate(escolhas, "#lista p") == ["Python 3 - CertificaçãoPython. Carga horária: 40h.", "SQL Avançado - Certificação", "Docker na prática - Certificação"], nav.estado()
     assert await pagina.title() != "ERRADO"
     # "Apelido" (dado e resposta) e "Descrição" (dado): nada se repete a cada curso.
     assert len(claude.prompts) - antes <= 3
