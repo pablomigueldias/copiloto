@@ -16,6 +16,7 @@
   // Sem rótulo de verdade, o texto do bloco em volta, enquanto ele só tiver este
   // campo (ou este grupo de rádios). `fora` é o que já se sabe não ser a pergunta.
   const sobra = (linha, fora) =>
+    !/^\d+\s*\/\s*\d+$/.test(linha) && // contador de letras: "0/5000"
     !fora.some((f) => f.includes(linha)) &&
     /[\p{L}\p{N}]/u.test(fora.filter(Boolean).reduce((t, f) => t.replaceAll(f, ""), linha));
   const emVolta = (e, fora = []) => {
@@ -57,6 +58,16 @@
   window.__copiloto ??= 0;
   const marca = (e) => (e.dataset.copiloto ??= String(++window.__copiloto));
 
+  // O título da parte da página em que o campo está: "Nome do curso" em
+  // "Certificações" não é a graduação.
+  const secao = (e) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const t = [...p.querySelectorAll('h1,h2,h3,h4,h5,[role="heading"]')]
+        .filter((h) => h.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+      if (t) return limpo(t.textContent);
+    }
+    return "";
+  };
   const campos = [];
   const grupos = new Map();
   for (const e of document.querySelectorAll(`input,textarea,select,[contenteditable="true"],${LISTA}`)) {
@@ -69,7 +80,7 @@
       campos.push({
         id: marca(e), rotulo: proprio(e).replace(limpo(mostra), "").trim() || emVolta(e, [limpo(mostra)]) || limpo(e.placeholder),
         tipo: "lista", opcoes: [], obrigatorio: e.getAttribute("aria-required") === "true",
-        atual: escolhido(mostra),
+        atual: escolhido(mostra), secao: secao(e),
       });
       continue;
     }
@@ -83,7 +94,7 @@
       const nome = e.name || legenda(e);
       let g = grupos.get(nome);
       if (!g) {
-        g = { id: marca(e), rotulo: perguntaDoGrupo(e), tipo, opcoes: [], obrigatorio, atual: "" };
+        g = { id: marca(e), rotulo: perguntaDoGrupo(e), tipo, opcoes: [], obrigatorio, atual: "", secao: secao(e) };
         grupos.set(nome, g);
         campos.push(g);
       }
@@ -104,6 +115,7 @@
         tipo === "select" ? [...e.options].filter((o) => o.value && !o.disabled && escolhido(o.text)).map((o) => limpo(o.text))
         : tipo === "checkbox" ? ["Sim", "Não"] : [],
       obrigatorio,
+      secao: secao(e),
       atual:
         tipo === "checkbox" ? (e.checked ? "Sim" : "")
         : tipo === "select" ? (e.value ? escolhido(e.selectedOptions[0]?.text) : "")
@@ -111,5 +123,5 @@
         : (e.value ?? e.innerText ?? "").trim().slice(0, 5000),
     });
   }
-  return { campos, senha: [...document.querySelectorAll('input[type="password"]')].some(visivel) };
+  return { texto: document.body.innerText, campos, senha: [...document.querySelectorAll('input[type="password"]')].some(visivel) };
 }

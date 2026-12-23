@@ -264,9 +264,9 @@ async def _fotografar(s: Sessao) -> None:
     (TELA / "campos.json").write_text(json.dumps(estado(), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
-    """Os campos liberados; se é tela de login; e, se houver, o site que falta liberar."""
-    campos, quadros, senha, barrado, vistos = [], {}, False, "", 0
+async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str, str]:
+    """Os campos liberados; se é tela de login; e, se houver, o site que falta liberar; e o texto."""
+    texto, campos, quadros, senha, barrado, vistos = "", [], {}, False, "", 0
     pagina = _pagina(s)
     for i, quadro in enumerate(pagina.frames):
         if not quadro.url.startswith("http"):
@@ -280,16 +280,17 @@ async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
             if len(lido["campos"]) > 2 or (quadro is pagina.main_frame and lido["campos"]):
                 barrado = barrado or site
             continue
+        texto += lido["texto"]
         for c in lido["campos"]:
             c["id"] = f"{i}-{c['id']}"
             campos.append(Campo(**c))
             quadros[c["id"]] = quadro
     # Cadastro também tem senha: só é login se quase não houver outro campo.
-    return campos, quadros, senha and vistos <= 2, barrado
+    return campos, quadros, senha and vistos <= 2, barrado, texto
 
 
 async def _passo(s: Sessao) -> None:
-    campos, quadros, login, barrado = await _ler(s)
+    campos, quadros, login, barrado, texto = await _ler(s)
     s.pedir_site = barrado
     if login:
         s.fase, s.campos, s.assinatura = "login", [], ()
@@ -297,12 +298,14 @@ async def _passo(s: Sessao) -> None:
     if barrado and not campos:
         s.fase, s.campos, s.assinatura = "liberar", [], ()
         return
-    assinatura = (_pagina(s).url, tuple((c.id, c.rotulo, tuple(c.opcoes)) for c in campos))
+    usados = formulario.ja_na_pagina(s.fatos, texto)
+    # Entra na assinatura: o site pode reusar o mesmo formulário para o próximo item.
+    assinatura = (_pagina(s).url, str(usados), tuple((c.id, c.rotulo, tuple(c.opcoes)) for c in campos))
     if assinatura == s.assinatura:
         _atualizar(s, campos)
         return
     s.fase = "lendo"
-    await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga,
+    await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga, usados=usados,
                               ler_opcoes=lambda c: _ler_opcoes(quadros[c.id], c))
     s.campos, s.quadros, s.assinatura = campos, quadros, assinatura
     if s.vaga and not s.vaga.salario_json and not s.pesquisa and any(
