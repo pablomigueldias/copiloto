@@ -22,7 +22,7 @@ from app.core.llm import gateway
 from app.core.llm.tipos import LLMErro
 from app.core.logger import get_logger
 from app.core.texto import numeros_inventados
-from app.dominios.candidatura import curriculo
+from app.dominios.candidatura import ats, curriculo
 from app.dominios.candidatura.modelos.formulario import FormularioCampo, FormularioResposta
 from app.dominios.candidatura.modelos.vaga import Vaga
 from app.dominios.candidatura.perfil import Fatos, arquivo_do_certificado, normalizar
@@ -70,6 +70,7 @@ CHAVES = {
     "curso_instituicao": "quem emitiu o curso livre ou certificação",
     "curso_carga": "carga horária do curso livre ou certificação",
     "curso_ano": "ano do curso livre ou certificação",
+    "habilidades": "lista das minhas habilidades ou tecnologias",
     "aberta": "pergunta aberta sobre mim, minha experiência ou motivação, que pede um texto",
     "pergunta": "qualquer outra coisa: documento, sim ou não, escolha, dado que não está acima",
     "ignorar": "não é do candidato: busca, filtro, cupom, newsletter",
@@ -104,6 +105,7 @@ class Campo:
     so_imagem: bool = False  # anexo que só aceita imagem
     exemplo: str = ""  # o texto cinza: "dd/mm/aaaa"
     so_ano: bool = False  # cabem só quatro letras
+    max: int = 0  # em "varios", quantas escolhas o site aceita
     dado: str = ""  # o que o perfil diz, quando não é uma das opções do campo
     ordem: int = 0  # o segundo "Empresa" da página é a segunda experiência
     chave: str = "pergunta"
@@ -138,6 +140,7 @@ _TROCAS = {
     ("form_inicio", "exp"): "exp_inicio", ("form_fim", "exp"): "exp_fim",
     ("curso_nome", "form"): "form_curso", ("curso_instituicao", "form"): "form_instituicao",
     ("curso_ano", "form"): "form_fim",
+    ("exp_descricao", "curso"): "curso_descricao", ("exp_descricao", "form"): "form_descricao",
 }
 
 
@@ -204,6 +207,8 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
         item = lista[ordem] if ordem < len(lista) else {}
         if parte == "atual":
             return "Sim" if "atual" in str(item.get("periodo") or "") else ""
+        if parte == "nivel":  # "Certificação" seria prova de fabricante; os meus são cursos
+            return "Curso" if prefixo == "curso" and item else re.sub(r"\s*\(.*", "", item.get("nivel") or "")
         if parte in ("inicio", "fim"):
             return _periodo(item.get("periodo") or "")[parte == "fim"]
         return str(item.get(parte) or "")
@@ -212,6 +217,26 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
         "titulo": p.titulo, "resumo": p.resumo, "cidade": local[0],
         "estado": local[1] if len(local) > 1 else "",
     }.get(chave, contato.get(chave)) or "")
+
+
+SEPARADOR = " | "
+
+
+def habilidades_da_vaga(fatos: Fatos, vaga: Vaga | None) -> list[str]:
+    """As minhas, com as que a vaga cita na frente."""
+    nomes = [h["nome"] if isinstance(h, dict) else str(h) for h in fatos.perfil.habilidades or []]
+    pedido = normalizar(vaga.descricao) if vaga else ""
+    return sorted(nomes, key=lambda n: not ats.contem_termo(normalizar(n), pedido))
+
+
+def mais_parecidas(opcoes: list[str], texto: str, n: int = 60) -> list[str]:
+    """Lista de centenas de cargos: só as que têm palavra em comum com o meu perfil."""
+    if len(opcoes) <= n:
+        return opcoes
+    minhas = {p for p in re.split(r"[^\w+#]+", normalizar(texto)) if len(p) > 3 or p in ("ia", "ti", "bi")}
+    def comuns(o: str) -> int:
+        return len(minhas & set(re.split(r"[^\w+#]+", normalizar(o))))
+    return [o for o in sorted(opcoes, key=comuns, reverse=True)[:n] if comuns(o)]
 
 
 MESES = ("janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto",
@@ -231,6 +256,12 @@ def no_formato(campo: Campo, valor: str) -> str:
     """O valor como o campo aceita; vazio se não couber sem inventar."""
     if not valor:
         return ""
+    if campo.tipo == "varios":
+        partes = [p.strip() for p in re.split(r"[|;,\n]", valor) if p.strip()]
+        if campo.opcoes:
+            certas = {normalizar(o): o for o in campo.opcoes}
+            partes = [certas[normalizar(p)] for p in partes if normalizar(p) in certas]
+        return SEPARADOR.join(list(dict.fromkeys(partes))[:campo.max or 15])
     data = re.fullmatch(r"(\d{2})/(\d{4})", valor)
     if campo.opcoes:
         servem = [normalizar(valor)]
@@ -289,6 +320,14 @@ def chave_por_regra(campo: Campo) -> str | None:
         return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
     if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
         return "exp_atual"
+    if campo.tipo == "varios" and re.search(r"habilidades|competencias|skills|tecnologias", r):
+        return "habilidades"
+    # O "nível" de um certificado é o tipo dele; o da formação está no perfil.
+    if re.fullmatch(r"(nivel|tipo)( do curso| da formacao)?|escolaridade", r):
+        s = normalizar(campo.secao)
+        parte = next((p for padrao, p in _SECOES if padrao.search(s)), "")
+        if parte in ("curso", "form"):
+            return f"{parte}_nivel"
     if SENSIVEL.search(r) or ACEITE.search(r) or campo.tipo == "checkbox":
         return "pergunta"
     if SALARIO.search(r):
@@ -385,9 +424,11 @@ async def resolver(
     for c in campos:
         c.chave = na_secao(c.chave, c.secao)
         if ler_opcoes and not c.atual and c.chave != "ignorar" and (
-            c.tipo == "lista" or (c.tipo == "combo" and c.chave in ("salario", "pergunta"))
+            c.tipo == "lista" or (c.tipo == "varios" and not c.opcoes) or (c.tipo == "combo" and c.chave in ("salario", "pergunta"))
         ):
             await ler_opcoes(c)
+        if c.tipo == "varios" and c.chave != "habilidades":
+            c.opcoes = mais_parecidas(c.opcoes, f"{fatos.perfil.titulo} {fatos.perfil.resumo} {respostas.get(rotulo_limpo(c.rotulo), '')}")
         # Mês e ano da mesma data são dois campos, não duas experiências.
         parte = (c.chave, pedaco(c))
         c.ordem = vistos.get(parte, 0)
@@ -415,14 +456,21 @@ def decidir(
             c.situacao = "preenchido"
         return
     salvo = respostas.get(rotulo_limpo(c.rotulo))
+    if c.chave == "form_nivel" and not valor_da_chave(c.chave, fatos, c.ordem, usados):
+        c.chave = "pergunta"
     if c.chave == "salario":
         # O "quanto pedir" pesquisado para esta vaga; na lista, a faixa em que ele cai.
         pedir = ((vaga.salario_json or {}).get("pedir") if vaga else None) or 0
         c.valor = "" if not pedir else faixa(pedir, c.opcoes) if c.opcoes else str(pedir)
         c.situacao, c.origem = "pronto" if c.valor else "perguntar", "salário pesquisado"
     elif salvo:
-        c.valor, c.origem = no_formato(c, salvo), "resposta minha"
+        c.valor, c.origem, c.dado = no_formato(c, salvo), "resposta minha", salvo
         c.situacao = "pronto" if c.valor else "perguntar"
+    elif c.chave == "habilidades" and c.tipo == "varios":
+        c.dado = SEPARADOR.join(habilidades_da_vaga(fatos, vaga))
+        c.valor, c.origem = no_formato(c, c.dado), "perfil"
+        c.situacao = "pronto" if c.valor else "perguntar"
+        c.opcoes = mais_parecidas(c.opcoes, c.dado)
     elif c.chave not in ("pergunta", "aberta"):
         c.dado = valor_da_chave(c.chave, fatos, c.ordem, usados)
         c.valor = no_formato(c, c.dado)
@@ -492,6 +540,7 @@ def da_para_responder(c: Campo) -> bool:
     return (
         (c.situacao == "perguntar" and c.chave in ("pergunta", "aberta") or outras_palavras)
         and not c.atual and bool(r) and c.tipo != "file"
+        and (c.tipo != "varios" or bool(c.opcoes))  # sem ver as opções seria palpite
         and not (c.tipo == "checkbox" and DIVULGACAO.search(r))
         and not (SENSIVEL.search(r) or ACEITE.search(r) or SALARIO.search(r) or SENHA.search(r))
     )
@@ -501,6 +550,7 @@ async def responder(campos: list[Campo], *, fatos: Fatos, vaga: Vaga | None) -> 
     """Responde de uma vez as perguntas da tela: id do campo → (resposta, avisos)."""
     lista = [
         {"n": i, "pergunta": c.rotulo, "tipo": c.tipo, "opcoes": c.opcoes[:60],
+         **({"no_maximo": c.max or 10} if c.tipo == "varios" else {}),
          **({"parte_da_pagina": c.secao} if c.secao else {}), **({"dado": c.dado} if c.dado else {})}
         for i, c in enumerate(campos)
     ]
@@ -508,6 +558,7 @@ async def responder(campos: list[Campo], *, fatos: Fatos, vaga: Vaga | None) -> 
     r = await gateway.gerar(
         f"{REGRAS_DE_RESPOSTA}\n"
         "- Pergunta com opções: copie uma delas, exatamente.\n"
+        '- Tipo "varios": copie de 1 a "no_maximo" opções, as que mais combinam comigo, separadas por " | ".\n'
         '- "dado" é o que o meu perfil diz para este campo ou para o item que está sendo cadastrado: '
         "escolha a opção que quer dizer o mesmo; se nenhuma quiser, devolva vazia.\n"
         '- Caixa de marcar (checkbox): "Sim" só se for verdade pelo que está abaixo; na dúvida, vazia.\n'

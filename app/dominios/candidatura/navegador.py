@@ -92,6 +92,9 @@ class Sessao:
     escrevendo: bool = False
     usados: dict = field(default_factory=dict)  # o que o site já mostra como cadastrado
     adicionar: dict[str, int] = field(default_factory=dict)  # quantos faltam, onde há "adicionar"
+    icones: set[str] = field(default_factory=set)  # partes com um "+" sem texto
+    opcoes: dict[tuple, list[str]] = field(default_factory=dict)  # listas grandes que já abri
+    sem_resposta: set[tuple] = field(default_factory=set)  # o Claude já disse que não sabe
     lote: asyncio.Task | None = None  # cadastrando todos
     tarefa: asyncio.Task | None = None
     pesquisa: asyncio.Task | None = None  # quanto pedir nesta vaga
@@ -194,6 +197,10 @@ async def _pesquisar_salario(s: Sessao) -> None:
         s.aviso = "Não achei quanto pedir nesta vaga. Responda o campo de salário."
 
 
+def _pergunta(c: Campo) -> tuple:
+    return c.rotulo, c.secao, c.dado, tuple(c.opcoes)
+
+
 async def _responder_por_mim(s: Sessao, campos: list[Campo], assinatura: tuple) -> None:
     """Fora da trava: enquanto o Claude escreve, eu continuo usando a tela."""
     s.escrevendo = True
@@ -208,6 +215,7 @@ async def _responder_por_mim(s: Sessao, campos: list[Campo], assinatura: tuple) 
         if s.assinatura != assinatura:
             return
         _atualizar(s, (await _ler(s))[0])
+        s.sem_resposta |= {_pergunta(c) for c in campos if c.id not in prontas}
         for c in campos:
             # O que eu escrevi nesse meio-tempo vale mais.
             if c.id in prontas and c.situacao in ("perguntar", "falhou") and not c.atual:
@@ -287,6 +295,7 @@ async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str, st
     """Os campos liberados; se é tela de login; e, se houver, o site que falta liberar; e o texto."""
     texto, campos, quadros, senha, barrado, vistos = "", [], {}, False, "", 0
     pagina = _pagina(s)
+    s.icones = set()
     for i, quadro in enumerate(pagina.frames):
         if not quadro.url.startswith("http"):
             continue
@@ -300,6 +309,7 @@ async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str, st
                 barrado = barrado or site
             continue
         texto += lido["texto"]
+        s.icones |= set(lido["adicionar"])
         for c in lido["campos"]:
             c["id"] = f"{i}-{c['id']}"
             campos.append(Campo(**c))
@@ -322,7 +332,8 @@ async def _passo(s: Sessao) -> None:
     linhas = [x.strip() for x in texto.splitlines()]
     s.adicionar = {
         k: n for k, padrao in ABRIR.items()
-        if (n := formulario.quantos_faltam(s.fatos, k, usados)) and any(padrao.search(x) for x in linhas)
+        if (n := formulario.quantos_faltam(s.fatos, k, usados))
+        and (k in s.icones or any(padrao.search(x) for x in linhas))
     }
     # Entra na assinatura: o site pode reusar o mesmo formulário para o próximo item.
     assinatura = (_pagina(s).url, str(usados), tuple((c.id, c.rotulo, tuple(c.opcoes)) for c in campos))
@@ -331,7 +342,7 @@ async def _passo(s: Sessao) -> None:
         return
     s.fase = "lendo"
     await formulario.resolver(campos, site=plataforma(_pagina(s).url), fatos=s.fatos, vaga=s.vaga, usados=usados,
-                              ler_opcoes=lambda c: _ler_opcoes(quadros[c.id], c))
+                              ler_opcoes=lambda c: _ler_opcoes(s, quadros[c.id], c))
     s.campos, s.quadros, s.assinatura = campos, quadros, assinatura
     if s.vaga and not s.vaga.salario_json and not s.pesquisa and any(
         c.chave == "salario" and not c.atual for c in campos
@@ -346,7 +357,7 @@ async def _passo(s: Sessao) -> None:
         elif c.situacao == "pronto":
             await _escrever(s, c)
     s.fase = "parado" if s.pausado else "esperando"
-    faltam = [c for c in campos if formulario.da_para_responder(c)]
+    faltam = [c for c in campos if formulario.da_para_responder(c) and _pergunta(c) not in s.sem_resposta]
     if s.respostas:
         s.respostas.cancel()
     if faltam and not s.pausado:
@@ -409,6 +420,8 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
             await alvo.evaluate("e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()")
         if await alvo.is_checked() != marcar:
             raise NavegadorErro("a opção não ficou marcada")
+    elif c.tipo == "varios":
+        await _escolher_varios(quadro, alvo, c)
     elif c.tipo == "lista":
         await quadro.evaluate(ANTES)
         await alvo.click(timeout=5000)
@@ -439,21 +452,28 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
 # Muita lista desenhada não diz quais são as opções: são os textos que aparecem ao abrir.
 _FOLHAS = """[...document.querySelectorAll("li,div,span,button,a,p")].filter((e) =>
   e.innerText && e.innerText.trim() && e.innerText.length < 120 && e.checkVisibility({visibilityProperty: true, opacityProperty: true})
-  && ![...e.children].some((f) => (f.innerText || "").trim()))"""
-ANTES = f"() => {{ window.__copilotoAntes = new Set({_FOLHAS}); }}"
-_NOVAS = f"""() => {{
+  && ![...e.children].some((f) => (f.innerText || "").trim()) && !recolhido(e))"""
+# A lista fechada pode já estar na página, dentro de uma caixa com altura zero.
+_RECOLHIDO = """const recolhido = (e) => {
+  for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
+    if (p.clientHeight < 2 && p.scrollHeight > 2 && getComputedStyle(p).overflowY !== "visible") return true;
+  return false;
+};"""
+ANTES = f"() => {{ {_RECOLHIDO} window.__copilotoAntes = new Set({_FOLHAS}); }}"
+_NOVAS = f"""(minimo) => {{
+  {_RECOLHIDO}
   document.querySelectorAll("[data-copiloto-novo]").forEach((e) => e.removeAttribute("data-copiloto-novo"));
   if ([...document.querySelectorAll('[role="option"]')].some((e) => e.checkVisibility())) return true;
-  const novas = {_FOLHAS}.filter((e) => !window.__copilotoAntes?.has(e) && !e.closest("[data-copiloto-lista]")
-    && getComputedStyle(e).cursor === "pointer");
+  const novas = {_FOLHAS}.filter((e) => !window.__copilotoAntes?.has(e) && !e.closest("[data-copiloto-lista],[data-copiloto-escolhidos]")
+    && (getComputedStyle(e).cursor === "pointer" || e.closest("li,button")));
   novas.forEach((e) => {{ e.dataset.copilotoNovo = "1"; }});
-  return novas.length > 1;
+  return novas.length >= minimo;
 }}"""
 
 
-async def _opcoes_abertas(quadro, espera: int):
+async def _opcoes_abertas(quadro, espera: int, minimo: int = 2):
     """As opções da lista que acabou de abrir."""
-    await quadro.wait_for_function(_NOVAS, timeout=espera, polling=150)
+    await quadro.wait_for_function(_NOVAS, arg=minimo, timeout=espera, polling=150)
     return quadro.locator('[role="option"]:visible, [data-copiloto-novo]')
 
 
@@ -471,18 +491,70 @@ async def _escolher_da_lista(quadro, c: Campo) -> None:
     raise NavegadorErro("a lista não tem esta opção")
 
 
-async def _ler_opcoes(quadro, c: Campo) -> None:
+async def _escolher_varios(quadro, alvo, c: Campo) -> None:
+    """Uma escolha por vez; a que a lista não tiver fica de fora."""
+    from playwright.async_api import Error
+
+    valores = c.valor.split(formulario.SEPARADOR)
+    if await alvo.evaluate("e => e.tagName === 'SELECT'"):
+        await alvo.select_option(label=valores, timeout=5000)
+        return
+    digita = await alvo.evaluate("e => e.tagName === 'INPUT'")
+    feitas = []
+    if digita:  # com o cursor nele a lista já estaria aberta, e nada nela seria novo
+        await alvo.blur()
+        await asyncio.sleep(0.3)
+    await quadro.evaluate(ANTES)
+    for v in valores:
+        try:
+            if digita:
+                await alvo.click(timeout=5000)
+                await alvo.fill("")
+                await alvo.press_sequentially(v, delay=25)
+            elif not feitas or not await quadro.evaluate(_NOVAS, 1):
+                await alvo.click(timeout=5000)
+            opcoes = await _opcoes_abertas(quadro, 2500, 1)
+            textos = [perfil.normalizar(t) for t in await opcoes.all_inner_texts()]
+            if perfil.normalizar(v) in textos:
+                await opcoes.nth(textos.index(perfil.normalizar(v))).click(timeout=3000)
+                feitas.append(v)
+        except Error:
+            continue  # o site não conhece esta: vai para a próxima
+    if digita:
+        await alvo.fill("")
+        await alvo.blur()
+    elif await quadro.evaluate(_NOVAS, 1):
+        await alvo.click(timeout=2000)
+    if not feitas:
+        raise NavegadorErro("nenhuma das opções existe na lista")
+    c.valor = formulario.SEPARADOR.join(feitas)
+
+
+async def _ler_opcoes(s: Sessao, quadro, c: Campo) -> None:
     """Abre a lista, anota as opções e fecha."""
     from playwright.async_api import Error
+
+    if c.tipo == "varios" and (c.rotulo, c.secao) in s.opcoes:
+        c.opcoes = s.opcoes[c.rotulo, c.secao]
+        return
 
     alvo = quadro.locator(f'[data-copiloto="{c.id.split("-", 1)[1]}"]')
     try:
         await quadro.evaluate(ANTES)
         await alvo.click(timeout=3000)
         opcoes = await _opcoes_abertas(quadro, 1500)
-        c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := " ".join(x.split()))][:200]
-        await quadro.page.keyboard.press("Escape")
-        if await opcoes.count() and await opcoes.first.is_visible():
+        c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := " ".join(x.split()))]
+        if c.tipo == "varios":
+            s.opcoes[c.rotulo, c.secao] = c.opcoes
+        else:
+            c.opcoes = c.opcoes[:200]
+        if await alvo.evaluate("e => e.tagName === 'INPUT' && !e.readOnly"):
+            await alvo.blur()
+            return
+        # Esc numa lista que o site não declara fecharia a janelinha inteira.
+        if not await alvo.get_attribute("data-copiloto-lista"):
+            await alvo.press("Escape")
+        if await quadro.evaluate(_NOVAS, 1):
             await alvo.click(timeout=2000)
     except Error:
         logger.info("Formulário: a lista não abriu para leitura")
@@ -521,9 +593,9 @@ async def responder(campo_id: str, valor: str, *, guardar: bool) -> None:
         c = next((c for c in s.campos if c.id == campo_id), None)
         if c is None:
             raise NavegadorErro("A página mudou. Veja os campos de novo.")
-        if c.opcoes and c.tipo not in ("combo", "lista") and valor not in c.opcoes:
+        if c.opcoes and c.tipo not in ("combo", "lista", "varios") and valor not in c.opcoes:
             raise NavegadorErro("Escolha uma das opções do campo.")
-        c.valor = valor if c.opcoes or c.tipo == "file" else formulario.no_formato(c, valor)
+        c.valor = valor if (c.opcoes and c.tipo != "varios") or c.tipo == "file" else formulario.no_formato(c, valor)
         if not c.valor:
             raise NavegadorErro("O campo pede uma data no formato dd/mm/aaaa.")
         await _escrever(s, c)
@@ -596,9 +668,9 @@ async def _cadastrar_todos(s: Sessao, prefixo: str) -> None:
         s.aviso = f"Parei depois de {feitos}: o site não respondeu ao clique."
 
 
-async def _ate(s: Sessao, pronto, erro: str) -> None:
+async def _ate(s: Sessao, pronto, erro: str, segundos: int = 20) -> None:
     """Espera o acompanhamento ler a página de novo e a condição valer."""
-    for _ in range(int(20 / INTERVALO)):
+    for _ in range(int(segundos / INTERVALO)):
         if s.pausado:
             raise NavegadorErro("Você pausou.")
         if pronto():
@@ -619,11 +691,15 @@ async def _formulario_aberto(s: Sessao, prefixo: str, nome: str) -> Campo:
                 if plataforma(quadro.url) not in s.liberados:
                     continue
                 botao = quadro.get_by_text(ABRIR[prefixo]).locator("visible=true").last
+                if not await botao.count():
+                    botao = quadro.locator(f'[data-copiloto-adicionar="{prefixo}"]')
                 if await botao.count():
                     await _mouse_ate(_pagina(s), botao)
                     await botao.click(timeout=5000)
                     break
     await _ate(s, lambda: achar() and s.fase == "esperando", f"O formulário de '{nome}' não abriu ou não aceitou o nome.")
+    # O nível ou outra escolha pode estar com o Claude: salvar antes deixaria vazio.
+    await _ate(s, lambda: not s.respostas or s.respostas.done(), "O Claude demorou demais para responder.", 120)
     faltou = [c.rotulo for c in s.campos if c.obrigatorio and not c.atual and c.secao == achar().secao]
     if faltou:
         raise NavegadorErro(f"Em '{nome}', preencha: {', '.join(faltou)}. Salve e me peça de novo.")

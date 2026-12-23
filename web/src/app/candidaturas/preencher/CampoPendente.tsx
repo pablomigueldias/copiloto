@@ -31,6 +31,8 @@ export function CampoPendente({
     : campo.opcoes.map((o) => ({ valor: o, nome: o }));
   const aberta = campo.chave === "aberta" || campo.tipo === "textarea";
   const podeGuardar = !arquivo && !["aberta", "salario"].includes(campo.chave);
+  // Campo de várias escolhas: o valor é "Python | SQL".
+  const marcadas = valor.split(" | ").filter(Boolean);
   const idCampo = `campo-${campo.id}`;
 
   const escrever = async () => {
@@ -71,7 +73,32 @@ export function CampoPendente({
           O campo não aceitou. Escolha outra opção ou preencha na janela.
         </p>
       )}
-      {escolha.length > 0 ? (
+      {campo.tipo === "varios" && campo.opcoes.length > 0 ? (
+        <div
+          id={idCampo}
+          role="group"
+          aria-label={campo.rotulo}
+          className="flex max-h-[220px] flex-col gap-1 overflow-y-auto"
+        >
+          {campo.opcoes.map((o) => (
+            <label key={o} className="flex items-center gap-2 text-[13px]">
+              <input
+                type="checkbox"
+                checked={marcadas.includes(o)}
+                onChange={(e) =>
+                  setValor(
+                    (e.target.checked
+                      ? [...marcadas, o]
+                      : marcadas.filter((m) => m !== o)
+                    ).join(" | "),
+                  )
+                }
+              />
+              {o}
+            </label>
+          ))}
+        </div>
+      ) : escolha.length > 0 ? (
         <select
           id={idCampo}
           className="input"
