@@ -166,6 +166,7 @@ async def janela(claude, monkeypatch, tmp_path):
     monkeypatch.setattr(nav, "SEM_JANELA", True)
     monkeypatch.setattr(nav, "INTERVALO", 0.1)
     monkeypatch.setattr(nav, "SESSAO", tmp_path / "navegador")
+    monkeypatch.setattr(nav, "TELA", tmp_path / "tela")
 
     async def criar(session):
         session.add(PerfilMestre(ativo=True, **PERFIL))
@@ -226,6 +227,13 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, monkeypatch):
     with pytest.raises(nav.NavegadorErro):
         await nav.responder(campos["Aceita viajar?"]["id"], "Talvez", guardar=False)
 
+    for _ in range(50):
+        if (nav.TELA / "campos.json").exists():
+            break
+        await asyncio.sleep(0.1)
+    assert (nav.TELA / "pagina.png").read_bytes()[:4] == b"\x89PNG"
+    assert nav.TELA.stat().st_mode & 0o077 == 0
+
     await nav.guardar_estrutura()
     guardada = next((nav.DATA_DIR / "formularios").glob("*.html")).read_text(encoding="utf-8")
     assert "Escolaridade" in guardada and "ana@exemplo" not in guardada and "Ana Souza" not in guardada
@@ -239,6 +247,8 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, monkeypatch):
     else:
         raise AssertionError(nav.estado())
     assert not any("enviado" in p for p in pedidos)
+    await nav.fechar()
+    assert not nav.TELA.exists()
 
 
 @pytest.mark.ui

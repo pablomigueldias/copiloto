@@ -8,6 +8,8 @@ a outro, espera eu liberar.
 from __future__ import annotations
 
 import asyncio
+import json
+import shutil
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -26,6 +28,9 @@ logger = get_logger(__name__)
 # vem da pasta de dados para o demo não usar os meus logins.
 SESSAO = Path("~/.cache/copiloto").expanduser() / f"navegador-{'-'.join(DATA_DIR.parts[-2:])}"
 LER = (Path(__file__).parent / "formulario.js").read_text(encoding="utf-8")
+# A página de agora, para o Claude Code olhar comigo quando eu pedir. Só existe
+# enquanto a janela está aberta, só o meu usuário lê, e a senha sai coberta.
+TELA = SESSAO.with_name(f"{SESSAO.name}-tela")
 SEM_JANELA = False  # os testes ligam
 BLOQUEADOS = {"linkedin.com"}
 INTERVALO = 1.5
@@ -147,6 +152,7 @@ def _fechou(contexto) -> None:
         for t in (s.tarefa, s.pesquisa):
             if t:
                 t.cancel()
+        shutil.rmtree(TELA, ignore_errors=True)
         s.fecho = asyncio.create_task(s.pw.stop())
 
 
@@ -175,6 +181,7 @@ async def fechar() -> None:
         await _parar_tarefa(s)
         await s.contexto.close()
         await s.pw.stop()
+        shutil.rmtree(TELA, ignore_errors=True)
 
 
 def _sessao() -> Sessao:
@@ -204,12 +211,23 @@ async def _acompanhar(s: Sessao, link: str) -> None:
             if not s.pausado:
                 async with s.trava:
                     await _passo(s)
+                    await _fotografar(s)
         except (Error, NavegadorErro):
             pass  # a página navegou no meio da leitura: a próxima volta lê a nova
         except Exception:
             logger.exception("Formulário: falha ao ler a página")
             s.fase, s.aviso = "erro", "Não consegui ler esta página. Preencha à mão ou siga em frente."
         await asyncio.sleep(INTERVALO)
+
+
+async def _fotografar(s: Sessao) -> None:
+    pagina = _pagina(s)
+    foto = await pagina.screenshot(
+        caret="initial", timeout=5000, mask=[pagina.locator('input[type="password"]')]
+    )
+    TELA.mkdir(parents=True, exist_ok=True, mode=0o700)
+    (TELA / "pagina.png").write_bytes(foto)
+    (TELA / "campos.json").write_text(json.dumps(estado(), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 async def _ler(s: Sessao) -> tuple[list[Campo], dict[str, object], bool, str]:
