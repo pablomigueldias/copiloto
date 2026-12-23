@@ -15,7 +15,7 @@ from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
 from app.core.db.session import Sessao, na_sessao
 from app.core.llm.tipos import LLMErro
-from app.dominios.candidatura import navegador, perfil, vagas
+from app.dominios.candidatura import formulario, navegador, perfil, vagas
 from app.dominios.candidatura.modelos import PerfilMestre, PlataformaEmprego, Vaga
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
@@ -191,6 +191,8 @@ async def get_arquivos(_: UsuarioLogado, session: Sessao) -> list[ArquivoRespons
         ArquivoResponse(valor=str(i), nome=f"Currículo: {t}" + (f" ({e})" if e else ""))
         for i, t, e in linhas
     ]
+    if formulario.FOTO.is_file():
+        curriculos.append(ArquivoResponse(valor="foto", nome="Minha foto"))
     try:
         fatos = await perfil.carregar(session)
     except perfil.PerfilAusente:

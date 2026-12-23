@@ -33,6 +33,7 @@ AGENTE_CAMPOS = "candidatura.formulario"
 AGENTE_RESPOSTA = "candidatura.resposta"
 # Texto meu, editável: como trabalho, casos reais. O perfil não conta isso.
 COMO_TRABALHO = DATA_DIR / "como_trabalho.md"
+FOTO = DATA_DIR / "foto.jpg"
 
 # Rótulo → dado. A primeira que casar vence: do mais específico ao mais geral.
 REGRAS: tuple[tuple[str, str], ...] = (
@@ -65,6 +66,10 @@ CHAVES = {
     "exp_fim": "fim de uma experiência", "form_instituicao": "instituição de ensino",
     "form_curso": "curso da formação", "form_inicio": "início da formação",
     "form_fim": "conclusão da formação", "salario": "pretensão salarial",
+    "curso_nome": "nome de um curso livre ou certificação",
+    "curso_instituicao": "quem emitiu o curso livre ou certificação",
+    "curso_carga": "carga horária do curso livre ou certificação",
+    "curso_ano": "ano do curso livre ou certificação",
     "aberta": "pergunta aberta sobre mim, minha experiência ou motivação, que pede um texto",
     "pergunta": "qualquer outra coisa: documento, sim ou não, escolha, dado que não está acima",
     "ignorar": "não é do candidato: busca, filtro, cupom, newsletter",
@@ -80,6 +85,7 @@ SALARIO = re.compile(r"pretens|salari|remunera|salary")
 SENHA = re.compile(r"senha|password|captcha|codigo de verificacao|cartao|cvv")
 ACEITE = re.compile(r"\b(aceito|concordo|autorizo|li e|termos|politica de privacidade|consent\w*|agree)\b")
 _CV = re.compile(r"curricul|\bcv\b|resume|curriculum")
+_FOTO = re.compile(r"\bfotos?\b|avatar|photo|picture|imagem de perfil")
 _CERTIFICADO = re.compile(r"certificad|diploma")
 
 
@@ -93,6 +99,8 @@ class Campo:
     opcoes: list[str] = field(default_factory=list)
     obrigatorio: bool = False
     atual: str = ""
+    secao: str = ""
+    so_imagem: bool = False  # anexo que só aceita imagem
     ordem: int = 0  # o segundo "Empresa" da página é a segunda experiência
     chave: str = "pergunta"
     valor: str = ""
@@ -110,7 +118,58 @@ def plataforma(url: str) -> str:
 
 
 def rotulo_limpo(texto: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[.*?:()]|\b(obrigatorio|required|opcional)\b", " ", normalizar(texto))).strip()[:300]
+    return re.sub(r"\s+", " ", re.sub(r"\d+\s*/\s*\d+|[.*?:()]|\b(obrigatorio|required|opcional)\b", " ", normalizar(texto))).strip()[:300]
+
+
+# (o que o título da seção diz, prefixo da chave)
+_SECOES = (
+    (re.compile(r"certifica|cursos"), "curso"),
+    (re.compile(r"formac|academic|escolar|graduac|educa"), "form"),
+    (re.compile(r"experienc|profission|emprego"), "exp"),
+)
+_TROCAS = {
+    ("form_curso", "curso"): "curso_nome", ("form_instituicao", "curso"): "curso_instituicao",
+    ("form_fim", "curso"): "curso_ano", ("exp_fim", "curso"): "curso_ano",
+    ("exp_inicio", "form"): "form_inicio", ("exp_fim", "form"): "form_fim",
+    ("form_inicio", "exp"): "exp_inicio", ("form_fim", "exp"): "exp_fim",
+    ("curso_nome", "form"): "form_curso", ("curso_instituicao", "form"): "form_instituicao",
+    ("curso_ano", "form"): "form_fim",
+}
+
+
+def na_secao(chave: str, secao: str) -> str:
+    """"Data de início" é do emprego ou da faculdade? Quem diz é o título da seção."""
+    s = normalizar(secao)
+    parte = next((p for padrao, p in _SECOES if padrao.search(s)), "")
+    return _TROCAS.get((chave, parte), chave)
+
+
+def _itens(fatos: Fatos, prefixo: str) -> tuple[list[dict], tuple[str, ...]]:
+    if prefixo == "exp":
+        return fatos.experiencias, ("empresa", "cargo")
+    if prefixo == "form":
+        # "(concluído)" é anotação minha no perfil, não o nome do curso.
+        return [
+            {**x, "curso": re.sub(r"\s*\(.*?\)\s*$", "", x.get("curso") or "")}
+            for x in fatos.perfil.formacao or []
+        ], ("instituicao", "curso")
+    return fatos.certificacoes, ("nome",)
+
+
+def ja_na_pagina(fatos: Fatos, texto: str) -> dict[str, list[int]]:
+    """Experiências, formações e cursos que o site já mostra como cadastrados.
+
+    Site que abre um formulário por vez não diz qual é o próximo: a página diz.
+    """
+    pagina = normalizar(texto)
+    usados = {}
+    for prefixo in ("exp", "form", "curso"):
+        itens, chaves = _itens(fatos, prefixo)
+        usados[prefixo] = [
+            i for i, item in enumerate(itens)
+            if all(item.get(c) and normalizar(item[c]) in pagina for c in chaves)
+        ]
+    return usados
 
 
 def _periodo(texto: str) -> tuple[str, str]:
@@ -118,15 +177,18 @@ def _periodo(texto: str) -> tuple[str, str]:
     return (partes + ["", ""])[0], (partes + ["", ""])[1].replace("atual", "")
 
 
-def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0) -> str:
+def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None = None) -> str:
     """O dado do perfil, ou vazio. Vazio vira pergunta, nunca palpite."""
     p, contato = fatos.perfil, fatos.perfil.contato or {}
     nomes = p.nome.split()
     local = [x.strip() for x in re.split(r"[,/]", contato.get("localizacao") or "")]
-    if chave.startswith(("exp_", "form_")):
-        lista = fatos.experiencias if chave.startswith("exp_") else list(p.formacao or [])
+    if chave.startswith(("exp_", "form_", "curso_")):
+        prefixo, parte = chave.split("_", 1)
+        pulados = (usados or {}).get(prefixo, [])
+        lista = [x for i, x in enumerate(_itens(fatos, prefixo)[0]) if i not in pulados]
         item = lista[ordem] if ordem < len(lista) else {}
-        parte = chave.split("_", 1)[1]
+        if parte == "atual":
+            return "Sim" if "atual" in str(item.get("periodo") or "") else ""
         if parte in ("inicio", "fim"):
             return _periodo(item.get("periodo") or "")[parte == "fim"]
         return str(item.get(parte) or "")
@@ -186,7 +248,11 @@ def chave_por_regra(campo: Campo) -> str | None:
     if SENHA.search(r):
         return "ignorar"
     if campo.tipo == "file":
+        if _FOTO.search(r) or (campo.so_imagem and not _CERTIFICADO.search(r)):
+            return "foto"
         return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
+    if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
+        return "exp_atual"
     if SENSIVEL.search(r) or ACEITE.search(r) or campo.tipo == "checkbox":
         return "pergunta"
     if SALARIO.search(r):
@@ -249,7 +315,8 @@ async def _perguntar_chaves(campos: list[Campo]) -> dict[str, str]:
 
 
 async def resolver(
-    campos: list[Campo], *, site: str, fatos: Fatos, vaga: Vaga | None, ler_opcoes=None
+    campos: list[Campo], *, site: str, fatos: Fatos, vaga: Vaga | None, ler_opcoes=None,
+    usados: dict | None = None,
 ) -> None:
     """Preenche `chave`, `valor` e `situacao` de cada campo, no lugar.
 
@@ -280,22 +347,27 @@ async def resolver(
         anexos[0].chave = "curriculo"  # o único anexo de uma candidatura
     vistos: dict[str, int] = {}
     for c in campos:
+        c.chave = na_secao(c.chave, c.secao)
         if ler_opcoes and not c.atual and c.chave != "ignorar" and (
             c.tipo == "lista" or (c.tipo == "combo" and c.chave in ("salario", "pergunta"))
         ):
             await ler_opcoes(c)
         c.ordem = vistos.get(c.chave, 0)
         vistos[c.chave] = c.ordem + 1
-        decidir(c, fatos=fatos, vaga=vaga, respostas=respostas)
+        decidir(c, fatos=fatos, vaga=vaga, respostas=respostas, usados=usados)
 
 
-def decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, str]) -> None:
+def decidir(
+    c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, str], usados: dict | None = None
+) -> None:
     if c.chave == "ignorar":
         c.situacao = "ignorado"
         return
     if c.tipo == "file":
         c.situacao = "pronto" if c.chave == "curriculo" and vaga and vaga.curriculo_json else "perguntar"
         c.valor = str(vaga.id) if c.situacao == "pronto" else ""
+        if c.chave == "foto" and FOTO.is_file():
+            c.valor, c.situacao = "foto", "pronto"
         if c.atual:
             c.situacao = "preenchido"
         return
@@ -309,7 +381,7 @@ def decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, s
         c.valor, c.origem = no_formato(c, salvo), "resposta minha"
         c.situacao = "pronto" if c.valor else "perguntar"
     elif c.chave not in ("pergunta", "aberta"):
-        c.valor = no_formato(c, valor_da_chave(c.chave, fatos, c.ordem))
+        c.valor = no_formato(c, valor_da_chave(c.chave, fatos, c.ordem, usados))
         c.situacao = "pronto" if c.valor else "perguntar"
     if c.atual:
         igual = not c.valor or normalizar(c.atual) == normalizar(c.valor)

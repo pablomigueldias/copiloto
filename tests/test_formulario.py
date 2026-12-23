@@ -21,7 +21,7 @@ PERFIL = {
                 "linkedin": "https://linkedin.com/in/ana", "localizacao": "Campinas, SP"},
     "experiencias": [{"empresa": "Acme", "cargo": "Dev", "periodo": "10/2025 – atual"},
                      {"empresa": "Beta", "cargo": "Analista", "periodo": "04/2024 – 09/2025"}],
-    "formacao": [{"instituicao": "Unicamp", "curso": "ADS", "periodo": "01/2020 – 12/2023"}],
+    "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
 
 
@@ -87,6 +87,25 @@ async def test_regras_nao_chamam_o_claude_e_repetido_e_a_segunda_experiencia(cla
     assert claude.prompts == []
 
 
+async def test_um_formulario_por_vez_usa_a_proxima_experiencia(claude):
+    usados = f.ja_na_pagina(fatos(), "Experiências\nDEV\nAcme\n10/2025 até hoje\nAdicionar experiência")
+    assert usados == {"exp": [0], "form": [], "curso": []}
+    campos = [f.Campo(id=str(i), rotulo=r, tipo=t) for i, (r, t) in enumerate(
+        [("Empresa", "text"), ("Cargo", "text"), ("Trabalho atual", "checkbox")])]
+    await f.resolver(campos, site="x.com", fatos=fatos(), vaga=None, usados=usados)
+    assert [c.valor for c in campos] == ["Beta", "Analista", ""]
+    # Só a empresa, sem o cargo, pode ser outra passagem pela mesma empresa.
+    assert f.ja_na_pagina(fatos(), "Acme")["exp"] == []
+
+
+def test_a_secao_diz_de_quem_e_a_data():
+    assert f.valor_da_chave("form_curso", fatos()) == "ADS"
+    assert f.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
+    assert f.na_secao("form_curso", "Cursos e certificações") == "curso_nome"
+    assert f.na_secao("exp_inicio", "Experiências") == "exp_inicio"
+    assert f.rotulo_limpo("Descrição das atividades 146/2000") == "descricao das atividades"
+
+
 async def test_aprende_a_interface_e_nao_pergunta_de_novo(claude):
     claude.chaves = {"Onde você reside hoje": "cidade"}
     campo = {"rotulo": "Onde você reside hoje", "tipo": "text"}
@@ -150,6 +169,10 @@ def test_link_que_nao_abre():
             nav.validar_link(link)
 
 
+UM_POR_VEZ = """<!doctype html><h2>Experiências</h2><div id=cartoes></div>
+<form onsubmit="event.preventDefault();cartoes.innerHTML+='<p>'+cargo.value+'</p><p>'+empresa.value+'</p>';this.reset()">
+<label>Empresa<input id=empresa></label><label>Cargo<input id=cargo></label>
+<label>Data de início<input id=ini></label><button>Salvar</button></form>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
 <label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
@@ -165,6 +188,7 @@ PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
  onclick="ops.hidden=!ops.hidden" onkeydown="if(event.key=='Escape')ops.hidden=true">Selecione</button>
 <ul id=ops role=listbox hidden><li role=option onclick="lista.innerText=innerText;ops.hidden=true">Médio</li>
 <li role=option onclick="lista.innerText=innerText;ops.hidden=true">Superior</li></ul>
+<label>Sua imagem <input type=file id=foto accept="image/*" onchange="window.vezes=(window.vezes||0)+1"></label>
 <label>Crie uma senha <input type=password id=senha></label>
 <label>Por que esta vaga? <textarea id=porque></textarea></label>
 <button>Enviar</button></form>"""
@@ -177,7 +201,8 @@ async def janela(claude, monkeypatch, tmp_path):
 
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
-        corpo = ("<input type=password>" if "entrar" in pedidos[-1] else PAGINA).encode()
+        corpo = ("<input type=password>" if "entrar" in pedidos[-1]
+                 else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -209,10 +234,14 @@ async def esperar(fase):
 
 
 @pytest.mark.ui
-async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
+async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch, tmp_path):
     base, pedidos = janela
     claude.respostas = {"Seu inglês?": "Básico"}
     v = await na_sessao(vagas.criar, descricao="Vaga de Python. " * 5, link=f"{base}/vaga")
+    foto = tmp_path / "foto.jpg"
+    foto.write_bytes(b"jpg")
+    monkeypatch.setattr(f, "FOTO", foto)
+
     async def pesquisar(_):
         return {"pedir": 4200}
 
@@ -233,6 +262,15 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch):
     assert campos["Aceita viajar?"]["opcoes"] == ["Sim", "Não"]
 
     assert await pagina.input_value("#sal") == "2"
+    assert await pagina.evaluate("[foto.files[0].name, window.vezes]") == ["foto.jpg", 1]
+    # O site esvazia o campo e muda a tela: não anexa outra vez.
+    await pagina.evaluate("foto.value=''; document.forms[0].insertAdjacentHTML('afterbegin','<label>Apelido<input></label>')")
+    for _ in range(50):
+        if any(c["rotulo"] == "Apelido" for c in nav.estado()["campos"]):
+            break
+        await asyncio.sleep(0.1)
+    campos = await esperar("esperando")
+    assert await pagina.evaluate("window.vezes") == 1
     assert not any("senha" in r.lower() for r in campos)
     assert campos["Escolaridade"]["opcoes"] == ["Médio", "Superior"]
     await nav.responder(campos["Escolaridade"]["id"], "Superior", guardar=False)
@@ -295,3 +333,16 @@ async def test_espera_o_login_continua_depois_e_nao_escreve_em_outro_site(janela
     nav.liberar(nav.estado()["pedir_site"])
     await esperar("esperando")
     assert await pagina.input_value("#nome") == "Ana Souza Lima"
+
+
+@pytest.mark.ui
+async def test_salvei_a_primeira_experiencia_e_vem_a_segunda(janela, claude):
+    base, _ = janela
+    claude.chaves = {"Data de início": "exp_inicio"}
+    await nav.abrir(f"{base}/umporvez")
+    await esperar("esperando")
+    pagina = nav._pagina(nav._sessao())
+    assert await pagina.input_value("#empresa") == "Acme"
+    await pagina.click("button")
+    await pagina.wait_for_function("empresa.value == 'Beta' && ini.value == '04/2024'", timeout=15000)
+    assert await pagina.input_value("#cargo") == "Analista"
