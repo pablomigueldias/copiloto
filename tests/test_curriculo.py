@@ -14,6 +14,7 @@ from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 from app.dominios.candidatura import ats as ats_mod
 from app.dominios.candidatura import curriculo as cur
+from app.dominios.candidatura import pdf
 from app.dominios.candidatura.curriculo import certificacoes, competencias, geracao, verificacao
 from app.dominios.candidatura.extrator import Requisitos
 from app.dominios.candidatura.match import Match
@@ -383,6 +384,18 @@ def _curriculo_base() -> cur.Curriculo:
         ],
         formacao=[{"instituicao": "Impacta", "curso": "ADS", "periodo": "2026"}],
     )
+
+
+def test_idiomas_do_perfil_saem_no_texto_e_no_pdf():
+    fatos = montar_fatos(PerfilMestre(nome="Ana", blocos_curriculo=[
+        {"titulo": "Idiomas", "conteudo": "Inglês intermediário", "tags": ["idiomas"]}]))
+    base = _curriculo_base()
+    texto = cur.como_texto(base, fatos)
+    assert texto.endswith("IDIOMAS\nInglês intermediário")
+    assert cur.de_texto(texto, base) == base
+    linhas = [p.text for p in pdf._montar(base, fatos, pdf._estilos(**pdf._ESCALAS[0])) if hasattr(p, "text")]
+    assert linhas[-2:] == ["IDIOMAS", "Inglês intermediário"]
+    assert "IDIOMAS" not in cur.como_texto(base, FATOS)
 
 
 def test_texto_aprovado_volta_para_o_curriculo():
@@ -819,6 +832,26 @@ def test_cargo_e_termo_comum_nao_sao_tecnologia_inventada():
     texto = "Atuei como Analista no Back-end em Python com IA Generativa"
     assert verificacao.verificar(texto, fatos) is None
     assert verificacao.verificar("Atuei com Kubernetes no Back-end", fatos) == "kubernetes"
+    assert verificacao.verificar("Usei bancos SQL e NoSQL com Python", fatos) is None
+    assert verificacao.verificar("Usei NoSQL com Cassandra", fatos) == "cassandra"
+
+
+def test_item_de_duas_palavras_do_perfil_nao_e_invencao():
+    fatos = montar_fatos(PerfilMestre(nome="x", habilidades=[{"nome": "Prompt Engineering"}]))
+    assert verificacao.verificar("Melhorei respostas com Prompt Engineering", fatos) is None
+    assert verificacao.verificar("Melhorei respostas com Platform Engineering", fatos) is not None
+    assert verificacao.verificar("Usei Prompt Engineering com Kubernetes", fatos) == "kubernetes"
+
+
+def test_certificado_casa_pelo_assunto_com_outro_nome():
+    """A vaga diz "agentes de IA" e "Prompt Engineering"; o curso, "Agentes de IA" e "Prompting"."""
+    fatos = montar_fatos(PerfilMestre(nome="x", certificacoes=[
+        {"nome": "Python 3", "carga": "40h"}, {"nome": "Bootcamp de Agentes de IA", "carga": "18h"},
+        {"nome": "Prompting Responsável", "carga": "8h"}, {"nome": "CSS3", "carga": "40h"},
+    ]))
+    vaga = {"stack": ["Python"], "obrigatorios": ["Experiência em IA/ML", "Agentes de IA", "NLP e Prompt Engineering"]}
+    assert [c["nome"] for c in cur.certificacoes_da_vaga(fatos, vaga)] == [
+        "Bootcamp de Agentes de IA", "Python 3", "Prompting Responsável"]
 
 
 def test_certificado_de_abertura_sai_e_o_mais_longo_vem_antes():
@@ -864,3 +897,38 @@ def test_titulo_de_varios_niveis_vira_um():
     assert t("Cientista de Dados Júnior, Pleno e Sênior", "junior") == "Cientista de Dados Júnior"
     assert t("Dev Pleno/Sênior Python", None) == "Dev Pleno Python"
     assert t("Desenvolvedor Full Stack - Junior", "junior") == "Desenvolvedor Full Stack - Junior"
+
+
+@pytest.mark.parametrize("anuncio,certo", [
+    ("Desenvolvedor de Automação Pleno (Python", "Desenvolvedor de Automação Pleno (Python)"),
+    ("Dev Python (", "Dev Python"),
+    ("Engenheiro de Dados (AWS) Pleno", "Engenheiro de Dados (AWS) Pleno"),
+    ("Desenvolvedor(a) de Agentes de IA", "Desenvolvedor de Agentes de IA"),
+    ("Desenvolvedor (a)", "Desenvolvedor"), ("Engenheiro/a de Software", "Engenheiro de Software"),
+    ("Agentes de IA", "Desenvolvedor - Agentes de IA"),
+    ("Pessoa Desenvolvedora de IA/RPA - Junior", "Pessoa Desenvolvedora de IA/RPA - Junior"),
+    ("Pessoa Engenheira de Dados Pleno", "Pessoa Engenheira de Dados Pleno"), ("", ""),
+])
+def test_titulo_do_anuncio_vira_titulo_de_pessoa(anuncio, certo):
+    assert geracao.titulo_de_um_nivel(anuncio, None) == certo
+
+
+def test_o_titulo_da_vaga_tambem_escolhe_certificado():
+    """"Desenvolvedor de IA" que só lista Python e SQL: o curso de IA não pode ficar de fora."""
+    fatos = montar_fatos(PerfilMestre(nome="Ana", certificacoes=[
+        {"nome": "Formação em Inteligência Artificial", "carga": "30h"},
+        {"nome": "Python para Dados", "carga": "40h"}, {"nome": "SQL do zero", "carga": "40h"},
+    ]))
+    vaga = {"stack": ["Python", "SQL"]}
+    primeiro = lambda titulo: cur.certificacoes_da_vaga(fatos, vaga, titulo)[0]["nome"]  # noqa: E731
+    assert primeiro("Desenvolvedor de Inteligência Artificial") == "Formação em Inteligência Artificial"
+    assert primeiro("Desenvolvedor Backend") == "Python para Dados"
+
+
+def test_cada_competencia_na_sua_categoria():
+    from app.dominios.candidatura import ats
+
+    assert {n: ats.categoria_de(n) for n in ("SQL Server", "Engenharia de Software", "Node.js", "spaCy", "Vercel")} == {
+        "SQL Server": "Dados e Pipelines", "Engenharia de Software": "Frameworks e Arquitetura",
+        "Node.js": "Frameworks e Arquitetura", "spaCy": "IA e Machine Learning", "Vercel": "DevOps e Infraestrutura",
+    }

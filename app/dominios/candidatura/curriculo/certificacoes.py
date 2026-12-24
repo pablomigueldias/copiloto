@@ -43,22 +43,40 @@ _PALAVRAS_DE_PROCESSO = frozenset({
 })
 
 
+# A vaga e o certificado chamam a mesma coisa de nomes diferentes: vale o assunto.
+_ASSUNTOS = {
+    "inteligencia artificial": ("ia", "ai", "inteligencia artificial"),
+    "machine learning": ("ml", "machine learning", "aprendizado de maquina"),
+    "agentes de ia": ("agentes de ia", "agentes inteligentes", "ai agents", "agentes autonomos"),
+    "ia generativa": ("ia generativa", "genai", "generative ai", "inteligencia artificial generativa"),
+    "engenharia de prompt": ("engenharia de prompt", "engenharia de prompts", "prompt engineering", "prompting", "prompts"),
+    "nlp": ("nlp", "pln", "processamento de linguagem natural"),
+}
+
+
+def _assuntos(texto: str) -> set[str]:
+    texto = texto.replace("/", " ")  # "IA/ML" são dois
+    return {a for a, nomes in _ASSUNTOS.items() if any(ats.contem_termo(n, texto) for n in nomes)}
+
+
 def _horas(c: dict) -> float:
     """"33h30" → 33.5. Sem carga informada, zero."""
     m = re.match(r"(\d+)\s*h\s*(\d+)?", str(c.get("carga") or ""))
     return int(m[1]) + int(m[2] or 0) / 60 if m else 0.0
 
 
-def certificacoes_da_vaga(fatos: Fatos, analise: dict | None) -> list[dict]:
+def certificacoes_da_vaga(fatos: Fatos, analise: dict | None, titulo: str = "") -> list[dict]:
     """Quais certificados informar nesta vaga, do mais para o menos importante."""
     if not analise:
         return []
     campos = {k: v for k, v in analise.items() if k in ("stack", "obrigatorios", "desejaveis")}
     # A folha do currículo só comporta seis; a tela, não.
-    return _selecionar_certificacoes(fatos, Requisitos(**campos), n=8)
+    return _selecionar_certificacoes(fatos, Requisitos(**campos), titulo=titulo, n=8)
 
 
-def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 6) -> list[dict]:
+def _selecionar_certificacoes(
+    fatos: Fatos, requisitos: Requisitos, *, titulo: str = "", n: int = 6
+) -> list[dict]:
     """As certificações que tocam o ASSUNTO da vaga — código puro, sem inferência."""
     pedido = {normalizar(t) for t in requisitos.stack}
     pedido |= {
@@ -72,18 +90,19 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
     # Nome próprio de tecnologia que a vaga cita. Vale mais que palavra de
     # assunto: "Bedrock" só aparece se o curso for daquilo.
     forte = {t for t in (normalizar(x) for x in requisitos.stack) if t}
-    # A vaga escreve "IA" e o certificado, "Inteligência Artificial".
     tudo = normalizar(" ; ".join(
         (*requisitos.stack, *requisitos.obrigatorios, *requisitos.desejaveis)
     ))
-    if ats.contem_termo("machine learning", tudo):
-        forte.add("machine learning")
-        pedido.add("machine learning")
-        pedido -= {"machine", "learning"}
-    if any(ats.contem_termo(t, tudo) for t in ("ia", "inteligencia artificial")):
-        forte.add("inteligencia artificial")
-        pedido.add("inteligencia artificial")
-        pedido -= {"inteligencia", "artificial"}  # o mesmo termo não conta três vezes
+    # O assunto do cargo pode estar só no título: "Desenvolvedor de IA" que pede Python e SQL.
+    do_titulo = _assuntos(normalizar(titulo))
+    assuntos = _assuntos(tudo) | do_titulo
+    # As palavras soltas de um assunto não contam de novo: "machine" e "learning".
+    ditas = {p for a in assuntos for nome in _ASSUNTOS[a] for p in (nome, *nome.split())}
+    pedido = (pedido - ditas) | assuntos
+    forte = (forte - ditas) | assuntos
+
+    def texto_de(c: dict) -> str:
+        return normalizar(f"{c.get('nome', '')} {c.get('tema', '')} {c.get('descricao', '')}")
 
     def pontos(c: dict) -> tuple[int, int]:
         """(termos da stack que casaram, termos de assunto que casaram).
@@ -95,10 +114,8 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
         Por palavra inteira, e não substring: "rds" não pode casar dentro de
         "wordsmith", nem "s3" dentro de "css3".
         """
-        texto = normalizar(
-            f"{c.get('nome', '')} {c.get('tema', '')} {c.get('descricao', '')}"
-        )
-        casaram = {termo for termo in pedido if ats.contem_termo(termo, texto)}
+        texto = texto_de(c)
+        casaram = {termo for termo in pedido if ats.contem_termo(termo, texto)} | (assuntos & _assuntos(texto))
         return (len(casaram & forte), len(casaram))
 
     def entra(c: dict) -> bool:
@@ -125,7 +142,8 @@ def _selecionar_certificacoes(fatos: Fatos, requisitos: Requisitos, *, n: int = 
         stack_casada, total = pontos(c)
         # Curso de até duas horas é apresentação do assunto, não domínio dele.
         curto = 0 < _horas(c) <= 2
-        return 2 * stack_casada + total - (2 if curto else 0)
+        do_cargo = bool(do_titulo & _assuntos(texto_de(c)))
+        return 2 * stack_casada + total + 2 * do_cargo - (2 if curto else 0)
 
     # `"mostrar": false` no perfil tira a certificação de qualquer currículo. É
     # decisão minha, caso a caso ("Python 3 - Mundo 1" é introdutório; "Fundamentos

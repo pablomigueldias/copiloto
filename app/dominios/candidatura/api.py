@@ -199,7 +199,7 @@ async def get_vaga(vaga_id: UUID, _: UsuarioLogado, session: Sessao) -> VagaDeta
         fatos = await perfil.carregar(session)
         certificados = [
             {**c, "tem_arquivo": perfil.arquivo_do_certificado(fatos, c["nome"]) is not None}
-            for c in curriculo.certificacoes_da_vaga(fatos, vaga.analise_json)
+            for c in curriculo.certificacoes_da_vaga(fatos, vaga.analise_json, vaga.titulo)
         ]
     except perfil.PerfilAusente:
         certificados = []

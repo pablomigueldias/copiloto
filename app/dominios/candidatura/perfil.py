@@ -111,7 +111,7 @@ _TOKEN = re.compile(r"[A-Za-zÀ-ÿ][\wÀ-ÿ.+#/-]*")
 # qualquer pessoa, e exigir que esteja no perfil derrubaria texto honesto.
 _NAO_E_TECNOLOGIA = {
     "api", "apis", "api rest", "rest", "restful", "etl", "crud", "mvp", "poc",
-    "ci", "cd", "cicd", "sql", "http", "https", "json", "xml", "csv", "ux", "ui",
+    "ci", "cd", "cicd", "sql", "nosql", "http", "https", "json", "xml", "csv", "ux", "ui",
     "pipeline", "pipelines", "backend", "frontend", "back-end", "front-end", "full-stack", "fullstack",
     "deploy", "dados", "sistema", "sistemas", "projeto", "projetos", "software",
     "plataforma", "producao", "empresa", "equipe", "cliente", "clientes",
@@ -271,6 +271,11 @@ def montar_fatos(perfil: PerfilMestre) -> Fatos:
         _guardar_do_texto(fatos, bloco.get("conteudo") if isinstance(bloco, dict) else None)
 
     return fatos
+
+
+def idiomas(fatos: Fatos) -> str:
+    """A linha de idiomas do currículo: o bloco do perfil com a etiqueta "idiomas"."""
+    return next((b.get("conteudo") or "" for b in fatos.perfil.blocos_curriculo or [] if "idiomas" in (b.get("tags") or [])), "")
 
 
 class PerfilAusente(Exception):
