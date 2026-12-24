@@ -11,6 +11,7 @@ migration escrita à mão está completa.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -113,9 +114,12 @@ def _expulsar(db: str) -> None:
 @pytest.fixture(scope="session", autouse=True)
 def banco_de_teste():
     """Recria o banco de teste do zero e aplica a migration."""
-    _expulsar("copiloto_test")
-    _psql("DROP DATABASE IF EXISTS copiloto_test")
-    _psql("CREATE DATABASE copiloto_test")
+    # Outro nome em TEST_DATABASE_URL (`copiloto_test_2`) deixa rodar suítes em paralelo.
+    banco = TEST_DB_URL.rsplit("/", 1)[1]
+    assert re.fullmatch(r"copiloto_test\w*", banco), f"não apago o banco {banco!r}"
+    _expulsar(banco)
+    _psql(f"DROP DATABASE IF EXISTS {banco}")
+    _psql(f"CREATE DATABASE {banco}")
 
     env = {**os.environ, "ALEMBIC_DATABASE_URL": TEST_DB_URL}
     # Via `-m` para não depender do venv estar ativado no PATH.

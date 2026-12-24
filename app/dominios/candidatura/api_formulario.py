@@ -15,8 +15,9 @@ from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
 from app.core.db.session import Sessao, na_sessao
 from app.core.llm.tipos import LLMErro
-from app.dominios.candidatura import formulario, navegador, perfil, vagas
+from app.dominios.candidatura import perfil, vagas
 from app.dominios.candidatura.modelos import PerfilMestre, PlataformaEmprego, Vaga
+from app.dominios.candidatura.preenchimento import formulario, navegador
 
 UsuarioLogado = Annotated[Usuario, Depends(usuario_atual)]
 

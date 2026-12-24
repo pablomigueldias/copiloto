@@ -1,5 +1,22 @@
 // Lê os campos visíveis da página e marca cada um com `data-copiloto`.
 () => {
+  // A última vez em que o dono mexeu na página. Os meus cliques e teclas chegam iguais aos
+  // dele: `__copilotoAgindo` diz que são meus. A rodinha eu nunca uso: é sempre dele.
+  if (!window.__copilotoOuve) {
+    window.__copilotoOuve = true;
+    let antes = "";
+    const mexeu = (e) => {
+      if (e.type === "mousemove") {
+        // O navegador repete o último movimento quando a página rola sob o mouse parado.
+        const onde = `${e.screenX},${e.screenY}`, parado = !antes || onde === antes;
+        antes = onde;
+        if (parado) return;
+      }
+      if (!window.__copilotoAgindo || e.type === "wheel") window.__copilotoDono = Date.now();
+    };
+    for (const t of ["mousemove", "mousedown", "wheel", "keydown", "touchstart"])
+      addEventListener(t, mexeu, { capture: true, passive: true });
+  }
   const limpo = (t) => (t || "").replace(/\s+/g, " ").trim().slice(0, 300);
   const texto = (id) =>
     limpo((id || "").split(/\s+/).map((i) => document.getElementById(i)?.innerText || "").join(" "));
@@ -20,7 +37,8 @@
     !fora.some((f) => f.includes(linha)) &&
     /[\p{L}\p{N}]/u.test(fora.filter(Boolean).reduce((t, f) => t.replaceAll(f, ""), linha));
   const emVolta = (e, fora = []) => {
-    const meu = (x) => x === e || (e.type === "radio" && x.type === "radio" && x.name === e.name);
+    // Lista desenhada costuma ter dentro um campo invisível, só para o formulário.
+    const meu = (x) => x === e || e.contains(x) || (e.type === "radio" && x.type === "radio" && x.name === e.name);
     for (let p = e.parentElement, i = 0; p && i < 9; p = p.parentElement, i++) {
       if (![...p.querySelectorAll("input:not([type=hidden]),textarea,select")].every(meu)) return "";
       const linhas = (p.innerText || "").split("\n").map(limpo).filter((l) => sobra(l, fora));
@@ -40,7 +58,7 @@
   const proprio = (e) =>
     limpo([...(e.labels || [])].map(doRotulo).join(" ")) ||
     texto(e.getAttribute("aria-labelledby")) ||
-    limpo(e.getAttribute("aria-label"));
+    limpo(e.getAttribute("aria-label")).replace(/^dropdown select$/i, "");
   const semRotulo = (e) => {
     if (e.tagName === "SELECT") return emVolta(e, [...e.options].map((o) => limpo(o.text)));
     // O <label> que o site não ligou ao campo vale mais que o texto em volta, que
@@ -50,11 +68,14 @@
       const l = [...p.querySelectorAll("label")].find((x) => !x.control && !x.htmlFor);
       if (l && limpo(l.innerText)) return limpo(l.innerText);
     }
-    const etiquetas = e.closest("[data-copiloto-escolhidos]")?.innerText || "";
+    // As escolhas já feitas, ao lado de onde se digita, têm um "x" de tirar.
+    const caixa = e.closest("[data-copiloto-escolhidos]") ||
+      (e.parentElement?.querySelector('button [data-icon="cancel"],button[data-testid^="close"],button[aria-label^="Remov" i]') ? e.parentElement : null);
+    const etiquetas = caixa?.innerText || "";
     return emVolta(e, [limpo(e.placeholder), ...etiquetas.split("\n").map(limpo), limpo(etiquetas)].filter(Boolean));
   };
   // O texto de exemplo vem depois: "000.000.000-00" não diz que o campo é o CPF.
-  const VARIOS = /habilidades?\b|compet[eê]ncias|\bskills?\b|cargos de interesse|\bidiomas?\b/i;
+  const VARIOS = /habilidades?\b|compet[eê]ncias|\bskills?\b|cargos de interesse|\bidiomas?\b|categoria.*\bcnh\b/i;
   const base = (e) =>
     e.type === "file"
       ? limpo(`${emVolta(e, [proprio(e)])} ${proprio(e) || e.name}`)
@@ -78,9 +99,9 @@
     return legenda(e) || emVolta(e, irmaos.flatMap((x) => [proprio(x), limpo(x.value)])) || limpo(e.name);
   };
   // "Selecione…" na lista é o mesmo que vazio.
-  const escolhido = (t) => (/^(selecion|escolh|select|choose|-+$)/i.test(limpo(t)) ? "" : limpo(t));
+  const escolhido = (t) => (/^(selecion|escolh|select|choose|informe\b|-+$)/i.test(limpo(t)) ? "" : limpo(t));
   // A lista que o site desenha com botão ou caixa, em vez de um <select>.
-  const LISTA = '[role="combobox"],[aria-haspopup="listbox"],[data-copiloto-lista]';
+  const LISTA = '[role="combobox"],[aria-haspopup="listbox"],[data-copiloto-lista],.react-dropdown-select';
   // Caixa de marcar desenhada pelo site.
   const CAIXA = '[role="checkbox"],[role="switch"],[role="radio"]';
   // E a lista que não se declara: um "Selecione…" clicável, ou um campo que não deixa digitar.
@@ -133,7 +154,7 @@
   };
   // O "+" sem texto: vale pelo título da parte da página em que está.
   const MAIS = /(^|[-_ ])(add|plus|adicionar|incluir)([-_ ]|$)/i;
-  const PARTES = [["curso", /certifica|cursos/i], ["form", /forma[cç]|acad[eê]mic|gradua/i], ["exp", /experi[eê]nc/i]];
+  const PARTES = [["curso", /certifica|cursos/i], ["form", /\bforma[cç]|acad[eê]mic|gradua/i], ["exp", /experi[eê]nc/i]];
   const adicionar = {};
   document.querySelectorAll("[data-copiloto-adicionar]").forEach((e) => e.removeAttribute("data-copiloto-adicionar"));
   for (const e of document.querySelectorAll('button,a,[role="button"],[onclick]')) {
@@ -179,13 +200,18 @@
       if (marcada) g.atual = opcao;
       continue;
     }
+    // react-dropdown-select (inHire): a caixa é o campo; o que está dentro é dela.
+    const pronta = e.closest(".react-dropdown-select");
+    if (pronta && pronta !== e) continue;
     const lista = e.matches(LISTA) && (e.tagName !== "INPUT" || e.readOnly) && e.tagName !== "SELECT";
     if (lista) {
       // A caixa que embrulha um campo de busca já entra pelo próprio campo.
       if (!visivel(e) || e.getAttribute("aria-disabled") === "true" || e.disabled) continue;
-      if (e.querySelector("input:not([type=hidden]):not([aria-hidden=true]),select")) continue;
-      const mostra = e.tagName === "INPUT" ? e.value : e.innerText;
-      const meu = proprio(e).replace(limpo(mostra), "").trim() || emVolta(e, [limpo(mostra)]) || limpo(e.placeholder);
+      if (!pronta && e.querySelector("input:not([type=hidden]):not([aria-hidden=true]),select")) continue;
+      const mostra = e.tagName === "INPUT" ? e.value : (e.querySelector(".react-dropdown-select-content") || e).innerText;
+      // Só um desenho dentro: é a bandeira do país, ao lado do telefone.
+      if (pronta && !limpo(mostra) && ![...e.querySelectorAll("input")].some(visivel)) continue;
+      const meu = proprio(e).replace(limpo(mostra), "").trim() || emVolta(e, [limpo(mostra), ...(pronta ? e.innerText.split("\n").map(limpo) : [])]) || limpo(e.placeholder);
       campos.push({
         id: marca(e), rotulo: rotulo(e, meu),
         tipo: "lista", opcoes: [], obrigatorio: e.getAttribute("aria-required") === "true",
@@ -195,6 +221,8 @@
       continue;
     }
     const tipo = e.tagName === "INPUT" ? e.type : e.tagName === "SELECT" ? "select" : "textarea";
+    // Opção de uma lista aberta não é um campo.
+    if (["radio", "checkbox"].includes(tipo) && e.closest('[role="option"],[role="listbox"]')) continue;
     if (["hidden", "submit", "button", "reset", "image", "search", "password"].includes(tipo)) continue;
     // Rádio, caixa e arquivo costumam ser escondidos atrás de um desenho.
     const disfarcado = ["radio", "checkbox"].includes(tipo) && [...(e.labels || [])].some(visivel);
@@ -217,6 +245,8 @@
     }
     const combo = e.getAttribute("role") === "combobox" || e.getAttribute("aria-autocomplete") === "list";
     const dono = legenda(e);
+    // O campo de celular que já nasce com "+55" está vazio.
+    const soPais = tipo === "tel" && /^\+\s?55$/.test(e.value.trim()) ? "+55" : "";
     campos.push({
       id: marca(e),
       rotulo: tipo === "checkbox" && dono ? limpo(`${dono}: ${rotulo(e)}`) : rotulo(e),
@@ -226,13 +256,14 @@
         tipo === "select" ? [...e.options].filter((o) => o.value && !o.disabled && escolhido(o.text)).map((o) => limpo(o.text))
         : tipo === "checkbox" ? ["Sim", "Não"] : [],
       obrigatorio,
-      exemplo: limpo(e.placeholder),
+      exemplo: soPais || limpo(e.placeholder),
       so_ano: e.maxLength === 4,
       secao: secao(e),
       atual:
         tipo === "checkbox" ? (e.checked ? "Sim" : "")
         : tipo === "select" ? (e.value ? escolhido(e.selectedOptions[0]?.text) : "")
         : tipo === "file" ? limpo([...e.files].map((f) => f.name).join(", "))
+        : soPais ? ""
         : (e.value ?? e.innerText ?? "").trim().slice(0, 5000),
       ...((v) => v && { ...v, tipo: "varios" })(
         tipo === "select" || ["text", "search"].includes(tipo) ? varios(e, rotulo(e)) : null),

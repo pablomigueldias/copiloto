@@ -22,7 +22,7 @@ from app.dominios.blog import api as blog_router
 from app.dominios.candidatura import api as candidatura_router
 from app.dominios.candidatura import api_formulario as formulario_router
 from app.dominios.candidatura import api_linkedin as linkedin_router
-from app.dominios.candidatura import navegador
+from app.dominios.candidatura.preenchimento import navegador
 from app.dominios.comercial import api as comercial_router
 from app.dominios.comercial import api_bot as comercial_bot_router
 from app.dominios.estudo import api as estudo_router
