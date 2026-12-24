@@ -17,7 +17,7 @@ export type EstadoFormulario = {
   aberto: boolean;
   fase:
     | "fechado" | "abrindo" | "login" | "lendo" | "preenchendo"
-    | "esperando" | "parado" | "liberar" | "erro";
+    | "esperando" | "sua_vez" | "parado" | "liberar" | "erro";
   aviso: string;
   url: string;
   /** Site para onde a página foi e que ainda não liberei. */

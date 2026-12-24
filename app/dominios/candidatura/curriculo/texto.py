@@ -5,14 +5,14 @@ import re
 
 from app.dominios.candidatura import ats
 from app.dominios.candidatura.curriculo.modelo import Curriculo
-from app.dominios.candidatura.perfil import Fatos, normalizar
+from app.dominios.candidatura.perfil import Fatos, idiomas, normalizar
 
 
 def como_texto(c: Curriculo, fatos: Fatos) -> str:
     """O currículo em texto puro — o que o ATS realmente lê.
 
     A ordem das seções é a que os parsers esperam em 2026: contato, resumo,
-    competências, experiência, projetos, formação, certificações.
+    competências, experiência, projetos, formação, certificações, idiomas.
     """
     p = fatos.perfil
     contato = p.contato or {}
@@ -63,12 +63,14 @@ def como_texto(c: Curriculo, fatos: Fatos) -> str:
             + (f" ({cert.get('ano')})" if cert.get("ano") else "")
             for cert in c.certificacoes
         ]
+    if linha := idiomas(fatos):
+        linhas += ["", "IDIOMAS", linha]
     return "\n".join(linhas)
 
 
 _SECAO_TEXTO = re.compile(
     r"^(RESUMO|COMPET[ÊE]NCIAS|EXPERI[ÊE]NCIA PROFISSIONAL|PROJETOS|FORMA[ÇC][ÃA]O|"
-    r"CERTIFICA[ÇC][ÕO]ES)\s*$"
+    r"CERTIFICA[ÇC][ÕO]ES|IDIOMAS)\s*$"
 )
 _BULLET_TEXTO = re.compile(r"^\s{2}-\s+(.+)$")
 # O `·` fica aqui de propósito: é o separador dos currículos gravados antes, e

@@ -12,6 +12,7 @@ da vaga e envio por fora.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -52,8 +53,6 @@ async def analisar(vaga_id: UUID, *, forcar: bool = False) -> Analise:
             if k in extrator.Requisitos.__slots__
         })
     else:
-        from datetime import UTC, datetime
-
         from app.dominios.candidatura.salario import nivel_por_experiencia
 
         # Vaga de "Júnior, Pleno e Sênior": vale a lista do meu nível.
@@ -125,8 +124,6 @@ async def gerar_curriculo(vaga_id: UUID, *, com_pdf: bool = True) -> Gerado:
     async with get_session() as session:
         alvo = await session.get(Vaga, vaga_id)
         alvo.curriculo_json = curriculo.como_json()
-        from datetime import UTC, datetime
-
         alvo.curriculo_gerado_em = datetime.now(UTC)
         await session.commit()
 

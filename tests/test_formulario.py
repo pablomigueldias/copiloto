@@ -9,11 +9,13 @@ import pytest
 from app.core.db.session import na_sessao
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
-from app.dominios.candidatura import formulario as f
-from app.dominios.candidatura import navegador as nav
 from app.dominios.candidatura import vagas
 from app.dominios.candidatura.modelos import PerfilMestre
+from app.dominios.candidatura.modelos.vaga import Vaga
 from app.dominios.candidatura.perfil import montar_fatos
+from app.dominios.candidatura.preenchimento import conexao, leitura, regras, respostas, sessao
+from app.dominios.candidatura.preenchimento import formulario as f
+from app.dominios.candidatura.preenchimento import navegador as nav
 
 PERFIL = {
     "nome": "Ana Souza Lima", "resumo": "Desenvolvedora Python.",
@@ -61,28 +63,28 @@ def fatos():
 
 
 async def resolver(*campos, site="gupy.io"):
-    lista = [f.Campo(id=str(i), **c) for i, c in enumerate(campos)]
+    lista = [regras.Campo(id=str(i), **c) for i, c in enumerate(campos)]
     await f.resolver(lista, site=site, fatos=fatos(), vaga=None)
     return lista
 
 
 def test_a_mesma_plataforma_em_empresas_diferentes():
-    assert f.plataforma("https://empresa-a.gupy.io/job/1") == f.plataforma("https://empresa-b.gupy.io/x")
-    assert f.plataforma("https://www.vagas.com.br/vaga") == "vagas.com.br"
+    assert regras.plataforma("https://empresa-a.gupy.io/job/1") == regras.plataforma("https://empresa-b.gupy.io/x")
+    assert regras.plataforma("https://www.vagas.com.br/vaga") == "vagas.com.br"
 
 
 def test_formatos_que_o_perfil_nao_tem_viram_vazio():
-    mes = f.Campo(id="1", rotulo="Início", tipo="month")
-    dia = f.Campo(id="1", rotulo="Início", tipo="date")
+    mes = regras.Campo(id="1", rotulo="Início", tipo="month")
+    dia = regras.Campo(id="1", rotulo="Início", tipo="date")
     # O ano sozinho: "12/2026" num campo de quatro letras virava "1220".
-    assert f.no_formato(f.Campo(id="1", rotulo="Ano de conclusão (ou previsão)", tipo="text"), "12/2026") == "2026"
-    assert f.no_formato(f.Campo(id="1", rotulo="Conclusão", tipo="text", so_ano=True), "12/2026") == "2026"
-    assert f.no_formato(f.Campo(id="1", rotulo="Mês e ano", tipo="text"), "12/2026") == "12/2026"
-    assert f.no_formato(f.Campo(id="1", rotulo="Fim", tipo="text", exemplo="dd/mm/aaaa"), "12/2026") == ""
+    assert f.no_formato(regras.Campo(id="1", rotulo="Ano de conclusão (ou previsão)", tipo="text"), "12/2026") == "2026"
+    assert f.no_formato(regras.Campo(id="1", rotulo="Conclusão", tipo="text", so_ano=True), "12/2026") == "2026"
+    assert f.no_formato(regras.Campo(id="1", rotulo="Mês e ano", tipo="text"), "12/2026") == "12/2026"
+    assert f.no_formato(regras.Campo(id="1", rotulo="Fim", tipo="text", exemplo="dd/mm/aaaa"), "12/2026") == ""
     assert f.no_formato(mes, "10/2025") == "2025-10"
     assert f.no_formato(dia, "10/2025") == ""
     assert f.no_formato(dia, "03/10/2025") == "2025-10-03"
-    assert f.no_formato(f.Campo(id="1", rotulo="UF", tipo="select", opcoes=["RJ"]), "SP") == ""
+    assert f.no_formato(regras.Campo(id="1", rotulo="UF", tipo="select", opcoes=["RJ"]), "SP") == ""
 
 
 async def test_regras_nao_chamam_o_claude_e_repetido_e_a_segunda_experiencia(claude):
@@ -99,7 +101,7 @@ async def test_regras_nao_chamam_o_claude_e_repetido_e_a_segunda_experiencia(cla
 async def test_um_formulario_por_vez_usa_a_proxima_experiencia(claude):
     usados = f.ja_na_pagina(fatos(), "Experiências\nDEV\nAcme\n10/2025 até hoje\nAdicionar experiência")
     assert usados == {"exp": [0], "form": [], "curso": []}
-    campos = [f.Campo(id=str(i), rotulo=r, tipo=t) for i, (r, t) in enumerate(
+    campos = [regras.Campo(id=str(i), rotulo=r, tipo=t) for i, (r, t) in enumerate(
         [("Empresa", "text"), ("Cargo", "text"), ("Trabalho atual", "checkbox")])]
     await f.resolver(campos, site="x.com", fatos=fatos(), vaga=None, usados=usados)
     assert [c.valor for c in campos] == ["Beta", "Analista", ""]
@@ -117,10 +119,11 @@ def test_a_secao_diz_de_quem_e_a_data():
     assert f.valor_da_chave("form_curso", fatos()) == "ADS"
     assert f.valor_da_chave("curso_descricao", fatos()) == "Python. Carga horária: 40h."
     assert f.valor_da_chave("curso_nivel", fatos()) == "Certificação"
-    assert f.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
-    assert f.na_secao("form_curso", "Cursos e certificações") == "curso_nome"
-    assert f.na_secao("exp_inicio", "Experiências") == "exp_inicio"
-    assert f.rotulo_limpo("Descrição das atividades 146/2000") == "descricao das atividades"
+    assert regras.na_secao("exp_inicio", "Quais são suas formações") == "form_inicio"
+    assert regras.na_secao("form_curso", "Cursos e certificações") == "curso_nome"
+    assert regras.na_secao("exp_inicio", "Experiências") == "exp_inicio"
+    assert regras.na_secao("exp_inicio", "Outras informações") == "exp_inicio"
+    assert regras.rotulo_limpo("Descrição das atividades 146/2000") == "descricao das atividades"
 
 
 async def test_aprende_a_interface_e_nao_pergunta_de_novo(claude):
@@ -154,6 +157,78 @@ async def test_sensivel_nunca_vai_ao_claude_nem_e_deduzido(claude):
     assert (r[0].valor, r[0].situacao) == ("Parda", "pronto")
 
 
+async def test_cadastro_do_perfil_vale_com_outro_rotulo_e_nao_vai_ao_claude(claude):
+    for k, v in {"CPF": "000.000.000-00", "Número": "10", "Sexo": "Feminino", "Gênero": "Cisgênero",
+                 "Possui CNH": "Sim", "Raça": "Parda", "Possui deficiência": "Não"}.items():
+        await na_sessao(f.guardar_resposta, k, v)
+    r = await resolver(
+        {"rotulo": "CPF * Pedimos o CPF para evitar candidatura duplicada", "tipo": "text"},
+        {"rotulo": "Num. Opcional", "tipo": "text"},
+        {"rotulo": "Gênero", "tipo": "select", "opcoes": ["Masculino", "Feminino"]},
+        {"rotulo": "Qual o seu gênero? Opcional", "tipo": "select", "opcoes": ["Cisgênero", "Transgênero"]},
+        {"rotulo": "Você possui CNH?", "tipo": "radio", "opcoes": ["Sim", "Não"]},
+        {"rotulo": "Qual a sua raça/cor? Opcional", "tipo": "select", "opcoes": ["Branca", "Parda"]},
+        {"rotulo": "Você possui alguma deficiência?", "tipo": "radio", "opcoes": ["Sim", "Não"]},
+        {"rotulo": "RG do responsável", "tipo": "text"},
+    )
+    assert [c.valor for c in r] == ["000.000.000-00", "10", "Feminino", "Cisgênero", "Sim", "Parda", "Não", ""]
+    assert claude.prompts == []
+
+
+async def test_hibrido_so_em_sao_paulo_e_genero_como_o_site_chama(claude):
+    for pergunta, resposta in {"Híbrido em São Paulo": "Sim", "Gênero": "Cisgênero", "Sexo": "Masculino",
+                               "Identidade de gênero": "Homem Cisgênero", "Fora dos grupos de diversidade": "Sim"}.items():
+        await na_sessao(f.guardar_resposta, pergunta, resposta)
+    hibrido = "Você tem disponibilidade para trabalhar no modelo híbrido em {}, Brasil, 1x por semana?*"
+    r = await resolver(
+        *({"rotulo": hibrido.format(c), "tipo": "radio", "opcoes": ["Sim", "Não"]} for c in ("São Paulo, São Paulo", "Recife, Pernambuco")),
+        {"rotulo": "Identidade de gênero", "tipo": "select", "opcoes": ["Cisgênero", "Transgênero"]},
+        {"rotulo": "Gênero", "tipo": "select", "opcoes": ["Feminino", "Masculino"]},
+        {"rotulo": "Não pertenço a nenhum dos grupos", "tipo": "checkbox", "opcoes": ["Sim", "Não"]},
+    )
+    assert [c.valor for c in r] == ["Sim", "", "Cisgênero", "Masculino", "Sim"]
+
+
+async def test_rotulos_da_workday(claude):
+    await na_sessao(f.guardar_resposta, "Rua", "Rua das Flores")
+    await na_sessao(f.guardar_resposta, "Número", "10")
+    claude.chaves = {"Have you ever worked for Acme?*": "ignorar", "Buscar vagas": "ignorar"}
+    r = await resolver(
+        {"rotulo": "Sobrenome da mãe", "tipo": "text"}, {"rotulo": "Linha de endereço 1*", "tipo": "text"},
+        {"rotulo": "Código telefônico do país*", "tipo": "text"}, {"rotulo": "Buscar vagas", "tipo": "text"},
+        {"rotulo": "Have you ever worked for Acme?*", "tipo": "radio", "opcoes": ["Sim", "Não"]},
+    )
+    assert [c.valor for c in r] == ["", "Rua das Flores, 10", "", "", ""]
+    assert [c.situacao for c in r] == ["perguntar", "pronto", "ignorado", "ignorado", "perguntar"]
+    assert not respostas.da_para_responder(r[0]) and respostas.da_para_responder(r[4])
+
+
+def test_como_ficou_sabendo_e_a_fonte_da_vaga():
+    vaga = Vaga(fonte="Linkedin")
+    campos = [regras.Campo(id="0", rotulo="Como você ficou sabendo sobre nós?*", tipo="select", opcoes=["Gupy", "LinkedIn"]),
+              regras.Campo(id="1", rotulo="Como você ficou sabendo sobre nós?*", tipo="text", exemplo="Pesquisar")]
+    for c in campos:
+        c.chave = regras.chave_por_regra(c)
+        f.decidir(c, fatos=fatos(), vaga=vaga, respostas={})
+    assert [(c.valor, c.situacao) for c in campos] == [("LinkedIn", "pronto"), ("Linkedin", "perguntar")]
+
+
+async def test_telefone_com_codigo_do_pais(claude):
+    campo = {"rotulo": "Celular*", "tipo": "tel", "exemplo": "55 (00) 00000-0000"}
+    r = await resolver(campo, {**campo, "atual": "1 (19) 00000-000"}, {**campo, "atual": "55 (11) 90000-0000"})
+    assert r[0].valor == "5511900000000"
+    assert [c.situacao for c in r[1:]] == ["diferente", "preenchido"]
+    (c,) = await resolver({**campo, "exemplo": "+55"})
+    assert (c.valor, c.situacao) == ("+5511900000000", "pronto")
+
+
+async def test_habilidades_de_comportamento_saem_da_lista_do_site(claude):
+    lista = ["Comunicação", "Organização", "Liderança", "Proatividade", "Flexibilidade", "Empatia",
+             "Foco no cliente", "Autoconfiança", "Falar em público", "Trabalho em equipe"]
+    (c,) = await resolver({"rotulo": "Pesquise uma habilidade", "tipo": "varios", "opcoes": lista})
+    assert (c.valor, c.situacao, c.opcoes) == ("", "perguntar", lista) and respostas.da_para_responder(c)
+
+
 async def test_o_claude_responde_pelo_perfil_sem_inventar(claude):
     claude.respostas = {
         "Seu nível?": "Pleno", "Seu inglês?": "Nativo", "Conte um projeto": "Fiz 97 sistemas em Kubernetes.",
@@ -165,11 +240,19 @@ async def test_o_claude_responde_pelo_perfil_sem_inventar(claude):
         {"rotulo": "CPF", "tipo": "text"}, {"rotulo": "Pretensão salarial", "tipo": "text"},
         {"rotulo": "Possui deficiência?", "tipo": "radio", "opcoes": ["Sim", "Não"]},
     )
-    pode = [c for c in campos if f.da_para_responder(c)]
+    pode = [c for c in campos if respostas.da_para_responder(c)]
     assert [c.rotulo for c in pode] == ["Seu nível?", "Seu inglês?", "Conte um projeto"]
-    r = await f.responder(pode, fatos=fatos(), vaga=None)
+    r = await respostas.responder(pode, fatos=fatos(), vaga=None)
     assert r["0"] == ("Pleno", []) and "1" not in r  # opção que não existe não entra
     assert len(r["2"][1]) == 2  # número e tecnologia fora do perfil: avisa
+
+
+async def test_rascunho_vem_sem_embrulho_e_o_que_falta_nao_e_tecnologia(monkeypatch):
+    async def gerar(*a, **k):
+        return RespostaCrua(texto='{"resposta": "{{FALTA: qual adaptação}}"}', modelo="x")
+
+    monkeypatch.setattr(f.gateway, "gerar", gerar)
+    assert await respostas.rascunho("Precisa de adaptação?", fatos=fatos(), vaga=None) == ("{{FALTA: qual adaptação}}", [])
 
 
 async def test_o_que_ja_esta_escrito_nao_e_trocado_sozinho(claude):
@@ -182,7 +265,7 @@ async def test_o_que_ja_esta_escrito_nao_e_trocado_sozinho(claude):
 
 def test_link_que_nao_abre():
     for link in (None, "", "file:///etc/passwd", "javascript:1", "https://www.linkedin.com/jobs/1"):
-        with pytest.raises(nav.NavegadorErro):
+        with pytest.raises(sessao.NavegadorErro):
             nav.validar_link(link)
 
 
@@ -235,6 +318,59 @@ const mostra=(nomes)=>{l2.innerHTML='';nomes.forEach(o=>{const b=document.create
 hab.onfocus=()=>mostra(['Autoconfiança','Empatia']);l2.onmousedown=(e)=>e.preventDefault();hab.onblur=()=>setTimeout(()=>l2.innerHTML='',50);
 hab.oninput=()=>{const q=hab.value;setTimeout(()=>q&&q===hab.value&&mostra(['Excel','Python','PostgreSQL','Docker'].filter(x=>x.toLowerCase().includes(q.toLowerCase()))),400)};
 </script>"""
+CNH = """<!doctype html><style>label{cursor:pointer}</style><section><h2>Outras informações</h2>
+<div tabindex=0><p>Qual a categoria da sua CNH?*</p><div id=chips><input id=inputField placeholder="Selecione..."></div>
+<div id=ops></div></div></section><script>
+// Como no site real: as opções só existem na página com a lista aberta.
+const mostra=()=>{ops.innerHTML=['Selecionar todos','ACC','A','B','C'].filter((o)=>o.toLowerCase().includes(inputField.value.toLowerCase()))
+  .map((o)=>`<div><label><input type=checkbox id="${o}"></label><label for="${o}"><span>${o}</span></label></div>`).join('')};
+inputField.onclick=inputField.oninput=mostra;
+inputField.onblur=()=>setTimeout(()=>{ops.innerHTML=''},80);ops.onmousedown=(e)=>e.preventDefault();
+ops.onchange=(e)=>{chips.insertAdjacentHTML('afterbegin',`<div class=chip><div role=tooltip>${e.target.id}</div><p>${e.target.id}</p>
+<button type=button data-testid=close-button><span data-icon=cancel></span></button></div>`);inputField.placeholder=''};
+</script>"""
+INHIRE = """<!doctype html><style>.react-dropdown-select{cursor:pointer}</style><section><h2>Seus dados</h2>
+<div><label for=tel>Celular com DDD</label><div><div class=react-dropdown-select aria-label="Dropdown select"><div class=react-dropdown-select-content><svg width=20 height=20></svg></div>
+<input name=ddi style="opacity:0;width:0;position:absolute"></div><input id=tel type=tel value="+55"></div></div><div id=resto></div></section><script>
+// Como no inHire: a caixa tem um campo invisível dentro, e a cidade só abre depois do país.
+const caixa=(nome,rotulo,vazio,ops,depois)=>{const d=document.createElement('div');d.id='c_'+nome;
+  d.innerHTML=`<label for=${nome}>${rotulo}</label><div id=${nome}><div class=react-dropdown-select aria-label="Dropdown select"><div class=react-dropdown-select-content>${vazio}</div>
+  <input name=${nome} tabindex=-1 style="opacity:0;width:0;position:absolute"></div></div>`;
+  const b=d.querySelector('.react-dropdown-select');b.onclick=()=>{const aberta=b.querySelector('.ops');if(aberta)return aberta.remove();
+    const l=document.createElement('div');l.className='ops';
+    if(ops.length>9){const q=document.createElement('input');q.placeholder='Pesquisar';q.onclick=(e)=>e.stopPropagation();l.append(q);
+      q.oninput=()=>setTimeout(()=>mostra(ops.filter((o)=>o.toLowerCase().includes(q.value.toLowerCase()))),1500)}
+    const mostra=(quais)=>{l.querySelectorAll('[role=option]').forEach((x)=>x.remove());for(const o of quais.slice(0,10)){const s=document.createElement('div');s.setAttribute('role','option');s.textContent=o;
+      s.onclick=(e)=>{e.stopPropagation();b.firstElementChild.textContent=o;l.remove();depois?.()};l.append(s)}};mostra(ops);b.append(l)};return d};
+resto.append(caixa('pais','País de origem*','Selecione o país',['Argentina (AR)','Brasil (BR)'],()=>{
+  if(!window.cidade)resto.append(caixa('cidade','Cidade*','Informe sua cidade',[...Array.from({length:30},(_,i)=>'Outra '+i+' - AC'),'Campinas - AC','Campinas - SP','Campinas do Sul - SP']))}));
+resto.append(caixa('id','Qual é a sua identidade de gênero?','Selecione',['Mulher Cisgênero','Homem Cisgênero']));
+resto.append(caixa('cor','Qual é a sua cor ou raça?','Selecione',['Branca','Parda']));
+resto.append(caixa('pcd','Deseja se candidatar para a vaga como pessoa com deficiência?','Selecione',['Sim','Não']));
+</script>"""
+RECRIA = """<!doctype html><section><h2>Minhas informações</h2>
+<label>Como você ficou sabendo sobre nós?*<input id=fonte placeholder=Pesquisar onclick="ops.hidden=false"></label>
+<div id=ops role=listbox hidden><div role=option><label><input type=radio name=o>Agency</label></div></div>
+<fieldset><legend>Have you ever worked for Acme?*</legend>
+<label><input type=radio name=t>Sim</label><label><input type=radio name=t>Não</label></fieldset>
+<div id=campos><p><label>Nome(s)*<input id=nome></label></p><p><label>Sobrenome da mãe<input id=mae></label></p>
+<p><label>Sobrenome*<input id=sobrenome></label></p><p><label>Linha de endereço 1*<input id=rua></label></p>
+<p><label>Código telefônico do país*<input id=pais placeholder=Pesquisar></label></p>
+<p><label>Cidade*<input id=cidade></label></p><p><label>Celular*<input id=cel></label></p></div>
+<div style="height:3000px"></div></section><script>
+// Como na Workday: cada escrita recria os outros campos, com o mesmo valor.
+window.focos=0;
+const liga=(e)=>{e.onfocus=()=>window.focos++;e.onblur=()=>{for(const x of campos.querySelectorAll('input')){
+  if(x===e)continue;const n=document.createElement('input');n.id=x.id;n.placeholder=x.placeholder;n.value=x.value;liga(n);x.replaceWith(n)}}};
+campos.querySelectorAll('input').forEach(liga);
+// Este campo nunca aceita: o clique é tampado.
+cidade.parentElement.style.position='relative';
+cidade.parentElement.insertAdjacentHTML('beforeend','<i style="position:absolute;inset:0;z-index:9"></i>');
+</script>"""
+CELULAR = """<!doctype html><label>Celular com DDD<input id=livre type=tel value="+55"></label>
+<label>Telefone<input id=fixo type=tel value="+55"></label><script>
+fixo.oninput=()=>{if(!fixo.value.startsWith('+55'))fixo.value='+55'};
+</script>"""
 PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <label>Nome completo <input id=nome></label>
 <label for=e>E-mail</label><input id=e type=email value="outro@exemplo.com.br">
@@ -256,6 +392,22 @@ PAGINA = """<!doctype html><title>Vaga</title><form action="/enviado">
 <button>Enviar</button></form>"""
 
 
+# inHire: a segunda aba só destrava com a primeira completa.
+ABAS = """<!doctype html><form onsubmit="document.title='ENVIOU';return false"><button type=button data-id=informationForm onclick="info.hidden=!(div.hidden=true)">1. Informações</button>
+<button type=button id=aba data-id=diversityForm data-disabled=true onclick="if(aba.dataset.disabled!=='true'){div.hidden=!(info.hidden=true);document.title+='aba'}">2. Diversidade</button>
+<div id=info><label>Nome completo*<input id=nome oninput="ve()"></label><label>Pretensão salarial como CLT*<input id=sal oninput="ve()"></label><button type=button onclick="document.title='AVANCOU'">Avançar</button></div>
+<div id=div hidden><label>Qual é a sua cor ou raça?<select id=cor><option value="">Selecione<option>Branca<option>Parda</select></label><button>Continuar inscrição</button></div></form>
+<script>const ve=()=>{aba.dataset.disabled=String(!(nome.value&&sal.value))}</script>"""
+# Catho: cargo e empresa são texto livre, com sugestões que não têm o que escrevi.
+CATHO = """<div id=v><h2>Experiência profissional</h2><div id=lista></div><button id=add type=button ADD onclick="d.hidden=!(v.hidden=true)">adicionar experiência</button></div>
+<form id=d hidden onsubmit="return false"><h1>Experiência profissional</h1><label for=cargo>Qual era o seu cargo *</label><input id=cargo role=combobox aria-autocomplete=list oninput="sugere()" onblur="sug.innerHTML=''"><br>
+<label for=company>Qual é o nome da empresa *</label><input id=company role=combobox aria-autocomplete=list oninput="sugere()" onblur="sug.innerHTML=''"><div id=sug></div>
+<button type=button onclick="if(!company.value||!cargo.value)return;lista.innerHTML+='<p>'+company.value+' - '+(MUDA?'Outro cargo':cargo.value)+'</p>';company.value=cargo.value='';v.hidden=!(d.hidden=true)">Salvar</button>
+<button type=button onclick="document.title='VOLTOU'">Voltar</button></form>
+<script>if(DEMORA){v.append('Aguarde, carregando!');setTimeout(()=>{v.lastChild.remove();lista.innerHTML='<p>Acme - Dev</p>'},1500)}
+const sugere=()=>{sug.innerHTML='<div role=option>Outra Ltda</div><div role=option>Mais uma SA</div>'}</script>"""
+
+
 @pytest.fixture
 async def janela(claude, monkeypatch, tmp_path):
     pytest.importorskip("playwright")
@@ -264,7 +416,7 @@ async def janela(claude, monkeypatch, tmp_path):
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
         corpo = ("<input type=password>" if "entrar" in pedidos[-1]
-                 else VARIAS if "varias" in pedidos[-1] else DESENHADO if "desenhado" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
+                 else INHIRE if "inhire" in pedidos[-1] else RECRIA if "recria" in pedidos[-1] else CELULAR if "celular" in pedidos[-1] else CNH if "cnh" in pedidos[-1] else VARIAS if "varias" in pedidos[-1] else DESENHADO if "desenhado" in pedidos[-1] else ABAS if "abas" in pedidos[-1] else CATHO.replace("ADD", "disabled" * ("cathomao" in pedidos[-1])).replace("MUDA", "true" if "cathomuda" in pedidos[-1] else "false").replace("DEMORA", "true" if "cathocheia" in pedidos[-1] else "false") if "catho" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -272,9 +424,12 @@ async def janela(claude, monkeypatch, tmp_path):
 
     servidor = await asyncio.start_server(atender, "127.0.0.1", 0)
     base = f"http://127.0.0.1:{servidor.sockets[0].getsockname()[1]}"
-    monkeypatch.setattr(nav, "SEM_JANELA", True)
-    monkeypatch.setattr(nav, "INTERVALO", 0.1)
-    monkeypatch.setattr(nav, "SESSAO", tmp_path / "navegador")
+    monkeypatch.setattr(conexao, "SEM_JANELA", True)
+    monkeypatch.setattr(nav.settings, "chrome_perfil", "")
+    monkeypatch.setattr(sessao, "INTERVALO", 0.1)
+    monkeypatch.setattr(sessao, "MINHA_VEZ", 0.5)
+    monkeypatch.setattr(sessao, "PAUSA", 0)
+    monkeypatch.setattr(conexao, "SESSAO", tmp_path / "navegador")
     monkeypatch.setattr(nav, "TELA", tmp_path / "tela")
 
     async def criar(session):
@@ -311,11 +466,11 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch, tm
     await nav.abrir(v.link, vaga_id=str(v.id))
     await esperar("esperando")
     for _ in range(80):  # a pesquisa de salário termina depois da primeira leitura
-        if await nav._pagina(nav._sessao()).input_value("#sal") == "2":
+        if await sessao.pagina_de(nav._sessao()).input_value("#sal") == "2":
             break
         await asyncio.sleep(0.1)
     campos = await esperar("esperando")
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     assert await pagina.input_value("#nome") == "Ana Souza Lima"
     assert await pagina.input_value("#uf") == "2"
     assert await pagina.input_value("#e") == "outro@exemplo.com.br"
@@ -352,7 +507,7 @@ async def test_preenche_de_verdade_e_nunca_envia(janela, claude, monkeypatch, tm
     await nav.responder(campos["E-mail"]["id"], "ana@exemplo.com.br", guardar=False)
     assert await pagina.is_checked('input[value="n"]')
     assert await pagina.input_value("#e") == "ana@exemplo.com.br"
-    with pytest.raises(nav.NavegadorErro):
+    with pytest.raises(sessao.NavegadorErro):
         await nav.responder(campos["Aceita viajar?"]["id"], "Talvez", guardar=False)
 
     for _ in range(50):
@@ -384,7 +539,7 @@ async def test_espera_o_login_continua_depois_e_nao_escreve_em_outro_site(janela
     base, _ = janela
     await nav.abrir(f"{base}/entrar")
     await esperar("login")
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     await pagina.goto(f"{base}/vaga")
     await esperar("esperando")
     assert await pagina.input_value("#nome") == "Ana Souza Lima"
@@ -403,7 +558,7 @@ async def test_salvei_a_primeira_experiencia_e_vem_a_segunda(janela, claude):
     claude.chaves = {"Data de início": "exp_inicio"}
     await nav.abrir(f"{base}/umporvez")
     await esperar("esperando")
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     assert await pagina.input_value("#empresa") == "Acme"
     await pagina.click("button")
     await pagina.wait_for_function("empresa.value == 'Beta' && ini.value == '04/2024'", timeout=15000)
@@ -416,10 +571,51 @@ async def test_cadastra_todos_os_cursos_que_valem_e_nao_toca_no_resto(janela):
     await nav.abrir(f"{base}/cursos")
     await esperar("esperando")
     await asyncio.wait_for(nav._sessao().lote, 40)  # começa sem eu pedir
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     assert (await pagina.inner_text("#lista")).split("\n\n") == ["Python 3", "SQL Avançado", "Docker na prática"]
     assert "cadastrei 3" in nav.estado()["aviso"]
     assert await pagina.title() != "ENVIOU"
+
+
+@pytest.mark.ui
+@pytest.mark.parametrize("eu_abro", [False, True])
+async def test_salva_uma_por_uma_quando_o_formulario_esconde_a_lista(janela, claude, eu_abro):
+    base, _ = janela
+    claude.chaves.update({"Qual era o seu cargo *": "exp_cargo", "Qual é o nome da empresa *": "exp_empresa"})
+    await nav.abrir(f"{base}/catho{'mao' * eu_abro}")
+    pagina = sessao.pagina_de(nav._sessao())
+    if eu_abro:  # o clique dele não pegou, e eu mesmo abri
+        while "Parei" not in nav.estado()["aviso"]:
+            await asyncio.sleep(0.2)
+        await pagina.evaluate("add.disabled = false; add.click()")
+    try:
+        await pagina.wait_for_function("document.querySelectorAll('#lista p').length === 2", timeout=50000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    assert await pagina.evaluate("lista.innerText.split('\\n').filter(Boolean)") == ["Acme - Dev", "Beta - Analista"]
+    assert await pagina.title() != "VOLTOU"
+
+
+@pytest.mark.ui
+@pytest.mark.parametrize(("pagina_", "ficou"), [("cathocheia", ["Acme - Dev", "Beta - Analista"]),
+                                                ("cathomuda", ["Acme - Outro cargo", "Beta - Outro cargo"])])
+async def test_nao_repete_o_que_o_site_demora_a_mostrar_ou_renomeia(janela, claude, pagina_, ficou):
+    base, _ = janela
+    claude.chaves.update({"Qual era o seu cargo *": "exp_cargo", "Qual é o nome da empresa *": "exp_empresa"})
+    await nav.abrir(f"{base}/{pagina_}")
+    pagina = sessao.pagina_de(nav._sessao())
+    try:
+        await pagina.wait_for_function("document.querySelectorAll('#lista p').length === 2", timeout=40000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await asyncio.sleep(3)  # tempo de sobra para repetir, se fosse repetir
+    assert await pagina.evaluate("lista.innerText.split('\\n').filter(Boolean)") == ficou
+
+
+def test_a_catho_corta_o_cargo_no_traco():
+    ana = montar_fatos(PerfilMestre(nome="Ana", experiencias=[{"empresa": "Acme", "cargo": "Dev - Projetos de IA"}]))
+    assert f.ja_na_pagina(ana, "Dev - Acme\n10/2025 - Atual")["exp"] == [0]
+    assert f.ja_na_pagina(ana, "Analista - Acme")["exp"] == []
 
 
 @pytest.mark.ui
@@ -430,7 +626,7 @@ async def test_seleciona_marca_e_poe_so_o_ano(janela, claude):
                         "Tenho experiência com Python": "Sim", "Quero receber novidades": "Sim", "Li e aceito os termos": "Sim"}
     await nav.abrir(f"{base}/desenhado")
     await esperar("esperando")
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     try:
         await pagina.wait_for_function("py.checked && nivel.innerText.includes('Superior')", timeout=15000)
     except Exception as e:
@@ -449,7 +645,7 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
     claude.chaves = {"Descrição das atividades": "exp_descricao"}
     claude.respostas = {"Cargos de interesse": "Desenvolvedor(a) Python | Astronauta | Desenvolvedor(a) de IA"}
     await nav.abrir(f"{base}/varias")
-    pagina = nav._pagina(nav._sessao())
+    pagina = sessao.pagina_de(nav._sessao())
     try:
         await pagina.wait_for_function("n1.textContent == '2/2 Cargos'", timeout=20000)
     except Exception as e:
@@ -475,3 +671,151 @@ async def test_escolhe_varias_e_abre_o_mais_sem_texto(janela, claude):
     assert len(claude.prompts) - antes <= 3
     assert len(await pagina.evaluate(escolhas, "#c1 .chip")) == 2
     assert len(await pagina.evaluate(escolhas, "#c2 .chip")) == 2  # a tela mudou e não escolheu de novo
+
+
+@pytest.mark.ui
+async def test_categoria_da_cnh_escolhe_e_le_a_etiqueta(janela, claude):
+    base, _ = janela
+    await na_sessao(f.guardar_resposta, "Categoria da CNH", "B")
+    await nav.abrir(f"{base}/cnh")
+    pagina = sessao.pagina_de(nav._sessao())
+    try:
+        await pagina.wait_for_selector(".chip", timeout=15000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await asyncio.sleep(1)
+    campos = await esperar("esperando")
+    assert await pagina.evaluate("[...document.querySelectorAll('.chip p')].map((e) => e.textContent)") == ["B"]
+    assert campos["Qual a categoria da sua CNH?*"]["situacao"] == "preenchido", campos
+    # Página que já abre com a etiqueta: o nome do campo continua sendo a pergunta.
+    await pagina.evaluate("document.querySelectorAll('[data-copiloto-escolhidos]').forEach((e) => e.removeAttribute('data-copiloto-escolhidos'))")
+    lido = await pagina.evaluate(leitura.LER)
+    assert [c["rotulo"] for c in lido["campos"]] == ["Qual a categoria da sua CNH?*"]
+
+
+@pytest.mark.ui
+async def test_listas_do_inhire(janela, claude):
+    base, _ = janela
+    for pergunta, resposta in {"País": "Brasil", "Identidade de gênero": "Homem Cisgênero", "Raça": "Branca",
+                               "Possui deficiência": "Não"}.items():
+        await na_sessao(f.guardar_resposta, pergunta, resposta)
+    await nav.abrir(f"{base}/inhire")
+    pagina = sessao.pagina_de(nav._sessao())
+    try:
+        await pagina.wait_for_function("document.querySelector('#cidade')?.innerText.includes(' - ')", timeout=20000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    campos = await esperar("esperando")
+    assert await pagina.evaluate("['pais','cidade','id','cor','pcd'].map((n) => document.getElementById(n).innerText.trim())") == [
+        "Brasil (BR)", "Campinas - SP", "Homem Cisgênero", "Branca", "Não"], campos
+    assert {c["situacao"] for c in campos.values()} == {"preenchido"}, campos
+
+
+@pytest.mark.ui
+async def test_segue_para_a_aba_de_diversidade_e_nao_envia(janela, claude, monkeypatch):
+    base, _ = janela
+    monkeypatch.setitem(nav.sites.PROXIMA_ABA, regras.plataforma(base), nav.sites.PROXIMA_ABA["inhire.app"])
+    await na_sessao(f.guardar_resposta, "Raça", "Branca")
+    await nav.abrir(f"{base}/abas")
+    pagina = sessao.pagina_de(nav._sessao())
+    await esperar("esperando")
+    await asyncio.sleep(1.5)
+    assert await pagina.evaluate("[nome.value, div.hidden]") == ["Ana Souza Lima", True]  # falta o salário
+    await pagina.evaluate("sal.value = '1000'; ve()")
+    try:
+        await pagina.wait_for_function("cor.value === 'Branca'", timeout=20000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await pagina.evaluate("document.querySelector('[data-id=informationForm]').click()")
+    await asyncio.sleep(2)
+    assert await pagina.evaluate("[info.hidden, document.title]") == [False, "aba"]  # voltei, e ele não insiste
+
+
+@pytest.mark.ui
+async def test_site_que_recria_os_campos_nao_faz_recomecar(janela, claude):
+    base, _ = janela
+    claude.chaves = {"Nome(s)*": "primeiro_nome"}
+    await nav.abrir(f"{base}/recria")
+    campos = await esperar("esperando")
+    pagina = sessao.pagina_de(nav._sessao())
+    assert await pagina.evaluate("[nome.value, sobrenome.value, mae.value, pais.value, cel.value]") == [
+        "Ana", "Souza Lima", "", "", "(11) 90000-0000"], campos
+    assert campos["Cidade*"]["situacao"] == "falhou"
+    assert campos["Have you ever worked for Acme?*"]["opcoes"] == ["Sim", "Não"]
+    # Abro a lista e escolho com calma: a opção não é campo, e ele não insiste no que falhou.
+    focos = await pagina.evaluate("window.focos")
+    await pagina.click("#fonte")
+    await pagina.evaluate("scrollTo(0, 1500)")
+    await asyncio.sleep(2)
+    await esperar("esperando")
+    assert await pagina.evaluate("[window.focos, scrollY]") == [focos, 1500]
+    assert "Agency" not in {c["rotulo"] for c in nav.estado()["campos"]}
+
+
+@pytest.mark.ui
+async def test_espera_enquanto_eu_mexo_na_pagina(janela):
+    base, _ = janela
+    await nav.abrir(f"{base}/celular")
+    await esperar("esperando")
+    s = nav._sessao()
+    pagina = sessao.pagina_de(s)
+    await pagina.mouse.move(10, 10)
+    await pagina.evaluate("document.body.insertAdjacentHTML('afterbegin', '<label>Nome completo<input id=nome></label>')")
+    for i in range(15):
+        await pagina.mouse.move(20 + i, 10)
+        await asyncio.sleep(0.1)
+    assert (await pagina.input_value("#nome"), s.fase) == ("", "sua_vez")
+    await pagina.wait_for_function("nome.value == 'Ana Souza Lima'", timeout=10000)
+    # O meu próprio mouse e as minhas teclas não contam como dele.
+    assert not await sessao.dono_mexendo(s)
+
+
+@pytest.mark.ui
+async def test_celular_que_ja_nasce_com_o_codigo_do_pais(janela):
+    base, _ = janela
+    await nav.abrir(f"{base}/celular")
+    campos = await esperar("esperando")
+    pagina = sessao.pagina_de(nav._sessao())
+    assert await pagina.evaluate("[livre.value, fixo.value]") == ["+5511900000000"] * 2, campos
+
+
+@pytest.mark.ui
+async def test_no_meu_chrome_so_mexe_na_aba_que_abriu(janela, monkeypatch, tmp_path):
+    from playwright.async_api import async_playwright
+
+    base, _ = janela
+    async with async_playwright() as pw:
+        meu = await pw.chromium.launch_persistent_context(
+            tmp_path / "chrome", headless=True, args=["--remote-debugging-port=0"])
+        minha = meu.pages[0]
+        await minha.goto(f"{base}/vaga")
+        monkeypatch.setattr(nav.settings, "chrome_perfil", str(tmp_path / "chrome"))
+
+        for _ in range(2):  # a segunda vaga troca a aba da primeira
+            await nav.abrir(f"{base}/vaga")
+            await esperar("esperando")
+            assert len(meu.pages) == 2
+        aba = sessao.pagina_de(nav._sessao())
+        assert await aba.input_value("#nome") == "Ana Souza Lima"
+        assert await minha.input_value("#nome") == ""
+
+        async with aba.expect_popup():
+            await aba.evaluate("window.open('/entrar', '_blank', 'noopener')")
+        await esperar("login")  # segue a aba que o site abriu
+
+        await nav.fechar()
+        assert meu.pages == [minha] and nav.estado()["aberto"] is False
+
+        await nav.abrir(f"{base}/vaga")
+        await sessao.pagina_de(nav._sessao()).close()
+        for _ in range(50):
+            if not nav.estado()["aberto"]:
+                break
+            await asyncio.sleep(0.1)
+        assert nav.estado()["aberto"] is False and meu.pages == [minha]
+        await meu.close()
+
+
+async def test_chrome_sem_permissao_explica_o_que_fazer(tmp_path):
+    with pytest.raises(sessao.NavegadorErro, match="chrome://inspect"):
+        await conexao.meu_chrome(tmp_path, None)

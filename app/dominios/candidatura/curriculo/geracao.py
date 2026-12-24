@@ -179,13 +179,25 @@ _NIVEIS = r"(?:j[uú]nior|jr\.?|pleno|pl\.?|s[eê]nior|sr\.?)"
 _VARIOS_NIVEIS = re.compile(rf"\b{_NIVEIS}(?:\s*(?:,|/|\be\b|\bou\b)\s*{_NIVEIS})+", re.I)
 _NOME_DO_NIVEL = {"junior": "Júnior", "pleno": "Pleno", "senior": "Sênior", "estagio": "Estágio"}
 
+_CARGO = re.compile(
+    r"\b(desenvolvedor|dev\b|developer|program|engenh|engineer|analista|analyst|cientista|scientist|arquitet|architect|"
+    r"especialista|specialist|consultor|consultant|tecnic|estagi|intern\b|trainee|assistente|auxiliar|administrador|"
+    r"lider|lead\b|coordenador|supervisor|gerente|manager|gestor|diretor|head\b|product owner|scrum master|"
+    r"pesquisador|professor|instrutor|designer|tester|suporte)"
+)
+
 
 def titulo_de_um_nivel(titulo: str | None, senioridade: str | None) -> str:
     """"Cientista de Dados Júnior, Pleno e Sênior" → "Cientista de Dados Júnior".
 
-    O título continua o do anúncio, mas o currículo é de uma pessoa, com um nível.
+    O título continua o do anúncio, mas o currículo é de uma pessoa, com um nível: sem o
+    "(a)", sem parêntese aberto e com um cargo ("Agentes de IA" é o assunto da vaga).
     """
-    titulo = str(titulo or "").strip()
+    titulo = re.sub(r"\s*\((?:o/)?as?\)|(?<=or|ro)/a\b", "", str(titulo or ""), flags=re.I).strip()
+    if titulo.rfind("(") > titulo.rfind(")"):  # o anúncio foi copiado pela metade
+        titulo = f"{titulo})" if titulo[-1] != "(" else titulo[:-1].strip()
+    if titulo and not _CARGO.search(normalizar(titulo)):
+        titulo = f"Desenvolvedor - {titulo}"
     m = _VARIOS_NIVEIS.search(titulo)
     if not m:
         return titulo
@@ -220,13 +232,13 @@ async def gerar(
     extras = frozenset({normalizar(empresa_vaga)} if empresa_vaga else set())
 
     curriculo = Curriculo(
-        # O título é o do anúncio, letra por letra — não o que o modelo acha
+        # O título é o do anúncio, com as palavras dele — não o que o modelo acha
         # que o cargo é. "Desenvolvedor de IA" e "Engenheiro de IA" são a mesma
         # vaga para mim e strings diferentes para o filtro, e quem decide qual
         # das duas ranqueia é quem escreveu o anúncio.
         titulo=titulo_de_um_nivel(titulo_vaga, requisitos.senioridade)[:120],
         formacao=[_com_periodo(f) for f in fatos.perfil.formacao or []],
-        certificacoes=_selecionar_certificacoes(fatos, requisitos),
+        certificacoes=_selecionar_certificacoes(fatos, requisitos, titulo=titulo_vaga or ""),
     )
 
     topo = await _chamar(PROMPT_TOPO.format(**contexto), SCHEMA_TOPO, "topo")

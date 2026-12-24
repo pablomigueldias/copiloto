@@ -277,11 +277,11 @@ _TABELA: tuple[tuple[str, tuple[str, ...]], ...] = (
         "embeddings", "busca semantica", "sentence-transformers", "bge-m3",
         "gemini", "groq", "openai", "transformers", "nlp", "deep learning",
         "agentes", "langchain", "bedrock", "amazon bedrock", "claude",
-        "claude 3 haiku", "ia generativa", "llm local", "llm",
+        "claude 3 haiku", "ia generativa", "llm local", "llm", "spacy", "faster-whisper",
     )),
     ("Dados e Pipelines", (
         "postgresql", "pgvector", "alembic", "redis", "mongodb", "mysql",
-        "sqlite", "minio", "s3", "migrations", "versionamento de banco",
+        "sqlite", "sql server", "minio", "s3", "migrations", "versionamento de banco",
         "modelagem de dados", "full-text", "pipeline de dados", "pipelines",
         "pipeline", "ingestao", "indexacao", "etl", "elt", "chunking",
         "data warehouse", "processamento de dados",
@@ -293,9 +293,9 @@ _TABELA: tuple[tuple[str, tuple[str, ...]], ...] = (
     )),
     ("Frameworks e Arquitetura", (
         "fastapi", "sqlalchemy", "pydantic", "react", "nextjs", "next.js",
-        "vue", "django", "flask", "express", "nodejs", "tailwind", "vite",
+        "vue", "django", "flask", "express", "nodejs", "node.js", "streamlit", "tailwind", "vite",
         "arq", "celery", "api rest", "microsservicos", "microservicos",
-        "microservices", "arquitetura de software", "arquitetura",
+        "microservices", "arquitetura de software", "arquitetura", "engenharia de software",
         "programacao assincrona", "async", "worker assincrono", "worker",
         "event-driven", "orientado a eventos",
     )),
@@ -304,6 +304,7 @@ _TABELA: tuple[tuple[str, tuple[str, ...]], ...] = (
         "step functions", "aws step functions", "lambda", "iam",
         "gcp", "azure", "observabilidade", "monitoramento", "logs",
         "seguranca", "autenticacao", "deploy", "wordpress", "whm", "cpanel",
+        "caddy", "vercel", "render", "github",
     )),
     ("Testes, Qualidade e Processo", (
         "pytest", "playwright", "ruff", "lint", "tdd", "code review",

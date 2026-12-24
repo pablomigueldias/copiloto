@@ -1,6 +1,8 @@
 """A camada que vale: nenhuma tecnologia fora do perfil passa."""
 from __future__ import annotations
 
+import re
+
 from app.dominios.candidatura import ats
 from app.dominios.candidatura.perfil import Fatos, normalizar, tecnologias_citadas
 
@@ -24,6 +26,10 @@ def verificar(texto: str, fatos: Fatos, *, extras: frozenset[str] = frozenset())
     `extras` libera termos que são verdade mas não vêm do perfil — o nome da
     empresa da vaga, por exemplo, que pode aparecer legitimamente no resumo.
     """
+    # Item de várias palavras vale inteiro: "Prompt Engineering" é meu, "Engineering" sozinho não.
+    for item in fatos.rotulos.values():
+        if " " in item:
+            texto = re.sub(rf"(?<!\w){re.escape(item)}(?!\w)", "item", texto, flags=re.I)
     # "Analista" é o meu cargo, não tecnologia: citá-lo derrubava o resumo todo.
     cargos = {p for e in fatos.experiencias for p in normalizar(e.get("cargo", "")).split()}
     for termo in sorted(tecnologias_citadas(texto)):

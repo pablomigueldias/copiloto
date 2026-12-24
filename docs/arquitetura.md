@@ -117,6 +117,14 @@ A API guarda o estado em memória, o front consulta o andamento, e os blocos vã
 para o LLM enquanto o áudio ainda está entrando. O custo: **reiniciar a API no meio
 perde a gravação em curso**, e só pode existir um processo da API.
 
+**Preencher candidatura.** A vaga abre numa janela que a pessoa vê, e o estado também
+fica na memória da API: **reiniciá-la fecha a aba**. O pacote
+`app/dominios/candidatura/preenchimento/` separa o que cada campo pede (`regras.py`), o
+que escrever nele (`formulario.py`, `respostas.py`) e o navegador (`leitura.py`,
+`escrita.py`, `cadastro.py`). Site com jeito próprio ganha um arquivo em `sites/`, em vez
+de mais um caso no leitor geral. Entrar na conta e enviar são sempre da pessoa, e o
+Copiloto para quando ela mexe na página.
+
 **Blog.** Publicar cria um branch e um PR no repositório do blog, num `git worktree`
 temporário. O merge é um segundo clique, liberado só com o CI verde.
 

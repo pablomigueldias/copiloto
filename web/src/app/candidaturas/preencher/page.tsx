@@ -18,6 +18,7 @@ const FASE: Record<EstadoFormulario["fase"], string> = {
   lendo: "Lendo o formulário…",
   preenchendo: "Preenchendo…",
   esperando: "Tudo o que eu sei está preenchido. Avance na janela quando quiser.",
+  sua_vez: "Sua vez: continuo quando você parar de mexer na página.",
   parado: "Pausado.",
   liberar: "A página foi para outro site.",
   erro: "Não consegui ler esta página.",
@@ -144,7 +145,9 @@ function Painel() {
         <div className="text-[15px]">
           {fazendo === "preparar"
             ? "Analisando a vaga e gerando o currículo. Leva alguns minutos."
-            : desta
+            : fazendo === "abrir"
+              ? "Abrindo a vaga. Se o Chrome perguntar, clique em Permitir."
+              : desta
                 ? estado.escrevendo && estado.fase === "esperando"
                   ? "Escrevendo as respostas pelo seu perfil. Leva cerca de um minuto…"
                   : FASE[estado.fase]
@@ -263,7 +266,7 @@ function Painel() {
                 void fazer("fechar", async () => setEstado(await api.fecharFormulario()), "Não fechei")
               }
             >
-              Fechar o navegador
+              Fechar a vaga
             </button>
           )}
         </div>

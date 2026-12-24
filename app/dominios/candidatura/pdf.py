@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -36,7 +36,7 @@ from app.core.config import DATA_DIR
 from app.core.logger import get_logger
 from app.dominios.candidatura import ats
 from app.dominios.candidatura.curriculo import Curriculo
-from app.dominios.candidatura.perfil import Fatos
+from app.dominios.candidatura.perfil import Fatos, idiomas
 
 logger = get_logger()
 
@@ -255,6 +255,9 @@ def _montar(curriculo: Curriculo, fatos: Fatos, est: Estilos) -> list:
         else:
             fluxo += [Paragraph(_escapar(n), est.item, bulletText="•") for n in nomes]
 
+    if linha := idiomas(fatos):
+        fluxo += [Paragraph("IDIOMAS", est.secao), Paragraph(_escapar(linha), est.corpo)]
+
     fluxo.append(Spacer(1, 4))
     return fluxo
 
@@ -281,7 +284,7 @@ def gerar_pdf(
     """
     perfil = fatos.perfil
     destino = caminho or (
-        PASTA / f"{datetime.now(UTC):%Y-%m-%d}" /
+        PASTA / f"{datetime.now():%Y-%m-%d}" /
         nome_do_arquivo(perfil.nome, curriculo.titulo, empresa)
     )
     destino.parent.mkdir(parents=True, exist_ok=True)

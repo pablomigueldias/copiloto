@@ -12,6 +12,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.db.session import get_session
+from app.dominios.candidatura.modelos.formulario import FormularioResposta
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 _spec = importlib.util.spec_from_file_location(
@@ -42,6 +43,15 @@ async def test_cria_o_perfil_e_ignora_as_anotacoes():
     assert perfil.projetos[0]["prova"] == "216 testes"
     # `_leia_me` e `_falta` são recado para mim, não coluna.
     assert not hasattr(perfil, "_leia_me")
+
+
+async def test_cadastro_vira_resposta_de_formulario_e_fica_fora_do_perfil():
+    perfil, _ = await importar_perfil.importar({**COMPLETO, "cadastro": {"CPF": "000.000.000-00"}})
+
+    assert not hasattr(perfil, "cadastro")
+    async with get_session() as s:
+        r = (await s.scalars(select(FormularioResposta))).one()
+    assert (r.pergunta, r.resposta) == ("cpf", "000.000.000-00")
 
 
 async def test_importar_de_novo_atualiza_em_vez_de_duplicar():

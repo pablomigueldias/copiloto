@@ -27,6 +27,7 @@ from sqlalchemy import select
 from app.core.config import DATA_DIR
 from app.core.db.session import dispose_engine, get_session
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
+from app.dominios.candidatura.preenchimento.formulario import guardar_resposta
 
 PADRAO = DATA_DIR / "perfil_mestre.json"
 
@@ -88,6 +89,9 @@ async def importar(dados: dict) -> tuple[PerfilMestre, bool]:
         perfil.ativo = True
 
         await session.commit()
+        # CPF, endereço e afins: resposta de formulário, fora do que os agentes leem.
+        for pergunta, resposta in (dados.get("cadastro") or {}).items():
+            await guardar_resposta(session, pergunta, resposta)
         await session.refresh(perfil)
 
     return perfil, criou

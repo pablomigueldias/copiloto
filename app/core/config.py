@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     email_usuario: str = ""
     email_senha: str = ""
 
+    # ── Preencher candidatura ─────────────────────────────────────
+    # A pasta "User Data" do meu Chrome: a vaga abre numa aba dele, com os meus
+    # logins. Vazio = janela própria do Copiloto.
+    chrome_perfil: str = ""
+
     # ── Dados pessoais ────────────────────────────────────────────
     # Perfil Mestre, currículos, certificados, estado da caixa, transcrições.
     # Mora FORA do repositório, que é público: o que não está na pasta do repo
