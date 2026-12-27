@@ -27,6 +27,7 @@ REGRAS: tuple[tuple[str, str], ...] = (
     (r"^(cargo|job title|nome do cargo)$", "exp_cargo"),
     (r"^(instituicao( de ensino)?|escola|faculdade|universidade|school)$", "form_instituicao"),
     (r"^(curso|nome do curso)$", "form_curso"),
+    (r"^(ano|mes|data) (de |da )?(conclusao|formatura)$", "form_fim"),
 )
 # O bloco `cadastro` do perfil_mestre.json, que o importar_perfil guarda como resposta
 # minha. Não vai para o currículo nem para o Claude: só para o campo que casar aqui.
@@ -91,7 +92,7 @@ _CARTA = re.compile(r"\bcarta\b|cover letter")
 _SECOES = (
     (re.compile(r"certifica|cursos"), "curso"),
     (re.compile(r"\bformac|academic|escolar|graduac|educa"), "form"),
-    (re.compile(r"experienc|profission|emprego"), "exp"),
+    (re.compile(r"experienc|profission|(?<!vaga de )emprego"), "exp"),
 )
 _TROCAS = {
     ("form_curso", "curso"): "curso_nome", ("form_instituicao", "curso"): "curso_instituicao",
@@ -118,9 +119,10 @@ class Campo:
     so_imagem: bool = False  # anexo que só aceita imagem
     exemplo: str = ""  # o texto cinza: "dd/mm/aaaa"
     so_ano: bool = False  # cabem só quatro letras
+    cartao: bool = False  # num item já salvo, que o site deixa editar ali mesmo
     max: int = 0  # em "varios", quantas escolhas o site aceita
     dado: str = ""  # o que o perfil diz, quando não é uma das opções do campo
-    ordem: int = 0  # o segundo "Empresa" da página é a segunda experiência
+    item: int | None = None  # de qual experiência, formação ou curso do perfil; -1: de um que não está lá
     chave: str = "pergunta"
     valor: str = ""
     # pronto | perguntar | conferir | diferente | preenchido | falhou | ignorado

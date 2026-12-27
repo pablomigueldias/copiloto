@@ -1,16 +1,40 @@
 """O que é de um site só. Cada um tem o seu arquivo, e o leitor geral não muda por causa dele.
 
-Um site aqui define: `A_CLICAR` e `CAMPOS` (JavaScript), `anexar`, `arrumar`, `opcoes`,
-`escolher`, `escrever_data` e `resposta`.
+O módulo de um site define só o que nele é diferente; o que faltar segue o geral:
+
+- `resposta(rotulo, secao, fatos, respostas)`: que dado o campo pede, no jeito de falar do site.
+- `CAMPOS` (JavaScript): os campos que o leitor geral não vê. `arrumar(campos, fatos)`: acerta o lido.
+- `ANTES_DE_LER` (JavaScript): marca na página o que o leitor geral precisa reconhecer.
+- `A_CLICAR` (JavaScript): o que abrir antes de ler. `PROXIMA_ABA`: seletor da aba seguinte.
+- `LISTAS`: os tipos de campo cuja lista é dele, com `opcoes` e `escolher`.
+- `anexar` e `escrever_data`: para componentes próprios.
+- `CARTAO`: seletor do item que já está salvo e se edita ali mesmo, sem "Salvar".
+- `certificar`: procura os certificados numa lista fechada do site, um painel por vez.
+- `NAO_ADICIONAR`: as partes ("curso"…) cujo botão de adicionar quer dizer outra coisa.
+- `CURRICULO_PRIMEIRO`: o site recria a página depois de receber o currículo.
+
+Site novo: crie o arquivo, registre em `SITES` e imite a página dele num teste.
 """
 from __future__ import annotations
 
-from app.dominios.candidatura.preenchimento.sites import inhire, successfactors
+from app.dominios.candidatura.preenchimento.sites import (
+    btg,
+    inhire,
+    jobbol,
+    successfactors,
+    workday,
+)
 
-SITES = {"successfactors.eu": successfactors, "successfactors.com": successfactors}
-# Seletor da aba seguinte do mesmo formulário, clicável quando a atual está completa.
-PROXIMA_ABA = {"inhire.app": inhire.PROXIMA_ABA}
+SITES = {
+    "btgpactual.com": btg,
+    "inhire.app": inhire,
+    "jobbol.com.br": jobbol,
+    "myworkdayjobs.com": workday,
+    "successfactors.com": successfactors,
+    "successfactors.eu": successfactors,
+}
 
 
-def do_site(site: str):
-    return SITES.get(site)
+def do_site(site: str, parte: str, padrao=None):
+    """O que este site define com o nome `parte`, ou `padrao` se ele segue o geral."""
+    return getattr(SITES.get(site), parte, padrao)

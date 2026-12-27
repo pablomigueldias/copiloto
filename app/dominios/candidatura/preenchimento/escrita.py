@@ -80,7 +80,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
         arquivo = await _arquivo(s, c)
         if await alvo.evaluate("e => e.tagName !== 'INPUT'"):
             await mouse_ate(pagina, alvo)
-            await sites.do_site(plataforma(quadro.url)).anexar(pagina, quadro, alvo, arquivo)
+            await sites.do_site(plataforma(quadro.url), "anexar")(pagina, quadro, alvo, arquivo)
         else:
             await alvo.set_input_files(arquivo, timeout=8000)
         c.atual = c.atual or "anexado"
@@ -108,8 +108,8 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
             await alvo.evaluate("e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()")
         if await alvo.is_checked() != marcar:
             raise NavegadorErro("a opção não ficou marcada")
-    elif c.tipo == "combo" and (do_site := sites.do_site(plataforma(quadro.url))):
-        vistas = await do_site.escolher(quadro, alvo, c.valor, formulario.mesma_opcao)
+    elif c.tipo in sites.do_site(plataforma(quadro.url), "LISTAS", ()):
+        vistas = await sites.do_site(plataforma(quadro.url), "escolher")(quadro, alvo, c.valor, formulario.mesma_opcao)
         if vistas is not None:
             c.opcoes = vistas
             raise NavegadorErro("a lista não tem esta opção")
@@ -123,7 +123,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
     elif c.tipo == "select":
         await alvo.select_option(label=c.valor, timeout=5000)
     elif c.tipo == "data":
-        await sites.do_site(plataforma(quadro.url)).escrever_data(alvo, c.valor)
+        await sites.do_site(plataforma(quadro.url), "escrever_data")(alvo, c.valor)
     elif c.tipo in ("date", "month", "time", "number", "range", "color"):
         await alvo.fill(c.valor, timeout=5000)
     else:
@@ -232,9 +232,16 @@ async def _escolher_varios(quadro, alvo, c: Campo) -> None:
     c.valor = formulario.SEPARADOR.join(feitas)
 
 
+def _em_uma_linha(texto: str, tipo: str) -> str:
+    linhas = [t for x in texto.splitlines() if (t := " ".join(x.split()))]
+    # Em "varios" a opção é digitada na busca: tem que ficar como está.
+    return (formulario.TITULO if len(linhas) == 2 and tipo != "varios" else " ").join(linhas)
+
+
 async def ler_opcoes(s: Sessao, quadro, c: Campo) -> None:
     """Abre a lista, anota as opções e fecha."""
-    do_site = sites.do_site(plataforma(quadro.url)) if c.tipo == "combo" else None
+    site = plataforma(quadro.url)
+    do_site = c.tipo in sites.do_site(site, "LISTAS", ())
     if (c.tipo == "varios" or do_site) and (c.rotulo, c.secao) in s.opcoes:
         c.opcoes = s.opcoes[c.rotulo, c.secao]
         return
@@ -243,12 +250,12 @@ async def ler_opcoes(s: Sessao, quadro, c: Campo) -> None:
     try:
         if do_site:
             await mouse_ate(pagina_de(s), alvo)
-            c.opcoes = s.opcoes[c.rotulo, c.secao] = await do_site.opcoes(quadro, alvo)
+            c.opcoes = s.opcoes[c.rotulo, c.secao] = await sites.do_site(site, "opcoes")(quadro, alvo)
             return
         await quadro.evaluate(ANTES)
         await alvo.click(timeout=3000)
         opcoes = await _opcoes_abertas(quadro, 1500)
-        c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := " ".join(x.split()))]
+        c.opcoes = [t for x in await opcoes.all_inner_texts() if (t := _em_uma_linha(x, c.tipo))]
         if c.tipo == "varios":
             s.opcoes[c.rotulo, c.secao] = c.opcoes
         else:

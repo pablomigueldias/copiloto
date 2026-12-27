@@ -8,6 +8,8 @@ import re
 
 from app.dominios.candidatura.perfil import Fatos, normalizar
 
+LISTAS = {"combo"}
+CURRICULO_PRIMEIRO = True
 # O que clicar antes de ler: abrir as seções e, com o currículo já anexado (o site pode
 # preencher as linhas a partir dele), criar as linhas de uma seção vazia.
 A_CLICAR = """(faltam) => {

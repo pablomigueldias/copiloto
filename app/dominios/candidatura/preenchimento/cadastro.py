@@ -8,7 +8,8 @@ import asyncio
 import re
 
 from app.core.logger import get_logger
-from app.dominios.candidatura.preenchimento import formulario, sessao
+from app.dominios.candidatura import curriculo
+from app.dominios.candidatura.preenchimento import formulario, sessao, sites
 from app.dominios.candidatura.preenchimento.leitura import atualizar, ler
 from app.dominios.candidatura.preenchimento.regras import Campo, plataforma
 from app.dominios.candidatura.preenchimento.sessao import (
@@ -38,12 +39,17 @@ CARREGANDO = re.compile(r"\b(carregando|loading)\b", re.I)
 NOME_DO_ITEM = {"curso": "curso_nome", "exp": "exp_empresa", "form": "form_instituicao"}
 
 
-def conferir_listas(s: Sessao, texto: str) -> dict[str, list[int]]:
+def conferir_listas(s: Sessao, texto: str, campos: list[Campo]) -> dict[str, list[int]]:
     """Anota o que o site já mostra como cadastrado e onde dá para adicionar."""
     usados = formulario.ja_na_pagina(s.fatos, texto)
+    for k, quais in formulario.nos_cartoes(s.fatos, campos).items():
+        usados[k] = sorted(quais.union(usados[k]))
     linhas = [x.strip() for x in texto.splitlines()]
     s.texto, s.usados, s.adicionar = texto, usados, {}
+    outras = sites.do_site(plataforma(pagina_de(s).url), "NAO_ADICIONAR", ())
     for k, padrao in ABRIR.items():
+        if k in outras:
+            continue
         botao = k in s.icones or any(padrao.search(x) for x in linhas)
         if usados[k] or botao:  # aqui dá para ver a lista
             s.vistos.setdefault(k, set()).update(usados[k])
@@ -62,8 +68,42 @@ def _preenchido(s: Sessao, prefixo: str, nome: str | None) -> Campo | None:
                  and c.situacao == "preenchido"), None)
 
 
+def certificados_da_vaga(s: Sessao) -> list[str]:
+    if not s.vaga:
+        return []
+    da_vaga = curriculo.certificacoes_da_vaga(s.fatos, s.vaga.analise_json, s.vaga.titulo)
+    return [c["nome"] for c in da_vaga if c.get("cadastro", True)]
+
+
+async def _certificar(s: Sessao, certificar) -> None:
+    chave = (pagina_de(s).url, "certificar")
+
+    async def seguir() -> bool:
+        await ceder(s)
+        return not s.pausado
+
+    async with s.trava:  # com um painel pela metade na página, ninguém lê nem escreve
+        nomes = certificados_da_vaga(s)
+        try:
+            async with agindo(s):
+                s.aviso = "Procurando os seus certificados na lista da empresa."
+                feitos = await certificar(pagina_de(s).main_frame, nomes, formulario.mesma_opcao, seguir)
+            s.aviso = ""
+            if feitos is not None:
+                s.tentados.add(chave)
+                s.aviso = f"Certificações: {len(feitos)} de {len(nomes)} estão na lista da empresa."
+        except (Error, NavegadorErro) as e:
+            s.tentados.add(chave)
+            logger.warning(f"Formulário: parei nas certificações ({type(e).__name__})")
+            s.aviso = "Parei nas certificações. Se ficou um painel vazio, clique em Excluir nele."
+
+
 def comecar(s: Sessao) -> None:
     """Com a lista à vista, ou com o próximo item já preenchido num formulário que o dono abriu."""
+    certificar = sites.do_site(plataforma(pagina_de(s).url), "certificar")
+    if certificar and (pagina_de(s).url, "certificar") not in s.tentados:
+        s.lote = asyncio.create_task(_certificar(s, certificar))
+        return
     for k in ("exp", "form", "curso"):
         nome = formulario.proximo(s.fatos, k, s.usados)
         aberto = k in s.vistos and _preenchido(s, k, nome) is not None
@@ -83,7 +123,8 @@ async def cadastrar_todos(s: Sessao, prefixo: str) -> None:
             s.aviso = f"Cadastrando: {nome} (faltam {formulario.quantos_faltam(s.fatos, prefixo, s.usados)})"
             campo = await _formulario_aberto(s, prefixo, nome)
             havia = formulario.vezes_na_lista(s.listas.get(prefixo, ""), nome)
-            await _clicar_salvar(s, campo)
+            if not campo.cartao:  # o cartão já está na lista: o site grava sozinho
+                await _clicar_salvar(s, campo, prefixo)
             await _ate(s, lambda nome=nome, havia=havia: _foi_salvo(s, prefixo, nome, havia),
                        f"O site não mostrou '{nome}' como salvo. Veja se falta um campo obrigatório nele.")
             feitos += 1
@@ -159,17 +200,20 @@ async def _formulario_aberto(s: Sessao, prefixo: str, nome: str) -> Campo:
     return campo
 
 
-async def _clicar_salvar(s: Sessao, campo: Campo) -> None:
+async def _clicar_salvar(s: Sessao, campo: Campo, prefixo: str) -> None:
     """O "Salvar" do mesmo formulário: o mais próximo do campo do nome."""
     async with s.trava:
         if await ceder(s):
             atualizar(s, *(await ler(s))[:2])
         alvo = s.quadros[campo.id].locator(f'[data-copiloto="{campo.id.split("-", 1)[1]}"]')
         for nivel in range(1, 12):
-            botao = alvo.locator(f"xpath=ancestor::*[{nivel}]").get_by_role("button", name=SALVAR).locator("visible=true")
+            em_volta = alvo.locator(f"xpath=ancestor::*[{nivel}]")
+            botao = em_volta.get_by_role("button", name=SALVAR).locator("visible=true")
             if await botao.count():
                 async with agindo(s):
                     await mouse_ate(pagina_de(s), botao.last)
                     await botao.last.click(timeout=5000)
                 return
+            if await em_volta.get_by_role("button", name=ABRIR[prefixo]).locator("visible=true").count():
+                break  # já saí do formulário: o próximo "Adicionar" seria de outra parte da página
     raise NavegadorErro("Não achei o botão de salvar deste formulário. Salve você e me peça de novo.")

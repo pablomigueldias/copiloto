@@ -107,6 +107,8 @@
   // E a lista que não se declara: um "Selecione…" clicável, ou um campo que não deixa digitar.
   for (const e of document.querySelectorAll("div,span,button,p,a,input[readonly]")) {
     if (e.closest(`label:has(input,select),option,nav,${LISTA}`) || !visivel(e)) continue;
+    // Link leva a outra página: clicar nele para "abrir a lista" tiraria o dono dali.
+    if (e.closest("a[href]:not([href^='#']):not([href^='javascript'])")) continue;
     const mostra = limpo(e.tagName === "INPUT" ? e.value || e.placeholder : e.textContent);
     if (!/^(selecion|escolha\b|select\b|choose\b)/i.test(mostra) || mostra.length > 50) continue;
     if (/arquivo|file|foto|image|anex|upload|tudo|todos|all\b/i.test(mostra) || e.querySelector("input,select,textarea")) continue;
@@ -150,7 +152,9 @@
     if (!n && !VARIOS.test(nome) && lista?.getAttribute("aria-multiselectable") !== "true") return null;
     if (e.tagName !== "INPUT") return { max: n?.max || 0, atual: escolhido(e.innerText) };
     e.parentElement.dataset.copilotoEscolhidos = "1";
-    return { max: n?.max || 0, atual: limpo(e.parentElement.innerText) || (n?.feitas ? `${n.feitas} escolhidos` : "") };
+    // <label>Idioma <input></label>: o texto em volta é o próprio rótulo, não uma escolha.
+    const emVoltaDele = e.parentElement.tagName === "LABEL" ? limpo(e.value) : limpo(e.parentElement.innerText);
+    return { max: n?.max || 0, atual: emVoltaDele || (n?.feitas ? `${n.feitas} escolhidos` : "") };
   };
   // O "+" sem texto: vale pelo título da parte da página em que está.
   const MAIS = /(^|[-_ ])(add|plus|adicionar|incluir)([-_ ]|$)/i;
