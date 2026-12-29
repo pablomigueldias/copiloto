@@ -135,7 +135,10 @@ def banco_de_teste():
 
 @pytest.fixture(autouse=True)
 async def limpar_tabelas():
-    """Cada teste começa com o banco vazio (TRUNCATE é mais rápido que recriar).
+    """Cada teste começa com o banco vazio.
+
+    Só as tabelas com linha entram no TRUNCATE: ele custa ~330 ms com as 42,
+    mesmo vazias, e a maioria dos testes nem usa o banco. Conferir custa ~1 ms.
 
     Com `lock_timeout` e retry por causa da suíte de navegador: o painel faz
     polling, e uma consulta em voo no `uvicorn` de teste ainda segura
@@ -149,15 +152,22 @@ async def limpar_tabelas():
 
     from app.core.db.session import get_session
 
-    comando = text(f"TRUNCATE {', '.join(TABELAS_DE_DADOS)} RESTART IDENTITY CASCADE")
+    com_linhas = text(
+        " UNION ALL ".join(
+            f"SELECT '{t}' WHERE EXISTS (SELECT 1 FROM {t})" for t in TABELAS_DE_DADOS
+        )
+    )
     for tentativa in range(5):
         try:
             async with get_session() as session:
                 await session.execute(text("SET lock_timeout = '3s'"))
-                await session.execute(comando)
-                await session.commit()
+                if sujas := (await session.scalars(com_linhas)).all():
+                    await session.execute(
+                        text(f"TRUNCATE {', '.join(sujas)} RESTART IDENTITY CASCADE")
+                    )
+                    await session.commit()
             break
-        except Exception:  # noqa: BLE001 — lock ou deadlock: espera e tenta de novo
+        except Exception:
             if tentativa == 4:
                 raise
             await asyncio.sleep(0.5 * (tentativa + 1))
@@ -194,3 +204,12 @@ async def usuario():
         await session.commit()
         await session.refresh(u)
     return u, senha
+
+
+@pytest.fixture
+async def logado(client, usuario):
+    """O mesmo cliente, já com a sessão aberta."""
+    u, senha = usuario
+    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
+    assert r.status_code == 200
+    return client

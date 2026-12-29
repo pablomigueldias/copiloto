@@ -44,7 +44,6 @@ def higienizar(texto: str) -> str:
     texto = _CAMINHO_ABS.sub("<caminho local>", texto)
     texto = _WINDOWS.sub("<caminho local>", texto)
     texto = _IP.sub("<ip>", texto)
-    texto = _EMAIL.sub(
+    return _EMAIL.sub(
         lambda m: m.group(0) if m.group(0) == "contato@pabloortiz.dev" else "<e-mail>", texto
     )
-    return texto

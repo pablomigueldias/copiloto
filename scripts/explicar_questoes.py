@@ -17,14 +17,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select, update  # noqa: E402
-from sqlalchemy.orm import selectinload  # noqa: E402
+from sqlalchemy import select, update
+from sqlalchemy.orm import selectinload
 
-from app.core.config import REPO_DATA_DIR  # noqa: E402
-from app.core.db.session import dispose_engine, get_session  # noqa: E402
-from app.core.llm import gateway  # noqa: E402
-from app.core.llm.tipos import LLMErro, LLMIndisponivel  # noqa: E402
-from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico  # noqa: E402
+from app.core.config import REPO_DATA_DIR
+from app.core.db.session import dispose_engine, get_session
+from app.core.llm import gateway
+from app.core.llm.tipos import LLMErro, LLMIndisponivel
+from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico
 
 ORIGINAIS = REPO_DATA_DIR / "estudo" / "explicacoes-originais.json"
 PARALELO = 6

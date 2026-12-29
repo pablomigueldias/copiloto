@@ -47,7 +47,7 @@ async def resumo(session: AsyncSession) -> dict:
             .group_by(Agenda.estado)
         )
     ).all()
-    por_estado = {estado: n for estado, n in linhas}
+    por_estado = dict(linhas)
 
     vencendo = sum(por_estado.values())
     adiadas = await session.scalar(

@@ -17,8 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.core.auth.dependencia import usuario_atual
 from app.core.db.models.auth.usuario import Usuario
 from app.core.logger import get_logger
-from app.dominios.transcricao import gravacao, youtube
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import gravacao, taxonomia, youtube
 from app.dominios.transcricao.schemas import (
     EstadoTranscricao,
     IniciarRequest,
@@ -49,8 +48,8 @@ async def get_destinos(_: UsuarioLogado) -> dict:
     """
     raiz = gravacao.vault()
     return {
-        "pastas": tr.pastas_do_vault(raiz),
-        "tags": tr.tags_do_vault(raiz)[:60],
+        "pastas": taxonomia.pastas_do_vault(raiz),
+        "tags": taxonomia.tags_do_vault(raiz)[:60],
         "vault": str(raiz),
     }
 

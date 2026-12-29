@@ -128,9 +128,7 @@ def _reparar_json_truncado(texto: str) -> str | None:
             continue
         if ch in "{[":
             pilha.append(ch)
-        elif ch == "}" and pilha and pilha[-1] == "{":
-            pilha.pop()
-        elif ch == "]" and pilha and pilha[-1] == "[":
+        elif ch == "}" and pilha and pilha[-1] == "{" or ch == "]" and pilha and pilha[-1] == "[":
             pilha.pop()
 
     if dentro_string:

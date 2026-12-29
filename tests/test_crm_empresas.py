@@ -92,14 +92,6 @@ async def test_no_maximo_dez_por_vez():
 # ── API ───────────────────────────────────────────────────────────────
 
 
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
 async def test_api_busca_e_traz(logado):
     from app.core.auth.csrf import csrf_cookie_name
 

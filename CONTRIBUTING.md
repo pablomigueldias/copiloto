@@ -40,14 +40,16 @@ O CI roda estas quatro checagens em todo PR, e todas precisam passar:
 
 | checagem | comando |
 |---|---|
-| Backend | `ruff check .` e `pytest` |
+| Backend | `ruff check .` e `coverage run -m pytest && coverage report` |
 | Front | em `web/`: `npx tsc --noEmit`, `npx eslint src` e `NEXT_DIST_DIR=.next-teste npx next build` |
 | Navegador | `pytest -m ui` |
 | Segredos | `gitleaks git --redact .` |
 
 - Os testes recriam do zero o banco `copiloto_test`, no container `copiloto-db`. O banco
   `copiloto`, com os seus dados, não é tocado.
-- Rode uma suíte por vez: todas usam o mesmo banco de teste.
+- A cobertura tem piso (`fail_under` no `pyproject.toml`), que só sobe.
+- Duas suítes ao mesmo tempo precisam de bancos diferentes: aponte `TEST_DATABASE_URL`
+  para um `copiloto_test_2`, que o `conftest.py` cria.
 - `NEXT_DIST_DIR` evita que o build sobrescreva os arquivos do front que estiver no ar.
 - Para rodar um pedaço: `pytest tests/test_llm_gateway.py`.
 - Mudou uma tela? O teste vai em `tests/ui/` quando só o navegador mostra o defeito
@@ -66,6 +68,8 @@ O CI roda estas quatro checagens em todo PR, e todas precisam passar:
 ## Convenções do código
 
 - Um domínio de `app/dominios/` não importa outro, e `app/core/` não importa domínio.
+- Função com complexidade acima de 15 não passa no lint: divida por motivo, não por tamanho.
+- Rota nova pede `UsuarioLogado`; `tests/test_rotas_protegidas.py` cobra.
 - LLM só pelo gateway (`app/core/llm/gateway.py`), e a resposta dele é conferida por código.
 - Mudou uma tabela? Escreva a migration em `alembic/versions/`.
 - Comentário diz o porquê de hoje. História e alternativa descartada vão para um ADR.

@@ -33,7 +33,7 @@ from pathlib import Path
 
 from app.core.db.session import dispose_engine
 from app.core.vault import _frontmatter
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import nota_md, transcricao
 
 VERDE, AMARELO, CINZA, NEGRITO, FIM = "\033[32m", "\033[33m", "\033[90m", "\033[1m", "\033[0m"
 
@@ -103,7 +103,7 @@ async def reprocessar(
         corpo = _CARIMBO.sub("", corpo).strip()
         print(f"{CINZA}{len(marcas)} carimbo(s) de tempo recuperados do texto{FIM}")
 
-    nota = await tr.processar(
+    nota = await transcricao.processar(
         corpo,
         tema=str(fm.get("titulo") or caminho.stem),
         raiz_vault=vault,
@@ -148,7 +148,7 @@ async def reprocessar(
     backup = caminho.with_suffix(".md.bak")
     shutil.copy2(caminho, backup)
     caminho.write_text(
-        tr.montar_markdown(
+        nota_md.montar_markdown(
             nota,
             fonte=str(fm.get("fonte") or "gravação"),
             duracao_min=float(fm["duracao_min"]) if fm.get("duracao_min") else None,

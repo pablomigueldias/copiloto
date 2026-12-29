@@ -15,12 +15,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import func, select, update  # noqa: E402
+from sqlalchemy import func, select, update
 
-from app.core.db.session import dispose_engine, get_session  # noqa: E402
-from app.dominios.estudo import edital_coren as edital  # noqa: E402
-from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico  # noqa: E402
-from app.dominios.estudo.modelos.simulado_edital import (  # noqa: E402
+from app.core.db.session import dispose_engine, get_session
+from app.dominios.estudo import edital_coren as edital
+from app.dominios.estudo.modelos.questao import Modulo, Questao, Topico
+from app.dominios.estudo.modelos.simulado_edital import (
     GeracaoInedita,
     SimuladoEditalItem,
 )

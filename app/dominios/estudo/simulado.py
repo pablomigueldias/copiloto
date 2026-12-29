@@ -612,14 +612,13 @@ async def responder_reforco(session: AsyncSession, reforco_id: uuid.UUID, ordem:
                               erros_no_simulado=r.erros_no_simulado)
             session.add(proxima)
     await session.commit()
-    out = {
+    return {
         "ordem": ordem,
         "acertou": item.acertou,
         "gabarito": q.gabarito,
         "explicacao": q.explicacao,
         "reforco": _resumo_reforco(r),
     }
-    return out
 
 
 async def vincular_reforco(session: AsyncSession, reforco_id: uuid.UUID, questao_ids: Sequence[uuid.UUID]) -> Reforco:
