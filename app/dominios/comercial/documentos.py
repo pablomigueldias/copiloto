@@ -61,10 +61,10 @@ def ler_modelo(texto: str) -> Modelo:
     m = _CABECALHO.match(texto)
     if not m:
         raise ValueError("modelo sem cabeçalho (--- codigo/titulo/versao ---)")
-    meta = dict(
-        (chave.strip(), valor.strip())
+    meta = {
+        chave.strip(): valor.strip()
         for chave, _, valor in (linha.partition(":") for linha in m.group(1).splitlines() if linha.strip())
-    )
+    }
     faltando = [c for c in ("codigo", "titulo", "versao") if not meta.get(c)]
     if faltando:
         raise ValueError("cabeçalho sem " + ", ".join(faltando))

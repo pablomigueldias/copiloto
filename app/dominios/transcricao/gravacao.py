@@ -60,8 +60,16 @@ from pathlib import Path
 
 from app.core.config import DATA_DIR, settings
 from app.core.logger import get_logger
-from app.dominios.transcricao import captura, whisper, youtube
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import (
+    captura,
+    fichamento,
+    limpeza,
+    nota_md,
+    reescrita,
+    transcricao,
+    whisper,
+    youtube,
+)
 
 logger = get_logger()
 
@@ -140,7 +148,7 @@ class Sessao:
     pedacos_falhos: int = 0
 
     # Preenchidos na etapa `processando`.
-    nota: tr.Nota | None = None
+    nota: nota_md.Nota | None = None
     bruto_em: Path | None = None
 
     captura: captura.Captura | None = None
@@ -258,10 +266,10 @@ def _palavras_pendentes(sessao: Sessao) -> int:
 async def _fechar_bloco_se_cheio(sessao: Sessao) -> None:
     """O gatilho da reescrita ao vivo: ~600 palavras acumuladas já são um bloco.
 
-    O mesmo corte da reescrita em lote (`tr.PALAVRAS_POR_BLOCO`), porque o bloco
+    O mesmo corte da reescrita em lote (`limpeza.PALAVRAS_POR_BLOCO`), porque o bloco
     que nasce aqui é o mesmo — só nasce durante a aula em vez de depois dela.
     """
-    if _palavras_pendentes(sessao) >= tr.PALAVRAS_POR_BLOCO:
+    if _palavras_pendentes(sessao) >= limpeza.PALAVRAS_POR_BLOCO:
         await _fechar_bloco(sessao)
 
 
@@ -305,7 +313,7 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
     A sentinela `None` é o fim da fila, posta pelo `_organizar` quando o último
     bloco já entrou. Sem ela esta tarefa esperaria para sempre.
     """
-    glossario = tr.carregar_glossario()
+    glossario = limpeza.carregar_glossario()
     while True:
         pedacos = await sessao.fila.get()
         if pedacos is None:
@@ -316,7 +324,7 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
         # O glossário e o filtro de ruído rodam aqui, no bloco de ~600 palavras,
         # em vez de no texto inteiro depois. `limpar_ruido` trabalha frase a
         # frase, então o resultado é o mesmo — só chega antes.
-        texto, corrigidos, ruido = tr.limpar(" ".join(t for _, t in pedacos), glossario)
+        texto, corrigidos, ruido = limpeza.limpar(" ".join(t for _, t in pedacos), glossario)
         sessao.corrigidos = sorted({*sessao.corrigidos, *corrigidos})
         sessao.ruido += ruido
         if not texto.strip():
@@ -328,7 +336,7 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
         anterior = sessao.limpo[-1] if sessao.limpo else None
         sessao.limpo.append(texto)
         try:
-            reescrito = await tr.reescrever_um(
+            reescrito = await reescrita.reescrever_um(
                 texto, tema=_tema_do_bloco(sessao), indice=indice, anterior=anterior
             )
         except Exception as e:  # noqa: BLE001 — um bloco cru é melhor que a sessão morta
@@ -447,7 +455,7 @@ async def _ler_youtube(sessao: Sessao, link: str) -> None:
         _guardar_bruto(sessao)
         sessao.etapa = "reescrevendo"
         await _organizar(sessao)
-    except Exception as e:  # noqa: BLE001 — a tela precisa saber, e a sessão não pode travar
+    except Exception as e:
         if not isinstance(e, youtube.YoutubeErro):
             logger.exception("Leitura do YouTube falhou")
         if sessao.tarefa_llm:
@@ -528,9 +536,9 @@ async def _organizar(sessao: Sessao) -> None:
         if sessao.tarefa_llm:
             await sessao.tarefa_llm
 
-        corpo = tr.juntar_blocos(sessao.blocos)
+        corpo = reescrita.juntar_blocos(sessao.blocos)
         sessao.etapa = "fichando"
-        sessao.nota = await tr.catalogar(
+        sessao.nota = await transcricao.catalogar(
             corpo,
             tema=sessao.tema,
             raiz_vault=vault(),
@@ -547,9 +555,9 @@ async def _organizar(sessao: Sessao) -> None:
         sessao.erro = f"{type(e).__name__}: {e}"
         # `corpo` já tem os blocos que deram certo; se nem eles existem, o texto
         # limpo na hora. Perder a formatação é reversível — perder a aula não.
-        limpo, corrigidos, ruido = tr.limpar(sessao.texto, tr.carregar_glossario())
-        sessao.nota = tr.Nota(
-            fichamento=tr.Fichamento(titulo="Transcrição sem título"),
+        limpo, corrigidos, ruido = limpeza.limpar(sessao.texto, limpeza.carregar_glossario())
+        sessao.nota = nota_md.Nota(
+            fichamento=fichamento.Fichamento(titulo="Transcrição sem título"),
             corpo=corpo or limpo,
             corrigidos=sessao.corrigidos or corrigidos,
             ruido=sessao.ruido or ruido,
@@ -573,9 +581,9 @@ async def salvar(*, titulo: str, pasta: str, tags: list[str], nome: str | None =
     ficha.titulo = titulo.strip()[:120] or ficha.titulo
     ficha.pasta = pasta.strip("/ ")
     if tags:
-        ficha.tags = tr._tags_limpas(tags, ficha.titulo)
+        ficha.tags = fichamento.tags_limpas(tags, ficha.titulo)
 
-    destino = tr.salvar(
+    destino = nota_md.salvar(
         _sessao.nota,
         raiz=vault(),
         fonte=_sessao.origem or f"gravação ({_sessao.fonte})",
@@ -687,7 +695,7 @@ def estado() -> dict:
                 "destaques": ficha.destaques,
                 "conceitos": ficha.conceitos,
                 "corrigidos": _sessao.nota.corrigidos,
-                "nome_arquivo": tr.nome_de_arquivo(ficha.titulo),
+                "nome_arquivo": nota_md.nome_de_arquivo(ficha.titulo),
                 "relacionadas": ficha.relacionadas,
                 "palavras": len(_sessao.nota.corpo.split()),
             }

@@ -23,14 +23,6 @@ DESCRICAO = (
 
 
 @pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
-@pytest.fixture
 async def post():
     return await na_sessao(servico.criar, titulo="Um RAG que sabe dizer não sei", pilar="ia-llms")
 

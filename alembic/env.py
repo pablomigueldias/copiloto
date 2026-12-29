@@ -31,7 +31,7 @@ target_metadata = Base.metadata
 MANAGED_SCHEMAS = {None, "public", "auth"}
 
 
-def include_name(name, type_, parent_names) -> bool:  # noqa: ANN001
+def include_name(name, type_, parent_names) -> bool:
     if type_ == "schema":
         return name in MANAGED_SCHEMAS
     return True

@@ -163,6 +163,95 @@ def nome_do_arquivo(nome_pessoa: str, titulo_vaga: str, empresa: str | None = No
     return "-".join(p for p in partes if p)[:120] + ".pdf"
 
 
+def _contato(contato: dict, est: Estilos) -> Paragraph:
+    # `contato_ordenado` e não `contato.items()`: a ordem do jsonb é por
+    # tamanho de chave, e cidade/UF tem que vir primeiro. Ver o docstring.
+    # Sem "https://": ocupa duas linhas e não acrescenta nada — o
+    # recrutador copia, e o parser reconhece o domínio do mesmo jeito.
+    # Cada campo é indivisível: `linkedin:` saía no fim de uma linha e a
+    # URL na seguinte, e um parser que lê linha a linha perde o valor. A
+    # quebra acontece agora só entre campos, no ` | `.
+    partes = [
+        ats.indivisivel(f"{rotulo}: {re.sub(r'^https?://', '', v).rstrip('/')}")
+        for rotulo, v in ats.contato_ordenado(contato)
+    ]
+    return Paragraph(_escapar(ats.SEP_CAMPO.join(partes)), est.contato)
+
+
+def _competencias(competencias: list[dict], est: Estilos) -> list:
+    # Agrupadas por categoria: o parser lê a linha inteira, e "Backend: FastAPI,
+    # SQLAlchemy" diz mais ao humano que uma lista de 30.
+    fluxo: list = [Paragraph("COMPETÊNCIAS", est.secao)]
+    for grupo in competencias:
+        # Item inteiro numa linha: "Machine Learning (scikit-learn)" saía
+        # partido em "Machine" e "Learning (scikit-learn)", e é a seção que
+        # a triagem por skills mais lê. Quebra só na vírgula.
+        itens = _escapar(
+            ats.SEP_LISTA.join(ats.indivisivel(i) for i in (grupo.get("itens") or []))
+        )
+        categoria = _escapar(grupo.get("categoria") or "")
+        fluxo.append(Paragraph(f"<b>{categoria}:</b> {itens}", est.corpo))
+    return fluxo
+
+
+def _experiencias(experiencias: list[dict], est: Estilos) -> list:
+    fluxo: list = [Paragraph("EXPERIÊNCIA PROFISSIONAL", est.secao)]
+    for e in experiencias:
+        titulo = f"{e.get('cargo', '')}{ats.SEP_CAMPO}{e.get('empresa', '')}"
+        if e.get("periodo"):
+            titulo += f" ({_data_inteira(e['periodo'])})"
+        fluxo.append(Paragraph(_escapar(titulo), est.subtitulo))
+        for b in e.get("bullets") or []:
+            fluxo.append(Paragraph(_escapar(b), est.item, bulletText="•"))
+    return fluxo
+
+
+def _projetos(projetos: list[dict], est: Estilos) -> list:
+    fluxo: list = [Paragraph("PROJETOS", est.secao)]
+    for p in projetos:
+        nome = _escapar(p.get("nome", ""))
+        if p.get("link"):
+            enxuto = re.sub(r"^https?://", "", str(p["link"])).rstrip("/")
+            nome += f"{ats.SEP_CAMPO}{_escapar(enxuto)}"
+        fluxo.append(Paragraph(nome, est.subtitulo))
+        if p.get("stack"):
+            fluxo.append(
+                Paragraph(_escapar(ats.SEP_LISTA.join(p["stack"][:MAX_STACK])), est.stack)
+            )
+        for b in p.get("bullets") or []:
+            fluxo.append(Paragraph(_escapar(b), est.item, bulletText="•"))
+    return fluxo
+
+
+def _formacao(formacao: list[dict], est: Estilos) -> list:
+    fluxo: list = [Paragraph("FORMAÇÃO ACADÊMICA", est.secao)]
+    for f in formacao:
+        linha = f"{f.get('instituicao', '')}{ats.SEP_CAMPO}{f.get('curso', '')}"
+        if f.get("periodo"):
+            linha += f" ({_data_inteira(f['periodo'])})"
+        fluxo.append(Paragraph(_escapar(linha), est.corpo))
+    return fluxo
+
+
+def _certificacoes(certificacoes: list[dict], est: Estilos) -> list:
+    fluxo: list = [Paragraph("CERTIFICAÇÕES", est.secao)]
+    nomes = []
+    for c in certificacoes:
+        linha = c.get("nome", "")
+        if c.get("instituicao"):
+            linha += f"{ats.SEP_CAMPO}{c['instituicao']}"
+        if c.get("ano"):
+            linha += f" ({c['ano']})"
+        nomes.append(linha)
+    if est.certificacoes_em_linha:
+        # Uma linha corrida em vez de um item por linha: economiza quatro
+        # linhas e continua sendo texto que o parser lê igual.
+        fluxo.append(Paragraph(_escapar(ats.SEP_LISTA.join(nomes)), est.corpo))
+    else:
+        fluxo += [Paragraph(_escapar(n), est.item, bulletText="•") for n in nomes]
+    return fluxo
+
+
 def _montar(curriculo: Curriculo, fatos: Fatos, est: Estilos) -> list:
     """O conteúdo do documento, nos estilos de um degrau da escada."""
     perfil = fatos.perfil
@@ -170,94 +259,25 @@ def _montar(curriculo: Curriculo, fatos: Fatos, est: Estilos) -> list:
         Paragraph(_escapar(perfil.nome), est.nome),
         Paragraph(_escapar(curriculo.titulo), est.cargo),
     ]
-
-    contato = perfil.contato or {}
-    if contato:
-        # `contato_ordenado` e não `contato.items()`: a ordem do jsonb é por
-        # tamanho de chave, e cidade/UF tem que vir primeiro. Ver o docstring.
-        # Sem "https://": ocupa duas linhas e não acrescenta nada — o
-        # recrutador copia, e o parser reconhece o domínio do mesmo jeito.
-        # Cada campo é indivisível: `linkedin:` saía no fim de uma linha e a
-        # URL na seguinte, e um parser que lê linha a linha perde o valor. A
-        # quebra acontece agora só entre campos, no ` | `.
-        partes = [
-            ats.indivisivel(f"{rotulo}: {re.sub(r'^https?://', '', v).rstrip('/')}")
-            for rotulo, v in ats.contato_ordenado(contato)
-        ]
-        fluxo.append(Paragraph(_escapar(ats.SEP_CAMPO.join(partes)), est.contato))
-
+    if perfil.contato:
+        fluxo.append(_contato(perfil.contato, est))
     if curriculo.resumo:
         fluxo += [Paragraph("RESUMO", est.secao), Paragraph(_escapar(curriculo.resumo), est.corpo)]
 
-    # Competências agrupadas por categoria: o parser lê a linha inteira, e
-    # "Backend: FastAPI, SQLAlchemy" diz mais ao humano que uma lista de 30.
-    if curriculo.competencias:
-        fluxo.append(Paragraph("COMPETÊNCIAS", est.secao))
-        for grupo in curriculo.competencias:
-            # Item inteiro numa linha: "Machine Learning (scikit-learn)" saía
-            # partido em "Machine" e "Learning (scikit-learn)", e é a seção que
-            # a triagem por skills mais lê. Quebra só na vírgula.
-            itens = _escapar(
-                ats.SEP_LISTA.join(ats.indivisivel(i) for i in (grupo.get("itens") or []))
-            )
-            categoria = _escapar(grupo.get("categoria") or "")
-            fluxo.append(Paragraph(f"<b>{categoria}:</b> {itens}", est.corpo))
-
     # Experiência antes de projetos: é a ordem que o parser espera, e entrada
     # de trabalho é o que ele procura primeiro para calcular tempo de carreira.
-    if curriculo.experiencias:
-        fluxo.append(Paragraph("EXPERIÊNCIA PROFISSIONAL", est.secao))
-        for e in curriculo.experiencias:
-            titulo = f"{e.get('cargo', '')}{ats.SEP_CAMPO}{e.get('empresa', '')}"
-            if e.get("periodo"):
-                titulo += f" ({_data_inteira(e['periodo'])})"
-            fluxo.append(Paragraph(_escapar(titulo), est.subtitulo))
-            for b in e.get("bullets") or []:
-                fluxo.append(Paragraph(_escapar(b), est.item, bulletText="•"))
-
-    if curriculo.projetos:
-        fluxo.append(Paragraph("PROJETOS", est.secao))
-        for p in curriculo.projetos:
-            nome = _escapar(p.get("nome", ""))
-            if p.get("link"):
-                enxuto = re.sub(r"^https?://", "", str(p["link"])).rstrip("/")
-                nome += f"{ats.SEP_CAMPO}{_escapar(enxuto)}"
-            fluxo.append(Paragraph(nome, est.subtitulo))
-            if p.get("stack"):
-                fluxo.append(
-                    Paragraph(_escapar(ats.SEP_LISTA.join(p["stack"][:MAX_STACK])), est.stack)
-                )
-            for b in p.get("bullets") or []:
-                fluxo.append(Paragraph(_escapar(b), est.item, bulletText="•"))
-
-    if curriculo.formacao:
-        fluxo.append(Paragraph("FORMAÇÃO ACADÊMICA", est.secao))
-        for f in curriculo.formacao:
-            linha = f"{f.get('instituicao', '')}{ats.SEP_CAMPO}{f.get('curso', '')}"
-            if f.get("periodo"):
-                linha += f" ({_data_inteira(f['periodo'])})"
-            fluxo.append(Paragraph(_escapar(linha), est.corpo))
-
-    if curriculo.certificacoes:
-        fluxo.append(Paragraph("CERTIFICAÇÕES", est.secao))
-        nomes = []
-        for c in curriculo.certificacoes:
-            linha = c.get("nome", "")
-            if c.get("instituicao"):
-                linha += f"{ats.SEP_CAMPO}{c['instituicao']}"
-            if c.get("ano"):
-                linha += f" ({c['ano']})"
-            nomes.append(linha)
-        if est.certificacoes_em_linha:
-            # Uma linha corrida em vez de um item por linha: economiza quatro
-            # linhas e continua sendo texto que o parser lê igual.
-            fluxo.append(Paragraph(_escapar(ats.SEP_LISTA.join(nomes)), est.corpo))
-        else:
-            fluxo += [Paragraph(_escapar(n), est.item, bulletText="•") for n in nomes]
+    for secao, itens in (
+        (_competencias, curriculo.competencias),
+        (_experiencias, curriculo.experiencias),
+        (_projetos, curriculo.projetos),
+        (_formacao, curriculo.formacao),
+        (_certificacoes, curriculo.certificacoes),
+    ):
+        if itens:
+            fluxo += secao(itens, est)
 
     if linha := idiomas(fatos):
         fluxo += [Paragraph("IDIOMAS", est.secao), Paragraph(_escapar(linha), est.corpo)]
-
     fluxo.append(Spacer(1, 4))
     return fluxo
 

@@ -30,8 +30,7 @@ SEGMENTOS = {22: "consultorio_isolado", 36: "clinica_especialidade"}
 
 
 def _texto(valor) -> str | None:
-    v = (str(valor).strip() if valor is not None else "") or None
-    return v
+    return (str(valor).strip() if valor is not None else "") or None
 
 
 def _coordenada(valor) -> Decimal | None:

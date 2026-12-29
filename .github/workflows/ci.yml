@@ -36,7 +36,8 @@ jobs:
       # `ui` entra porque o PDF do comercial usa o playwright.
       - run: pip install ".[dev,ui]"
       - run: ruff check .
-      - run: python -m pytest
+      - run: coverage run -m pytest
+      - run: coverage report
 
   frontend:
     name: Front (tsc + eslint + build)
@@ -80,7 +81,8 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: python -m pytest -m ui tests/ui
+      # Sem caminho: o preenchimento de vagas tem testes de navegador fora de tests/ui.
+      - run: python -m pytest -m ui
 
   segredos:
     name: Segredos (gitleaks)

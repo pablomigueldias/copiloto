@@ -34,7 +34,7 @@ dev = [
 ]
 # Transcrição de aula/reunião (scripts/transcrever.py). Fora do núcleo porque
 # arrasta ~200 MB de ctranslate2 + o peso do modelo, e o resto do sistema
-# funciona sem. O tratamento do texto (`app/dominios/transcricao/transcricao.py`) não
+# funciona sem. O tratamento do texto (os outros módulos de `app/dominios/transcricao/`) não
 # depende disto — só o passo de virar áudio em letra.
 transcricao = [
     "faster-whisper==1.2.1",
@@ -78,8 +78,36 @@ extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 #   F  pyflakes · E,W pycodestyle · I isort · B bugbear · UP pyupgrade
-select = ["F", "E", "W", "I", "B", "UP"]
-ignore = ["E501"]  # prompts longos em pt-BR
+#   C90 complexidade · C4,SIM,RET,PIE,PERF simplificação e laços lentos
+#   ASYNC chamada que trava o event loop · BLE `except Exception` sem motivo escrito
+#   RUF100 `noqa` que não serve mais
+select = [
+    "F", "E", "W", "I", "B", "UP",
+    "C90", "C4", "SIM", "RET", "PIE", "PERF", "ASYNC", "BLE", "RUF100",
+]
+ignore = [
+    "E501",      # prompts longos em pt-BR
+    "ASYNC240",  # stat e exists no disco local: microssegundos
+    "C408",      # dict(a=1) nas tabelas de dados é escolha de leitura
+    "SIM102",    # `if` aninhado que separa duas perguntas diferentes
+    "SIM105",    # try/except/pass com o motivo escrito
+    "SIM905",    # "a b c".split() numa lista longa de termos
+    "SIM108",    # ternário que não cabe numa leitura
+    "PERF401",   # `append` num laço curto lê melhor que `extend` com gerador
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+# Dívida conhecida: `_no_campo`, `resolver` e `decidir`. Tirar daqui ao dividi-las.
+"app/dominios/candidatura/preenchimento/escrita.py" = ["C901"]
+"app/dominios/candidatura/preenchimento/formulario.py" = ["C901"]
+# Escritos uma vez e guardados como registro do que gerou o acervo.
+"scripts/simulado/ineditas/*" = ["SIM"]
+# Um processo, um comando: não há event loop para travar.
+"scripts/*" = ["ASYNC", "C901"]
+"tests/*" = ["ASYNC", "BLE", "RET503"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
@@ -101,3 +129,18 @@ pythonpath = ["."]    # `pytest` puro acha `tests` e `scripts`, como `python -m 
 # asyncpg quebra com "attached to a different loop" no 2º teste.
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
+
+# ── Cobertura ─────────────────────────────────────────────────────
+#   coverage run -m pytest && coverage report
+[tool.coverage.run]
+source = ["app"]
+branch = true
+# O SQLAlchemy async roda em greenlet: sem isto, linha executada conta como não coberta.
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
+# O piso só sobe. O que falta é quase todo o preenchimento no navegador, que
+# `pytest -m ui` cobre em outro processo.
+fail_under = 80

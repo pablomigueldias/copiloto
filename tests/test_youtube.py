@@ -7,8 +7,15 @@ import json
 import pytest
 
 from app.core.auth.csrf import csrf_cookie_name
-from app.dominios.transcricao import gravacao, youtube
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import (
+    fichamento,
+    gravacao,
+    limpeza,
+    nota_md,
+    reescrita,
+    transcricao,
+    youtube,
+)
 
 ID = "jNQXAC9IVRw"
 
@@ -80,17 +87,10 @@ async def limpa(tmp_path, monkeypatch):
     await gravacao.descartar()
     monkeypatch.setattr(gravacao, "vault", lambda: tmp_path / "vault")
     monkeypatch.setattr(gravacao, "PASTA_BRUTOS", tmp_path / "brutos")
-    monkeypatch.setattr(tr, "carregar_glossario", lambda *a, **k: {})
+    monkeypatch.setattr(limpeza, "carregar_glossario", lambda *a, **k: {})
     (tmp_path / "vault").mkdir()
     yield
     await gravacao.descartar()
-
-
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    return client
 
 
 @pytest.fixture
@@ -109,12 +109,12 @@ def video(monkeypatch):
         return texto
 
     async def catalogar(corpo, *, tema, **_):
-        return tr.Nota(fichamento=tr.Fichamento(titulo=tema), corpo=corpo)
+        return nota_md.Nota(fichamento=fichamento.Fichamento(titulo=tema), corpo=corpo)
 
     monkeypatch.setattr(youtube, "consultar", consultar)
     monkeypatch.setattr(youtube, "baixar_legenda", legenda)
-    monkeypatch.setattr(tr, "reescrever_um", reescrever)
-    monkeypatch.setattr(tr, "catalogar", catalogar)
+    monkeypatch.setattr(reescrita, "reescrever_um", reescrever)
+    monkeypatch.setattr(transcricao, "catalogar", catalogar)
     return temas
 
 

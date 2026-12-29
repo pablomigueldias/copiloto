@@ -23,10 +23,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.core.db.session import get_session, na_sessao  # noqa: E402
-from app.dominios.blog import servico  # noqa: E402
-from app.dominios.blog.modelos import BlogPost  # noqa: E402
-from app.dominios.blog.taxonomia import SLUG_RE  # noqa: E402
+from app.core.db.session import get_session, na_sessao
+from app.dominios.blog import servico
+from app.dominios.blog.modelos import BlogPost
+from app.dominios.blog.taxonomia import SLUG_RE
 
 
 def separar(texto: str) -> tuple[dict, str]:

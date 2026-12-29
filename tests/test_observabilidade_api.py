@@ -7,14 +7,6 @@ from app.core.db.observability import AiCallRecord, registrar_ai_call, registrar
 
 
 @pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
-@pytest.fixture
 async def com_dados():
     await registrar_ai_call(
         AiCallRecord(
