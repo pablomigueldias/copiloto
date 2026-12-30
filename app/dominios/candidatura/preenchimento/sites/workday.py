@@ -15,6 +15,7 @@ LISTAS = {"combo", "varios", "lista"}
 # As certificações vêm de uma lista fechada da empresa, e o painel sem par nela impede de
 # avançar: quem cuida delas é `certificar`.
 NAO_ADICIONAR = {"curso"}
+OUTRO = re.compile(r"(outr[oa]s?|others?)(\s*([(/-]|certifica).*)?", re.I)
 
 # Um painel por vez: ao clicar, o site troca o botão. O id leva quantos já há, então cada
 # clique acontece uma vez só, e nunca há mais painéis do que itens no perfil.
@@ -31,7 +32,8 @@ A_CLICAR = """(faltam) => {
   return [];
 }"""
 
-# As datas ("MM/AAAA", dois campos invisíveis) e as buscas, com o que já foi escolhido nelas.
+# As datas ("MM/AAAA" ou "DD/MM/AAAA", um campo invisível por pedaço) e as buscas, com o que já foi escolhido nelas.
+# "Outro" não diz qual é o certificado: `certificar` anota o nome no painel, e a data e o anexo saem dele.
 CAMPOS = """() => {
   const limpo = (t) => (t || "").replace(/\\s+/g, " ").trim();
   const marca = (e) => (e.dataset.copiloto ??= String(++window.__copiloto));
@@ -41,15 +43,16 @@ CAMPOS = """() => {
   const parte = (e, nome) => limpo(e.querySelector(`[data-automation-id="dateSection${nome}-display"]`)?.textContent);
   const datas = [...document.querySelectorAll('[data-automation-id="dateInputWrapper"]')].filter((e) => e.checkVisibility()).map((e) => {
     const mes = parte(e, "Month"), ano = parte(e, "Year"), soAno = !e.querySelector('[data-automation-id="dateSectionMonth-input"]');
-    const cheio = /^\\d{4}$/.test(ano) && (soAno || /^\\d+$/.test(mes));
+    const dia = e.querySelector('[data-automation-id="dateSectionDay-input"]') ? parte(e, "Day") : "01";
+    const cheio = /^\\d{4}$/.test(ano) && (soAno || (/^\\d+$/.test(mes) && /^\\d+$/.test(dia)));
     return { id: marca(e), rotulo: rotulo(e), tipo: "data", opcoes: [], obrigatorio: /\\*/.test(rotulo(e)), so_ano: soAno, secao: secao(e),
-      atual: !cheio ? "" : soAno ? ano : `01/${mes.padStart(2, "0")}/${ano}` };
+      atual: !cheio ? "" : soAno ? ano : `${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${ano}` };
   });
   const buscas = [...document.querySelectorAll('[data-automation-id="multiSelectContainer"] input')].filter((e) => e.checkVisibility()).map((e) => {
     const escolhidos = [...e.closest('[data-automation-id^="formField"]').querySelectorAll('[data-automation-id="selectedItem"]')].map((x) => limpo(x.innerText));
     const varios = /skills/i.test(e.id);
     return { id: marca(e), rotulo: rotulo(e), tipo: varios ? "varios" : "combo", opcoes: [], obrigatorio: e.getAttribute("aria-required") === "true",
-      secao: secao(e), atual: [...new Set(escolhidos)].join(" | ") };
+      secao: secao(e), atual: (/^(outr|other)/i.test(escolhidos[0]) && e.closest('[aria-labelledby$="-panel"]')?.dataset.copilotoCertificado) || [...new Set(escolhidos)].join(" | ") };
   });
   return [...datas, ...buscas].filter((c) => c.rotulo);
 }"""
@@ -60,6 +63,8 @@ _CHAVES = {
     "form": {"escola ou universidade": "form_instituicao", "grau": "form_nivel", "diploma": "form_nivel",
              "grau academico": "form_nivel", "instituicao de ensino ou universidade": "form_instituicao",
              "area de estudo": "form_curso", "de": "form_inicio", "ate": "form_fim"},
+    "curso": {"certificacao": "curso_nome", "numero da certificacao": "curso_numero",
+              "data de emissao": "curso_emissao", "data de vencimento": "ignorar"},  # os meus não vencem
 }
 
 
@@ -85,8 +90,6 @@ def arrumar(campos: list[dict], fatos: Fatos) -> list[dict]:
 def resposta(rotulo: str, secao: str, fatos: Fatos, respostas: dict[str, str]) -> tuple[str, str] | None:
     if secao.startswith("Currículo") and rotulo.startswith("arraste"):
         return "curriculo", ""  # com o anexo de um certificado na página, este não é mais o único
-    if secao.startswith("Certifica") and rotulo == "certificacao":
-        return "curso_nome", ""
     if secao.startswith("Idiomas: "):
         nome = secao.removeprefix("Idiomas: ")
         nivel = dict(lista_de_idiomas(fatos)).get(nome, "")
@@ -95,19 +98,19 @@ def resposta(rotulo: str, secao: str, fatos: Fatos, respostas: dict[str, str]) -
         if re.search(r"\b(fluente|nativ[oa])\b", rotulo):
             return "idioma", "Sim" if re.match(r"nativ|fluente", normalizar(nivel)) else "Não"
         return "idioma", nivel
-    parte = "exp" if secao.startswith("Experiência") else "form" if secao.startswith("Formação") else ""
+    parte = "exp" if secao.startswith("Experiência") else "form" if secao.startswith("Formação") else "curso" if secao.startswith("Certifica") else ""
     if parte == "exp" and rotulo.endswith("trabalhando aqui"):
         return "exp_atual", ""
     # "De (efetivo ou esperado)", "Até…": o começo é que diz.
-    data = re.match(r"(de|ate)\b", rotulo) if parte else None
+    data = re.match(r"(de|ate)\b", rotulo) if parte in ("exp", "form") else None
     chave = _CHAVES.get(parte, {}).get(rotulo) or (data and _CHAVES[parte][data[1]])
     return (chave, "") if chave else None
 
 
 async def escrever_data(alvo, valor: str) -> None:
     """Cada pedaço é um campo invisível, e só o que aparece por cima diz se ficou."""
-    *_, mes, ano = ["", *valor.split("/")]
-    for nome, texto in (("Month", mes), ("Year", ano)):
+    *_, dia, mes, ano = ["", "", *valor.split("/")]
+    for nome, texto in (("Day", dia), ("Month", mes), ("Year", ano)):
         campo = alvo.locator(f'[data-automation-id="dateSection{nome}-input"]')
         if not await campo.count():
             continue
@@ -158,6 +161,10 @@ async def opcoes(quadro, alvo) -> list[str]:
 async def escolher(quadro, alvo, valor: str, mesma) -> list[str] | None:
     if await _e_botao(alvo):
         return await _escolher_da_lista(quadro, alvo, valor, mesma)
+    if (await alvo.get_attribute("id") or "").startswith("certification"):  # um painel que o dono abriu
+        vistas = await _escolher_certificado(quadro, alvo, valor, mesma)
+        await _fechar(quadro, alvo)
+        return vistas
     # A faculdade e o curso podem ter mais palavras no site ("Faculdade X Tecnologia"). Habilidade
     # não: "SQL Server" não é "SQL".
     varios = "skills" in (await alvo.get_attribute("id") or "")
@@ -225,40 +232,50 @@ async def _fechar(quadro, alvo) -> None:
         await asyncio.sleep(0.3)
 
 
-async def certificar(quadro, nomes: list[str], mesma, ceder) -> list[str] | None:
-    """Procura cada certificado na lista da empresa; o painel que sobra vazio eu tiro.
+async def _escolher_certificado(quadro, alvo, nome: str, mesma) -> list[str] | None:
+    """O nome na lista da empresa ou, sem ele, "Outro". None: escolhi; senão, as que apareceram."""
+    vistas: list[str] = []
+    for texto in (nome, "Outro", "Other"):
+        def serve(t: str, texto=texto) -> bool:
+            return mesma(t, nome) if texto == nome else bool(OUTRO.fullmatch(t))
 
-    `ceder()` espera o dono e diz se é para continuar. None: não há o que fazer nesta página.
+        lista, textos = await _buscar(quadro, alvo, texto, serve)
+        certas = [i for i, t in enumerate(textos) if serve(t)]
+        if not await _escolhidos(alvo) and certas and (len(certas) == 1 or texto != nome):
+            await lista.nth(certas[0]).click(timeout=3000)
+            await asyncio.sleep(0.3)
+        if await _escolhidos(alvo):
+            await alvo.evaluate("""(e, nome) => {
+              const painel = e.closest('[aria-labelledby$="-panel"]');
+              if (painel) painel.dataset.copilotoCertificado = nome;
+            }""", nome)
+            return None
+        vistas += [t for t in textos if t not in vistas]
+    return vistas[:60]
+
+
+async def certificar(quadro, nome: str, mesma) -> bool | None:
+    """Abre um painel e escolhe este certificado. Sem ele nem "Outro" na lista, tiro o painel vazio.
+
+    None: esta página não tem a parte de certificações, ou o dono já abriu um painel nela.
     """
     secao = quadro.locator('[role="group"][aria-labelledby$="-section"]').filter(
         has=quadro.locator("h4", has_text=re.compile(r"^certifica", re.I)))
     paineis = secao.locator('[role="group"][aria-labelledby$="-panel"]')
-    if not nomes or not await secao.count() or await paineis.count():
+    n = await paineis.count()
+    if not await secao.count() or n != await secao.locator("[data-copiloto-certificado]").count():
         return None
-    feitos: list[str] = []
-    aberto = False  # há um painel meu, ainda vazio
+    await secao.locator('[data-automation-id="add-button"]').click(timeout=5000)
+    painel = paineis.nth(n)
+    feito = False
     try:
-        for nome in nomes:
-            if not await ceder():
-                break
-            if not aberto:
-                await secao.locator('[data-automation-id="add-button"]').click(timeout=5000)
-                aberto = True
-            alvo = paineis.last.locator('[data-automation-id="multiSelectContainer"] input')
-            lista, textos = await _buscar(quadro, alvo, nome, lambda t, nome=nome: mesma(t, nome))
-            certas = [i for i, t in enumerate(textos) if mesma(t, nome)]
-            if not await _escolhidos(alvo) and len(certas) == 1:
-                await lista.nth(certas[0]).click(timeout=3000)
-                await asyncio.sleep(0.3)
-            if await _escolhidos(alvo):
-                feitos.append(nome)
-                aberto = False
-            await _fechar(quadro, alvo)
+        alvo = painel.locator('[data-automation-id="multiSelectContainer"] input')
+        feito = await _escolher_certificado(quadro, alvo, nome, mesma) is None
+        await _fechar(quadro, alvo)
     finally:
-        if aberto:
-            n = await paineis.count()
-            await paineis.last.locator("button", has_text=re.compile("excluir|remover|delete", re.I)).first.click(timeout=5000)
+        if not feito:
+            await painel.locator("button", has_text=re.compile("excluir|remover|delete", re.I)).first.click(timeout=5000)
             await quadro.wait_for_function(
-                "([q, n]) => [...document.querySelectorAll(q)].filter((e) => /^certifica/i.test(e.innerText)).length < n",
+                "([q, n]) => [...document.querySelectorAll(q)].filter((e) => /^certifica/i.test(e.innerText)).length <= n",
                 arg=['[role="group"][aria-labelledby$="-panel"]', n], timeout=5000)
-    return feitos
+    return feito

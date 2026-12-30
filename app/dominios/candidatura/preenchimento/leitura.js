@@ -26,6 +26,21 @@
     return r.width > 1 && r.height > 1 &&
       e.checkVisibility({ opacityProperty: e.tagName !== "SELECT" && !["radio", "checkbox"].includes(e.type), visibilityProperty: true });
   };
+  // O que o site diz de errado sobre este anexo: perto dele, ou num aviso solto na página.
+  const ERRO = '[id*="erro" i],[class*="erro" i],[class*="invalid" i],[role="alert"]';
+  const erros = window.__copilotoErros = (e) => {
+    let caixa = e;
+    for (let p = e.parentElement, i = 0; p && p !== document.body && i < 6; p = p.parentElement, i++) {
+      if ([...p.querySelectorAll("input:not([type=hidden]),textarea,select")].some((x) => x !== e)) break;
+      caixa = p;
+    }
+    const textos = (onde, q) => [...onde.querySelectorAll(q)]
+      .filter((x) => !x.contains(e) && !x.querySelector(q) && visivel(x)).map((x) => limpo(x.innerText)).filter((t) => /\p{L}{3}/u.test(t));
+    const soltos = textos(document, '[role="alert"],[aria-live="assertive"],[class*="toast" i],[class*="snackbar" i]')
+      .filter((t) => /arquivo|anexo|formato|tamanho|caracter|file|upload|size/i.test(t) &&
+        /n[aã]o |inv[aá]lid|erro|falh|exced|m[aá]xim|limit|apenas|somente|only|must|too |fail/i.test(t));
+    return [...new Set([...textos(caixa, ERRO), ...soltos])];
+  };
   const legenda = (e) =>
     limpo(e.closest("fieldset")?.querySelector("legend")?.innerText) ||
     limpo(e.closest('[role="radiogroup"],[role="group"]')?.getAttribute("aria-label")) ||
@@ -34,6 +49,7 @@
   // campo (ou este grupo de rádios). `fora` é o que já se sabe não ser a pergunta.
   const sobra = (linha, fora) =>
     !/^\d+\s*\/\s*\d+(\s+\p{L}+)?$/u.test(linha) && // contador: "0/5000", "0/3 Cargos"
+    !/^[^?]{0,40}\d\s*(caracteres|characters)\b[^?]{0,15}$/i.test(linha) && // "Máx. 1000 caracteres"
     !fora.some((f) => f.includes(linha)) &&
     /[\p{L}\p{N}]/u.test(fora.filter(Boolean).reduce((t, f) => t.replaceAll(f, ""), linha));
   const emVolta = (e, fora = []) => {
@@ -78,7 +94,7 @@
   const VARIOS = /habilidades?\b|compet[eê]ncias|\bskills?\b|cargos de interesse|\bidiomas?\b|categoria.*\bcnh\b/i;
   const base = (e) =>
     e.type === "file"
-      ? limpo(`${emVolta(e, [proprio(e)])} ${proprio(e) || e.name}`)
+      ? limpo(`${emVolta(e, [proprio(e), ...erros(e)])} ${proprio(e) || e.name}`)
       // Busca de habilidade: o texto em volta vira a lista de sugestões ao abrir.
       : e.tagName === "INPUT" && !proprio(e) && VARIOS.test(e.placeholder) ? limpo(e.placeholder)
       : proprio(e) || semRotulo(e) || limpo(e.placeholder) || limpo(e.name || e.id);
@@ -97,6 +113,19 @@
   const perguntaDoGrupo = (e) => {
     const irmaos = [...document.querySelectorAll('input[type="radio"]')].filter((x) => x.name === e.name);
     return legenda(e) || emVolta(e, irmaos.flatMap((x) => [proprio(x), limpo(x.value)])) || limpo(e.name);
+  };
+  // Caixas soltas ("Sim", "LinkedIn"): sozinhas não dizem nada, e a pergunta é o texto acima delas.
+  const perguntaDasCaixas = (e) => {
+    for (let p = e.parentElement, i = 0; p && i < 8; p = p.parentElement, i++) {
+      const todos = [...p.querySelectorAll("input:not([type=hidden]),textarea,select")];
+      if (todos.some((x) => x.type !== "checkbox")) return null;
+      if (todos.length < 2) continue;
+      const opcoes = todos.map(proprio);
+      if (!opcoes.some((o) => /^\p{L}+$/u.test(o))) return null; // opções que se explicam sozinhas (inHire)
+      const linha = (p.innerText || "").split("\n").map(limpo).find((l) => sobra(l, opcoes));
+      if (linha) return /\?|\*$/.test(linha) ? { linha, p } : null;
+    }
+    return null;
   };
   // "Selecione…" na lista é o mesmo que vazio.
   const escolhido = (t) => (/^(selecion|escolh|select|choose|informe\b|-+$)/i.test(limpo(t)) ? "" : limpo(t));
@@ -249,6 +278,23 @@
     }
     const combo = e.getAttribute("role") === "combobox" || e.getAttribute("aria-autocomplete") === "list";
     const dono = legenda(e);
+    // O grupo inteiro é uma pergunta só: "Sim ou Não" para cada caixa não faz sentido.
+    const caixas = tipo === "checkbox" && !dono && perguntaDasCaixas(e);
+    if (caixas) {
+      let g = grupos.get(caixas.p);
+      if (!g) {
+        g = { id: marca(e), rotulo: caixas.linha, tipo: "radio", caixas: true, opcoes: [], obrigatorio: /\*$/.test(caixas.linha), atual: "", secao: secao(e) };
+        grupos.set(caixas.p, g);
+        campos.push(g);
+      }
+      const opcao = proprio(e) || limpo(e.value);
+      e.dataset.copilotoGrupo = g.id;
+      e.dataset.copilotoOpcao = opcao;
+      g.opcoes.push(opcao);
+      if (!/^(sim|n[aã]o|yes|no)$/i.test(opcao)) g.tipo = "varios"; // só "Sim" e "Não": uma ou outra
+      if (e.checked) g.atual = [g.atual, opcao].filter(Boolean).join(" | ");
+      continue;
+    }
     // O campo de celular que já nasce com "+55" está vazio.
     const soPais = tipo === "tel" && /^\+\s?55$/.test(e.value.trim()) ? "+55" : "";
     campos.push({
@@ -266,12 +312,22 @@
       atual:
         tipo === "checkbox" ? (e.checked ? "Sim" : "")
         : tipo === "select" ? (e.value ? escolhido(e.selectedOptions[0]?.text) : "")
-        : tipo === "file" ? limpo([...e.files].map((f) => f.name).join(", "))
+        : tipo === "file" ? ((t) => (t === e.dataset.copilotoRecusado ? "" : limpo(t)))([...e.files].map((f) => f.name).join(", "))
         : soPais ? ""
         : (e.value ?? e.innerText ?? "").trim().slice(0, 5000),
       ...((v) => v && { ...v, tipo: "varios" })(
         tipo === "select" || ["text", "search"].includes(tipo) ? varios(e, rotulo(e)) : null),
     });
   }
+  // O botão que só cria o campo do arquivo ao clicar. Nunca o de enviar o formulário.
+  // shortcut: só em página sem nenhum campo de arquivo; se um site misturar os dois, casar cada botão com o seu.
+  const ANEXAR = /^\W*(anex|carreg|upload|selecion|escolh|procur|attach|choose|browse|select)\S*\s.*(curr[ií]culo|\bcv\b|resume|arquivo|file|documento|anexo|\bpdf\b|carta|certificado|diploma)/i;
+  if (!document.querySelector('input[type="file"]'))
+    for (const e of document.querySelectorAll('button,[role="button"],a:not([href]),a[href^="#"],a[href^="javascript"]')) {
+      const t = limpo(e.innerText || e.getAttribute("aria-label"));
+      if (!ANEXAR.test(t) || t.length > 60 || /\b(mais|more|drive|dropbox|linkedin|indeed|enviar)\b/i.test(t)) continue;
+      if (!visivel(e) || e.disabled || e.getAttribute("aria-disabled") === "true" || (e.type === "submit" && e.form) || e.dataset.copiloto && campos.some((c) => c.id === e.dataset.copiloto)) continue;
+      campos.push({ id: marca(e), rotulo: limpo(`${emVolta(e, [t, ...erros(e)])} ${t}`), tipo: "file", opcoes: [], obrigatorio: false, secao: secao(e), atual: "" });
+    }
   return { texto: document.body.innerText, campos, adicionar: Object.keys(adicionar), senha: [...document.querySelectorAll('input[type="password"]')].some(visivel) };
 }

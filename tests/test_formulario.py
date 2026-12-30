@@ -16,6 +16,7 @@ from app.dominios.candidatura.perfil import montar_fatos
 from app.dominios.candidatura.preenchimento import conexao, leitura, regras, respostas, sessao
 from app.dominios.candidatura.preenchimento import formulario as f
 from app.dominios.candidatura.preenchimento import navegador as nav
+from app.dominios.candidatura.preenchimento.escrita import escrever
 
 PERFIL = {
     "nome": "Ana Souza Lima", "resumo": "Desenvolvedora Python.",
@@ -26,7 +27,8 @@ PERFIL = {
     "titulo": "Desenvolvedora de IA", "habilidades": [{"nome": "Terraform"}, {"nome": "Python"}, {"nome": "Docker"}],
     "certificacoes": [
         {"nome": "Python 3", "instituicao": "Escola A", "tema": "Python", "carga": "40h"}, {"nome": "Boas-vindas", "cadastro": False},
-        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C"}],
+        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C",
+                                                                 "numero": "ABC123XY", "emissao": "13/08/2026"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
 
@@ -956,3 +958,64 @@ async def test_no_meu_chrome_so_mexe_na_aba_que_abriu(janela, monkeypatch, tmp_p
 async def test_chrome_sem_permissao_explica_o_que_fazer(tmp_path):
     with pytest.raises(sessao.NavegadorErro, match="chrome://inspect"):
         await conexao.meu_chrome(tmp_path, None)
+
+
+async def test_resposta_sem_pergunta_nao_serve_para_as_outras(claude):
+    await na_sessao(f.guardar_resposta, "*", "Não")
+    await na_sessao(f.guardar_resposta, "Sim", "Não")
+    assert not {"", "sim"} & (await na_sessao(f._memoria, "gupy.io"))[1].keys()
+    # A que já estava no banco também não vale.
+    c = regras.Campo(id="1", rotulo="Você já automatizou processos?", tipo="textarea")
+    f.decidir(c, fatos=fatos(), vaga=None, respostas={"": "Não"})
+    assert (c.situacao, c.valor) == ("perguntar", "")
+
+
+def test_o_que_ganho_hoje_nao_e_o_que_peco():
+    chave = lambda r: regras.chave_por_regra(regras.Campo(id="1", rotulo=r, tipo="textarea"))  # noqa: E731
+    assert chave("3. Qual é o seu pacote de remuneração atual? *") == "pergunta"
+    assert chave('4. Qual é a sua pretensão salarial? (não colocar "a combinar") *') == "salario"
+    assert chave("Pretensão salarial atual") == "salario"
+
+
+@pytest.mark.ui
+async def test_perguntas_da_gupy_tem_o_titulo_como_rotulo(janela):
+    await nav.abrir(f"{janela[0]}/entrar")
+    await esperar("login")
+    nav.pausar(True)
+    pagina = sessao.pagina_de(nav._sessao())
+    await pagina.set_content("""<h1>Perguntas criadas pela empresa</h1>
+      <div><div><h3>1. Você já automatizou processos?<strong> *</strong></h3><div><div>
+        <textarea placeholder="Digite sua resposta aqui"></textarea><br><small>Máx. 1000 caracteres<br></small></div></div></div></div>
+      <div><div><h3>2. Trabalha 100% presencial?<strong> *</strong></h3><div>
+        <label><input type="checkbox" name="a"><span>Sim</span></label>
+        <label><input type="checkbox" name="b"><span>Não</span></label></div></div></div>
+      <div><h3>3. Como soube da vaga? *</h3><label><input type="checkbox">LinkedIn</label><label><input type="checkbox">Outros</label></div>""")
+    lidos = (await pagina.evaluate(leitura.LER))["campos"]
+    assert [(c["rotulo"], c["tipo"], c["opcoes"]) for c in lidos] == [
+        ("1. Você já automatizou processos? *", "textarea", []),
+        ("2. Trabalha 100% presencial? *", "radio", ["Sim", "Não"]),
+        ("3. Como soube da vaga? *", "varios", ["LinkedIn", "Outros"]),
+    ]
+    # Marca só o que respondi, e trocar desmarca a anterior.
+    marcadas = "[...document.querySelectorAll('input')].map((e) => e.checked)"
+    s = nav._sessao()
+    for valor, ficou in (("Sim", [True, False]), ("Não", [False, True])):
+        c = regras.Campo(**{**lidos[1], "id": f"0-{lidos[1]['id']}"}, valor=valor)
+        s.quadros[c.id] = pagina.main_frame
+        await escrever(s, c)
+        assert (c.situacao, c.atual) == ("preenchido", valor)
+        assert (await pagina.evaluate(marcadas))[:2] == ficou
+    c = regras.Campo(**{**lidos[2], "id": f"0-{lidos[2]['id']}"}, valor="LinkedIn | Outros")
+    s.quadros[c.id] = pagina.main_frame
+    await escrever(s, c)
+    assert (await pagina.evaluate(marcadas))[2:] == [True, True]
+    assert (await pagina.evaluate(leitura.LER))["campos"][2]["atual"] == "LinkedIn | Outros"
+
+
+def test_grupo_de_caixas_virgula_na_opcao_e_aceite():
+    c = regras.Campo(id="1", rotulo="Já trabalhou aqui? *", tipo="varios", caixas=True, opcoes=["Sim, já atuei", "Não"])
+    assert f.no_formato(c, "Sim, já atuei") == "Sim, já atuei"
+    assert f.no_formato(regras.Campo(id="1", rotulo="Skills", tipo="varios", opcoes=["Python", "SQL"]), "python, SQL") == "Python | SQL"
+    assert respostas.da_para_responder(c)
+    c.opcoes = ["Li e aceito os termos", "Não"]
+    assert not respostas.da_para_responder(c)

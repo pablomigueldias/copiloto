@@ -6,8 +6,8 @@ import re
 
 from app.core.db.session import na_sessao
 from app.core.logger import get_logger
-from app.dominios.candidatura import perfil, servico
-from app.dominios.candidatura.preenchimento import formulario, sites
+from app.dominios.candidatura import pdf, perfil, servico
+from app.dominios.candidatura.preenchimento import anexos, formulario, sites
 from app.dominios.candidatura.preenchimento.leitura import ler, reencontrar
 from app.dominios.candidatura.preenchimento.regras import Campo, plataforma
 from app.dominios.candidatura.preenchimento.sessao import (
@@ -15,6 +15,7 @@ from app.dominios.candidatura.preenchimento.sessao import (
     NavegadorErro,
     Sessao,
     agindo,
+    esquecer_anexo,
     mouse_ate,
     pagina_de,
 )
@@ -65,6 +66,12 @@ async def escrever(s: Sessao, c: Campo, *, depois: str = "preenchido") -> None:
     except (Error, NavegadorErro, servico.SemCurriculo) as e:
         logger.info(f"Formulário: campo do tipo {c.tipo} não aceitou ({type(e).__name__})")
         c.situacao = "falhou"
+        if isinstance(e, anexos.Recusado):
+            c.avisos = [str(e)]
+
+
+# O input costuma estar escondido atrás do rótulo.
+CLICAR = "e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()"
 
 
 async def _na_pagina(s: Sessao, c: Campo) -> bool:
@@ -78,13 +85,23 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
     alvo = quadro.locator(f'[data-copiloto="{n}"]')
     if c.tipo == "file":
         arquivo = await _arquivo(s, c)
-        if await alvo.evaluate("e => e.tagName !== 'INPUT'"):
+        url = pagina.url
+        if e_botao := await alvo.evaluate("e => e.tagName !== 'INPUT'"):
             await mouse_ate(pagina, alvo)
-            await sites.do_site(plataforma(quadro.url), "anexar")(pagina, quadro, alvo, arquivo)
-        else:
-            await alvo.set_input_files(arquivo, timeout=8000)
-        c.atual = c.atual or "anexado"
-        s.anexados.add((pagina.url, c.rotulo, c.valor))
+            s.anexados.add((url, "", c.valor))  # o clique pode criar um campo, que seria lido como outro anexo
+        try:
+            if e_botao and (do_site := sites.do_site(plataforma(quadro.url), "anexar")):
+                await do_site(pagina, quadro, alvo, arquivo)
+            else:
+                await anexos.anexar(pagina, quadro, alvo, arquivo, s.recusas)
+        except (Error, NavegadorErro):
+            s.anexados.discard((url, "", c.valor))
+            raise
+        c.atual, c.avisos = c.atual or "anexado", []
+        s.anexados.add((url, c.rotulo, c.valor))
+        return
+    if c.caixas:
+        await _marcar_caixas(quadro.locator(f'[data-copiloto-grupo="{n}"]'), c)
         return
     if c.tipo == "radio":
         opcoes = quadro.locator(f'[data-copiloto-grupo="{n}"]')
@@ -105,7 +122,7 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
         # `set_checked` clicaria no input, que costuma estar atrás do rótulo.
         marcar = c.tipo == "radio" or c.valor == "Sim"
         if await alvo.is_checked() != marcar:
-            await alvo.evaluate("e => (e.checkVisibility() && e.getBoundingClientRect().width > 1 ? e : e.labels[0]).click()")
+            await alvo.evaluate(CLICAR)
         if await alvo.is_checked() != marcar:
             raise NavegadorErro("a opção não ficou marcada")
     elif c.tipo in sites.do_site(plataforma(quadro.url), "LISTAS", ()):
@@ -113,6 +130,8 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
         if vistas is not None:
             c.opcoes = vistas
             raise NavegadorErro("a lista não tem esta opção")
+        if c.chave == "curso_nome":
+            esquecer_anexo(s, c.valor)
     elif c.tipo == "varios":
         await _escolher_varios(quadro, alvo, c)
         s.escolhidos.add((pagina.url, c.rotulo))
@@ -157,6 +176,18 @@ async def _no_campo(s: Sessao, c: Campo) -> None:
                 if isinstance(e, NavegadorErro):
                     await alvo.fill("")  # texto que não é opção pareceria preenchido
                 raise
+    c.atual = c.valor
+
+
+async def _marcar_caixas(caixas, c: Campo) -> None:
+    """Deixa marcadas só as opções da resposta."""
+    querem = c.valor.split(formulario.SEPARADOR)
+    for caixa in await caixas.all():
+        marcar = await caixa.get_attribute("data-copiloto-opcao") in querem
+        if await caixa.is_checked() != marcar:
+            await caixa.evaluate(CLICAR)
+        if await caixa.is_checked() != marcar:
+            raise NavegadorErro("a opção não ficou marcada")
     c.atual = c.valor
 
 
@@ -288,8 +319,10 @@ async def _arquivo(s: Sessao, c: Campo) -> dict:
         caminho, nome = achado
     else:
         caminho, nome = await na_sessao(servico.pdf_da_vaga, c.valor)
+        if len(nome) > anexos.NOME_MAX:  # sem espaço para o cargo inteiro, fica só o meu nome
+            nome = pdf.nome_do_arquivo(s.fatos.perfil.nome, "")
     tipos = {".pdf": "application/pdf", ".png": "image/png"}
     return {
-        "name": nome, "mimeType": tipos.get(caminho.suffix.lower(), "image/jpeg"),
+        "name": anexos.nome_curto(nome), "mimeType": tipos.get(caminho.suffix.lower(), "image/jpeg"),
         "buffer": await asyncio.to_thread(caminho.read_bytes),
     }

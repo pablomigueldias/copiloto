@@ -28,7 +28,11 @@ export function CampoPendente({
   const arquivo = campo.tipo === "file";
   const escolha = arquivo
     ? arquivos
-    : campo.opcoes.map((o) => ({ valor: o, nome: o }));
+    : campo.opcoes.map((o) => ({
+        valor: o,
+        nome:
+          campo.tipo !== "checkbox" ? o : o === "Sim" ? "Marcar a caixa" : "Deixar desmarcada",
+      }));
   const aberta = campo.chave === "aberta" || campo.tipo === "textarea";
   const podeGuardar = !arquivo && !["aberta", "salario"].includes(campo.chave);
   // Campo de várias escolhas: o valor é "Python | SQL".
@@ -70,7 +74,8 @@ export function CampoPendente({
       )}
       {campo.situacao === "falhou" && (
         <p className="m-0 text-[12.5px] text-accent-300">
-          O campo não aceitou. Escolha outra opção ou preencha na janela.
+          {campo.avisos.join(" ") ||
+            "O campo não aceitou. Escolha outra opção ou preencha na janela."}
         </p>
       )}
       {campo.tipo === "varios" && campo.opcoes.length > 0 ? (
@@ -128,7 +133,7 @@ export function CampoPendente({
           onChange={(e) => setValor(e.target.value)}
         />
       )}
-      {avisos.map((a) => (
+      {avisos.filter((a) => !campo.avisos.includes(a) || campo.situacao !== "falhou").map((a) => (
         <p key={a} className="m-0 text-[12.5px] text-accent-300">
           Confira antes de usar: {a}
         </p>

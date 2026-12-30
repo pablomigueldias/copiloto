@@ -18,6 +18,7 @@ from app.dominios.candidatura.preenchimento.sessao import (
     Sessao,
     agindo,
     ceder,
+    esquecer_anexo,
     mouse_ate,
     pagina_de,
 )
@@ -75,33 +76,44 @@ def certificados_da_vaga(s: Sessao) -> list[str]:
     return [c["nome"] for c in da_vaga if c.get("cadastro", True)]
 
 
+def _certificados_a_tentar(s: Sessao) -> list[str]:
+    return [n for n in certificados_da_vaga(s) if (pagina_de(s).url, "certificado", n) not in s.tentados]
+
+
 async def _certificar(s: Sessao, certificar) -> None:
-    chave = (pagina_de(s).url, "certificar")
-
-    async def seguir() -> bool:
-        await ceder(s)
-        return not s.pausado
-
-    async with s.trava:  # com um painel pela metade na página, ninguém lê nem escreve
-        nomes = certificados_da_vaga(s)
-        try:
-            async with agindo(s):
-                s.aviso = "Procurando os seus certificados na lista da empresa."
-                feitos = await certificar(pagina_de(s).main_frame, nomes, formulario.mesma_opcao, seguir)
-            s.aviso = ""
-            if feitos is not None:
-                s.tentados.add(chave)
-                s.aviso = f"Certificações: {len(feitos)} de {len(nomes)} estão na lista da empresa."
-        except (Error, NavegadorErro) as e:
-            s.tentados.add(chave)
-            logger.warning(f"Formulário: parei nas certificações ({type(e).__name__})")
-            s.aviso = "Parei nas certificações. Se ficou um painel vazio, clique em Excluir nele."
+    """Escolhe um certificado. A volta seguinte preenche número, data e anexo dele, e chama o próximo."""
+    try:
+        # Um painel novo recria os campos: o que o Claude está respondendo não acharia mais o seu.
+        await _ate(s, lambda: not s.respostas or s.respostas.done(), "O Claude demorou demais para responder.", 120)
+        async with s.trava:
+            nomes = _certificados_a_tentar(s)
+            for nome in nomes:
+                await ceder(s)
+                if s.pausado:
+                    return
+                async with agindo(s):
+                    s.aviso = f"Procurando na lista da empresa: {nome}"
+                    feito = await certificar(pagina_de(s).main_frame, nome, formulario.mesma_opcao)
+                s.aviso = ""
+                if feito is None:
+                    return
+                s.tentados.add((pagina_de(s).url, "certificado", nome))
+                if feito:
+                    esquecer_anexo(s, nome)
+                    s.assinatura = ()  # lê a página de novo, agora com este painel
+                    return
+    except (Error, NavegadorErro) as e:
+        if s.pausado:
+            return
+        s.tentados |= {(pagina_de(s).url, "certificado", n) for n in certificados_da_vaga(s)}
+        logger.warning(f"Formulário: parei nas certificações ({type(e).__name__})")
+        s.aviso = "Parei nas certificações. Se ficou um painel vazio, clique em Excluir nele."
 
 
 def comecar(s: Sessao) -> None:
     """Com a lista à vista, ou com o próximo item já preenchido num formulário que o dono abriu."""
     certificar = sites.do_site(plataforma(pagina_de(s).url), "certificar")
-    if certificar and (pagina_de(s).url, "certificar") not in s.tentados:
+    if certificar and _certificados_a_tentar(s):
         s.lote = asyncio.create_task(_certificar(s, certificar))
         return
     for k in ("exp", "form", "curso"):

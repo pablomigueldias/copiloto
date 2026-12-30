@@ -304,7 +304,7 @@ async def _preencher(s: Sessao) -> None:
             s.fase = "sua_vez"
             return
         tentativa = (pagina_de(s).url, c.rotulo, c.secao, c.valor, str(usados))
-        if c.situacao == "pronto" and (pagina_de(s).url, c.rotulo, c.valor) in s.anexados:
+        if c.situacao == "pronto" and s.anexados & {(pagina_de(s).url, r, c.valor) for r in (c.rotulo, "")}:
             c.situacao, c.atual = "preenchido", "anexado"
         elif c.tipo == "varios" and not c.atual and (pagina_de(s).url, c.rotulo) in s.escolhidos:
             # O site mostra as escolhas longe do campo, que volta a ficar vazio.

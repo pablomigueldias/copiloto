@@ -7,11 +7,11 @@ O módulo de um site define só o que nele é diferente; o que faltar segue o ge
 - `ANTES_DE_LER` (JavaScript): marca na página o que o leitor geral precisa reconhecer.
 - `A_CLICAR` (JavaScript): o que abrir antes de ler. `PROXIMA_ABA`: seletor da aba seguinte.
 - `LISTAS`: os tipos de campo cuja lista é dele, com `opcoes` e `escolher`.
-- `anexar` e `escrever_data`: para componentes próprios.
+- `anexar` e `escrever_data`: para componentes próprios. O anexo comum, com campo ou botão, é o de `anexos.py`.
 - `CARTAO`: seletor do item que já está salvo e se edita ali mesmo, sem "Salvar".
-- `certificar`: procura os certificados numa lista fechada do site, um painel por vez.
+- `certificar`: abre um painel e escolhe um certificado na lista fechada do site; sem o nome, "Outro".
 - `NAO_ADICIONAR`: as partes ("curso"…) cujo botão de adicionar quer dizer outra coisa.
-- `CURRICULO_PRIMEIRO`: o site recria a página depois de receber o currículo.
+- `CURRICULO_PRIMEIRO`: o site recria a página, ou a preenche, depois de receber o currículo.
 
 Site novo: crie o arquivo, registre em `SITES` e imite a página dele num teste.
 """
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from app.dominios.candidatura.preenchimento.sites import (
     btg,
+    csod,
     inhire,
     jobbol,
     successfactors,
@@ -27,6 +28,7 @@ from app.dominios.candidatura.preenchimento.sites import (
 
 SITES = {
     "btgpactual.com": btg,
+    "csod.com": csod,
     "inhire.app": inhire,
     "jobbol.com.br": jobbol,
     "myworkdayjobs.com": workday,

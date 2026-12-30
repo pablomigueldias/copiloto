@@ -29,7 +29,7 @@ REGRAS: tuple[tuple[str, str], ...] = (
     (r"^(curso|nome do curso)$", "form_curso"),
     (r"^(ano|mes|data) (de |da )?(conclusao|formatura)$", "form_fim"),
 )
-# O bloco `cadastro` do perfil_mestre.json, que o importar_perfil guarda como resposta
+# O arquivo perfil/6-dados-pessoais.yaml, que o importar_perfil guarda como resposta
 # minha. Não vai para o currículo nem para o Claude: só para o campo que casar aqui.
 CADASTRO: tuple[tuple[str, str], ...] = (
     (r"^(numero do )?cpf\b", "cpf"), (r"^(numero do )?rg$", "rg"),
@@ -120,6 +120,7 @@ class Campo:
     exemplo: str = ""  # o texto cinza: "dd/mm/aaaa"
     so_ano: bool = False  # cabem só quatro letras
     cartao: bool = False  # num item já salvo, que o site deixa editar ali mesmo
+    caixas: bool = False  # um grupo de caixas de marcar, lido como uma pergunta só
     max: int = 0  # em "varios", quantas escolhas o site aceita
     dado: str = ""  # o que o perfil diz, quando não é uma das opções do campo
     item: int | None = None  # de qual experiência, formação ou curso do perfil; -1: de um que não está lá
@@ -168,7 +169,11 @@ def chave_por_regra(campo: Campo) -> str | None:
             return "foto"
         if _CARTA.search(r):
             return "carta"
-        return "curriculo" if _CV.search(r) else "certificado" if _CERTIFICADO.search(r) else "arquivo"
+        if _CV.search(r) or _CERTIFICADO.search(r):
+            return "curriculo" if _CV.search(r) else "certificado"
+        # "Selecionar arquivo" não diz qual: quem diz é o título da parte da página.
+        titulo = "" if re.search(r"\b(outr[oa]s?|adiciona\w*|complementar\w*|other|additional)\b", r) else rotulo_limpo(campo.secao)
+        return "carta" if _CARTA.search(titulo) else "curriculo" if _CV.search(titulo) else "arquivo"
     if campo.tipo == "checkbox" and re.search(r"(trabalho|emprego|cargo) atual|atualmente|trabalho aqui", r):
         return "exp_atual"
     if campo.tipo == "varios" and re.search(r"habilidade|competencia|skill|tecnologia", r):
@@ -181,7 +186,8 @@ def chave_por_regra(campo: Campo) -> str | None:
     if do_cadastro(r) or SENSIVEL.search(r) or ACEITE.search(r) or campo.tipo == "checkbox":
         return "pergunta"
     if SALARIO.search(r):
-        return "salario"
+        # O que ganho hoje não é o que peço.
+        return "pergunta" if re.search(r"\b(atual|atualmente|ultim[oa]|current)\b", r) and "pretens" not in r else "salario"
     return next((c for padrao, c in REGRAS if re.search(padrao, r)), None)
 
 

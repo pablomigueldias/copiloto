@@ -245,9 +245,11 @@ def no_formato(campo: Campo, valor: str) -> str:
     if not valor:
         return ""
     if campo.tipo == "varios":
-        partes = [p.strip() for p in re.split(r"[|;,\n]", valor) if p.strip()]
+        certas = {normalizar(o): o for o in campo.opcoes}
+        # "Sim, já atuei lá" é uma opção só: a vírgula separa apenas o que não é opção.
+        partes = [x.strip() for p in valor.split("|")
+                  for x in ([p] if normalizar(p) in certas else re.split(r"[;,\n]", p)) if x.strip()]
         if campo.opcoes:
-            certas = {normalizar(o): o for o in campo.opcoes}
             partes = [certas[normalizar(p)] for p in partes if normalizar(p) in certas]
         return SEPARADOR.join(list(dict.fromkeys(partes))[:campo.max or 15])
     if campo.chave == "telefone" and re.match(r"\+?55\b", campo.exemplo) and len(re.sub(r"\D", "", valor)) <= 11:
@@ -338,6 +340,8 @@ async def aprender(session: AsyncSession, site: str, chaves: dict[str, str]) -> 
 
 
 async def guardar_resposta(session: AsyncSession, pergunta: str, resposta: str) -> None:
+    if rotulo_limpo(pergunta) in ("", "sim", "nao"):
+        return  # sem a pergunta, a resposta serviria para qualquer campo
     await session.execute(
         insert(FormularioResposta)
         .values(pergunta=rotulo_limpo(pergunta), resposta=resposta)
@@ -410,7 +414,7 @@ async def resolver(
             await na_sessao(aprender, site, achadas)
 
     anexos = [c for c in campos if c.tipo == "file"]
-    if len(anexos) == 1 and anexos[0].chave == "arquivo":
+    if len(anexos) == 1 and anexos[0].chave == "arquivo" and parte_da_secao(anexos[0].secao) != "curso":
         anexos[0].chave = "curriculo"  # o único anexo de uma candidatura
     for c in campos:
         c.chave = na_secao(c.chave, c.secao)
@@ -469,7 +473,7 @@ def decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, s
         return
     # O que respondi para este rótulo vale mais que o cadastro geral.
     nome = do_cadastro(c.rotulo)
-    tenho = [r for n in (rotulo_limpo(c.rotulo), nome, *PARECIDOS.get(nome, ())) if (r := respostas.get(n))]
+    tenho = [r for n in (rotulo_limpo(c.rotulo), nome, *PARECIDOS.get(nome, ())) if n and (r := respostas.get(n))]
     if de_um_item(c):
         tenho = []  # o "Ano de conclusão" que respondi num curso não é o dos outros
     salvo = next((r for r in tenho if no_formato(c, r)), tenho[0] if tenho else "")
@@ -524,6 +528,8 @@ def decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, s
             igual = so_numeros.endswith(re.sub(r"\D", "", c.valor))
         if c.tipo == "varios":  # as etiquetas repetem o nome: "B B"
             igual = all(normalizar(v) in normalizar(c.atual) for v in c.valor.split(SEPARADOR))
+        if c.tipo == "data" and c.atual.startswith("01/"):  # o site não pede o dia
+            igual = igual or c.atual[3:] == c.valor[3:]
         if c.chave == "idioma":
             igual = True  # o painel já é deste idioma, e o nível cada site chama de um jeito
         # O que já está escrito só muda se eu mandar.

@@ -69,14 +69,15 @@ def _conferir(texto: str, *, fatos: Fatos, vaga: Vaga | None, fonte: str) -> lis
 
 def da_para_responder(c: Campo) -> bool:
     """Pergunta que o Claude pode responder por mim: nada sensível, legal ou de dinheiro."""
-    r = rotulo_limpo(c.rotulo)
+    # Num grupo de caixas, o "aceito" ou o dado sensível pode estar só nas opções.
+    r = rotulo_limpo(" ".join([c.rotulo, *c.opcoes]) if c.caixas else c.rotulo)
     # O perfil tem o dado, mas a lista do site usa outras palavras.
     outras_palavras = bool(c.dado and c.opcoes) and c.situacao in ("perguntar", "falhou")
     return (
         (c.situacao == "perguntar" and c.chave in ("pergunta", "aberta") or outras_palavras)
         and not c.atual and bool(r) and c.tipo != "file"
         and (c.tipo != "varios" or bool(c.opcoes))  # sem ver as opções seria palpite
-        and not (c.tipo == "checkbox" and DIVULGACAO.search(r))
+        and not ((c.caixas or c.tipo == "checkbox") and DIVULGACAO.search(r))
         and not (SENSIVEL.search(r) or ACEITE.search(r) or SALARIO.search(r) or SENHA.search(r))
     )
 

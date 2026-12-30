@@ -19,7 +19,7 @@ const campo = (id, rotulo, dentro) => `<div data-automation-id="formField-${id}"
 const texto = (rotulo, n) => `<div data-automation-id="formField-x"><label for=${n}>${rotulo}</label><input id=${n}></div>`;
 const pedaco = (nome, vazio) => `<div data-automation-id="dateSection${nome}-display">${vazio}</div><input data-automation-id="dateSection${nome}-input" data-n=${nome === 'Year' ? 4 : 2}
   oninput="const d=this.previousElementSibling;this.value=this.value.slice(-this.dataset.n);d.textContent=this.value">`;
-const data = (rotulo, soAno) => campo('data', rotulo, `<div class=data data-automation-id=dateInputWrapper>${soAno ? '' : pedaco('Month', 'MM')}${pedaco('Year', 'AAAA')}</div>`);
+const data = (rotulo, soAno, dia) => campo('data', rotulo, `<div class=data data-automation-id=dateInputWrapper>${dia ? pedaco('Day', 'DD') : ''}${soAno ? '' : pedaco('Month', 'MM')}${pedaco('Year', 'AAAA')}</div>`);
 const NOMES = { school: ['Unicamp', 'Other'], skills: ['Python', 'Docker', 'Docker Swarm'], certification: ['SQL Avançado - Escola B', 'Docker Outro Curso', 'Zebra'] };
 const tira = (e) => e.closest('li').remove();
 const pesquisa = (nome, rotulo) => campo(nome, rotulo, `<div data-automation-id=multiSelectContainer><ul></ul><input id="${nome}--${nome}" placeholder=Pesquisar
@@ -46,7 +46,7 @@ let n = 0;
 const painel = { 'Experiência profissional': () => texto('Título do cargo*', 'cargo' + n) + texto('Empresa*', 'empresa' + n) +
     `<fieldset><legend>Experiência profissional</legend><label>Trabalhando aqui <input type=checkbox onchange="this.closest('[role=group]').querySelectorAll('[data-automation-id=formField-data]')[1].hidden=this.checked"></label></fieldset>` + data('De*') + data('Até*'),
   'Formação': () => pesquisa('school', 'Escola ou Universidade*') + data('De', true) + data('Até (efetivo ou esperado)', true),
-  'Certificações': () => pesquisa('certification', 'Certificação*') + data('Data de emissão') + '<div data-automation-id=formField-anexo><label>Anexos</label><input type=file></div>',
+  'Certificações': () => pesquisa('certification', 'Certificação*') + texto('Número da certificação', 'num' + n) + data('Data de emissão', false, true) + data('Data de vencimento', false, true) + '<div data-automation-id=formField-anexo><label>Anexos</label><input type=file></div>',
   'Idiomas': () => lista('language', 'Idioma*', 'Alemão,Inglês,Português') + `<div><input type=checkbox id=fl${n}><label for=fl${n}>Sou fluente neste idioma.</label></div>` + lista('prof', 'Geral*', 'Básico,Intermediário,Nativo') };
 for (const nome of ['Experiência profissional', 'Formação', 'Certificações', 'Idiomas', 'Habilidades']) {
   const s = document.createElement('div'); s.setAttribute('role', 'group'); s.setAttribute('aria-labelledby', nome[0] + '-section'); s.innerHTML = `<h4>${nome}</h4>`; pagina.append(s);
@@ -71,8 +71,8 @@ async def test_minha_experiencia_inteira(janela, claude, monkeypatch):  # noqa: 
     await pagina.wait_for_selector('[data-automation-id="add-button"]')
     lido = """() => [...document.querySelectorAll('.painel')].map((p) => [...p.querySelectorAll('input:not([data-automation-id]):not([type=checkbox])')].map((i) => i.value)
       .concat([...p.querySelectorAll('[data-automation-id=selectedItem]')].map((e) => e.lastChild.textContent))
-      .concat([...p.querySelectorAll('[data-automation-id=dateInputWrapper]')].filter((e) => e.checkVisibility()).map((e) => [...e.querySelectorAll('div')].map((d) => d.textContent).join('/')).filter((t) => t !== 'MM/AAAA')))"""
-    certo = [["Dev", "Acme", "10/2025"], ["Analista", "Beta", "04/2024", "09/2025"], ["", "Unicamp", "2020", "2023"], ["", "", "SQL Avançado - Escola B"], [], []]
+      .concat([...p.querySelectorAll('[data-automation-id=dateInputWrapper]')].filter((e) => e.checkVisibility()).map((e) => [...e.querySelectorAll('div')].map((d) => d.textContent).join('/')).filter((t) => !t.endsWith('MM/AAAA'))))"""
+    certo = [["Dev", "Acme", "10/2025"], ["Analista", "Beta", "04/2024", "09/2025"], ["", "Unicamp", "2020", "2023"], ["", "", "", "SQL Avançado - Escola B"], [], []]
     idiomas = """() => [...document.querySelectorAll('.painel')].filter((p) => /^Idiomas/.test(p.innerText))
       .map((p) => [...[...p.querySelectorAll('[aria-haspopup]')].map((b) => b.textContent), p.querySelector('[type=checkbox]').checked])"""
     falados = [["Português", "Nativo", True], ["Inglês", "Intermediário", False]]
@@ -90,6 +90,48 @@ async def test_minha_experiencia_inteira(janela, claude, monkeypatch):  # noqa: 
     await esperar("esperando")
 
 
+@pytest.mark.ui
+async def test_certificado_fora_da_lista_vira_outro_com_numero_data_e_anexo(janela, claude, monkeypatch, tmp_path):  # noqa: F811
+    monkeypatch.setattr("app.dominios.candidatura.preenchimento.cadastro.certificados_da_vaga",
+                        lambda _: ["SQL Avançado", "Docker na prática", "Python 3"])
+
+    def pdf_de(_, nome):
+        arquivo = tmp_path / f"{nome}.pdf"
+        arquivo.write_bytes(b"%PDF-1.4")
+        return arquivo, arquivo.name
+
+    monkeypatch.setattr(f, "arquivo_do_certificado", pdf_de)
+    monkeypatch.setattr("app.dominios.candidatura.perfil.arquivo_do_certificado", pdf_de)
+    base, _ = janela
+    monkeypatch.setitem(sites.SITES, regras.plataforma(base), workday)
+    monkeypatch.setattr("tests.test_formulario.PAGINA", PAGINA.replace("'Zebra'", "'Zebra', 'Outro', 'Outros idiomas'"))
+    await nav.abrir(f"{base}/vaga")
+    pagina = sessao.pagina_de(nav._sessao())
+    await pagina.wait_for_selector('[data-automation-id="add-button"]')
+    lido = """() => [...document.querySelectorAll('.painel')].filter((p) => /^Certifica/.test(p.innerText))
+      .map((p) => [p.querySelector('[data-automation-id=selectedItem]')?.lastChild.textContent, p.querySelector('[id^=num]').value,
+        [...p.querySelectorAll('[data-automation-id=dateInputWrapper]')].map((e) => [...e.querySelectorAll('div')].map((d) => d.textContent).join('/')).join(' '),
+        p.querySelector('[type=file]').files[0]?.name])"""
+    vazia = "DD/MM/AAAA"
+    certo = [["SQL Avançado - Escola B", "", f"{vazia} {vazia}", "SQL Avançado.pdf"],
+             ["Outro", "ABC123XY", f"13/08/2026 {vazia}", "Docker na prática.pdf"], ["Outro", "", f"{vazia} {vazia}", "Python 3.pdf"]]
+    for _ in range(700):
+        if await pagina.evaluate(lido) == certo and nav.estado()["fase"] == "esperando":
+            break
+        await asyncio.sleep(0.1)
+    assert await pagina.evaluate(lido) == certo, nav.estado()
+    # Um painel que eu abri à mão também vira "Outro", com os dados do certificado dele.
+    await pagina.evaluate("""() => { document.querySelectorAll('.painel').forEach((p) => /^Certifica/.test(p.innerText) && p.remove());
+      [...document.querySelectorAll('[role=group]')].find((s) => /^Certifica/.test(s.innerText)).querySelector('[data-automation-id=add-button]').click(); }""")
+    certo = [["Outro", "", f"{vazia} {vazia}", "Python 3.pdf"]]
+    for _ in range(300):
+        if await pagina.evaluate(lido) == certo and nav.estado()["fase"] == "esperando":
+            break
+        await asyncio.sleep(0.1)
+    assert await pagina.evaluate(lido) == certo, nav.estado()
+    assert await pagina.title() == ""  # sem avançar
+
+
 def test_o_mesmo_rotulo_muda_com_a_secao():
     def r(rotulo, secao):
         return workday.resposta(regras.rotulo_limpo(rotulo), secao, fatos(), {})
@@ -99,6 +141,7 @@ def test_o_mesmo_rotulo_muda_com_a_secao():
     assert r("De*", "Experiência profissional 2") == ("exp_inicio", "")
     assert r("Até (efetivo ou esperado)", "Formação 1") == ("form_fim", "")
     assert r("Departamento*", "Endereço") is None and r("De", "Certificações 1") is None
+    assert r("Número da certificação", "Certificações 2") == ("curso_numero", "") and r("Data de vencimento", "Certificações 1") == ("ignorar", "")
 
 
 async def test_ano_sozinho_nao_leva_o_dia(claude):  # noqa: F811
