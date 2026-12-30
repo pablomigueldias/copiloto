@@ -17,7 +17,7 @@ DADOS="${DADOS/#\~/$HOME}"
 # O que é pessoal. `data/estudo`, `data/glossario.json` e as conversas-tipo
 # são públicos e ficam no repo.
 ITENS=(certificados certificados_pulados.json curriculos email_candidatura.json
-       embelezar.json perfil_mestre.json transcricoes)
+       embelezar.json perfil transcricoes)
 
 if pgrep -f "uvicorn app.api.main" >/dev/null || pgrep -f "arq app.worker.main" >/dev/null; then
   echo "A API ou o worker estão rodando (e podem estar gravando uma aula)." >&2

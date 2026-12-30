@@ -22,6 +22,7 @@ dependencies = [
     "arq==0.26.3",               # worker sobre Redis
     "reportlab==4.2.5",          # PDF do currículo, ATS-friendly
     "loguru==0.7.2",
+    "pyyaml==6.0.4",             # o perfil editável (data/perfil/*.yaml)
 ]
 
 [project.optional-dependencies]

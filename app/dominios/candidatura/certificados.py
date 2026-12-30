@@ -2,7 +2,7 @@
 
 Basta soltar o PDF em `data/certificados`: o worker vê que nenhum certificado do
 perfil aponta para ele, pede ao Claude que leia o arquivo, e cadastra nome,
-escola, horas e ano no `perfil_mestre.json` e no banco. O arquivo continua sendo
+escola, horas e ano em `perfil/5-cursos.yaml` e no banco. O arquivo continua sendo
 a versão editável; o banco, a que os agentes leem.
 
 Só entra o que dá para provar: o certificado tem que estar no meu nome. Arquivo
@@ -23,13 +23,13 @@ from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMErro
 from app.core.logger import get_logger
+from app.dominios.candidatura import perfil_arquivos
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 from app.dominios.candidatura.perfil import normalizar
 
 logger = get_logger(__name__)
 
 PASTA = DATA_DIR / "certificados"
-PERFIL = DATA_DIR / "perfil_mestre.json"
 PULADOS = DATA_DIR / "certificados_pulados.json"
 FORMATOS = {".pdf", ".png", ".jpg", ".jpeg"}
 
@@ -40,6 +40,7 @@ SCHEMA = {
         "pessoa": {"type": "string"}, "curso": {"type": "string"},
         "instituicao": {"type": "string"}, "ano": {"type": "integer"},
         "carga": {"type": "string"}, "tema": {"type": "string"},
+        "emissao": {"type": "string"}, "numero": {"type": "string"},
     },
 }
 
@@ -50,6 +51,9 @@ O documento é um certificado de curso. Leia e responda só com JSON:
 - "instituicao": quem emitiu, só o nome curto (ex.: "DIO", "Alura", "Impacta").
 - "ano": o ano de conclusão, número.
 - "carga": as horas no formato "20h" ou "33h30". Vazio se não disser.
+- "emissao": a data de conclusão ou emissão no formato "dd/mm/aaaa". Vazio se faltar o dia.
+- "numero": o código, número ou série deste certificado, copiado letra por letra. Vazio se não
+  houver. CNPJ e "número de referência" não são.
 - "tema": um destes, o que mais combina: {temas}. Se nenhum servir, crie um curto.
 Se não for um certificado, devolva "curso" vazio."""
 
@@ -119,12 +123,15 @@ def montar(lido: dict, caminho: Path, meu_nome: str) -> dict | str:
         return "não parece um certificado"
     if not e_meu(str(lido.get("pessoa") or ""), meu_nome):
         return f"está no nome de {lido.get('pessoa') or 'ninguém'}"
+    emissao = str(lido.get("emissao") or "").strip()
     item = {
         "nome": curso[:150],
         "tema": str(lido.get("tema") or "").strip()[:60],
         "instituicao": str(lido.get("instituicao") or "").strip()[:80],
         "ano": lido.get("ano") if isinstance(lido.get("ano"), int) else None,
         "carga": str(lido.get("carga") or "").strip()[:10],
+        "emissao": emissao if re.fullmatch(r"\d{2}/\d{2}/\d{4}", emissao) else "",
+        "numero": str(lido.get("numero") or "").strip()[:100],
         "prova": _prova(caminho),
     }
     return {k: v for k, v in item.items() if v not in ("", None)}
@@ -132,9 +139,9 @@ def montar(lido: dict, caminho: Path, meu_nome: str) -> dict | str:
 
 async def cadastrar_novos() -> list[str]:
     """Lê os PDFs novos e cadastra. Devolve os nomes que entraram."""
-    if not PERFIL.exists():
+    if not perfil_arquivos.PASTA.is_dir():
         return []
-    dados = json.loads(PERFIL.read_text())
+    dados = perfil_arquivos.ler()
     certificacoes = dados.setdefault("certificacoes", [])
     arquivos = novos(certificacoes)
     if not arquivos:
@@ -168,7 +175,7 @@ async def cadastrar_novos() -> list[str]:
         entraram.append(item["nome"])
 
     if entraram:
-        PERFIL.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n")
+        perfil_arquivos.gravar_cursos(certificacoes)
         async with get_session() as session:
             perfil = await session.scalar(
                 select(PerfilMestre).where(PerfilMestre.ativo.is_(True))

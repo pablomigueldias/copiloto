@@ -10,6 +10,7 @@ from app.core.db.session import get_session
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMIndisponivel, RespostaCrua
 from app.dominios.candidatura import certificados as c
+from app.dominios.candidatura import perfil_arquivos
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 
 
@@ -37,14 +38,18 @@ class Leitor:
 def pasta(tmp_path, monkeypatch):
     (tmp_path / "data" / "certificados").mkdir(parents=True)
     monkeypatch.setattr(c, "PASTA", tmp_path / "data" / "certificados")
-    monkeypatch.setattr(c, "PERFIL", tmp_path / "data" / "perfil_mestre.json")
+    monkeypatch.setattr(perfil_arquivos, "PASTA", tmp_path / "data" / "perfil")
+    perfil_arquivos.PASTA.mkdir()
+    for nome in perfil_arquivos.ARQUIVOS:
+        (perfil_arquivos.PASTA / nome).write_text("")
+    (perfil_arquivos.PASTA / "1-sobre-mim.yaml").write_text("nome: Pablo Miguel Dias Ortiz\n")
     monkeypatch.setattr(c, "PULADOS", tmp_path / "data" / "pulados.json")
-    c.PERFIL.write_text(json.dumps({"nome": "Pablo Miguel Dias Ortiz", "certificacoes": [
+    perfil_arquivos.gravar_cursos([
         {"nome": "SQL 2016", "tema": "Banco de dados", "instituicao": "Impacta",
          "prova": "data/certificados/sql.pdf"},
         {"nome": "Prompting Responsável: Maximizar a IA no seu negócio",
          "instituicao": "Santander Open Academy", "prova": "data/certificados/prompt.pdf"},
-    ]}))
+    ])
     for nome in ("sql.pdf", "prompt.pdf"):
         (c.PASTA / nome).write_bytes(b"%PDF")
     yield tmp_path
@@ -58,7 +63,7 @@ def _usar(respostas):
 
 
 def _perfil():
-    return json.loads(c.PERFIL.read_text())["certificacoes"]
+    return perfil_arquivos.ler()["certificacoes"]
 
 
 async def test_pdf_novo_entra_no_arquivo_e_no_banco(pasta):
@@ -121,3 +126,10 @@ def test_mesmo_curso_emitido_duas_vezes():
     assert c.mesmo_curso(a, {"nome": "HTML5 Fundamentos (online) - 40 horas", "instituicao": "Impacta"})
     assert not c.mesmo_curso(a, {"nome": "HTML5 Avançado", "instituicao": "Impacta"})
     assert not c.mesmo_curso(a, {"nome": "HTML5 Fundamentos", "instituicao": "Alura"})
+
+
+def test_numero_e_data_so_entram_inteiros():
+    lido = {"pessoa": "Pablo Ortiz", "curso": "Agentes", "ano": 2026, "numero": " ABC123XY ", "emissao": "13/08/2026"}
+    item = c.montar(lido, c.PASTA / "x.pdf", "Pablo Miguel Dias Ortiz")
+    assert (item["numero"], item["emissao"]) == ("ABC123XY", "13/08/2026")
+    assert "emissao" not in c.montar({**lido, "emissao": "08/2026"}, c.PASTA / "x.pdf", "Pablo Miguel Dias Ortiz")
