@@ -252,6 +252,22 @@ def _legivel(ficha: Ficha, email: str | None, confirmado: bool, da_clinica: bool
     return "\n".join(linhas)
 
 
+async def _confirmar_email(session: AsyncSession, lead: Lead, ficha: Ficha) -> bool:
+    """Põe no lead um e-mail que a clínica publica. Vale só ele: `False` se não houver."""
+    publicados = {f.valor: f.fonte for f in ficha.emails}
+    if lead.email and lead.email in publicados:
+        lead.email_fonte = publicados[lead.email]
+        return True
+    # O domínio da própria clínica primeiro: o site pode mostrar o e-mail da
+    # agência que o fez, e esse não é da clínica.
+    dominio = urlparse(ficha.site).netloc.removeprefix("www.")
+    for f in sorted(ficha.emails, key=lambda f: not str(f.valor).endswith("@" + dominio)):
+        if not await leads.suprimido(session, email=str(f.valor), telefone=None):
+            lead.email, lead.email_fonte = str(f.valor), f.fonte
+            return True
+    return False
+
+
 async def pesquisar(
     session: AsyncSession,
     lead_id: int,
@@ -286,24 +302,9 @@ async def pesquisar(
     if usar_ia and da_clinica:
         await resumir(ficha, paginas, alvo_ref=f"comercial_lead:{lead.id}")
 
-    # Vale o e-mail que a clínica publica, e só ele.
-    publicados = {f.valor: f.fonte for f in ficha.emails}
-    confirmado = False
-    if not da_clinica:
+    confirmado = da_clinica and await _confirmar_email(session, lead, ficha)
+    if not confirmado:
         lead.email_fonte = None
-    elif lead.email and lead.email in publicados:
-        lead.email_fonte, confirmado = publicados[lead.email], True
-    else:
-        # O domínio da própria clínica primeiro: o site pode mostrar o e-mail da
-        # agência que o fez, e esse não é da clínica.
-        dominio = urlparse(ficha.site).netloc.removeprefix("www.")
-        candidatos = sorted(ficha.emails, key=lambda f: not str(f.valor).endswith("@" + dominio))
-        for f in candidatos:
-            if not await leads.suprimido(session, email=str(f.valor), telefone=None):
-                lead.email, lead.email_fonte, confirmado = str(f.valor), f.fonte, True
-                break
-        else:
-            lead.email_fonte = None
 
     if da_clinica:
         lead.site = ficha.site

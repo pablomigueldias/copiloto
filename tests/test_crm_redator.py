@@ -270,14 +270,6 @@ async def test_do_email_1_ao_lembrete_e_depois_nada():
 # ── API ───────────────────────────────────────────────────────────────
 
 
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
 async def test_api_escrever_editar_e_enviei(logado):
     from app.core.auth.csrf import csrf_cookie_name
 

@@ -27,7 +27,7 @@ from app.core.db.session import dispose_engine
 from app.core.llm import gateway
 from app.core.llm.tipos import LLMErro, LLMIndisponivel
 from app.core.vault import _frontmatter
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import nota_md, reescrita
 
 ESTADO = DATA_DIR / "embelezar.json"
 AGENTE = "conhecimento.transcricao.nota"  # o prefixo é o que leva o Opus
@@ -103,7 +103,7 @@ async def _reescrever(corpo: str, *, titulo: str, nivel: str) -> str:
     pedido = prompt
     for _ in range(2):
         r = await gateway.gerar(pedido, tarefa="redigir", agente=AGENTE)
-        texto = tr._consertar_caixas(r.texto.strip())
+        texto = reescrita.consertar_caixas(r.texto.strip())
         ruins = problemas(corpo, texto)
         if not ruins:
             return texto
@@ -126,7 +126,7 @@ async def nova_versao(caminho: Path, original: str) -> str:
         corpo, resto = partes[0], "".join(partes[1:])
         frente, nivel = frente + topo + _CONTEUDO, "`###` e `####`"
 
-    novo = await _reescrever(tr.sem_carimbos(corpo).strip(), titulo=titulo, nivel=nivel)
+    novo = await _reescrever(nota_md.sem_carimbos(corpo).strip(), titulo=titulo, nivel=nivel)
     return f"{frente.rstrip()}\n\n{novo}\n".lstrip("\n") + (f"\n{resto.strip()}\n" if resto else "")
 
 

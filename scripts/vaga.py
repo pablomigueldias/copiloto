@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
+from pathlib import Path
 from uuid import UUID
 
 from app.core.db.session import dispose_engine, na_sessao
@@ -69,7 +70,7 @@ def _cor_score(score: int | None) -> str:
 
 async def _colar(args) -> int:
     if args.arquivo:
-        descricao = open(args.arquivo, encoding="utf-8").read()
+        descricao = Path(args.arquivo).read_text(encoding="utf-8")
     else:
         print(f"{CINZA}Cole a descrição da vaga e termine com Ctrl-D:{FIM}")
         descricao = sys.stdin.read()
@@ -230,7 +231,7 @@ async def main() -> int:
         if args.metricas:
             return await _metricas(args)
         return await _listar(args)
-    except (vagas.VagaErro, Exception) as e:  # noqa: BLE001
+    except (vagas.VagaErro, Exception) as e:
         if isinstance(e, SystemExit):
             raise
         print(f"{VERMELHO}{type(e).__name__}: {e}{FIM}")

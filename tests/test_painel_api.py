@@ -33,14 +33,6 @@ def sem_llm():
     gateway.usar_provider(None)
 
 
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
 async def test_exige_sessao(client):
     assert (await client.get("/api/painel")).status_code == 401
 

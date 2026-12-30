@@ -14,7 +14,15 @@ import pytest
 
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import (
+    camada_estudo,
+    conferencia,
+    fichamento,
+    limpeza,
+    nota_md,
+    reescrita,
+    taxonomia,
+)
 
 GLOSSARIO = {
     "FastAPI": ["fast api", "fastapy"],
@@ -27,10 +35,17 @@ GLOSSARIO = {
 def glossario(tmp_path):
     arquivo = tmp_path / "glossario.json"
     arquivo.write_text(json.dumps({"_leia_me": "ignore isto", **GLOSSARIO}), encoding="utf-8")
-    return tr.carregar_glossario(arquivo)
+    return limpeza.carregar_glossario(arquivo)
 
 
 # ── glossário ─────────────────────────────────────────────────────
+
+
+def test_reticencias_nao_deslocam_a_troca(glossario):
+    """`…` vira três caracteres sem acento, e a troca caía dois antes do termo."""
+    texto, trocados = limpeza.aplicar_glossario("Bem… usei fast api, ½ hora de paiton.", glossario)
+    assert texto == "Bem… usei FastAPI, ½ hora de Python."
+    assert trocados == ["fast api → FastAPI", "paiton → Python"]
 
 
 def test_carrega_nos_dois_formatos(glossario):
@@ -41,11 +56,11 @@ def test_carrega_nos_dois_formatos(glossario):
 
 
 def test_glossario_ausente_nao_quebra(tmp_path):
-    assert tr.carregar_glossario(tmp_path / "nao-existe.json") == {}
+    assert limpeza.carregar_glossario(tmp_path / "nao-existe.json") == {}
 
 
 def test_corrige_e_lista_o_que_trocou(glossario):
-    texto, trocados = tr.aplicar_glossario(
+    texto, trocados = limpeza.aplicar_glossario(
         "o fast api usa paiton e guarda no pigvector", glossario
     )
     assert texto == "o FastAPI usa Python e guarda no pgvector"
@@ -53,38 +68,38 @@ def test_corrige_e_lista_o_que_trocou(glossario):
 
 
 def test_corrige_ignorando_caixa_e_acento(glossario):
-    texto, _ = tr.aplicar_glossario("Fast Api e PAITON", glossario)
+    texto, _ = limpeza.aplicar_glossario("Fast Api e PAITON", glossario)
     assert texto == "FastAPI e Python"
 
 
 def test_nao_corrige_dentro_de_outra_palavra(glossario):
     """'paiton' dentro de 'paitonzinho' não é o termo — é outra palavra."""
-    texto, trocados = tr.aplicar_glossario("paitonzinho", glossario)
+    texto, trocados = limpeza.aplicar_glossario("paitonzinho", glossario)
     assert texto == "paitonzinho"
     assert trocados == []
 
 
 def test_termo_ja_certo_nao_entra_na_lista_de_trocas(glossario):
-    texto, trocados = tr.aplicar_glossario("uso FastAPI todo dia", glossario)
+    texto, trocados = limpeza.aplicar_glossario("uso FastAPI todo dia", glossario)
     assert texto == "uso FastAPI todo dia"
     assert trocados == []
 
 
 def test_limpa_muleta_e_repeticao():
-    assert "né" not in tr.limpar_fala("então isso aqui né é assim")
-    assert tr.limpar_fala("o o o sistema roda") == "o sistema roda"
+    assert "né" not in limpeza.limpar_fala("então isso aqui né é assim")
+    assert limpeza.limpar_fala("o o o sistema roda") == "o sistema roda"
 
 
 # ── segmentação ───────────────────────────────────────────────────
 
 
 def test_texto_curto_fica_num_bloco_so():
-    assert len(tr.blocos("Uma frase curta. E outra.")) == 1
+    assert len(limpeza.blocos("Uma frase curta. E outra.")) == 1
 
 
 def test_parte_no_fim_da_frase():
     texto = ". ".join(f"Frase número {i} com algumas palavras a mais" for i in range(400)) + "."
-    partes = tr.blocos(texto, palavras=100)
+    partes = limpeza.blocos(texto, palavras=100)
     assert len(partes) > 1
     # Nenhum bloco começa no meio de uma frase.
     assert all(p[0].isupper() for p in partes)
@@ -92,7 +107,7 @@ def test_parte_no_fim_da_frase():
 
 def test_sobra_pequena_gruda_no_bloco_anterior():
     texto = " ".join(f"palavra{i}." for i in range(1000)) + " Fim."
-    partes = tr.blocos(texto, palavras=400)
+    partes = limpeza.blocos(texto, palavras=400)
     assert partes[-1].endswith("Fim.")
     assert len(partes[-1].split()) > 4
 
@@ -101,20 +116,20 @@ def test_sobra_pequena_gruda_no_bloco_anterior():
 
 
 def test_nome_de_arquivo_sem_acento_nem_data():
-    assert tr.nome_de_arquivo("Introdução ao RAG & Embeddings") == "introducao-ao-rag-embeddings.md"
+    assert nota_md.nome_de_arquivo("Introdução ao RAG & Embeddings") == "introducao-ao-rag-embeddings.md"
 
 
 def test_tags_normalizadas():
-    assert tr._tags_limpas(["#Banco de Dados", "RAG", "rag"], "x") == ["banco-de-dados", "rag"]
+    assert fichamento.tags_limpas(["#Banco de Dados", "RAG", "rag"], "x") == ["banco-de-dados", "rag"]
 
 
 def test_tags_caem_no_tema_quando_o_modelo_nao_deu_nenhuma():
-    assert tr._tags_limpas([], "Busca Semântica") == ["busca-semantica"]
+    assert fichamento.tags_limpas([], "Busca Semântica") == ["busca-semantica"]
 
 
 def test_markdown_traz_frontmatter_que_o_indexador_le():
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(
             titulo="RAG na prática",
             resumo="Como montar busca semântica.",
             conceitos=["embedding", "pgvector"],
@@ -123,7 +138,7 @@ def test_markdown_traz_frontmatter_que_o_indexador_le():
         corpo="## Conteúdo\n\nTexto.",
         corrigidos=["pigvector → pgvector"],
     )
-    md = tr.montar_markdown(nota, fonte="gravação (sistema)", duracao_min=42)
+    md = nota_md.montar_markdown(nota, fonte="gravação (sistema)", duracao_min=42)
 
     assert md.startswith("---\n")
     assert "tags: [rag, pgvector]" in md
@@ -142,9 +157,9 @@ def test_markdown_traz_frontmatter_que_o_indexador_le():
 
 
 def test_salvar_nao_sobrescreve_nota_existente(tmp_path):
-    nota = tr.Nota(fichamento=tr.Fichamento(titulo="Igual", pasta="Estudos"), corpo="a")
-    primeiro = tr.salvar(nota, raiz=tmp_path, fonte="x")
-    segundo = tr.salvar(nota, raiz=tmp_path, fonte="x")
+    nota = nota_md.Nota(fichamento=fichamento.Fichamento(titulo="Igual", pasta="Estudos"), corpo="a")
+    primeiro = nota_md.salvar(nota, raiz=tmp_path, fonte="x")
+    segundo = nota_md.salvar(nota, raiz=tmp_path, fonte="x")
     assert primeiro != segundo
     assert primeiro.exists() and segundo.exists()
 
@@ -152,7 +167,7 @@ def test_salvar_nao_sobrescreve_nota_existente(tmp_path):
 def test_pastas_do_vault_ignora_ocultas_e_de_sistema(tmp_path):
     for p in ("Estudos/Python", ".obsidian/plugins", "_inbox", "Bancos"):
         (tmp_path / p).mkdir(parents=True)
-    pastas = tr.pastas_do_vault(tmp_path)
+    pastas = taxonomia.pastas_do_vault(tmp_path)
     assert "Estudos/Python" in pastas
     assert "Bancos" in pastas
     assert not any(p.startswith((".", "_")) for p in pastas)
@@ -187,14 +202,14 @@ async def test_reescrita_boa_e_aceita(llm):
     original = " ".join(["palavra"] * 100)
     reescrito = " ".join(["Palavra."] * 100)
     llm(reescrito)
-    assert await tr.reescrever(original, tema="x") == reescrito
+    assert await reescrita.reescrever(original, tema="x") == reescrito
 
 
 async def test_modelo_que_resume_e_descartado(llm):
     """Perder formatação é reversível; perder metade do conteúdo, não."""
     original = " ".join(["palavra"] * 100)
     llm("Resumo curtinho de tudo.")
-    assert await tr.reescrever(original, tema="x") == original
+    assert await reescrita.reescrever(original, tema="x") == original
 
 
 # ── a costura entre blocos (25/08/2026) ───────────────────────────
@@ -232,15 +247,15 @@ def _marcas_numeradas(pedacos: int = 13, por_pedaco: int = 100):
 
 
 def test_cauda_pega_so_o_fim():
-    assert tr._cauda("a b c d e", palavras=2) == "d e"
+    assert reescrita._cauda("a b c d e", palavras=2) == "d e"
     # Menos palavras que o pedido devolve o texto inteiro, não um erro.
-    assert tr._cauda("a b", palavras=10) == "a b"
+    assert reescrita._cauda("a b", palavras=10) == "a b"
 
 
 def test_sem_bloco_anterior_nao_ha_secao_de_contexto():
     """O primeiro bloco não tem nada antes dele — e o prompt não pode fingir que tem."""
-    assert tr._secao_contexto(None) == ""
-    assert tr._secao_contexto("   ") == ""
+    assert reescrita._secao_contexto(None) == ""
+    assert reescrita._secao_contexto("   ") == ""
 
 
 async def test_bloco_seguinte_recebe_a_cauda_do_anterior(espiao):
@@ -249,15 +264,15 @@ async def test_bloco_seguinte_recebe_a_cauda_do_anterior(espiao):
     Sem isto, um bloco que abre com "é o mais conhecido" escolhe sozinho um
     sujeito — foi assim que o superlativo do ImageNet virou do Keras.
     """
-    await tr.reescrever("", tema="x", marcas=_marcas_numeradas())
+    await reescrita.reescrever("", tema="x", marcas=_marcas_numeradas())
 
     p1, p2, p3 = espiao.prompts
     assert "COMO O TRECHO ANTERIOR TERMINOU" not in p1
 
     contexto2 = p2.split("TRECHO:")[0]
     assert "p599" in contexto2                      # última palavra do bloco 1
-    assert f"p{600 - tr.PALAVRAS_DE_CONTEXTO}" in contexto2
-    assert f"p{599 - tr.PALAVRAS_DE_CONTEXTO}" not in contexto2   # e só a cauda
+    assert f"p{600 - reescrita.PALAVRAS_DE_CONTEXTO}" in contexto2
+    assert f"p{599 - reescrita.PALAVRAS_DE_CONTEXTO}" not in contexto2   # e só a cauda
 
     contexto3 = p3.split("TRECHO:")[0]
     assert "p1199" in contexto3 and "p599" not in contexto3
@@ -267,12 +282,12 @@ async def test_reticencias_de_emenda_nao_entram_na_nota(llm):
     """O carimbo `⏱ 05:40` já diz que é continuação; as reticências só sujam."""
     original = " ".join(["palavra"] * 100)
     llm("... " + " ".join(["Palavra."] * 100))
-    assert await tr.reescrever(original, tema="x") == " ".join(["Palavra."] * 100)
+    assert await reescrita.reescrever(original, tema="x") == " ".join(["Palavra."] * 100)
 
 
 async def test_contexto_e_a_cauda_crua_e_nao_a_reescrita(espiao):
     """O que continua a frase é o texto cru do bloco anterior, não a versão dele."""
-    await tr.reescrever("", tema="x", marcas=_marcas_numeradas())
+    await reescrita.reescrever("", tema="x", marcas=_marcas_numeradas())
     contexto2 = espiao.prompts[1].split("TRECHO:")[0]
     assert "p540 p541" in contexto2
 
@@ -287,7 +302,7 @@ def test_pastas_do_vault_nao_tem_limite_de_profundidade(tmp_path):
     (tmp_path / "Pessoal/Machine Learning/08 - LLMs e IA Generativa").mkdir(parents=True)
     (tmp_path / "Pessoal/SQL/Fundamentos/Arquitetura de Banco de Dados").mkdir(parents=True)
     (tmp_path / "Pessoal/Bancos de Dados/IMG").mkdir(parents=True)
-    pastas = tr.pastas_do_vault(tmp_path)
+    pastas = taxonomia.pastas_do_vault(tmp_path)
 
     assert "Pessoal/Machine Learning/08 - LLMs e IA Generativa" in pastas
     assert "Pessoal/SQL/Fundamentos/Arquitetura de Banco de Dados" in pastas
@@ -299,50 +314,50 @@ def test_pasta_do_modelo_vale_quando_existe_e_ha_vizinho():
     """Com vizinho perto, o modelo escolhe entre pastas que fazem sentido — e
     ele vê o texto inteiro, que os vizinhos não veem."""
     pastas = ["Estudos/IA", "Estudos/Banco"]
-    proximos = [tr.Vizinho("RAG", Path("/v/Estudos/Banco/rag.md"), "Estudos/Banco")]
-    assert tr._pasta_escolhida("Estudos/IA", pastas, proximos) == "Estudos/IA"
+    proximos = [taxonomia.Vizinho("RAG", Path("/v/Estudos/Banco/rag.md"), "Estudos/Banco")]
+    assert fichamento._pasta_escolhida("Estudos/IA", pastas, proximos) == "Estudos/IA"
 
 
 def test_pasta_inventada_cai_para_a_dos_vizinhos():
     """Criar pasta por erro de digitação de um 4B é como um vault vira duas
     árvores paralelas do mesmo assunto."""
     proximos = [
-        tr.Vizinho("RAG", Path("/v/ML/rag.md"), "ML"),
-        tr.Vizinho("Vector Stores", Path("/v/ML/vs.md"), "ML"),
-        tr.Vizinho("SQL", Path("/v/Banco/sql.md"), "Banco"),
+        taxonomia.Vizinho("RAG", Path("/v/ML/rag.md"), "ML"),
+        taxonomia.Vizinho("Vector Stores", Path("/v/ML/vs.md"), "ML"),
+        taxonomia.Vizinho("SQL", Path("/v/Banco/sql.md"), "Banco"),
     ]
-    assert tr._pasta_escolhida("Estudos/LLM", ["ML", "Banco"], proximos) == "ML"
+    assert fichamento._pasta_escolhida("Estudos/LLM", ["ML", "Banco"], proximos) == "ML"
 
 
 def test_sem_vizinho_vale_a_pasta_que_existe():
     """O índice semântico saiu, então nunca há vizinho: exigir um mandava para
     `_inbox` a aula que o modelo tinha posto na pasta certa."""
-    assert tr._pasta_escolhida("Python/Conjuntos", ["Python", "Python/Conjuntos"], []) == "Python/Conjuntos"
+    assert fichamento._pasta_escolhida("Python/Conjuntos", ["Python", "Python/Conjuntos"], []) == "Python/Conjuntos"
 
 
 def test_sem_vizinho_pasta_vazia_ou_inventada_vai_para_o_inbox():
     for bruto in ("", None, "Carros/Elétricos"):
-        assert tr._pasta_escolhida(bruto, ["ML", "Banco"], []) == "_inbox"
+        assert fichamento._pasta_escolhida(bruto, ["ML", "Banco"], []) == "_inbox"
 
 
 def test_tag_longa_e_cortada_no_hifen():
     """`processamento-de-linguagem-natur` não casa com nada e não quer dizer
     nada — pior que a tag longa que ela substituiu."""
-    assert tr._encurtar_tag("processamento-de-linguagem-natural") == "processamento-de-linguagem"
-    assert tr._encurtar_tag("rag") == "rag"
+    assert fichamento._encurtar_tag("processamento-de-linguagem-natural") == "processamento-de-linguagem"
+    assert fichamento._encurtar_tag("rag") == "rag"
 
 
 def test_nota_nasce_com_wikilink_para_as_vizinhas():
     """146 das 232 notas do vault se ligam entre si; uma transcrição órfã fica
     de fora dessa teia — existe, mas não é encontrada por quem navega."""
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(
             titulo="Embeddings na prática",
             relacionadas=["[[03 - RAG]]", "[[04 - Vector Stores]]"],
         ),
         corpo="## Conteúdo\n\nTexto.",
     )
-    md = tr.montar_markdown(nota, fonte="gravação")
+    md = nota_md.montar_markdown(nota, fonte="gravação")
     assert "## Relacionado" in md
     assert "[[03 - RAG]]" in md
 
@@ -355,13 +370,13 @@ def test_indice_da_pasta_ganha_a_nota_sem_ser_reescrito(tmp_path):
     original = "---\ntags: [indice, moc]\n---\n\n# Índice\n\n## Base\n\n1. [[01 - Intro]]\n"
     indice.write_text(original, encoding="utf-8")
 
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(
             titulo="Embeddings", pasta="Machine Learning", resumo="O que é um vetor. E mais."
         ),
         corpo="texto",
     )
-    tr.salvar(nota, raiz=tmp_path, fonte="gravação")
+    nota_md.salvar(nota, raiz=tmp_path, fonte="gravação")
 
     novo = indice.read_text(encoding="utf-8")
     assert original.strip() in novo, "o índice original não pode ser reescrito"
@@ -374,17 +389,17 @@ def test_nota_nao_entra_duas_vezes_no_indice(tmp_path):
     pasta = tmp_path / "ML"
     pasta.mkdir(parents=True)
     (pasta / "_Índice ML.md").write_text("# Índice\n", encoding="utf-8")
-    ficha = tr.Fichamento(titulo="Embeddings", pasta="ML")
+    ficha = fichamento.Fichamento(titulo="Embeddings", pasta="ML")
 
-    tr._anotar_no_indice(pasta, pasta / "embeddings.md", ficha)
-    tr._anotar_no_indice(pasta, pasta / "embeddings.md", ficha)
+    nota_md._anotar_no_indice(pasta, pasta / "embeddings.md", ficha)
+    nota_md._anotar_no_indice(pasta, pasta / "embeddings.md", ficha)
 
     assert (pasta / "_Índice ML.md").read_text(encoding="utf-8").count("[[embeddings]]") == 1
 
 
 def test_pasta_sem_indice_nao_quebra(tmp_path):
-    nota = tr.Nota(fichamento=tr.Fichamento(titulo="Solta", pasta="Nova"), corpo="x")
-    assert tr.salvar(nota, raiz=tmp_path, fonte="x").exists()
+    nota = nota_md.Nota(fichamento=fichamento.Fichamento(titulo="Solta", pasta="Nova"), corpo="x")
+    assert nota_md.salvar(nota, raiz=tmp_path, fonte="x").exists()
 
 
 # ── timestamps e destaques ──────────────────────────
@@ -394,23 +409,23 @@ def test_blocos_com_tempo_agrupam_pedacos_inteiros():
     """Agrupar pedaços inteiros — e não cortar por frase — é o que dá a cada
     bloco um instante exato do vídeo."""
     marcas = [(i * 20, " ".join(["palavra"] * 200)) for i in range(6)]
-    blocos = tr.blocos_com_tempo(marcas, palavras=400)
+    blocos = reescrita.blocos_com_tempo(marcas, palavras=400)
 
     assert [s for s, _ in blocos] == [0, 40, 80]
     assert all(len(t.split()) >= 400 for _, t in blocos[:-1])
 
 
 def test_relogio():
-    assert tr.relogio(0) == "00:00"
-    assert tr.relogio(20) == "00:20"
-    assert tr.relogio(3725) == "62:05"
+    assert reescrita.relogio(0) == "00:00"
+    assert reescrita.relogio(20) == "00:20"
+    assert reescrita.relogio(3725) == "62:05"
 
 
 async def test_reescrita_carimba_o_instante_do_video(llm):
     """`⏱ 08:20` é o que me faz conseguir voltar na fonte para rever."""
     llm(" ".join(["Palavra."] * 300))
     marcas = [(i * 20, " ".join(["palavra"] * 200)) for i in range(6)]
-    corpo = await tr.reescrever("", tema="x", marcas=marcas)
+    corpo = await reescrita.reescrever("", tema="x", marcas=marcas)
 
     # 6 pedaços de 200 palavras com teto de 600 = blocos aos 0 s e aos 60 s.
     assert "`⏱ 00:00`" in corpo
@@ -423,8 +438,8 @@ def test_bloco_sozinho_nao_leva_carimbo():
     A regra vive no `juntar_blocos` porque é lá que se sabe quantos blocos há —
     a gravação ao vivo reescreve o primeiro no minuto 5, sem saber se vem outro.
     """
-    assert tr.juntar_blocos([(0, "Texto único.")]) == "Texto único."
-    assert tr.juntar_blocos([(0, "Um."), (120, "Dois.")]) == (
+    assert reescrita.juntar_blocos([(0, "Texto único.")]) == "Texto único."
+    assert reescrita.juntar_blocos([(0, "Um."), (120, "Dois.")]) == (
         "`⏱ 00:00`\n\nUm.\n\n`⏱ 02:00`\n\nDois."
     )
 
@@ -432,20 +447,20 @@ def test_bloco_sozinho_nao_leva_carimbo():
 async def test_sem_marcas_nao_inventa_timestamp(llm):
     """Arquivo e YouTube não têm instante conhecido: melhor sem do que chutado."""
     llm(" ".join(["Palavra."] * 100))
-    corpo = await tr.reescrever(" ".join(["palavra"] * 100), tema="x")
+    corpo = await reescrita.reescrever(" ".join(["palavra"] * 100), tema="x")
     assert "⏱" not in corpo
 
 
 def test_destaques_aparecem_no_topo_da_nota():
     """A seção que decide se a nota vale a releitura ou se eu reassisto o vídeo."""
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(
             titulo="Índices",
             destaques=["A casa sempre tem margem", "Índice acelera leitura e atrasa escrita."],
         ),
         corpo="## Conteúdo\n\nTexto.",
     )
-    md = tr.montar_markdown(nota, fonte="gravação")
+    md = nota_md.montar_markdown(nota, fonte="gravação")
 
     assert "## Para lembrar" in md
     assert md.index("## Para lembrar") < md.index("## Conteúdo")
@@ -464,7 +479,7 @@ def test_destaque_que_e_tarefa_de_estudo_e_descartado():
         "Sentença aberta, com incógnita, não é proposição.",
         "Tabela verdade",
     ]
-    limpos = tr._destaques_limpos(bruto)
+    limpos = fichamento._destaques_limpos(bruto)
     assert limpos == [
         "O número de linhas de uma tabela verdade é 2^n, com n = proposições.",
         "Sentença aberta, com incógnita, não é proposição.",
@@ -475,7 +490,7 @@ async def test_fichamento_com_lista_no_lugar_do_objeto_nao_derruba(llm):
     """Um modelo pequeno às vezes responde `[...]` no lugar de `{...}`.
     Sem checagem, o `.get` estoura e o fichamento inteiro cai."""
     llm('[{"titulo": "errado"}]')
-    ficha = await tr.fichar("texto", tema="Meu Tema", pastas=[], tags_do_vault=[])
+    ficha = await fichamento.fichar("texto", tema="Meu Tema", pastas=[], tags_do_vault=[])
     assert ficha.titulo == "Meu Tema"
 
 
@@ -492,7 +507,7 @@ def test_ruido_de_video_sai_por_codigo():
         "O número de linhas da tabela verdade é 2 elevado a n. "
         "Um beijo grande para vocês, até a próxima."
     )
-    limpo, removidas = tr.limpar_ruido(texto)
+    limpo, removidas = limpeza.limpar_ruido(texto)
 
     assert "proposição é uma frase" in limpo
     assert "2 elevado a n" in limpo
@@ -509,18 +524,18 @@ def test_conteudo_parecido_com_ruido_fica():
         "No vídeo 2 vocês vão aprender os conectivos. "
         "A banca CESPE cobra a definição de proposição."
     )
-    limpo, removidas = tr.limpar_ruido(texto)
+    limpo, removidas = limpeza.limpar_ruido(texto)
     assert removidas == []
     assert limpo == texto
 
 
 def test_ruido_vai_para_a_nota_e_nao_some_calado():
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(titulo="Lógica"),
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(titulo="Lógica"),
         corpo="## Conteúdo\n\nTexto.",
         ruido=["Se inscreve no canal.", "Até a próxima."],
     )
-    md = tr.montar_markdown(nota, fonte="gravação")
+    md = nota_md.montar_markdown(nota, fonte="gravação")
     assert "descartadas como ruído" in md
     assert "Se inscreve no canal." in md
 
@@ -535,7 +550,7 @@ def test_amostra_do_fichamento_cobre_a_aula_inteira():
         + "\n## Fórmula\n"
         + "a formula e 2 elevado a n. " * 60
     )
-    amostra = tr._amostra_para_fichar(corpo)
+    amostra = fichamento._amostra_para_fichar(corpo)
 
     assert "## Tabela Verdade" in amostra
     assert "## Fórmula" in amostra
@@ -545,13 +560,13 @@ def test_amostra_do_fichamento_cobre_a_aula_inteira():
 
 def test_nota_curta_vai_inteira_para_o_fichamento():
     corpo = "uma nota curta de estudo."
-    assert tr._amostra_para_fichar(corpo) == corpo
+    assert fichamento._amostra_para_fichar(corpo) == corpo
 
 
 def test_professor_x_aqui_tambem_e_ruido():
     """A ordem invertida ("Professor Vaguinho aqui") escapou na segunda aula:
     o padrão só cobria "aqui é o professor"."""
-    limpo, removidas = tr.limpar_ruido(
+    limpo, removidas = limpeza.limpar_ruido(
         "Professor Vaguinho aqui. Negar é dizer a ideia contraria."
     )
     assert removidas == ["Professor Vaguinho aqui."]
@@ -595,7 +610,7 @@ RUIDO_REAL = [
 
 @pytest.mark.parametrize("frase", RUIDO_REAL)
 def test_ruido_que_passou_nas_quatro_aulas_agora_sai(frase):
-    _, removidas = tr.limpar_ruido(frase)
+    _, removidas = limpeza.limpar_ruido(frase)
     assert removidas == [frase], f"ainda passa: {frase!r}"
 
 
@@ -628,7 +643,7 @@ CONTEUDO_REAL = [
 
 @pytest.mark.parametrize("frase", CONTEUDO_REAL)
 def test_o_filtro_nao_come_conteudo_das_quatro_aulas(frase):
-    limpo, removidas = tr.limpar_ruido(frase)
+    limpo, removidas = limpeza.limpar_ruido(frase)
     assert removidas == [], f"o filtro ficou ganancioso e comeu: {frase!r}"
     assert limpo == frase
 
@@ -636,8 +651,8 @@ def test_o_filtro_nao_come_conteudo_das_quatro_aulas(frase):
 def test_correcao_com_contexto_nao_pega_a_palavra_legitima():
     """`tosse -> torce` so vale com a preposicao de torcida junto: "tosse" e
     palavra de verdade, e uma regra global estragaria "tosse muito de gripe"."""
-    g = tr.carregar_glossario()
-    texto, trocas = tr.aplicar_glossario(
+    g = limpeza.carregar_glossario()
+    texto, trocas = limpeza.aplicar_glossario(
         "Jose tosse pro Bahia, mas ele tosse muito quando esta gripado.", g
     )
     assert "torce pro Bahia" in texto
@@ -654,7 +669,7 @@ def test_amostra_abre_pelo_roteiro_e_nao_pelo_comeco():
         + "\n## Conjuncao\n" + "texto " * 400
         + "\n## Disjuncao Exclusiva\n" + "texto " * 400
     )
-    amostra = tr._amostra_para_fichar(corpo)
+    amostra = fichamento._amostra_para_fichar(corpo)
 
     assert amostra.startswith("ROTEIRO DA AULA")
     # O escopo inteiro aparece antes de qualquer detalhe.
@@ -665,17 +680,17 @@ def test_titulos_do_modelo_ficam_dentro_de_conteudo():
     """O modelo escreve `##`, que no documento final fica no mesmo nivel de
     "Para lembrar" — o indice do Obsidian mostrava os assuntos da aula como
     irmaos das secoes da nota."""
-    assert tr._aninhar_titulos("## Conectivos\ntexto\n### Negacao\n") == (
+    assert reescrita._aninhar_titulos("## Conectivos\ntexto\n### Negacao\n") == (
         "### Conectivos\ntexto\n#### Negacao\n"
     )
     # Texto sem titulo passa intacto.
-    assert tr._aninhar_titulos("so um paragrafo") == "so um paragrafo"
+    assert reescrita._aninhar_titulos("so um paragrafo") == "so um paragrafo"
 
 
 def test_destaque_que_so_afirma_importancia_e_descartado():
     """"A logica proposicional e fundamental para as provas" ocupa uma linha da
     secao que existe para eu nao reassistir o video, e nao diz uma regra."""
-    limpos = tr._destaques_limpos([
+    limpos = fichamento._destaques_limpos([
         "A logica proposicional e fundamental para o raciocinio logico e as provas.",
         "Os recursos de estudo incluem o treinamento pratico com o conectivo OU.",
         "A negacao de P e verdadeira exatamente quando P e falsa.",
@@ -687,7 +702,7 @@ def test_latex_vira_simbolo_de_verdade():
     """A nota tem que mostrar `p → q`, nao `$p \\rightarrow q$`. O prompt pede o
     simbolo e o modelo escreve LaTeX assim mesmo — as duas ultimas aulas
     gravadas sairam com `\\neg` e `\\rightarrow` nos destaques."""
-    f = tr.latex_para_simbolo
+    f = conferencia.latex_para_simbolo
     assert f(r"$p \rightarrow q$") == "p → q"
     assert f(r"$p \leftrightarrow q$") == "p ↔ q"
     assert f(r"\neg P, P \land Q, P \lor Q, P \oplus Q") == "¬ P, P ∧ Q, P ∨ Q, P ⊕ Q"
@@ -696,21 +711,21 @@ def test_latex_vira_simbolo_de_verdade():
 
 
 def test_destaque_com_latex_sai_legivel():
-    limpos = tr._destaques_limpos([r"O condicional e representado por $p \rightarrow q$ na tabela."])
+    limpos = fichamento._destaques_limpos([r"O condicional e representado por $p \rightarrow q$ na tabela."])
     assert limpos == ["O condicional e representado por p → q na tabela."]
 
 
 def test_forma_grande_do_ou_vira_simbolo_legivel():
     r"""Numa nota de lógica proposicional o que se lê é `∨`, não `\bigvee`."""
-    assert tr.latex_para_simbolo(r"P \bigvee Q") == "P ∨ Q"
-    assert tr.latex_para_simbolo(r"P \bigwedge Q") == "P ∧ Q"
+    assert conferencia.latex_para_simbolo(r"P \bigvee Q") == "P ∨ Q"
+    assert conferencia.latex_para_simbolo(r"P \bigwedge Q") == "P ∧ Q"
 
 
 def test_caractere_de_controle_nunca_entra_na_nota():
     """A rede para o comando LaTeX que ainda não está na lista do `json_extract`:
     um backspace chegou a entrar num destaque de nota de verdade."""
-    assert tr.latex_para_simbolo("P ∨ Q ou \x08igvee P") == "P ∨ Q ou igvee P"
-    assert tr._destaques_limpos(["A disjunção é P \x08igvee Q na notação grande."]) == [
+    assert conferencia.latex_para_simbolo("P ∨ Q ou \x08igvee P") == "P ∨ Q ou igvee P"
+    assert fichamento._destaques_limpos(["A disjunção é P \x08igvee Q na notação grande."]) == [
         "A disjunção é P igvee Q na notação grande."
     ]
 
@@ -732,7 +747,7 @@ def test_destaque_com_formula_ausente_fica_suspeito():
     Era verdade sobre lógica e veio do que o modelo já sabia. O que o denuncia é
     o token raro — `2^n` não existe em lugar nenhum daquela transcrição.
     """
-    ok, suspeitos = tr.ancorar(
+    ok, suspeitos = conferencia.ancorar(
         [
             "A negação de P e Q é não P ou não Q",
             "O número de linhas de uma tabela verdade é 2^n",
@@ -744,7 +759,7 @@ def test_destaque_com_formula_ausente_fica_suspeito():
 
 
 def test_numero_que_a_aula_disse_passa():
-    ok, suspeitos = tr.ancorar(["Choveram questões disso em 2019"], CORPO_AULA)
+    ok, suspeitos = conferencia.ancorar(["Choveram questões disso em 2019"], CORPO_AULA)
     assert ok and not suspeitos
 
 
@@ -755,7 +770,7 @@ def test_prosa_com_o_vocabulario_da_aula_passa():
     aula, e o resto é o modelo escrevendo. Meia palavra própria presente basta —
     exigir todas marcaria toda reformulação, que é o que se quer que ele faça.
     """
-    ok, suspeitos = tr.ancorar(
+    ok, suspeitos = conferencia.ancorar(
         ["A negação da conjunção troca o conectivo e nega as proposições"], CORPO_AULA
     )
     assert ok and not suspeitos
@@ -769,14 +784,14 @@ def test_a_formula_invertida_passa_e_isso_e_sabido():
     Presença não pega semântica. Para essa classe o remédio é o contexto do
     vault no prompt, não este filtro.
     """
-    ok, suspeitos = tr.ancorar(["A negação de P ou Q é P e Q"], CORPO_AULA)
+    ok, suspeitos = conferencia.ancorar(["A negação de P ou Q é P e Q"], CORPO_AULA)
     assert ok and not suspeitos
 
 
 def test_simbolo_logico_nao_e_ancora_de_proposito():
     """`¬P ∨ ¬Q` contra "não P ou não Q" — comparar símbolo com palavra marcaria
     como suspeito todo destaque bem escrito, e o ⚠ viraria ruído."""
-    ok, suspeitos = tr.ancorar(["A negação de P ∧ Q é ¬P ∨ ¬Q, a Lei de Morgan"], CORPO_AULA)
+    ok, suspeitos = conferencia.ancorar(["A negação de P ∧ Q é ¬P ∨ ¬Q, a Lei de Morgan"], CORPO_AULA)
     assert ok and not suspeitos
 
 
@@ -787,7 +802,7 @@ def test_vocabulario_estranho_a_aula_fica_suspeito():
     não foi dito naquela aula. Quem entrega é o vocabulário próprio: "sentença",
     "aberta" e "incógnita" não aparecem em lugar nenhum da transcrição.
     """
-    ok, suspeitos = tr.ancorar(
+    ok, suspeitos = conferencia.ancorar(
         ["Sentença aberta, com incógnita, não é proposição"], CORPO_AULA
     )
     assert suspeitos and not ok
@@ -802,13 +817,13 @@ def test_vizinho_carrega_o_trecho_e_ele_vai_para_o_prompt():
     Numa aula de lógica isso significou descartar o enunciado correto da Lei de
     Morgan, que estava numa nota irmã no mesmo resultado de busca.
     """
-    v = tr.Vizinho(
+    v = taxonomia.Vizinho(
         titulo="Lógica Proposicional 3",
         caminho=Path("/vault/logica-3.md"),
         pasta="Pessoal/Matemática",
         trecho="A negação de P ∨ Q é ¬P ∧ ¬Q, pela Lei de Morgan.",
     )
-    bloco = tr._BLOCO_VIZINHOS.format(
+    bloco = fichamento._BLOCO_VIZINHOS.format(
         lista=f'- "{v.titulo}" — está em: {v.pasta}\n  trecho: {v.trecho}'
     )
     assert "¬P ∧ ¬Q" in bloco
@@ -826,7 +841,7 @@ def test_caixa_sem_o_maior_que_e_consertada():
     O modelo escorregou exatamente assim em 07/09/2026, no bloco do histórico
     da ITIL: duas caixas pedidas pelo prompt, nenhuma com `>`.
     """
-    saida = tr._consertar_caixas(
+    saida = reescrita.consertar_caixas(
         "Antes.\n\n[!exemplo] A analogia do Uber\nO acelerador é o recurso.\n\nDepois."
     )
     assert "> [!exemplo] A analogia do Uber" in saida
@@ -837,7 +852,7 @@ def test_caixa_sem_o_maior_que_e_consertada():
 
 def test_caixa_ja_correta_nao_e_tocada():
     texto = "Antes.\n\n> [!atenção] Cuidado\n> Isso cai em prova.\n\nDepois."
-    assert tr._consertar_caixas(texto) == texto
+    assert reescrita.consertar_caixas(texto) == texto
 
 
 def test_mapa_so_aceita_tempo_que_existe_no_corpo():
@@ -852,14 +867,14 @@ def test_mapa_so_aceita_tempo_que_existe_no_corpo():
         {"tempo": "08:00", "assunto": "Inventado", "peso": "alto"},
         {"tempo": "00:00", "assunto": "Abertura", "peso": "baixo"},
     ]
-    linhas = tr._linhas_do_mapa(bruto, corpo)
+    linhas = camada_estudo._linhas_do_mapa(bruto, corpo)
     assert [x["tempo"] for x in linhas] == ["00:00", "09:20"], "ordem é a do corpo"
     assert [x["peso"] for x in linhas] == ["▪", "▪▪▪"]
 
 
 def test_mapa_sem_marca_no_corpo_sai_vazio():
     """Transcrição de arquivo/YouTube não tem `⏱` — e então não tem mapa."""
-    assert tr._linhas_do_mapa([{"tempo": "00:00", "assunto": "x"}], "sem marca") == []
+    assert camada_estudo._linhas_do_mapa([{"tempo": "00:00", "assunto": "x"}], "sem marca") == []
 
 
 def test_par_incompleto_nao_entra_no_quadro():
@@ -869,7 +884,7 @@ def test_par_incompleto_nao_entra_no_quadro():
         {"definicao": "sobrou sem termo"},
         "nem é dicionário",
     ]
-    assert tr._pares(bruto, ("termo", "definicao"), 10) == [
+    assert camada_estudo._pares(bruto, ("termo", "definicao"), 10) == [
         {"termo": "Ativo", "definicao": "Componente com valor financeiro."}
     ]
 
@@ -881,15 +896,15 @@ def test_schema_de_estudo_nao_exige_secao_que_pode_faltar():
     certa na maioria delas — gastava três tentativas e derrubava a camada
     inteira por causa de uma lista ausente.
     """
-    assert tr.SCHEMA_ESTUDO["required"] == ["teste"]
+    assert camada_estudo.SCHEMA_ESTUDO["required"] == ["teste"]
 
 
 def test_secoes_de_estudo_somem_quando_vazias():
     """Cabeçalho sem conteúdo faz parecer que o processamento falhou."""
-    assert tr._secoes_de_estudo(None) == []
-    assert tr._secoes_de_estudo(tr.Estudo()) == []
-    so_teste = tr._secoes_de_estudo(
-        tr.Estudo(teste=[{"pergunta": "p?", "resposta": "r."}])
+    assert nota_md._secoes_de_estudo(None) == []
+    assert nota_md._secoes_de_estudo(camada_estudo.Estudo()) == []
+    so_teste = nota_md._secoes_de_estudo(
+        camada_estudo.Estudo(teste=[{"pergunta": "p?", "resposta": "r."}])
     )
     texto = "\n".join(so_teste)
     assert "## Teste-se" in texto
@@ -900,8 +915,8 @@ def test_secoes_de_estudo_somem_quando_vazias():
 
 
 def test_pipe_na_definicao_nao_quebra_a_tabela():
-    linhas = tr._secoes_de_estudo(
-        tr.Estudo(definicoes=[{"termo": "OU", "definicao": "P | Q é a disjunção"}])
+    linhas = nota_md._secoes_de_estudo(
+        camada_estudo.Estudo(definicoes=[{"termo": "OU", "definicao": "P | Q é a disjunção"}])
     )
     linha = next(x for x in linhas if x.startswith("| **OU**"))
     assert linha.count("|") == 3, f"a coluna vazou: {linha}"
@@ -928,9 +943,9 @@ def test_patrocinador_da_itil_nao_e_propaganda():
         "Use o cupom ALUNO10 na inscrição.",
     ]
     for frase in conteudo:
-        assert not tr._RUIDO_DE_VIDEO.search(frase), f"comeu conteúdo: {frase}"
+        assert not limpeza._RUIDO_DE_VIDEO.search(frase), f"comeu conteúdo: {frase}"
     for frase in propaganda:
-        assert tr._RUIDO_DE_VIDEO.search(frase), f"deixou passar propaganda: {frase}"
+        assert limpeza._RUIDO_DE_VIDEO.search(frase), f"deixou passar propaganda: {frase}"
 
 
 def test_corpo_da_caixa_nao_vira_citacao_dentro_da_caixa():
@@ -940,53 +955,53 @@ def test_corpo_da_caixa_nao_vira_citacao_dentro_da_caixa():
     de caixa escritas como citação aninhada. Um nível é desfeito; dois ou mais
     é aninhamento deliberado e fica como veio.
     """
-    assert tr._consertar_caixas("> [!definicao] X\n> > corpo\n") == "> [!definicao] X\n> corpo\n"
-    assert tr._consertar_caixas("> [!definicao] X\n>> corpo\n") == "> [!definicao] X\n> corpo\n"
+    assert reescrita.consertar_caixas("> [!definicao] X\n> > corpo\n") == "> [!definicao] X\n> corpo\n"
+    assert reescrita.consertar_caixas("> [!definicao] X\n>> corpo\n") == "> [!definicao] X\n> corpo\n"
     fundo = "> [!nota] X\n> > > terceiro nível\n"
-    assert tr._consertar_caixas(fundo) == fundo
+    assert reescrita.consertar_caixas(fundo) == fundo
     # Fora de caixa, `> >` é citação dentro de citação e não é da nossa conta.
     fora = "> citação comum\n> > aninhada de verdade\n"
-    assert tr._consertar_caixas(fora) == fora
+    assert reescrita.consertar_caixas(fora) == fora
 
 
 def test_comentario_em_bloco_de_codigo_nao_vira_titulo():
     texto = "## Laço\n\n```python\n# soma\nx = 1\n```\n\n## Fim"
-    assert tr._aninhar_titulos(texto) == "### Laço\n\n```python\n# soma\nx = 1\n```\n\n### Fim"
+    assert reescrita._aninhar_titulos(texto) == "### Laço\n\n```python\n# soma\nx = 1\n```\n\n### Fim"
 
 
 def test_nota_salva_sem_marcacao_de_tempo():
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(titulo="Aula"),
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(titulo="Aula"),
         corpo="`⏱ 00:00`\n\nUm.\n\n`⏱ 02:00`\n\n### Dois\n\nTexto.",
-        estudo=tr.Estudo(mapa=[{"tempo": "02:00", "assunto": "Dois", "peso": "▪▪"}]),
+        estudo=camada_estudo.Estudo(mapa=[{"tempo": "02:00", "assunto": "Dois", "peso": "▪▪"}]),
     )
-    md = tr.montar_markdown(nota, fonte="x")
+    md = nota_md.montar_markdown(nota, fonte="x")
     assert "⏱" not in md and "02:00" not in md
     assert "Um.\n\n### Dois" in md and "| Dois | ▪▪ |" in md
 
 
 def test_conceito_com_virgula_nao_se_parte_no_frontmatter():
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(titulo="Aula", conceitos=["SELECT", "AND, OR e NOT"]),
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(titulo="Aula", conceitos=["SELECT", "AND, OR e NOT"]),
         corpo="Texto.",
     )
-    md = tr.montar_markdown(nota, fonte="x")
+    md = nota_md.montar_markdown(nota, fonte="x")
     assert 'conceitos: [SELECT, "AND, OR e NOT"]' in md
 
 
 def test_operador_sql_nao_quebra_a_formatacao_da_nota():
-    nota = tr.Nota(
-        fichamento=tr.Fichamento(titulo="Aula"),
+    nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(titulo="Aula"),
         corpo="Texto.",
         ruido=["Deixa o like."],
-        estudo=tr.Estudo(teste=[{"pergunta": "E o <=?", "resposta": "Use <> ou [UAI].\n\n`a <> b` e [[nota]]"}]),
+        estudo=camada_estudo.Estudo(teste=[{"pergunta": "E o <=?", "resposta": "Use <> ou [UAI].\n\n`a <> b` e [[nota]]"}]),
     )
-    md = tr.montar_markdown(nota, fonte="x")
+    md = nota_md.montar_markdown(nota, fonte="x")
     assert "<details>" not in md and "</details>" not in md
     assert "> [!question]- E o \\<=?\n> Use \\<> ou \\[UAI].\n>\n> `a <> b` e [[nota]]\n" in md
     assert "> - Deixa o like." in md
 
 
 def test_prompt_nao_pede_marca_de_inaudivel():
-    assert "escreva `[inaudível]`" not in tr.PROMPT_BLOCO
-    assert "não deixe marca" in tr.PROMPT_BLOCO
+    assert "escreva `[inaudível]`" not in reescrita.PROMPT_BLOCO
+    assert "não deixe marca" in reescrita.PROMPT_BLOCO

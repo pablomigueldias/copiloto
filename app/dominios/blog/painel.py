@@ -15,6 +15,7 @@ terça; divulgação ativa só com 5 posts no ar; LinkedIn na quarta seguinte.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
 
@@ -66,64 +67,53 @@ def _por_data(p: BlogPost) -> tuple[int, date]:
     return (0, p.data_publicacao) if p.data_publicacao else (1, date.max)
 
 
-def proximos_passos(
-    posts: list[BlogPost], *, hoje: date, gerar_ok: bool, candidatas: int
-) -> list[Passo]:
-    passos: list[Passo] = []
-    publicados = [p for p in posts if p.estado == "publicado"]
-
-    # 1. Quase no ar: PR aberto esperando o merge (post novo ou atualização).
+def _pr_aberto(posts: list[BlogPost]) -> Iterator[Passo]:
+    """Quase no ar: PR esperando o merge, de post novo ou de atualização."""
     for p in posts:
         if p.estado == "publicado" and p.branch:
-            passos.append(
-                Passo(
-                    "publicar",
-                    f"Publicar a atualização de “{p.titulo}”",
-                    f"PR #{p.pr_numero} aberto com a correção. Com os checks verdes, "
-                    "o merge é um clique.",
-                    str(p.id),
-                    "abrir e publicar",
-                )
+            yield Passo(
+                "publicar",
+                f"Publicar a atualização de “{p.titulo}”",
+                f"PR #{p.pr_numero} aberto com a correção. Com os checks verdes, "
+                "o merge é um clique.",
+                str(p.id),
+                "abrir e publicar",
             )
         if p.estado == "pronto" and p.pr_numero:
-            passos.append(
-                Passo(
-                    "publicar",
-                    f"Publicar “{p.titulo}”",
-                    f"PR #{p.pr_numero} aberto. Com os checks verdes, o merge é um clique.",
-                    str(p.id),
-                    "abrir e publicar",
-                )
+            yield Passo(
+                "publicar",
+                f"Publicar “{p.titulo}”",
+                f"PR #{p.pr_numero} aberto. Com os checks verdes, o merge é um clique.",
+                str(p.id),
+                "abrir e publicar",
             )
 
-    # 2. Pronto sem PR.
+
+def _sem_pr(posts: list[BlogPost]) -> Iterator[Passo]:
+    """Pronto sem PR; depois, post no ar editado aqui e ainda não republicado."""
     for p in posts:
         if p.estado == "pronto" and not p.pr_numero:
-            passos.append(
-                Passo(
-                    "pr",
-                    f"Abrir o PR de “{p.titulo}”",
-                    "As cinco camadas fecharam. Falta o PR — o CI leva uns 2 minutos.",
-                    str(p.id),
-                    "abrir o PR",
-                )
+            yield Passo(
+                "pr",
+                f"Abrir o PR de “{p.titulo}”",
+                "As cinco camadas fecharam. Falta o PR — o CI leva uns 2 minutos.",
+                str(p.id),
+                "abrir o PR",
             )
-
-    # 2b. Post no ar editado aqui e ainda não republicado.
     for p in posts:
         if not p.branch and servico.alteracoes_nao_publicadas(p):
-            passos.append(
-                Passo(
-                    "pr",
-                    f"Atualização de “{p.titulo}” guardada, mas não publicada",
-                    "O site ainda mostra a versão anterior. Publicar a atualização abre um "
-                    "PR com a data de correção.",
-                    str(p.id),
-                    "abrir o post",
-                )
+            yield Passo(
+                "pr",
+                f"Atualização de “{p.titulo}” guardada, mas não publicada",
+                "O site ainda mostra a versão anterior. Publicar a atualização abre um "
+                "PR com a data de correção.",
+                str(p.id),
+                "abrir o post",
             )
 
-    # 3. LinkedIn: marcado para hoje ou antes, e ainda não postado.
+
+def _linkedin(publicados: list[BlogPost], hoje: date) -> Iterator[Passo]:
+    """Marcado para hoje ou antes e não postado; depois, post sem divulgação."""
     for p in publicados:
         if (
             p.linkedin_texto
@@ -131,113 +121,107 @@ def proximos_passos(
             and p.linkedin_em
             and p.linkedin_em <= hoje
         ):
-            passos.append(
-                Passo(
-                    "linkedin",
-                    f"Postar no LinkedIn: “{p.titulo}”",
-                    f"Marcado para {p.linkedin_em.strftime('%d/%m')}. O texto está pronto — "
-                    "copie, cole e marque como postado.",
-                    str(p.id),
-                    "copiar o texto",
-                )
+            yield Passo(
+                "linkedin",
+                f"Postar no LinkedIn: “{p.titulo}”",
+                f"Marcado para {p.linkedin_em.strftime('%d/%m')}. O texto está pronto — "
+                "copie, cole e marque como postado.",
+                str(p.id),
+                "copiar o texto",
             )
-    if len(publicados) >= M4_MINIMO:
-        for p in publicados:
-            if not p.linkedin_texto:
-                passos.append(
-                    Passo(
-                        "linkedin",
-                        f"Gerar o LinkedIn de “{p.titulo}”",
-                        "Post no ar sem divulgação. O texto sai do próprio post, na régua de voz.",
-                        str(p.id),
-                        "gerar",
-                    )
-                )
+    if len(publicados) < M4_MINIMO:
+        return
+    for p in publicados:
+        if not p.linkedin_texto:
+            yield Passo(
+                "linkedin",
+                f"Gerar o LinkedIn de “{p.titulo}”",
+                "Post no ar sem divulgação. O texto sai do próprio post, na régua de voz.",
+                str(p.id),
+                "gerar",
+            )
 
-    # 4. Rascunho: o mais perto da data, com o que falta dito por extenso.
-    rascunhos = sorted((p for p in posts if p.estado == "rascunho"), key=_por_data)
-    for p in rascunhos[:2]:
-        falta, marcadores = _diag(p)
-        if marcadores:
-            detalhe = f"{len(marcadores)} {{{{FALTA}}}} para preencher. O primeiro: {marcadores[0]}"
-        elif falta:
-            detalhe = f"{len(falta)} sinal(is) vermelho(s). " + "; ".join(falta[:2])
-        else:
-            detalhe = "As camadas fecharam. Confira o frontmatter e marque pronto."
-        quando = f" · sai {p.data_publicacao.strftime('%d/%m')}" if p.data_publicacao else ""
-        passos.append(
-            Passo("escrever", f"Terminar “{p.titulo}”{quando}", detalhe, str(p.id), "continuar")
+
+def _terminar(p: BlogPost) -> Passo:
+    """Rascunho, com o que falta dito por extenso."""
+    falta, marcadores = _diag(p)
+    if marcadores:
+        detalhe = f"{len(marcadores)} {{{{FALTA}}}} para preencher. O primeiro: {marcadores[0]}"
+    elif falta:
+        detalhe = f"{len(falta)} sinal(is) vermelho(s). " + "; ".join(falta[:2])
+    else:
+        detalhe = "As camadas fecharam. Confira o frontmatter e marque pronto."
+    quando = f" · sai {p.data_publicacao.strftime('%d/%m')}" if p.data_publicacao else ""
+    return Passo("escrever", f"Terminar “{p.titulo}”{quando}", detalhe, str(p.id), "continuar")
+
+
+def _comecar(p: BlogPost, *, gerar_ok: bool) -> Passo:
+    if not p.origem:
+        return Passo(
+            "origem",
+            f"Ligar “{p.titulo}” a uma fonte",
+            "Sem origem não há matéria-prima nem prova. Aponte a nota do vault "
+            "ou o doc do Copiloto.",
+            str(p.id),
+            "abrir",
         )
+    if gerar_ok:
+        return Passo(
+            "gerar",
+            f"Gerar o rascunho de “{p.titulo}”",
+            "A matéria-prima está ligada. O Claude escreve, a régua mede, e o que "
+            "faltar vira {{FALTA}}.",
+            str(p.id),
+            "gerar rascunho",
+        )
+    return Passo(
+        "escrever",
+        f"Começar “{p.titulo}”",
+        "A pauta tem fonte. Falta a primeira linha.",
+        str(p.id),
+        "abrir",
+    )
 
-    # 5. A próxima pauta da fila.
+
+def _fila_vazia(candidatas: int) -> Passo:
+    if not candidatas:
+        return Passo(
+            "pauta",
+            "A fila está vazia",
+            "Marque uma nota do vault com `blog: ideia` nas propriedades, ou anote "
+            "uma pauta aqui.",
+        )
+    notas = "1 nota marcada" if candidatas == 1 else f"{candidatas} notas marcadas"
+    return Passo(
+        "pauta",
+        f"Importar uma pauta do vault ({notas})",
+        "As notas com `blog: ideia` estão na aba do vault, logo abaixo.",
+    )
+
+
+def proximos_passos(
+    posts: list[BlogPost], *, hoje: date, gerar_ok: bool, candidatas: int
+) -> list[Passo]:
+    """Do que está quase no ar até o que ainda é ideia. A ordem é a da tela."""
+    rascunhos = sorted((p for p in posts if p.estado == "rascunho"), key=_por_data)
     pautas = sorted((p for p in posts if p.estado == "pauta"), key=_por_data)
-    if pautas and len(rascunhos) < 2:
-        p = pautas[0]
-        if not p.origem:
-            passos.append(
-                Passo(
-                    "origem",
-                    f"Ligar “{p.titulo}” a uma fonte",
-                    "Sem origem não há matéria-prima nem prova. Aponte a nota do vault "
-                    "ou o doc do Copiloto.",
-                    str(p.id),
-                    "abrir",
-                )
-            )
-        elif gerar_ok:
-            passos.append(
-                Passo(
-                    "gerar",
-                    f"Gerar o rascunho de “{p.titulo}”",
-                    "A matéria-prima está ligada. O Claude escreve, a régua mede, e o que "
-                    "faltar vira {{FALTA}}.",
-                    str(p.id),
-                    "gerar rascunho",
-                )
-            )
-        else:
-            passos.append(
-                Passo(
-                    "escrever",
-                    f"Começar “{p.titulo}”",
-                    "A pauta tem fonte. Falta a primeira linha.",
-                    str(p.id),
-                    "abrir",
-                )
-            )
 
-    # 6. Fila vazia.
-    if not pautas and not rascunhos:
-        if candidatas:
-            passos.append(
-                Passo(
-                    "pauta",
-                    "Importar uma pauta do vault (" + (
-                        "1 nota marcada" if candidatas == 1 else f"{candidatas} notas marcadas"
-                    ) + ")",
-                    "As notas com `blog: ideia` estão na aba do vault, logo abaixo.",
-                    None,
-                    None,
-                )
-            )
-        else:
-            passos.append(
-                Passo(
-                    "pauta",
-                    "A fila está vazia",
-                    "Marque uma nota do vault com `blog: ideia` nas propriedades, ou anote "
-                    "uma pauta aqui.",
-                )
-            )
-
-    # 7. A próxima terça sem post.
-    terca = proxima_terca(hoje)
-    marcados = [
-        p
-        for p in posts
-        if p.estado != "arquivado" and p.data_publicacao and _semana(p.data_publicacao) == terca
+    passos = [
+        *_pr_aberto(posts),
+        *_sem_pr(posts),
+        *_linkedin([p for p in posts if p.estado == "publicado"], hoje),
+        *(_terminar(p) for p in rascunhos[:2]),
     ]
-    if not marcados:
+    if pautas and len(rascunhos) < 2:
+        passos.append(_comecar(pautas[0], gerar_ok=gerar_ok))
+    if not pautas and not rascunhos:
+        passos.append(_fila_vazia(candidatas))
+
+    terca = proxima_terca(hoje)
+    if not any(
+        p.estado != "arquivado" and p.data_publicacao and _semana(p.data_publicacao) == terca
+        for p in posts
+    ):
         passos.append(
             Passo(
                 "calendario",

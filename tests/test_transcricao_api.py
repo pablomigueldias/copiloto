@@ -17,8 +17,7 @@ import pytest
 from app.core.auth.csrf import csrf_cookie_name
 from app.core.llm import gateway
 from app.core.llm.tipos import RespostaCrua
-from app.dominios.transcricao import gravacao
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import fichamento, gravacao, limpeza, nota_md
 
 
 def _csrf(cliente) -> dict:
@@ -31,13 +30,6 @@ async def sessao_limpa():
     await gravacao.descartar()
     yield
     await gravacao.descartar()
-
-
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    return client
 
 
 # ── estado ────────────────────────────────────────────────────────
@@ -102,8 +94,8 @@ async def pronta_para_revisar(tmp_path, monkeypatch):
     gravacao._sessao.trechos = [
         gravacao.Trecho(indice=0, segundo=0, texto="o fast api usa paidantic pra validar")
     ]
-    gravacao._sessao.nota = tr.Nota(
-        fichamento=tr.Fichamento(
+    gravacao._sessao.nota = nota_md.Nota(
+        fichamento=fichamento.Fichamento(
             titulo="FastAPI na prática", pasta="Estudos", tags=["fastapi"]
         ),
         corpo="## Conteúdo\n\nO FastAPI usa Pydantic.",
@@ -269,7 +261,7 @@ async def ao_vivo(monkeypatch, tmp_path):
     gateway.usar_provider(provider)
     monkeypatch.setattr(gravacao, "vault", lambda: tmp_path)
     # Glossário vazio: esta seção mede o momento da reescrita, não a correção.
-    monkeypatch.setattr(tr, "carregar_glossario", lambda *a, **k: {})
+    monkeypatch.setattr(limpeza, "carregar_glossario", lambda *a, **k: {})
 
     s = gravacao._sessao
     s.__init__()

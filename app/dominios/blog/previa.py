@@ -94,7 +94,7 @@ async def subir_blog(repo: Path, url_dev: str) -> bool:
     if _servidor_de_pe(url_dev):
         return True
     porta = str(urlparse(url_dev).port or 3000)
-    log = open(LOGS_DIR / "blog-dev.log", "ab")  # noqa: SIM115 — fica aberto com o processo
+    log = open(LOGS_DIR / "blog-dev.log", "ab")  # noqa: SIM115, ASYNC230 — fica aberto com o processo
     await asyncio.create_subprocess_exec(
         "npm", "run", "dev", "--", "-p", porta,
         cwd=str(repo),

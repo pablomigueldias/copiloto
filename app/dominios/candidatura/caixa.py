@@ -207,7 +207,7 @@ def _baixar(desde_uid: int, validade: int | None) -> tuple[int, list[Recebido]]:
         else:
             # O IMAP quer o mês em inglês, seja qual for o idioma da máquina.
             d = datetime.now(UTC) - timedelta(days=DIAS_PARA_TRAS)
-            mes = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[d.month - 1]
+            mes = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.month - 1]
             criterio = f"SINCE {d.day:02d}-{mes}-{d.year}"
         _, achados = caixa.uid("search", None, criterio)
         # `N:*` sempre devolve a última, mesmo já lida.

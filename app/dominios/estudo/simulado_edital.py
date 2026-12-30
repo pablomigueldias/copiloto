@@ -111,7 +111,7 @@ def cotas(pesos: dict, vagas: int, disponivel: dict) -> dict:
     O que um tópico não consegue preencher volta para os outros na volta
     seguinte; se ninguém tem mais nada, sobra vaga (a matéria sai menor).
     """
-    cota = {k: 0 for k in pesos}
+    cota = dict.fromkeys(pesos, 0)
     restantes = vagas
     while restantes > 0:
         abertos = [k for k in pesos if disponivel.get(k, 0) > cota[k] and pesos[k] > 0]
@@ -537,7 +537,7 @@ async def finalizar(session: AsyncSession, simulado_id: uuid.UUID) -> dict:
     await session.commit()
     try:
         await gerar_faltas(session)
-    except Exception as e:  # a geração é extra: a entrega não pode falhar por ela
+    except Exception as e:  # noqa: BLE001 — a geração é extra: a entrega não pode falhar por ela
         logger.warning(f"simulado do edital: geração de inéditas não disparou: {e}")
     return await resultado(session, simulado_id)
 

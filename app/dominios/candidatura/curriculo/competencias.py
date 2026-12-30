@@ -58,10 +58,9 @@ def _agrupar_por_taxonomia(nomes: list[str], requisitos: Requisitos) -> list[dic
     # posicionamento — ver o comentário lá. A relevância manda dentro da linha,
     # logo acima.
     ordenados = sorted(grupos, key=lambda c: ordem_canonica.get(c, len(ordem_canonica)))
-    saida = [
+    return [
         {"categoria": c, "itens": grupos[c][:MAX_ITENS_CATEGORIA]} for c in ordenados
     ][:MAX_GRUPOS_COMPETENCIA]
-    return saida
 
 
 def _sem_categoria_orfa(grupos: list[dict], pedido: set[str], resto_do_texto: str) -> list[dict]:

@@ -203,14 +203,6 @@ async def test_ia_fora_do_ar_nao_derruba_a_ficha():
 # ── API ───────────────────────────────────────────────────────────────
 
 
-@pytest.fixture
-async def logado(client, usuario):
-    u, senha = usuario
-    r = await client.post("/api/auth/login", json={"email": u.email, "senha": senha})
-    assert r.status_code == 200
-    return client
-
-
 async def test_api_lista_detalha_e_pesquisa_sem_site(logado):
     from app.core.auth.csrf import csrf_cookie_name
 

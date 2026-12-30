@@ -167,7 +167,7 @@ def _texto(v: Any) -> str | None:
     return None if v is None or not str(v).strip() else str(v).strip()
 
 
-def _coagir(nome: str, c: Campo, v: Any) -> Any:
+def _coagir(nome: str, c: Campo, v: Any) -> Any:  # noqa: C901 — um caso por tipo de campo
     """O valor que chegou do formulário ou da célula, pronto para a coluna."""
     if c.tipo == "sim_nao":
         return bool(v)

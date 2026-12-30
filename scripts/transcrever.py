@@ -45,8 +45,7 @@ from pathlib import Path
 
 from app.core.config import settings
 from app.core.db.session import dispose_engine
-from app.dominios.transcricao import captura
-from app.dominios.transcricao import transcricao as tr
+from app.dominios.transcricao import captura, nota_md, taxonomia, transcricao
 from app.dominios.transcricao import whisper as wh
 
 # Pedaço de 20 s: menos que isso e o Whisper perde contexto e erra mais no fim
@@ -171,7 +170,7 @@ def _perguntar(rotulo: str, sugestao: str) -> str:
     return resposta or sugestao
 
 
-def revisar(nota: tr.Nota, pastas: list[str]) -> str:
+def revisar(nota: nota_md.Nota, pastas: list[str]) -> str:
     """A tela final: confirmo título, pasta e tags. Devolve o nome do arquivo.
 
     Edita o fichamento no lugar; o nome do arquivo volta separado porque é a
@@ -196,7 +195,7 @@ def revisar(nota: tr.Nota, pastas: list[str]) -> str:
 
     f.tags = [t.strip() for t in _perguntar("tags (vírgula)", ", ".join(f.tags)).split(",") if t.strip()]
 
-    arquivo = _perguntar("nome do arquivo", tr.nome_de_arquivo(f.titulo))
+    arquivo = _perguntar("nome do arquivo", nota_md.nome_de_arquivo(f.titulo))
     return arquivo if arquivo.endswith(".md") else f"{arquivo}.md"
 
 
@@ -240,15 +239,15 @@ async def executar(args: argparse.Namespace) -> int:
     print(f"{CINZA}bruto salvo em {rascunho}{FIM}")
 
     print(f"{CINZA}o Claude está organizando a transcrição…{FIM}")
-    nota = await tr.processar(
+    nota = await transcricao.processar(
         bruto,
         tema=args.tema or "transcrição",
         raiz_vault=vault,
         reescrever_com_llm=not args.sem_llm,
     )
 
-    nome = revisar(nota, tr.pastas_do_vault(vault))
-    destino = tr.salvar(nota, raiz=vault, fonte=fonte, duracao_min=minutos, nome=nome)
+    nome = revisar(nota, taxonomia.pastas_do_vault(vault))
+    destino = nota_md.salvar(nota, raiz=vault, fonte=fonte, duracao_min=minutos, nome=nome)
 
     rascunho.unlink(missing_ok=True)
     print(f"\n{VERDE}✓ nota salva{FIM}  {destino}")
