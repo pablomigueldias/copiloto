@@ -20,6 +20,7 @@ from app.core.logger import get_logger
 from app.dominios.transcricao import gravacao, taxonomia, youtube
 from app.dominios.transcricao.schemas import (
     EstadoTranscricao,
+    FormatoRequest,
     IniciarRequest,
     NotaSalva,
     SalvarRequest,
@@ -57,7 +58,7 @@ async def get_destinos(_: UsuarioLogado) -> dict:
 @router.post("/iniciar", response_model=EstadoTranscricao, summary="Começa a gravar")
 async def post_iniciar(req: IniciarRequest, _: UsuarioLogado) -> EstadoTranscricao:
     try:
-        await gravacao.iniciar(req.fonte)
+        await gravacao.iniciar(req.fonte, req.formato)
     except gravacao.GravacaoErro as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     return EstadoTranscricao(**gravacao.estado())
@@ -66,9 +67,19 @@ async def post_iniciar(req: IniciarRequest, _: UsuarioLogado) -> EstadoTranscric
 @router.post("/youtube", response_model=EstadoTranscricao, summary="Vídeo do YouTube vira nota")
 async def post_youtube(req: YoutubeRequest, _: UsuarioLogado) -> EstadoTranscricao:
     try:
-        await gravacao.iniciar_youtube(req.link)
+        await gravacao.iniciar_youtube(req.link, req.formato)
     except youtube.YoutubeErro as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+    except gravacao.GravacaoErro as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    return EstadoTranscricao(**gravacao.estado())
+
+
+@router.post("/formato", response_model=EstadoTranscricao, summary="Estudo ou projeto")
+async def post_formato(req: FormatoRequest, _: UsuarioLogado) -> EstadoTranscricao:
+    """Troca o formato gravando ou na revisão, e refaz o que já estava organizado."""
+    try:
+        gravacao.mudar_formato(req.formato)
     except gravacao.GravacaoErro as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     return EstadoTranscricao(**gravacao.estado())

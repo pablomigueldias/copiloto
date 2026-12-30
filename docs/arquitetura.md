@@ -116,6 +116,8 @@ O que esse caminho mostra:
 A API guarda o estado em memória, o front consulta o andamento, e os blocos vão
 para o LLM enquanto o áudio ainda está entrando. O custo: **reiniciar a API no meio
 perde a gravação em curso**, e só pode existir um processo da API.
+A nota sai como estudo ou como projeto (objetivo, requisitos, passo a passo). A de projeto
+vai sempre para `Pessoal/Projeto`, que o `.gitignore` do vault deixa fora do GitHub.
 
 **Preencher candidatura.** A vaga abre numa janela que a pessoa vê, e o estado também
 fica na memória da API: **reiniciá-la fecha a aba**. O pacote

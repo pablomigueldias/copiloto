@@ -148,7 +148,7 @@ def proximo_passo(
     cobrar_em = base + timedelta(days=vagas.DIAS_PARA_FOLLOWUP)
     if agora < cobrar_em:
         return passo(
-            f"Aguardar resposta. Se não vier, cobrar em {_dia(cobrar_em)}",
+            f"Aguardar resposta. Se não vier, ir atrás em {_dia(cobrar_em)}",
             "aguardar", em=cobrar_em,
         )
     # Cobranças desde a última palavra da empresa.
@@ -158,12 +158,16 @@ def proximo_passo(
     )
     if cobrancas >= MAX_COBRANCAS:
         return passo(
-            f"Sem resposta após {cobrancas} cobranças: encerrar ou tentar outro contato",
+            f"Sem resposta após {cobrancas} tentativas: encerrar ou tentar outro contato",
             "decidir", hoje=True,
         )
     dias = (agora - base).days
-    return passo(f"Mandar mensagem cobrando retorno ({dias} dias sem resposta)", "followup",
-                 em=cobrar_em, hoje=True)
+    # A maioria das plataformas não mostra e-mail: sem ele, o passo é o que dá para fazer.
+    fazer = (
+        f"Mandar e-mail para {vaga.contato_email} cobrando retorno" if vaga.contato_email
+        else "Ver na plataforma se a candidatura andou ou chamar o recrutador no LinkedIn"
+    )
+    return passo(f"{fazer} ({dias} dias sem resposta)", "followup", em=cobrar_em, hoje=True)
 
 
 async def passos(session: AsyncSession, lista: Sequence[Vaga]) -> dict[UUID, dict]:

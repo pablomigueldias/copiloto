@@ -278,6 +278,12 @@ def idiomas(fatos: Fatos) -> str:
     return next((b.get("conteudo") or "" for b in fatos.perfil.blocos_curriculo or [] if "idiomas" in (b.get("tags") or [])), "")
 
 
+def lista_de_idiomas(fatos: Fatos) -> list[tuple[str, str]]:
+    """"Português nativo, inglês intermediário" → [("Português", "nativo"), ("inglês", "intermediário")]."""
+    partes = [p.split(maxsplit=1) for p in re.split(r"[,;\n]", idiomas(fatos)) if p.strip()]
+    return [(p[0].strip(":"), p[1].strip(" .-–()") if len(p) > 1 else "") for p in partes]
+
+
 class PerfilAusente(Exception):
     """Sem Perfil Mestre não há currículo — e nenhum modelo preenche isso."""
 

@@ -1,16 +1,27 @@
 """Schemas da transcrição — /api/transcricao/*."""
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
+
+# 'estudo' é nota de aula; 'projeto' é plano do que fazer, em Pessoal/Projeto.
+Formato = Literal["estudo", "projeto"]
 
 
 class IniciarRequest(BaseModel):
     # 'sistema' grava o que está tocando (vídeo, reunião); 'mic', a minha voz.
     fonte: str = Field(default="sistema", pattern="^(sistema|mic)$")
+    formato: Formato = "estudo"
 
 
 class YoutubeRequest(BaseModel):
     link: str = Field(min_length=5, max_length=500)
+    formato: Formato = "estudo"
+
+
+class FormatoRequest(BaseModel):
+    formato: Formato
 
 
 class TrechoVivo(BaseModel):
@@ -52,6 +63,7 @@ class EstadoTranscricao(BaseModel):
     # fichando. Sem isto a tela só sabia "processando", e ficava muda 3 minutos.
     etapa: str | None = None
     fonte: str = "sistema"
+    formato: Formato = "estudo"
     # O título do vídeo, quando a fonte é um link do YouTube.
     titulo: str | None = None
     segundos: int = 0

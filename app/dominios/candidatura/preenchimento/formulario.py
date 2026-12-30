@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 
 from sqlalchemy import select
@@ -77,6 +78,77 @@ def ja_na_pagina(fatos: Fatos, texto: str) -> dict[str, list[int]]:
     return usados
 
 
+NOMES = {"exp": "exp_empresa", "form": "form_instituicao", "curso": "curso_nome"}
+
+
+def linhas_de_itens(campos: list[Campo], prefixo: str) -> list[dict[tuple, Campo]]:
+    """Os campos de cada item da página. Um campo que se repete começa o item seguinte."""
+    linhas: list[dict[tuple, Campo]] = [{}]
+    for c in campos:
+        if c.chave.startswith(f"{prefixo}_"):
+            parte = (c.chave, pedaco(c))
+            if parte in linhas[-1]:
+                linhas.append({})
+            linhas[-1][parte] = c
+    return [x for x in linhas if x]
+
+
+def item_da_linha(fatos: Fatos, prefixo: str, linha: dict[tuple, Campo], tomados: set[int]) -> int | None:
+    """Qual item do perfil já está escrito nesta linha; -1 se é um que o perfil não tem."""
+    itens, chaves = _itens(fatos, prefixo)
+    escrito = {c: normalizar(linha[k].atual) if (k := (f"{prefixo}_{c}", "")) in linha else "" for c in chaves}
+    if not escrito[chaves[0]]:
+        return None
+    iguais = [i for i, x in enumerate(itens) if i not in tomados and normalizar(x.get(chaves[0])) == escrito[chaves[0]]]
+    if not iguais and prefixo != "exp":  # o site completa o nome: "Faculdade X Tecnologia", "Curso X - Escola"
+        iguais = [i for i, x in enumerate(itens) if i not in tomados and (nome := normalizar(x.get(chaves[0])))
+                  and escrito[chaves[0]].startswith(f"{nome} ")]
+    # Duas passagens pela mesma empresa: decide o cargo.
+    exatos = [i for i in iguais if all(normalizar(itens[i].get(c)) == escrito[c] for c in chaves)]
+    return next(iter(exatos or iguais), -1)
+
+
+def nos_cartoes(fatos: Fatos, campos: list[Campo]) -> dict[str, set[int]]:
+    """O que já está na lista do site, mas escrito em campos: não aparece no texto da página."""
+    # shortcut: só os rótulos das regras; se um site com cartões usar outros, ler também o `resposta` dele.
+    campos = [replace(c, chave=na_secao(chave_por_regra(c) or "", c.secao)) for c in campos if c.cartao]
+    achados = {}
+    for prefixo, nome in NOMES.items():
+        achados[prefixo] = set()
+        for linha in linhas_de_itens(campos, prefixo):
+            if (nome, "") in linha:
+                i = item_da_linha(fatos, prefixo, linha, achados[prefixo])
+                if i is not None and i >= 0:
+                    achados[prefixo].add(i)
+    return achados
+
+
+def _numerar(campos: list[Campo], fatos: Fatos, usados: dict | None) -> None:
+    """Diz de qual item do perfil é cada campo, em `item`."""
+    for prefixo in NOMES:
+        linhas = linhas_de_itens(campos, prefixo)
+        tomados: set[int] = set()
+        achados = []
+        for linha in linhas:
+            i = item_da_linha(fatos, prefixo, linha, tomados)
+            achados.append(i)
+            if i is not None and i >= 0:
+                tomados.add(i)
+        pulados = tomados | set((usados or {}).get(prefixo, []))
+        livres = [i for i in range(len(_itens(fatos, prefixo)[0])) if i not in pulados]
+        este, vagos = (livres or [-1])[0], iter(livres)
+        for linha, i in zip(linhas, achados, strict=True):
+            dono = next(vagos, -1) if i is None else i
+            for c in linha.values():
+                c.item = dono
+        # "Nível" ou o anexo no meio da linha: é do mesmo item.
+        for c in campos:
+            if c.chave.startswith(f"{prefixo}_"):
+                este = c.item
+            elif parte_da_secao(c.secao) == prefixo:
+                c.item = este
+
+
 def quantos_faltam(fatos: Fatos, prefixo: str, usados: dict) -> int:
     return len(_itens(fatos, prefixo)[0]) - len(usados[prefixo])
 
@@ -108,16 +180,15 @@ def _periodo(texto: str) -> tuple[str, str]:
     return (partes + ["", ""])[0], (partes + ["", ""])[1].replace("atual", "")
 
 
-def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None = None) -> str:
+def valor_da_chave(chave: str, fatos: Fatos, n: int | None = 0) -> str:
     """O dado do perfil, ou vazio. Vazio vira pergunta, nunca palpite."""
     p, contato = fatos.perfil, fatos.perfil.contato or {}
     nomes = p.nome.split()
     local = [x.strip() for x in re.split(r"[,/]", contato.get("localizacao") or "")]
     if chave.startswith(("exp_", "form_", "curso_")):
         prefixo, parte = chave.split("_", 1)
-        pulados = (usados or {}).get(prefixo, [])
-        lista = [x for i, x in enumerate(_itens(fatos, prefixo)[0]) if i not in pulados]
-        item = lista[ordem] if ordem < len(lista) else {}
+        lista = _itens(fatos, prefixo)[0]
+        item = lista[n] if n is not None and 0 <= n < len(lista) else {}
         if parte == "atual":
             return "Sim" if "atual" in str(item.get("periodo") or "") else ""
         if parte == "nivel":
@@ -136,6 +207,7 @@ def valor_da_chave(chave: str, fatos: Fatos, ordem: int = 0, usados: dict | None
 
 
 SEPARADOR = " | "
+TITULO = ": "  # entre o título e a descrição de uma opção
 
 
 def habilidades_da_vaga(fatos: Fatos, vaga: Vaga | None) -> list[str]:
@@ -173,9 +245,11 @@ def no_formato(campo: Campo, valor: str) -> str:
     if not valor:
         return ""
     if campo.tipo == "varios":
-        partes = [p.strip() for p in re.split(r"[|;,\n]", valor) if p.strip()]
+        certas = {normalizar(o): o for o in campo.opcoes}
+        # "Sim, já atuei lá" é uma opção só: a vírgula separa apenas o que não é opção.
+        partes = [x.strip() for p in valor.split("|")
+                  for x in ([p] if normalizar(p) in certas else re.split(r"[;,\n]", p)) if x.strip()]
         if campo.opcoes:
-            certas = {normalizar(o): o for o in campo.opcoes}
             partes = [certas[normalizar(p)] for p in partes if normalizar(p) in certas]
         return SEPARADOR.join(list(dict.fromkeys(partes))[:campo.max or 15])
     if campo.chave == "telefone" and re.match(r"\+?55\b", campo.exemplo) and len(re.sub(r"\D", "", valor)) <= 11:
@@ -187,9 +261,15 @@ def no_formato(campo: Campo, valor: str) -> str:
         if data:
             nome = MESES[(int(data[1]) - 1) % 12]
             servem += [data[2], nome, nome[:3], data[1], str(int(data[1]))]
-        return next((o for s in servem for o in campo.opcoes if normalizar(o) == s), "")
+        if igual := next((o for s in servem for o in campo.opcoes if normalizar(o) == s), ""):
+            return igual
+        # Opção com descrição ("Título: descrição") vale pelo título, se só uma tiver esse.
+        pelo_titulo = [o for o in campo.opcoes if TITULO in o and normalizar(o.split(TITULO)[0]) == servem[0]]
+        return pelo_titulo[0] if len(pelo_titulo) == 1 else ""
     if data and campo.tipo == "data":
-        return f"01/{valor}"  # pede o dia, e o perfil só tem mês e ano: vale o primeiro
+        return data[2] if campo.so_ano else f"01/{valor}"  # pede o dia, e o perfil só tem mês e ano: vale o primeiro
+    if campo.tipo == "data" and not campo.so_ano and re.fullmatch(r"\d{4}", valor):
+        return ""  # pede dia e mês, e só sei o ano
     if m := data:
         if parte := pedaco(campo):
             return m[2] if parte == "ano" else m[1]
@@ -232,9 +312,13 @@ def faixa(valor: float, opcoes: list[str]) -> str:
 
 
 def mesma_opcao(texto: str, valor: str) -> bool:
-    """"Campinas - SP" serve para "Campinas"; "Brasil (BR)", para "Brasil"."""
+    """"Campinas - SP" serve para "Campinas"; "Brasil (BR)", para "Brasil".
+
+    Na página, a descrição de uma opção vem na linha de baixo do título.
+    """
     t, v = normalizar(texto), normalizar(valor)
-    return v in (t, normalizar(re.sub(r"\(.*?\)", "", texto))) or t.startswith((f"{v} -", f"{v}/"))
+    iguais = (t, t.rstrip("/"), normalizar(texto.strip().split("\n")[0]), normalizar(re.sub(r"\(.*?\)", "", texto)))
+    return v.rstrip("/") in iguais or t.startswith((f"{v} -", f"{v}/", f"{v} /"))
 
 
 async def _memoria(session: AsyncSession, site: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -256,6 +340,8 @@ async def aprender(session: AsyncSession, site: str, chaves: dict[str, str]) -> 
 
 
 async def guardar_resposta(session: AsyncSession, pergunta: str, resposta: str) -> None:
+    if rotulo_limpo(pergunta) in ("", "sim", "nao"):
+        return  # sem a pergunta, a resposta serviria para qualquer campo
     await session.execute(
         insert(FormularioResposta)
         .values(pergunta=rotulo_limpo(pergunta), resposta=resposta)
@@ -302,10 +388,10 @@ async def resolver(
     """
     aprendidas, respostas = await na_sessao(_memoria, site)
     novos: list[Campo] = []
-    do_site = sites.do_site(site)
+    resposta_do_site = sites.do_site(site, "resposta")
     for c in campos:
         r = rotulo_limpo(c.rotulo)
-        if do_site and (dela := do_site.resposta(r, c.secao, fatos, respostas)):
+        if resposta_do_site and (dela := resposta_do_site(r, c.secao, fatos, respostas)):
             (c.chave, c.dado), c.origem = dela, "regra do site"
             continue
         # A regra vem antes da memória: um rótulo sensível nunca muda de chave.
@@ -328,11 +414,19 @@ async def resolver(
             await na_sessao(aprender, site, achadas)
 
     anexos = [c for c in campos if c.tipo == "file"]
-    if len(anexos) == 1 and anexos[0].chave == "arquivo":
+    if len(anexos) == 1 and anexos[0].chave == "arquivo" and parte_da_secao(anexos[0].secao) != "curso":
         anexos[0].chave = "curriculo"  # o único anexo de uma candidatura
-    vistos: dict[tuple[str, str], int] = {}
     for c in campos:
         c.chave = na_secao(c.chave, c.secao)
+    for prefixo in NOMES:
+        # O "Ano" do bloco de prêmios não é o de um curso, se os cursos têm o seu bloco na página.
+        deles = [c for c in campos if c.chave.startswith(f"{prefixo}_")]
+        if any(parte_da_secao(c.secao) == prefixo for c in deles):
+            for c in deles:
+                if c.secao and parte_da_secao(c.secao) != prefixo:
+                    c.chave = "pergunta"
+    _numerar(campos, fatos, usados)
+    for c in campos:
         # Cidade e país são listas longas: quem confere é a escolha, na hora de abrir.
         longa = c.tipo == "lista" and (c.chave == "cidade" or do_cadastro(c.rotulo) == "pais")
         if ler_opcoes and not c.atual and c.chave != "ignorar" and not longa and (
@@ -341,11 +435,12 @@ async def resolver(
             await ler_opcoes(c)
         if c.tipo == "varios" and c.chave != "habilidades":
             c.opcoes = mais_parecidas(c.opcoes, f"{fatos.perfil.titulo} {fatos.perfil.resumo} {respostas.get(rotulo_limpo(c.rotulo), '')}")
-        # Mês e ano da mesma data são dois campos, não duas experiências.
-        parte = (c.chave, pedaco(c))
-        c.ordem = vistos.get(parte, 0)
-        vistos[parte] = c.ordem + 1
-        decidir(c, fatos=fatos, vaga=vaga, respostas=respostas, usados=usados)
+        decidir(c, fatos=fatos, vaga=vaga, respostas=respostas)
+
+
+def de_um_item(c: Campo) -> bool:
+    """Muda de uma experiência, formação, curso ou idioma para outro. O nível, cada site chama de um jeito."""
+    return c.chave.startswith(("exp_", "form_", "curso_", "idioma")) and not c.chave.endswith("_nivel")
 
 
 def carta_da_vaga(fatos: Fatos, vaga: Vaga | None) -> Path | None:
@@ -357,9 +452,7 @@ def carta_da_vaga(fatos: Fatos, vaga: Vaga | None) -> Path | None:
     return max(pdf.PASTA.glob(f"*/{nome.replace('curriculo-', 'carta-apresentacao-', 1)}"), default=None)
 
 
-def decidir(
-    c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, str], usados: dict | None = None
-) -> None:
+def decidir(c: Campo, *, fatos: Fatos, vaga: Vaga | None, respostas: dict[str, str]) -> None:
     if c.chave == "ignorar":
         c.situacao = "ignorado"
         return
@@ -368,7 +461,7 @@ def decidir(
         c.valor = str(vaga.id) if c.situacao == "pronto" else ""
         if c.chave in ("certificado", "arquivo") and parte_da_secao(c.secao) == "curso":
             # O anexo do curso que está sendo cadastrado agora.
-            nome = valor_da_chave("curso_nome", fatos, 0, usados)
+            nome = valor_da_chave("curso_nome", fatos, c.item)
             if nome and arquivo_do_certificado(fatos, nome):
                 c.valor, c.situacao = f"certificado:{nome}", "pronto"
         if c.chave == "carta" and carta_da_vaga(fatos, vaga):
@@ -380,11 +473,13 @@ def decidir(
         return
     # O que respondi para este rótulo vale mais que o cadastro geral.
     nome = do_cadastro(c.rotulo)
-    tenho = [r for n in (rotulo_limpo(c.rotulo), nome, *PARECIDOS.get(nome, ())) if (r := respostas.get(n))]
+    tenho = [r for n in (rotulo_limpo(c.rotulo), nome, *PARECIDOS.get(nome, ())) if n and (r := respostas.get(n))]
+    if de_um_item(c):
+        tenho = []  # o "Ano de conclusão" que respondi num curso não é o dos outros
     salvo = next((r for r in tenho if no_formato(c, r)), tenho[0] if tenho else "")
     if not salvo and nome == "endereco" and respostas.get("rua") and respostas.get("numero"):
         salvo = f"{respostas['rua']}, {respostas['numero']}"
-    if c.chave == "form_nivel" and not valor_da_chave(c.chave, fatos, c.ordem, usados):
+    if c.chave == "form_nivel" and not valor_da_chave(c.chave, fatos, c.item):
         c.chave = "pergunta"
     if c.chave == "salario":
         # O "quanto pedir" pesquisado para esta vaga; na lista, a faixa em que ele cai.
@@ -410,28 +505,32 @@ def decidir(
         # Num campo de busca, digitar não escolhe: a opção é comigo.
         busca = not c.opcoes and re.search(r"pesquis|busc|search", normalizar(c.exemplo))
         c.situacao = "pronto" if c.valor and not busca else "perguntar"
-    elif c.chave == "site":
+    elif c.chave in ("site", "idioma"):  # o módulo do site já disse o dado
         c.valor = no_formato(c, c.dado)
         c.situacao = "pronto" if c.valor else "perguntar"
     elif c.chave not in ("pergunta", "aberta"):
-        c.dado = valor_da_chave(c.chave, fatos, c.ordem, usados)
-        if c.chave == "exp_atual" and c.tipo != "checkbox" and not c.dado and valor_da_chave("exp_empresa", fatos, c.ordem, usados):
+        c.dado = valor_da_chave(c.chave, fatos, c.item)
+        if c.chave == "exp_atual" and c.tipo != "checkbox" and not c.dado and valor_da_chave("exp_empresa", fatos, c.item):
             c.dado = "Não"  # a caixa fica desmarcada; a lista precisa da resposta
         c.valor = no_formato(c, c.dado)
         c.situacao = "pronto" if c.valor else "perguntar"
     else:
         # "Nível" dentro de "Formações" é o desta formação.
         prefixo = parte_da_secao(c.secao)
-        feitos = (usados or {}).get(prefixo, [])
-        falta = [x for i, x in enumerate(_itens(fatos, prefixo)[0]) if i not in feitos] if prefixo else []
-        if falta:
-            c.dado = json.dumps({k: v for k, v in falta[0].items() if k != "prova"}, ensure_ascii=False)
+        itens = _itens(fatos, prefixo)[0] if prefixo else []
+        if c.item is not None and 0 <= c.item < len(itens):
+            c.dado = json.dumps({k: v for k, v in itens[c.item].items() if k != "prova"}, ensure_ascii=False)
     if c.atual:
-        igual = not c.valor or mesma_opcao(c.atual, c.valor)
+        # Escolhida, a opção com descrição mostra só o título, que é como está no cadastro.
+        igual = not c.valor or any(mesma_opcao(c.atual, v) for v in (c.valor, *tenho))
         so_numeros = re.sub(r"\D", "", c.atual)
         if c.chave == "telefone" and so_numeros:
             igual = so_numeros.endswith(re.sub(r"\D", "", c.valor))
         if c.tipo == "varios":  # as etiquetas repetem o nome: "B B"
             igual = all(normalizar(v) in normalizar(c.atual) for v in c.valor.split(SEPARADOR))
+        if c.tipo == "data" and c.atual.startswith("01/"):  # o site não pede o dia
+            igual = igual or c.atual[3:] == c.valor[3:]
+        if c.chave == "idioma":
+            igual = True  # o painel já é deste idioma, e o nível cada site chama de um jeito
         # O que já está escrito só muda se eu mandar.
         c.situacao = "preenchido" if igual else "diferente"

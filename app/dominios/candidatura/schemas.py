@@ -212,5 +212,20 @@ class MetricasResponse(BaseModel):
     followup_vencido: int
     para_fazer: int = 0
     paradas: list[dict] = []
-    gaps_frequentes: list[dict] = []
     score_medio: float | None = None
+
+
+class PedidoDaVaga(BaseModel):
+    nome: str
+    vezes: int
+    das_vagas: int
+    tenho: bool
+    # Projeto: os meus que comprovam. Conhecimento: os termos que me faltaram.
+    detalhes: list[str] = []
+
+
+class DemandaResponse(BaseModel):
+    vagas: int
+    mercado: list[PedidoDaVaga]
+    projetos: list[PedidoDaVaga]
+    faltam: list[PedidoDaVaga]

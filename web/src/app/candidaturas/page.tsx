@@ -10,9 +10,11 @@ import { useAvisos } from "@/lib/avisos";
 import {
   ROTULO_STATUS as ROTULO,
   STATUS_VAGA,
+  type Demanda,
   type EmailSituacao,
   type MensagemVaga,
   type Metricas,
+  type PedidoDaVaga,
   type VagaLinha,
 } from "@/lib/tipos";
 
@@ -244,9 +246,78 @@ function SemVaga({
   );
 }
 
+const PEDIDOS_A_VISTA = 12;
+
+function Pedidos({
+  titulo,
+  ajuda,
+  itens,
+  marcar = false,
+  detalhe,
+}: {
+  titulo: string;
+  ajuda: string;
+  itens?: PedidoDaVaga[];
+  marcar?: boolean;
+  detalhe?: (p: PedidoDaVaga) => string;
+}) {
+  const linha = (p: PedidoDaVaga) => {
+    const extra = detalhe?.(p);
+    return (
+      <li key={p.nome} className="text-[13.5px]">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className={marcar && !p.tenho ? "text-text" : "text-muted"}>
+            {p.nome}
+            {marcar && p.tenho && (
+              <span className="ml-[6px] text-accent-300" role="img" aria-label="você tem">
+                ✓
+              </span>
+            )}
+          </span>
+          <span className="tnum flex-none text-neutral-500" title={`${p.das_vagas}% das vagas`}>
+            {p.vezes}
+          </span>
+        </div>
+        {extra && (
+          <div className="line-clamp-2 text-[12px] text-neutral-500" title={extra}>
+            {extra}
+          </div>
+        )}
+      </li>
+    );
+  };
+  const lista = "m-0 flex list-none flex-col gap-2 p-0";
+  const resto = itens?.slice(PEDIDOS_A_VISTA) ?? [];
+
+  return (
+    <section>
+      <h2 className="m-0 mb-1 text-[19px]">{titulo}</h2>
+      {itens?.length ? (
+        <>
+          <p className="m-0 mb-4 text-[12.5px] text-neutral-500">{ajuda}</p>
+          <ul className={lista}>{itens.slice(0, PEDIDOS_A_VISTA).map(linha)}</ul>
+          {resto.length > 0 && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[12.5px] text-neutral-400">
+                mais {resto.length}
+              </summary>
+              <ul className={`${lista} mt-2`}>{resto.map(linha)}</ul>
+            </details>
+          )}
+        </>
+      ) : (
+        <p className="m-0 text-[13.5px] text-neutral-500">
+          {itens ? "Nada aqui por enquanto. A lista sai das vagas analisadas." : "carregando…"}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function Candidaturas() {
   const [vagas, setVagas] = useState<VagaLinha[] | null>(null);
   const [metricas, setMetricas] = useState<Metricas | null>(null);
+  const [demanda, setDemanda] = useState<Demanda | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<string>("");
@@ -263,11 +334,13 @@ export default function Candidaturas() {
         api.vagas({ limite: 200 }),
         api.metricasVagas(),
         api.mensagensSemVaga(),
+        api.demandaVagas(),
       ])
-        .then(([v, m, s]) => {
+        .then(([v, m, s, d]) => {
           setVagas(v.itens);
           setMetricas(m);
           setSoltas(s);
+          setDemanda(d);
         })
         .catch((e: Error) => setErro(String(e.message ?? e))),
     [],
@@ -545,29 +618,29 @@ export default function Candidaturas() {
           )}
         </section>
 
-        <section>
-          <h2 className="m-0 mb-4 text-[19px]">O que o mercado pediu</h2>
-          {metricas?.gaps_frequentes?.length ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {metricas.gaps_frequentes.slice(0, 12).map((g, i) => (
-                <li
-                  key={i}
-                  className="flex items-baseline justify-between gap-3 text-[13.5px]"
-                >
-                  <span className="text-muted">
-                    {g.requisito ?? JSON.stringify(g)}
-                  </span>
-                  <span className="tnum flex-none text-neutral-500">{g.vezes}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 text-[13.5px] text-neutral-500">
-              A métrica existe; a amostra ainda não. Ela precisa de vagas
-              analisadas para dizer alguma coisa.
-            </p>
-          )}
-        </section>
+        <div className="flex flex-col gap-9">
+          <Pedidos
+            titulo="O que o mercado pediu"
+            ajuda={`Em quantas das ${demanda?.vagas ?? 0} vagas analisadas cada assunto aparece. ✓ é o que você já tem.`}
+            itens={demanda?.mercado}
+            marcar
+          />
+          <Pedidos
+            titulo="Projetos que as vagas pediram"
+            ajuda="Que tipo de projeto prova o que elas pedem, e qual dos seus já serve."
+            itens={demanda?.projetos}
+            marcar
+            detalhe={(p) =>
+              p.tenho ? `você tem: ${p.detalhes.join(", ")}` : "nenhum projeto seu ainda"
+            }
+          />
+          <Pedidos
+            titulo="Conhecimentos que faltam"
+            ajuda="O que as vagas pediram e não está no seu perfil nem nos seus estudos."
+            itens={demanda?.faltam}
+            detalhe={(p) => p.detalhes.filter((d) => d !== p.nome).join(" · ")}
+          />
+        </div>
       </div>
 
       {aberta && (

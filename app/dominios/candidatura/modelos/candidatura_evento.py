@@ -26,7 +26,7 @@ EVENTOS = (
     "respondida",    # veio resposta humana
     "entrevista",
     "recusada",
-    "followup",      # eu cobrei retorno
+    "followup",      # fui atrás de retorno (mensagem ou plataforma)
     "feito",         # fiz o que a empresa pediu
     "encerrada",     # eu parei de acompanhar
     "sem_retorno",   # o relógio venceu, ninguém respondeu

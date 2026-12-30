@@ -99,7 +99,6 @@ async def _candidaturas() -> dict:
         "para_fazer": m.para_fazer,
         "score_medio": m.score_medio,
         "paradas": m.paradas[:5],
-        "gaps_frequentes": m.gaps_frequentes[:8],
     }
 
 

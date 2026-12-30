@@ -65,6 +65,7 @@ from app.dominios.transcricao import (
     fichamento,
     limpeza,
     nota_md,
+    projeto,
     reescrita,
     transcricao,
     whisper,
@@ -120,6 +121,7 @@ class Sessao:
     # ficar 3 minutos em "organizando…": transcrevendo | reescrevendo | fichando.
     etapa: str | None = None
     fonte: str = "sistema"
+    formato: str = "estudo"         # estudo | projeto
     # Só no YouTube: o título dá o assunto, que na gravação não se conhece; a
     # origem é o link que vai no frontmatter, para eu voltar ao vídeo depois.
     tema: str = TEMA
@@ -138,6 +140,8 @@ class Sessao:
     # Quantos blocos já foram fechados e mandados para a fila. Junto com
     # `len(blocos)` é o "bloco 3 de 6" da tela: fechados é o total conhecido.
     blocos_fechados: int = 0
+    # Os blocos crus já entregues ao LLM: trocar de formato os reescreve do zero.
+    entregues: list[list[tuple[int, str]]] = field(default_factory=list)
     # O texto limpo, bloco a bloco. É dele que sai a vizinhança no fim — e
     # guardá-lo aqui evita reaplicar as 256 regras do glossário no texto inteiro.
     limpo: list[str] = field(default_factory=list)
@@ -286,7 +290,9 @@ async def _fechar_bloco(sessao: Sessao) -> None:
     for t in pendentes:
         t.processado = True
     sessao.blocos_fechados += 1
-    await sessao.fila.put([(t.segundo, t.texto) for t in pendentes])
+    bloco = [(t.segundo, t.texto) for t in pendentes]
+    sessao.entregues.append(bloco)
+    await sessao.fila.put(bloco)
     logger.info(
         f"Bloco {sessao.blocos_fechados} fechado aos {pendentes[0].relogio} "
         f"({sum(len(t.texto.split()) for t in pendentes)} palavras) — vai reescrever"
@@ -324,7 +330,9 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
         # O glossário e o filtro de ruído rodam aqui, no bloco de ~600 palavras,
         # em vez de no texto inteiro depois. `limpar_ruido` trabalha frase a
         # frase, então o resultado é o mesmo — só chega antes.
-        texto, corrigidos, ruido = limpeza.limpar(" ".join(t for _, t in pedacos), glossario)
+        texto, corrigidos, ruido = limpeza.limpar(
+            " ".join(t for _, t in pedacos), glossario, formato=sessao.formato
+        )
         sessao.corrigidos = sorted({*sessao.corrigidos, *corrigidos})
         sessao.ruido += ruido
         if not texto.strip():
@@ -337,7 +345,8 @@ async def _reescrever_ao_vivo(sessao: Sessao) -> None:
         sessao.limpo.append(texto)
         try:
             reescrito = await reescrita.reescrever_um(
-                texto, tema=_tema_do_bloco(sessao), indice=indice, anterior=anterior
+                texto, tema=_tema_do_bloco(sessao), indice=indice, anterior=anterior,
+                formato=sessao.formato,
             )
         except Exception as e:  # noqa: BLE001 — um bloco cru é melhor que a sessão morta
             logger.warning(f"Bloco {indice} não foi reescrito ({type(e).__name__}: {e}).")
@@ -363,7 +372,7 @@ def _encerrar_tarefas(sessao: Sessao) -> None:
 # ── comandos ──────────────────────────────────────────────────────
 
 
-async def iniciar(fonte: str = "sistema") -> Sessao:
+async def iniciar(fonte: str = "sistema", formato: str = "estudo") -> Sessao:
     async with _lock:
         if _sessao.estado != "ocioso":
             raise GravacaoErro(f"Já existe uma sessão em '{_sessao.estado}'.")
@@ -388,6 +397,7 @@ async def iniciar(fonte: str = "sistema") -> Sessao:
         _sessao.estado = "gravando"
         _sessao.etapa = "transcrevendo"
         _sessao.fonte = fonte
+        _sessao.formato = formato
         _sessao.comecou_em = time.monotonic()
         _sessao.captura = aberta
         _sessao.pasta_audio = pasta
@@ -399,7 +409,7 @@ async def iniciar(fonte: str = "sistema") -> Sessao:
         return _sessao
 
 
-async def iniciar_youtube(link: str) -> Sessao:
+async def iniciar_youtube(link: str, formato: str = "estudo") -> Sessao:
     """Vídeo do YouTube → a mesma revisão da aula gravada. Volta na hora."""
     async with _lock:
         if _sessao.estado != "ocioso":
@@ -411,10 +421,42 @@ async def iniciar_youtube(link: str) -> Sessao:
         _sessao.estado = "processando"
         _sessao.etapa = "lendo o vídeo"
         _sessao.fonte = "youtube"
+        _sessao.formato = formato
         _sessao.fila = asyncio.Queue()
         _sessao.tarefa_llm = asyncio.create_task(_reescrever_ao_vivo(_sessao))
         _sessao.tarefa = asyncio.create_task(_ler_youtube(_sessao, link))
         return _sessao
+
+
+def mudar_formato(formato: str) -> Sessao:
+    """Estudo ↔ projeto, durante a gravação ou já na revisão.
+
+    Refaz tudo a partir do texto cru: o bloco reescrito como aula já perdeu o que
+    o filtro de ruído tirou. Sem `await` de propósito: nenhum bloco pode fechar
+    no meio da troca.
+    """
+    if _sessao.estado not in ("gravando", "revisar"):
+        raise GravacaoErro("Só dá para trocar o formato gravando ou na revisão.")
+    if formato == _sessao.formato:
+        return _sessao
+
+    if _sessao.tarefa_llm:
+        _sessao.tarefa_llm.cancel()
+    _sessao.formato = formato
+    _sessao.blocos, _sessao.limpo = [], []
+    _sessao.corrigidos, _sessao.ruido = [], []
+    _sessao.fila = asyncio.Queue()
+    for bloco in _sessao.entregues:
+        _sessao.fila.put_nowait(bloco)
+    _sessao.tarefa_llm = asyncio.create_task(_reescrever_ao_vivo(_sessao))
+
+    if _sessao.estado == "revisar":
+        _sessao.nota = None
+        _sessao.erro = None
+        _sessao.estado = "processando"
+        _sessao.etapa = "reescrevendo"
+        _sessao.tarefa = asyncio.create_task(_organizar(_sessao))
+    return _sessao
 
 
 async def _ler_youtube(sessao: Sessao, link: str) -> None:
@@ -538,16 +580,21 @@ async def _organizar(sessao: Sessao) -> None:
 
         corpo = reescrita.juntar_blocos(sessao.blocos)
         sessao.etapa = "fichando"
-        sessao.nota = await transcricao.catalogar(
-            corpo,
-            tema=sessao.tema,
-            raiz_vault=vault(),
-            # A vizinhança sai do texto limpo, não do reescrito — e ele já está
-            # acumulado bloco a bloco desde o começo da aula.
-            texto_da_busca=" ".join(sessao.limpo),
-            corrigidos=sessao.corrigidos,
-            ruido=sessao.ruido,
-        )
+        if sessao.formato == "projeto":
+            sessao.nota = await projeto.planejar(
+                corpo, tema=sessao.tema, raiz_vault=vault(), corrigidos=sessao.corrigidos
+            )
+        else:
+            sessao.nota = await transcricao.catalogar(
+                corpo,
+                tema=sessao.tema,
+                raiz_vault=vault(),
+                # A vizinhança sai do texto limpo, não do reescrito — e ele já está
+                # acumulado bloco a bloco desde o começo da aula.
+                texto_da_busca=" ".join(sessao.limpo),
+                corrigidos=sessao.corrigidos,
+                ruido=sessao.ruido,
+            )
         sessao.estado = "revisar"
         logger.info(f"Transcrição organizada: {sessao.nota.fichamento.titulo!r}")
     except Exception as e:  # noqa: BLE001 — a nota crua ainda vale
@@ -555,12 +602,15 @@ async def _organizar(sessao: Sessao) -> None:
         sessao.erro = f"{type(e).__name__}: {e}"
         # `corpo` já tem os blocos que deram certo; se nem eles existem, o texto
         # limpo na hora. Perder a formatação é reversível — perder a aula não.
-        limpo, corrigidos, ruido = limpeza.limpar(sessao.texto, limpeza.carregar_glossario())
+        limpo, corrigidos, ruido = limpeza.limpar(
+            sessao.texto, limpeza.carregar_glossario(), formato=sessao.formato
+        )
         sessao.nota = nota_md.Nota(
             fichamento=fichamento.Fichamento(titulo="Transcrição sem título"),
             corpo=corpo or limpo,
             corrigidos=sessao.corrigidos or corrigidos,
             ruido=sessao.ruido or ruido,
+            formato=sessao.formato,
         )
         sessao.estado = "revisar"
     finally:
@@ -579,7 +629,8 @@ async def salvar(*, titulo: str, pasta: str, tags: list[str], nome: str | None =
 
     ficha = _sessao.nota.fichamento
     ficha.titulo = titulo.strip()[:120] or ficha.titulo
-    ficha.pasta = pasta.strip("/ ")
+    # Projeto não obedece à tela: fora desta pasta a nota subiria para o GitHub.
+    ficha.pasta = projeto.PASTA_PROJETOS if _sessao.formato == "projeto" else pasta.strip("/ ")
     if tags:
         ficha.tags = fichamento.tags_limpas(tags, ficha.titulo)
 
@@ -669,6 +720,7 @@ def estado() -> dict:
         "estado": _sessao.estado,
         "etapa": _sessao.etapa,
         "fonte": _sessao.fonte,
+        "formato": _sessao.formato,
         "titulo": _sessao.tema if _sessao.origem else None,
         "segundos": _sessao.segundos,
         "palavras": len(_sessao.texto.split()),

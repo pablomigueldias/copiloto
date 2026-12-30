@@ -96,6 +96,11 @@ function Etapas({ status }: { status: string }) {
   );
 }
 
+/** Busca de pessoas no LinkedIn: o contato da vaga, ou quem recruta na empresa. */
+const buscaRecrutador = (empresa: string, contato: string | null) =>
+  "https://www.linkedin.com/search/results/people/?keywords=" +
+  encodeURIComponent(`${contato || "recrutador"} ${empresa.split(" / ")[0]}`);
+
 const reais = (v: number) =>
   v.toLocaleString("pt-BR", {
     style: "currency",
@@ -403,9 +408,29 @@ export function GavetaVaga({
                 )}
                 {passo.acao === "followup" && (
                   <>
+                    {!vaga.contato_email && /^https?:/i.test(vaga.link ?? "") && (
+                      <a
+                        className="btn btn-primary"
+                        href={vaga.link!}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        abrir a vaga
+                      </a>
+                    )}
+                    {!vaga.contato_email && vaga.empresa && (
+                      <a
+                        className="btn btn-secondary"
+                        href={buscaRecrutador(vaga.empresa, vaga.contato_nome)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        achar recrutador no LinkedIn
+                      </a>
+                    )}
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className={`btn ${vaga.contato_email ? "btn-primary" : "btn-secondary"}`}
                       onClick={() =>
                         navigator.clipboard
                           .writeText(vaga.texto_followup)
@@ -419,9 +444,9 @@ export function GavetaVaga({
                       type="button"
                       className="btn btn-secondary"
                       disabled={ocupado !== null}
-                      onClick={() => evento("followup", "Cobrança registrada")}
+                      onClick={() => evento("followup", "Registrado, agora é aguardar")}
                     >
-                      já mandei
+                      {vaga.contato_email ? "já mandei" : "já fui atrás"}
                     </button>
                   </>
                 )}

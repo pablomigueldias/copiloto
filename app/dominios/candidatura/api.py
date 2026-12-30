@@ -7,6 +7,7 @@ que a API faz é o que a CLI faz — analisar, gerar, registrar evento e medir.
 """
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Annotated
 from uuid import UUID
 
@@ -22,6 +23,7 @@ from app.dominios.candidatura import (
     acompanhamento,
     caixa,
     curriculo,
+    demanda,
     perfil,
     salario,
     servico,
@@ -32,6 +34,7 @@ from app.dominios.candidatura.modelos.vaga import STATUS_VAGA
 from app.dominios.candidatura.schemas import (
     CurriculoTexto,
     CurriculoTextoResponse,
+    DemandaResponse,
     EmailSituacao,
     EventoRequest,
     GeracaoResponse,
@@ -97,9 +100,14 @@ async def get_vagas(
     return PaginaVagas(total=total, itens=[_linha(v, passos[v.id]) for v in itens])
 
 
-@router.get("/metricas", response_model=MetricasResponse, summary="Funil, gaps e follow-up")
+@router.get("/metricas", response_model=MetricasResponse, summary="Funil e follow-up")
 async def get_metricas(_: UsuarioLogado, session: Sessao) -> MetricasResponse:
     return MetricasResponse(**(await painel.calcular(session)).como_json())
+
+
+@router.get("/demanda", response_model=DemandaResponse, summary="O que as vagas pedem")
+async def get_demanda(_: UsuarioLogado, session: Sessao) -> DemandaResponse:
+    return DemandaResponse(**asdict(await demanda.calcular(session)))
 
 
 def _mensagem(m) -> MensagemResponse:

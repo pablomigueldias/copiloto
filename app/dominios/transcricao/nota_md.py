@@ -15,6 +15,20 @@ logger = get_logger()
 
 
 @dataclass(slots=True)
+class Plano:
+    """O que a nota de projeto tem no lugar da camada de estudo."""
+
+    objetivo: str = ""
+    requisitos: list[str] = field(default_factory=list)
+    ferramentas: list[str] = field(default_factory=list)
+    # `{etapa, tarefas}`, na ordem de execução.
+    etapas: list[dict] = field(default_factory=list)
+    prazos: list[str] = field(default_factory=list)
+    cuidados: list[str] = field(default_factory=list)
+    duvidas: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class Nota:
     fichamento: Fichamento
     corpo: str
@@ -24,6 +38,8 @@ class Nota:
     caminho: Path | None = None
     # `None` quando a chamada falhou: a nota sai sem a camada, não sai errada.
     estudo: Estudo | None = None
+    formato: str = "estudo"         # estudo | projeto
+    plano: Plano | None = None
 
 
 # ── 4. A nota no disco ────────────────────────────────────────────
@@ -115,6 +131,32 @@ def _secoes_de_estudo(e: Estudo | None) -> list[str]:
     return p
 
 
+def _secoes_do_projeto(plano: Plano | None) -> list[str]:
+    """O plano antes do conteúdo, com as tarefas em checkbox para eu ir marcando."""
+    if plano is None:
+        return []
+    p: list[str] = []
+    if plano.objetivo:
+        p += ["## Objetivo", "", escapar(plano.objetivo), ""]
+
+    def lista(titulo: str, itens: list[str], marca: str = "-") -> None:
+        if itens:
+            p.extend([f"## {titulo}", "", *[f"{marca} {escapar(i)}" for i in itens], ""])
+
+    lista("Requisitos", plano.requisitos)
+    lista("Ferramentas", plano.ferramentas)
+    if plano.etapas:
+        p += ["## Passo a passo", ""]
+        for n, e in enumerate(plano.etapas, start=1):
+            p += [f"### {n}. {escapar(e['etapa'])}", ""]
+            p += [f"- [ ] {escapar(t)}" for t in e["tarefas"]]
+            p.append("")
+    lista("Prazos e valores", plano.prazos)
+    lista("Cuidados", plano.cuidados)
+    lista("A confirmar", plano.duvidas, "- [ ]")
+    return p
+
+
 _LINHA_CARIMBO = re.compile(r"^`⏱ \d+:\d\d`[ \t]*\n*", re.MULTILINE)
 
 
@@ -137,7 +179,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
         f"tags: [{', '.join(f.tags)}]",
         f"data: {date.today().isoformat()}",
         f'fonte: "{fonte}"',
-        "tipo: transcricao",
+        f"tipo: {'projeto' if nota.formato == 'projeto' else 'transcricao'}",
     ]
     if duracao_min:
         fm.append(f"duracao_min: {duracao_min:.0f}")
@@ -190,6 +232,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
         ]
 
     partes += _secoes_de_estudo(nota.estudo)
+    partes += _secoes_do_projeto(nota.plano)
 
     partes += ["## Conteúdo", "", sem_carimbos(nota.corpo).strip(), ""]
 

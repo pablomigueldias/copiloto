@@ -7,7 +7,10 @@ import asyncio
 import re
 
 from app.dominios.candidatura.perfil import Fatos, normalizar
+from app.dominios.candidatura.preenchimento import anexos
 
+LISTAS = {"combo"}
+CURRICULO_PRIMEIRO = True
 # O que clicar antes de ler: abrir as seções e, com o currículo já anexado (o site pode
 # preencher as linhas a partir dele), criar as linhas de uma seção vazia.
 A_CLICAR = """(faltam) => {
@@ -40,9 +43,6 @@ CAMPOS = """() => [...[...document.querySelectorAll('[id$=":_attachWrapper"]')].
     opcoes: [], obrigatorio: !!e.required, secao, atual: e.value || (presa ? "não se aplica" : "") };
 })].filter(Boolean)"""
 
-_DO_COMPUTADOR = re.compile(
-    r"^\s*(carregar|enviar|procurar|escolher|upload|browse|choose)\b.{0,20}\b(dispositivo|computador|arquivo|device|computer|file)\b.{0,12}$", re.I
-)
 _UFS = dict(x.split("=") for x in (
     "AC=Acre;AL=Alagoas;AP=Amapá;AM=Amazonas;BA=Bahia;CE=Ceará;DF=Distrito Federal;ES=Espírito Santo;GO=Goiás;"
     "MA=Maranhão;MT=Mato Grosso;MS=Mato Grosso do Sul;MG=Minas Gerais;PA=Pará;PB=Paraíba;PR=Paraná;PE=Pernambuco;"
@@ -56,33 +56,13 @@ _NAO_PREENCHER = re.compile(r"^(prefixo|nome social|segundo sobrenome|em caso af
 
 async def anexar(pagina, quadro, mais, arquivo: dict) -> None:
     """O "+" abre a escolha do arquivo, direto ou por uma janelinha. Só vale com o site confirmando."""
-    from playwright.async_api import TimeoutError as Demorou
-
-    async def pelo_clique(alvo) -> None:
-        async with pagina.expect_file_chooser(timeout=4000) as escolha:
-            await alvo.click(timeout=3000)
-        await (await escolha.value).set_files(arquivo)
-
-    try:
-        await pelo_clique(mais)
-    except Demorou:
-        campo = quadro.locator('input[type="file"]')
-        if await campo.count():
-            await campo.last.set_input_files(arquivo, timeout=8000)
-        else:
-            await pelo_clique(quadro.get_by_text(_DO_COMPUTADOR).locator("visible=true").last)
+    await anexos.pelo_botao(pagina, quadro, mais, arquivo)
     pronto = await mais.evaluate("""e => e.closest('[id$=":_attachWrapper"]').querySelector('[id$=":_attachDownloadLabel"]').id""")
     await quadro.wait_for_function(
         "(id) => !document.getElementById(id)?.classList.contains('displayNone')", arg=pronto, timeout=20_000
     )
     # O site lê o currículo e recria a página inteira: espero ela parar de mudar.
-    await quadro.evaluate("""() => new Promise((fim) => {
-      let quieto = setTimeout(acabou, 2500);
-      const limite = setTimeout(acabou, 30000);
-      const olho = new MutationObserver(() => { clearTimeout(quieto); quieto = setTimeout(acabou, 2500); });
-      function acabou() { olho.disconnect(); clearTimeout(quieto); clearTimeout(limite); fim(); }
-      olho.observe(document.body, { childList: true, subtree: true });
-    })""")
+    await anexos.assentar(quadro, 2500, 30_000)
 
 
 def arrumar(campos: list[dict], fatos: Fatos) -> list[dict]:

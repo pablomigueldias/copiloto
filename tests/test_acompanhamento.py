@@ -76,6 +76,14 @@ async def test_espera_sete_dias_e_depois_manda_cobrar():
     assert (p["acao"], p["hoje"]) == ("followup", True)
 
 
+async def test_so_pede_email_quando_a_vaga_tem_email():
+    v = await nova(enviada_ha=8)
+    texto = (await passo(v))["texto"]
+    assert "plataforma" in texto and "e-mail" not in texto
+    await na_sessao(vagas.atualizar, v.id, {"contato_email": "rh@nux.com"})
+    assert "Mandar e-mail para rh@nux.com" in (await passo(v))["texto"]
+
+
 async def test_cobrar_reinicia_a_espera_e_duas_bastam():
     v = await nova(enviada_ha=30)
     await na_sessao(vagas.registrar_evento, v.id, "followup")

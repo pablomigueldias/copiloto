@@ -32,7 +32,7 @@ from app.dominios.transcricao import nota_md, reescrita
 ESTADO = DATA_DIR / "embelezar.json"
 AGENTE = "conhecimento.transcricao.nota"  # o prefixo é o que leva o Opus
 # Banco de questões tem gabarito oficial; o resto é sistema ou foi pedido fora.
-PASTAS_FORA = {"Portugues", "Concurso", "_Sistema-Estudos"}
+PASTAS_FORA = {"Portugues", "Concurso", "_Sistema-Estudos", "Projeto"}
 PARALELO = 3
 MINIMO = 0.65
 

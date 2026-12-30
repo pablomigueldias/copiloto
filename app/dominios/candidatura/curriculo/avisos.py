@@ -66,7 +66,7 @@ def _avisos_de_ats(
     if faltando:
         avisos.append(
             f"contato sem {', '.join(faltando)} — campo faltando é score perdido "
-            "(edite `contato` em data/perfil_mestre.json)"
+            "(edite `contato` em data/perfil/1-sobre-mim.yaml)"
         )
 
     for e in curriculo.experiencias:

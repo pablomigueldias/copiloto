@@ -8,6 +8,7 @@ Cada módulo só importa os de cima:
 - `sites/`: o que é de um site só
 - `sessao`: a vaga aberta e de quem é a vez de mexer
 - `conexao`: o meu Chrome ou a janela própria
+- `anexos`: põe um arquivo em qualquer tipo de campo e confere se o site aceitou
 - `leitura`: os campos da página (`leitura.js`)
 - `escrita`: digitar, marcar, escolher e anexar
 - `cadastro`: experiências, formações e cursos, um por vez

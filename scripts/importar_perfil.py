@@ -1,15 +1,12 @@
-"""Carrega o Perfil Mestre de um JSON para o Postgres.
+"""Carrega o Perfil Mestre (a pasta `data/perfil`) para o Postgres.
 
-    python scripts/importar_perfil.py                    # data/perfil_mestre.json
-    python scripts/importar_perfil.py --arquivo outro.json
+    python scripts/importar_perfil.py                    # data/perfil/*.yaml
+    python scripts/importar_perfil.py --pasta outra
     python scripts/importar_perfil.py --conferir         # só mostra o que falta
 
-O arquivo é a versão editável; o banco é a versão que os agentes leem. Rodar de
+A pasta é a versão editável; o banco é a versão que os agentes leem. Rodar de
 novo **atualiza** o perfil ativo em vez de criar outro — com dois, os agentes
 poderiam ler a versão errada.
-
-Depois de importar, `python scripts/ingerir.py --fonte perfil` põe o perfil no
-índice de conhecimento (ou o worker faz isso sozinho em até 10 min).
 
 **Este é o arquivo mais importante do projeto que não é código.** Se o perfil
 estiver raso, todo currículo sai raso — nenhum modelo conserta o que não sabe.
@@ -18,28 +15,24 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import sys
 from pathlib import Path
 
 from sqlalchemy import select
 
-from app.core.config import DATA_DIR
 from app.core.db.session import dispose_engine, get_session
+from app.dominios.candidatura import perfil_arquivos
 from app.dominios.candidatura.modelos.perfil_mestre import PerfilMestre
 from app.dominios.candidatura.preenchimento.formulario import guardar_resposta
 
-PADRAO = DATA_DIR / "perfil_mestre.json"
-
-# As colunas do modelo que o JSON preenche. Chave com `_` é anotação para mim
-# (`_leia_me`, `_falta`) e não vai para o banco.
+# As colunas do modelo que os arquivos preenchem. O resto não vai para o perfil.
 CAMPOS = (
     "nome", "titulo", "resumo", "tom_escrita", "habilidades", "projetos",
     "experiencias", "formacao", "certificacoes", "o_que_procuro",
     "blocos_curriculo", "contato",
 )
 
-AMARELO, VERDE, CINZA, FIM = "\033[33m", "\033[32m", "\033[90m", "\033[0m"
+AMARELO, VERDE, FIM = "\033[33m", "\033[32m", "\033[0m"
 
 
 def buracos(dados: dict) -> list[str]:
@@ -107,22 +100,21 @@ def _resumo(dados: dict) -> str:
 
 async def main() -> int:
     p = argparse.ArgumentParser(description="Importa o Perfil Mestre para o banco.")
-    p.add_argument("--arquivo", type=Path, default=PADRAO)
+    p.add_argument("--pasta", type=Path, default=perfil_arquivos.PASTA)
     p.add_argument("--conferir", action="store_true", help="Não grava; só aponta o que falta.")
     args = p.parse_args()
 
-    if not args.arquivo.exists():
-        print(f"Não achei {args.arquivo}.")
+    try:
+        dados = perfil_arquivos.ler(args.pasta)
+    except perfil_arquivos.PerfilInvalido as e:
+        print(e)
         return 1
-
-    dados = json.loads(args.arquivo.read_text(encoding="utf-8"))
     faltas = buracos(dados)
 
     try:
         if not args.conferir:
             perfil, criou = await importar(dados)
             print(f"{VERDE}{'criado' if criou else 'atualizado'}{FIM}  {perfil.nome} — {_resumo(dados)}")
-            print(f"{CINZA}indexe com: python scripts/ingerir.py --fonte perfil{FIM}")
         else:
             print(f"{perfil_nome(dados)} — {_resumo(dados)}")
 

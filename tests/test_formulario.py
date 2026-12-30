@@ -16,6 +16,7 @@ from app.dominios.candidatura.perfil import montar_fatos
 from app.dominios.candidatura.preenchimento import conexao, leitura, regras, respostas, sessao
 from app.dominios.candidatura.preenchimento import formulario as f
 from app.dominios.candidatura.preenchimento import navegador as nav
+from app.dominios.candidatura.preenchimento.escrita import escrever
 
 PERFIL = {
     "nome": "Ana Souza Lima", "resumo": "Desenvolvedora Python.",
@@ -26,7 +27,8 @@ PERFIL = {
     "titulo": "Desenvolvedora de IA", "habilidades": [{"nome": "Terraform"}, {"nome": "Python"}, {"nome": "Docker"}],
     "certificacoes": [
         {"nome": "Python 3", "instituicao": "Escola A", "tema": "Python", "carga": "40h"}, {"nome": "Boas-vindas", "cadastro": False},
-        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C"}],
+        {"nome": "SQL Avançado", "instituicao": "Escola B"}, {"nome": "Docker na prática", "instituicao": "Escola C",
+                                                                 "numero": "ABC123XY", "emissao": "13/08/2026"}],
     "formacao": [{"instituicao": "Unicamp", "curso": "ADS (concluído)", "periodo": "01/2020 – 12/2023"}],
 }
 
@@ -107,6 +109,21 @@ async def test_um_formulario_por_vez_usa_a_proxima_experiencia(claude):
     assert [c.valor for c in campos] == ["Beta", "Analista", ""]
     # Só a empresa, sem o cargo, pode ser outra passagem pela mesma empresa.
     assert f.ja_na_pagina(fatos(), "Acme")["exp"] == []
+
+
+async def test_cada_linha_recebe_os_dados_do_seu_item(claude):
+    def c(rotulo, atual=""):
+        return {"rotulo": rotulo, "tipo": "text", "secao": "Experiência", "atual": atual}
+
+    claude.chaves = {"Entrada": "exp_inicio", "Saída": "exp_fim"}
+    # A que ainda trabalha não mostra a saída, e a segunda da página é a primeira do perfil.
+    r = await resolver(c("Empresa", "Beta"), c("Entrada"), c("Saída"), c("Empresa", "Acme"), c("Entrada"))
+    assert [x.valor for x in r] == ["Beta", "04/2024", "09/2025", "Acme", "10/2025"]
+    r = await resolver(c("Empresa", "Acme"), c("Entrada"), c("Empresa"), c("Entrada"), c("Saída"))
+    assert [x.valor for x in r] == ["Acme", "10/2025", "Beta", "04/2024", "09/2025"]
+    # Uma que o perfil não tem fica como está, sem dado de outra.
+    r = await resolver(c("Empresa", "Outra SA"), c("Entrada"))
+    assert [(x.valor, x.situacao) for x in r] == [("", "preenchido"), ("", "perguntar")]
 
 
 def test_nao_cadastra_sozinho_o_que_pode_ser_repetido():
@@ -340,12 +357,12 @@ const caixa=(nome,rotulo,vazio,ops,depois)=>{const d=document.createElement('div
     const l=document.createElement('div');l.className='ops';
     if(ops.length>9){const q=document.createElement('input');q.placeholder='Pesquisar';q.onclick=(e)=>e.stopPropagation();l.append(q);
       q.oninput=()=>setTimeout(()=>mostra(ops.filter((o)=>o.toLowerCase().includes(q.value.toLowerCase()))),1500)}
-    const mostra=(quais)=>{l.querySelectorAll('[role=option]').forEach((x)=>x.remove());for(const o of quais.slice(0,10)){const s=document.createElement('div');s.setAttribute('role','option');s.textContent=o;
-      s.onclick=(e)=>{e.stopPropagation();b.firstElementChild.textContent=o;l.remove();depois?.()};l.append(s)}};mostra(ops);b.append(l)};return d};
+    const mostra=(quais)=>{l.querySelectorAll('[role=option]').forEach((x)=>x.remove());for(const o of quais.slice(0,10)){const s=document.createElement('div');s.setAttribute('role','option');const [titulo,sobre]=o.split('|');s.innerHTML=`<div>${titulo}</div>`+(sobre?`<div>${sobre}</div>`:'');
+      s.onclick=(e)=>{e.stopPropagation();b.firstElementChild.textContent=titulo;l.remove();depois?.()};l.append(s)}};mostra(ops);b.append(l)};return d};
 resto.append(caixa('pais','País de origem*','Selecione o país',['Argentina (AR)','Brasil (BR)'],()=>{
   if(!window.cidade)resto.append(caixa('cidade','Cidade*','Informe sua cidade',[...Array.from({length:30},(_,i)=>'Outra '+i+' - AC'),'Campinas - AC','Campinas - SP','Campinas do Sul - SP']))}));
-resto.append(caixa('id','Qual é a sua identidade de gênero?','Selecione',['Mulher Cisgênero','Homem Cisgênero']));
-resto.append(caixa('cor','Qual é a sua cor ou raça?','Selecione',['Branca','Parda']));
+resto.append(caixa('id','Qual é a sua identidade de gênero?','Selecione',['Homem Transgênero|Não se identifica com o sexo do nascimento.','Homem Cisgênero|Se identifica com o sexo do nascimento.']));
+resto.append(caixa('cor','Qual é a sua cor ou raça?','Selecione',['Branca|Tem a pele clara.','Parda|Tem mistura de raças.']));
 resto.append(caixa('pcd','Deseja se candidatar para a vaga como pessoa com deficiência?','Selecione',['Sim','Não']));
 </script>"""
 RECRIA = """<!doctype html><section><h2>Minhas informações</h2>
@@ -408,6 +425,40 @@ CATHO = """<div id=v><h2>Experiência profissional</h2><div id=lista></div><butt
 const sugere=()=>{sug.innerHTML='<div role=option>Outra Ltda</div><div role=option>Mais uma SA</div>'}</script>"""
 
 
+# JobBol: cada item é um cartão que se edita ali mesmo e grava sozinho, sem "Salvar".
+CARTOES = """<!doctype html><section><h2>Cargos que você procura</h2><label>Adicionar cargo<input id=novo></label></section>
+<section><h2>Experiência profissional</h2><div id=exps></div><button type=button onclick="exp()">Adicionar experiência</button></section>
+<section><h2>Cursos e certificações</h2><div id=cursos></div><button type=button onclick="curso()">Adicionar curso</button></section>
+<section><h2>Idiomas</h2><label><span style="text-transform:uppercase">Idioma</span> <input id=idioma></label></section>
+<section><h2>Voluntariado e conquistas</h2><div><label>Ano <input id=premio maxlength=4></label></div>
+<button type=button onclick="document.title='ERRADO'">Adicionar</button></section>
+<p>Quer em arquivo? <a href="/vaga">Escolha o modelo e o que incluir</a></p><script>
+const cartao=(onde,campos)=>{const a=document.createElement('article');a.className='jb-cv-item';a.innerHTML=campos.map(([r,v])=>`<label>${r} <input value="${v||''}"></label>`).join('')
+  +'<button type=button aria-label="Remover este item">Remover</button>';onde.append(a)};
+const exp=(c,e,i,f)=>cartao(exps,[['Cargo',c],['Empresa',e],['Entrada',i],...(f===null?[]:[['Saída',f]])]);
+const curso=(n,i)=>cartao(cursos,[['Curso',n],['Instituição',i],['Vence em']]);
+exp('Desenvolvedora','Acme','10/2025',null);exp('Analista','Beta','');curso('SQL Avançado','');curso('Curso de fora','Outra');
+</script>"""
+
+
+# BTG: a lista já está na página, escondida, e "Adicionar curso" é outra faculdade.
+BTG = """<!doctype html><style>.fechada{display:none}</style><h2>Candidatar-se a essa vaga de emprego</h2><app-input-autocomplete title="Nome da Universidade (caso não encontre)"></app-input-autocomplete><app-input-autocomplete title=Disciplina></app-input-autocomplete>
+<btg-select><label for=g>Grau *</label><input id=g readonly placeholder=Grau onclick="lg.className=''"><div id=lg class=fechada><ul role=listbox>
+<li role=option>Ensino Médio</li><li role=option>Graduação</li></ul></div></btg-select>
+<btg-select><label for=v>Precisa de visto? *</label><input id=v readonly placeholder="Precisa de visto?" onclick="lv.className=''"><div id=lv class=fechada><ul role=listbox>
+<li role=option>Sim</li><li role=option>Não</li></ul></div></btg-select>
+<label>Ano de conclusão<input id=ano maxlength=4></label><label>Mês de conclusão<input id=mes maxlength=2></label>
+<button type=button onclick="document.title='ERRADO'">Adicionar curso</button><script>
+document.querySelectorAll('li').forEach((l)=>l.onclick=()=>{const s=l.closest('btg-select');s.querySelector('input').value=l.textContent;s.querySelector('div').className='fechada'});
+// A busca demora, e as sugestões ficam dentro do componente.
+const NOMES={Disciplina:['Análise de Sistemas','ADS e afins']};
+customElements.define('app-input-autocomplete',class extends HTMLElement{connectedCallback(){const r=this.attachShadow({mode:'open'});
+  r.innerHTML=`<label>${this.title} <span>*</span></label><input><ul></ul>`;const [i,u]=[r.querySelector('input'),r.querySelector('ul')];
+  i.oninput=()=>setTimeout(()=>{u.innerHTML=(NOMES[this.title]||['Unicamp','Outra']).filter((n)=>n.toLowerCase().includes(i.value.toLowerCase())).map((n)=>`<li role=option>${n}</li>`).join('');
+    u.querySelectorAll('li').forEach((l)=>l.onclick=()=>{i.value=l.textContent;u.innerHTML=''})},300)}});
+</script>"""
+
+
 @pytest.fixture
 async def janela(claude, monkeypatch, tmp_path):
     pytest.importorskip("playwright")
@@ -416,7 +467,7 @@ async def janela(claude, monkeypatch, tmp_path):
     async def atender(leitor, escritor):
         pedidos.append((await leitor.readline()).decode().split(" ")[1])
         corpo = ("<input type=password>" if "entrar" in pedidos[-1]
-                 else INHIRE if "inhire" in pedidos[-1] else RECRIA if "recria" in pedidos[-1] else CELULAR if "celular" in pedidos[-1] else CNH if "cnh" in pedidos[-1] else VARIAS if "varias" in pedidos[-1] else DESENHADO if "desenhado" in pedidos[-1] else ABAS if "abas" in pedidos[-1] else CATHO.replace("ADD", "disabled" * ("cathomao" in pedidos[-1])).replace("MUDA", "true" if "cathomuda" in pedidos[-1] else "false").replace("DEMORA", "true" if "cathocheia" in pedidos[-1] else "false") if "catho" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
+                 else INHIRE if "inhire" in pedidos[-1] else RECRIA if "recria" in pedidos[-1] else CELULAR if "celular" in pedidos[-1] else CNH if "cnh" in pedidos[-1] else VARIAS if "varias" in pedidos[-1] else DESENHADO if "desenhado" in pedidos[-1] else ABAS if "abas" in pedidos[-1] else CATHO.replace("ADD", "disabled" * ("cathomao" in pedidos[-1])).replace("MUDA", "true" if "cathomuda" in pedidos[-1] else "false").replace("DEMORA", "true" if "cathocheia" in pedidos[-1] else "false") if "catho" in pedidos[-1] else BTG if "btg" in pedidos[-1] else CARTOES if "cartoes" in pedidos[-1] else CURSOS if "cursos" in pedidos[-1] else UM_POR_VEZ if "umporvez" in pedidos[-1] else PAGINA).encode()
         escritor.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n"
                        + f"Content-Length: {len(corpo)}\r\n\r\n".encode() + corpo)
         await escritor.drain()
@@ -612,6 +663,79 @@ async def test_nao_repete_o_que_o_site_demora_a_mostrar_ou_renomeia(janela, clau
     assert await pagina.evaluate("lista.innerText.split('\\n').filter(Boolean)") == ficou
 
 
+@pytest.mark.ui
+async def test_jobbol_cartoes_que_gravam_sozinhos(janela, claude, monkeypatch):
+    base, _ = janela
+    monkeypatch.setitem(nav.sites.SITES, regras.plataforma(base), nav.sites.jobbol)
+    claude.chaves = {"Ano": "curso_ano"}
+    await nav.abrir(f"{base}/cartoes")
+    pagina = sessao.pagina_de(nav._sessao())
+    try:
+        await pagina.wait_for_function("cursos.children.length === 4 && cursos.lastChild.querySelector('input').value === 'Docker na prática'", timeout=30000)
+        await asyncio.wait_for(nav._sessao().lote, 30)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await asyncio.sleep(1)
+    valores = "(d) => [...d.children].map((a) => [...a.querySelectorAll('input')].map((i) => i.value))"
+    # O que já estava lá fica, cada linha completa com os dados do seu item, e só entra o que falta.
+    assert await pagina.evaluate(f"({valores})(exps)") == [
+        ["Desenvolvedora", "Acme", "10/2025"], ["Analista", "Beta", "04/2024", "09/2025"]]
+    assert await pagina.evaluate(f"({valores})(cursos)") == [
+        ["SQL Avançado", "Escola B", ""], ["Curso de fora", "Outra", ""], ["Python 3", "Escola A", ""],
+        ["Docker na prática", "Escola C", ""]]
+    assert await pagina.evaluate("[novo.value, premio.value, idioma.value, document.title]") == ["", "", "", ""]
+    assert pagina.url.endswith("/cartoes")  # não seguiu o link "Escolha o modelo"
+    assert next(c for c in nav.estado()["campos"] if c["rotulo"].lower() == "idioma")["atual"] == ""
+
+
+async def test_btg_o_que_e_do_dono_fica_com_ele(claude):
+    for pergunta, valor in {"Raça": "Parda", "Possui deficiência": "Não"}.items():
+        await na_sessao(f.guardar_resposta, pergunta, valor)
+
+    class Vaga:
+        salario_json, curriculo_json, descricao, fonte = {"pedir": 5000}, None, "", ""
+
+    campos = [regras.Campo(id=str(i), rotulo=r, tipo="lista", opcoes=o) for i, (r, o) in enumerate([
+        ("Poderia fornecer seus dados de remuneração anterior, se houver? *", ["até R$ 4.000", "de R$ 4.001 à R$ 6.000"]),
+        ("Possui parentesco com algum funcionário do BTG Pactual? *", ["Yes", "No"]),
+        ("Com qual raça você se identifica? *", ["Branca", "Parda"]),
+        ("Você tem algum tipo de deficiência? *", ["Não gostaria de informar", "Não sou PCD"])])]
+    await f.resolver(campos, site="btgpactual.com", fatos=fatos(), vaga=Vaga())
+    # A remuneração anterior não é o quanto pedir.
+    assert [(c.valor, c.situacao) for c in campos] == [
+        ("", "perguntar"), ("", "perguntar"), ("Parda", "pronto"), ("Não sou PCD", "pronto")]
+    assert not any(respostas.da_para_responder(c) for c in campos[:2])
+
+
+@pytest.mark.ui
+async def test_btg_lista_escondida_e_a_data_da_faculdade(janela, claude, monkeypatch):
+    base, _ = janela
+    monkeypatch.setitem(nav.sites.SITES, regras.plataforma(base), nav.sites.btg)
+    await na_sessao(f.guardar_resposta, "Ano de conclusão", "2025")  # respondi num curso, noutro site
+    await na_sessao(f.guardar_resposta, "Grau", "Graduação")
+    await na_sessao(f.guardar_resposta, "Precisa de visto?", "Não")
+    claude.respostas = {"Disciplina *": "ADS e afins"}
+    await nav.abrir(f"{base}/btg")
+    pagina = sessao.pagina_de(nav._sessao())
+    try:
+        await pagina.wait_for_function("mes.value && g.value && v.value", timeout=15000)
+    except Exception as e:
+        raise AssertionError(nav.estado()) from e
+    await esperar("esperando")
+    await asyncio.sleep(1)
+    assert await pagina.evaluate("[g.value, v.value, ano.value, mes.value, document.title]") == ["Graduação", "Não", "2023", "12", ""]
+    busca = "[...document.querySelectorAll('app-input-autocomplete')].map((e) => e.shadowRoot.querySelector('input').value)"
+    disciplina = {}
+    for _ in range(100):  # "ADS" não está igual na lista: o Claude escolhe entre as parecidas
+        disciplina = next(c for c in nav.estado()["campos"] if c["rotulo"].startswith("Disciplina"))
+        if disciplina["situacao"] == "conferir":
+            break
+        await asyncio.sleep(0.1)
+    assert disciplina["situacao"] == "conferir", nav.estado()
+    assert await pagina.evaluate(busca) == ["Unicamp", "ADS e afins"]
+    assert "Nome da Universidade" in await pagina.evaluate(leitura.ESTRUTURA)
+
+
 def test_a_catho_corta_o_cargo_no_traco():
     ana = montar_fatos(PerfilMestre(nome="Ana", experiencias=[{"empresa": "Acme", "cargo": "Dev - Projetos de IA"}]))
     assert f.ja_na_pagina(ana, "Dev - Acme\n10/2025 - Atual")["exp"] == [0]
@@ -711,10 +835,25 @@ async def test_listas_do_inhire(janela, claude):
     assert {c["situacao"] for c in campos.values()} == {"preenchido"}, campos
 
 
+async def test_opcao_com_descricao_vale_pelo_titulo(claude):
+    opcoes = ["Homem Cisgênero: Se identifica com o sexo.", "Homem Transgênero: Não se identifica."]
+    c = regras.Campo(id="1", rotulo="Identidade de gênero", tipo="lista", opcoes=opcoes)
+    assert f.no_formato(c, "homem cisgenero") == opcoes[0]
+    assert f.no_formato(c, "Homem Cisgênero Se identifica com o sexo.") == opcoes[0]  # como já foi guardada
+    assert f.no_formato(c, "Homem") == ""  # começo parecido não é a mesma coisa
+    c.opcoes = ["Sim: física", "Sim: visual", "Não"]
+    assert f.no_formato(c, "Sim") == ""  # duas servem: quem escolhe sou eu
+    # Escolhida, a caixa mostra só o título: não é diferente do que respondi.
+    await na_sessao(f.guardar_resposta, "Identidade de gênero", "Homem Cisgênero")
+    await na_sessao(f.guardar_resposta, "Qual é a sua identidade de gênero?", "Homem Cisgênero Se identifica com o sexo.")
+    r = await resolver({"rotulo": "Qual é a sua identidade de gênero?", "tipo": "lista", "atual": "Homem Cisgênero"})
+    assert r[0].situacao == "preenchido"
+
+
 @pytest.mark.ui
 async def test_segue_para_a_aba_de_diversidade_e_nao_envia(janela, claude, monkeypatch):
     base, _ = janela
-    monkeypatch.setitem(nav.sites.PROXIMA_ABA, regras.plataforma(base), nav.sites.PROXIMA_ABA["inhire.app"])
+    monkeypatch.setitem(nav.sites.SITES, regras.plataforma(base), nav.sites.inhire)
     await na_sessao(f.guardar_resposta, "Raça", "Branca")
     await nav.abrir(f"{base}/abas")
     pagina = sessao.pagina_de(nav._sessao())
@@ -819,3 +958,64 @@ async def test_no_meu_chrome_so_mexe_na_aba_que_abriu(janela, monkeypatch, tmp_p
 async def test_chrome_sem_permissao_explica_o_que_fazer(tmp_path):
     with pytest.raises(sessao.NavegadorErro, match="chrome://inspect"):
         await conexao.meu_chrome(tmp_path, None)
+
+
+async def test_resposta_sem_pergunta_nao_serve_para_as_outras(claude):
+    await na_sessao(f.guardar_resposta, "*", "Não")
+    await na_sessao(f.guardar_resposta, "Sim", "Não")
+    assert not {"", "sim"} & (await na_sessao(f._memoria, "gupy.io"))[1].keys()
+    # A que já estava no banco também não vale.
+    c = regras.Campo(id="1", rotulo="Você já automatizou processos?", tipo="textarea")
+    f.decidir(c, fatos=fatos(), vaga=None, respostas={"": "Não"})
+    assert (c.situacao, c.valor) == ("perguntar", "")
+
+
+def test_o_que_ganho_hoje_nao_e_o_que_peco():
+    chave = lambda r: regras.chave_por_regra(regras.Campo(id="1", rotulo=r, tipo="textarea"))  # noqa: E731
+    assert chave("3. Qual é o seu pacote de remuneração atual? *") == "pergunta"
+    assert chave('4. Qual é a sua pretensão salarial? (não colocar "a combinar") *') == "salario"
+    assert chave("Pretensão salarial atual") == "salario"
+
+
+@pytest.mark.ui
+async def test_perguntas_da_gupy_tem_o_titulo_como_rotulo(janela):
+    await nav.abrir(f"{janela[0]}/entrar")
+    await esperar("login")
+    nav.pausar(True)
+    pagina = sessao.pagina_de(nav._sessao())
+    await pagina.set_content("""<h1>Perguntas criadas pela empresa</h1>
+      <div><div><h3>1. Você já automatizou processos?<strong> *</strong></h3><div><div>
+        <textarea placeholder="Digite sua resposta aqui"></textarea><br><small>Máx. 1000 caracteres<br></small></div></div></div></div>
+      <div><div><h3>2. Trabalha 100% presencial?<strong> *</strong></h3><div>
+        <label><input type="checkbox" name="a"><span>Sim</span></label>
+        <label><input type="checkbox" name="b"><span>Não</span></label></div></div></div>
+      <div><h3>3. Como soube da vaga? *</h3><label><input type="checkbox">LinkedIn</label><label><input type="checkbox">Outros</label></div>""")
+    lidos = (await pagina.evaluate(leitura.LER))["campos"]
+    assert [(c["rotulo"], c["tipo"], c["opcoes"]) for c in lidos] == [
+        ("1. Você já automatizou processos? *", "textarea", []),
+        ("2. Trabalha 100% presencial? *", "radio", ["Sim", "Não"]),
+        ("3. Como soube da vaga? *", "varios", ["LinkedIn", "Outros"]),
+    ]
+    # Marca só o que respondi, e trocar desmarca a anterior.
+    marcadas = "[...document.querySelectorAll('input')].map((e) => e.checked)"
+    s = nav._sessao()
+    for valor, ficou in (("Sim", [True, False]), ("Não", [False, True])):
+        c = regras.Campo(**{**lidos[1], "id": f"0-{lidos[1]['id']}"}, valor=valor)
+        s.quadros[c.id] = pagina.main_frame
+        await escrever(s, c)
+        assert (c.situacao, c.atual) == ("preenchido", valor)
+        assert (await pagina.evaluate(marcadas))[:2] == ficou
+    c = regras.Campo(**{**lidos[2], "id": f"0-{lidos[2]['id']}"}, valor="LinkedIn | Outros")
+    s.quadros[c.id] = pagina.main_frame
+    await escrever(s, c)
+    assert (await pagina.evaluate(marcadas))[2:] == [True, True]
+    assert (await pagina.evaluate(leitura.LER))["campos"][2]["atual"] == "LinkedIn | Outros"
+
+
+def test_grupo_de_caixas_virgula_na_opcao_e_aceite():
+    c = regras.Campo(id="1", rotulo="Já trabalhou aqui? *", tipo="varios", caixas=True, opcoes=["Sim, já atuei", "Não"])
+    assert f.no_formato(c, "Sim, já atuei") == "Sim, já atuei"
+    assert f.no_formato(regras.Campo(id="1", rotulo="Skills", tipo="varios", opcoes=["Python", "SQL"]), "python, SQL") == "Python | SQL"
+    assert respostas.da_para_responder(c)
+    c.opcoes = ["Li e aceito os termos", "Não"]
+    assert not respostas.da_para_responder(c)

@@ -438,3 +438,84 @@ async def test_duracao_para_de_contar_quando_a_captura_para(logado, monkeypatch)
 
     segundos = (await logado.get("/api/transcricao/estado")).json()["segundos"]
     assert 470 < segundos < 490, f"esperava ~480 s (8 min de captura), veio {segundos}"
+
+
+# ── estudo ou projeto ─────────────────────
+
+
+class LLMDeProjeto(LLMContado):
+    async def gerar(self, prompt, *, modelo, json_mode=False, temperatura=None, opcoes=None):
+        if json_mode and "Monte o plano" in prompt:
+            return RespostaCrua(
+                texto=(
+                    '{"titulo": "Loja do cliente", "resumo": "Uma loja.", "tags": ["loja"],'
+                    ' "objetivo": "Vender online", "requisitos": ["Ter cupom"],'
+                    ' "etapas": [{"etapa": "Preparar", "tarefas": ["Criar o banco"]}],'
+                    ' "duvidas": ["Qual o prazo?"]}'
+                ),
+                modelo=modelo,
+            )
+        if not json_mode:
+            self.chamadas.append("projeto" if "documentação de projeto" in prompt else "estudo")
+        return await super().gerar(prompt, modelo=modelo, json_mode=json_mode)
+
+
+async def test_trocar_para_projeto_refaz_a_nota_e_salva_na_pasta_fora_do_git(
+    logado, ao_vivo, tmp_path
+):
+    s, _ = ao_vivo
+    provider = LLMDeProjeto()
+    gateway.usar_provider(provider)
+    _falar(s, 6)
+    # O filtro de ruído de vídeo comeria esta frase, que aqui é requisito.
+    s.trechos[-1].texto += ". A loja tem que aceitar cupom."
+    await gravacao._fechar_bloco_se_cheio(s)
+    await _ate(lambda: len(s.blocos) == 1)
+    assert "cupom" not in s.blocos[0][1]
+
+    r = await logado.post(
+        "/api/transcricao/formato", json={"formato": "projeto"}, headers=_csrf(logado)
+    )
+    assert r.json()["formato"] == "projeto"
+    await _ate(lambda: len(s.blocos) == 1)
+    assert "projeto" in provider.chamadas and "cupom" in s.blocos[0][1]
+
+    s.estado = "processando"
+    await gravacao._organizar(s)
+    r = await logado.post(
+        "/api/transcricao/salvar",
+        json={"titulo": "Loja do cliente", "pasta": "Pessoal/Machine Learning", "tags": []},
+        headers=_csrf(logado),
+    )
+    assert r.status_code == 200
+    texto = (tmp_path / "Pessoal/Projeto/loja-do-cliente.md").read_text(encoding="utf-8")
+    assert "tipo: projeto" in texto
+    assert "### 1. Preparar\n\n- [ ] Criar o banco" in texto
+    assert "- [ ] Qual o prazo?" in texto
+    assert "cupom" in texto.split("## Conteúdo")[1]
+
+
+async def test_trocar_na_revisao_volta_para_estudo(logado, ao_vivo):
+    s, _ = ao_vivo
+    gateway.usar_provider(LLMDeProjeto())
+    s.formato = "projeto"
+    _falar(s, 6)
+    s.estado = "processando"
+    await gravacao._organizar(s)
+    assert s.nota.plano is not None
+
+    r = await logado.post(
+        "/api/transcricao/formato", json={"formato": "estudo"}, headers=_csrf(logado)
+    )
+    assert r.json()["estado"] == "processando"
+    await _ate(lambda: s.estado == "revisar")
+    assert s.nota.plano is None
+    assert s.nota.fichamento.titulo == "Aula de teste"
+    assert len(s.blocos) == 1
+
+
+async def test_trocar_formato_sem_sessao_e_409(logado):
+    r = await logado.post(
+        "/api/transcricao/formato", json={"formato": "projeto"}, headers=_csrf(logado)
+    )
+    assert r.status_code == 409

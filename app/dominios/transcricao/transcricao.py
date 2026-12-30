@@ -39,6 +39,8 @@ nenhuma trata do assunto, a nota vai para `_inbox` e a tela diz "assunto novo".
 `limpeza` (1 a 3), `reescrita` (4), `fichamento` (5) e `camada_estudo` (6). O que o
 modelo devolve passa por `conferencia`; `taxonomia` lê o vault e `nota_md` escreve
 nele. Aqui fica só a ordem.
+
+Transcrição de projeto troca as etapas 5 e 6 pelo plano de execução: ver `projeto`.
 """
 from __future__ import annotations
 

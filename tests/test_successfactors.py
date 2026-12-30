@@ -73,7 +73,7 @@ def test_responde_como_o_site_pede():
     assert r("Cidade", "Experiência profissional") == ("pergunta", "")
     assert r("Data final (bloqueada)", "Experiência profissional") == ("exp_fim", "")
     assert r("Data de início", "Formação Acadêmica") == ("form_inicio", "")
-    assert r("E-mail") is None and sites.do_site("gupy.io") is None
+    assert r("E-mail") is None and sites.do_site("gupy.io", "resposta") is None
 
 
 def test_o_que_o_site_tirou_do_pdf_nao_vale_como_resposta():

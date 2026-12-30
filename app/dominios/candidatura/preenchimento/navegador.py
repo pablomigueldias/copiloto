@@ -260,11 +260,11 @@ async def _passo(s: Sessao) -> None:
         s.fase, s.campos, s.assinatura = "liberar", [], ()
         return
     url = pagina_de(s).url
-    if sites.do_site(plataforma(url)) and s.vaga and s.vaga.curriculo_json and (url, "curriculo") not in s.tentados:
+    if sites.do_site(plataforma(url), "CURRICULO_PRIMEIRO") and s.vaga and s.vaga.curriculo_json and (url, "curriculo") not in s.tentados:
         # O currículo entra sozinho e primeiro: depois dele o site recria a página.
         s.tentados.add((url, "curriculo"))
         campos = [c for c in campos if chave_por_regra(c) == "curriculo" and not c.atual] or campos
-    usados = cadastro.conferir_listas(s, texto)
+    usados = cadastro.conferir_listas(s, texto, campos)
     # Entra na assinatura: o site pode reusar o mesmo formulário para o próximo item.
     assinatura = (pagina_de(s).url, str(usados), tuple((c.id.split("-")[0], c.rotulo, tuple(c.opcoes)) for c in campos))
     # O id não entra: há site (Workday) que recria os campos a cada escrita. Campo recriado e
@@ -304,7 +304,7 @@ async def _preencher(s: Sessao) -> None:
             s.fase = "sua_vez"
             return
         tentativa = (pagina_de(s).url, c.rotulo, c.secao, c.valor, str(usados))
-        if c.situacao == "pronto" and (pagina_de(s).url, c.rotulo, c.valor) in s.anexados:
+        if c.situacao == "pronto" and s.anexados & {(pagina_de(s).url, r, c.valor) for r in (c.rotulo, "")}:
             c.situacao, c.atual = "preenchido", "anexado"
         elif c.tipo == "varios" and not c.atual and (pagina_de(s).url, c.rotulo) in s.escolhidos:
             # O site mostra as escolhas longe do campo, que volta a ficar vazio.
@@ -346,7 +346,7 @@ async def responder(campo_id: str, valor: str, *, guardar: bool) -> None:
     if c.situacao == "falhou":
         raise NavegadorErro("O campo não aceitou. Preencha direto na janela.")
     # Resposta aberta e salário mudam de vaga para vaga: não viram padrão.
-    if guardar and c.tipo != "file" and c.chave not in ("aberta", "salario"):
+    if guardar and c.tipo != "file" and c.chave not in ("aberta", "salario") and not formulario.de_um_item(c):
         await na_sessao(formulario.guardar_resposta, c.rotulo, valor)
 
 

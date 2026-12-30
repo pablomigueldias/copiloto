@@ -43,6 +43,7 @@ class Sessao:
     pausado: bool = False
     # O site limpa o campo depois de receber o arquivo: sem isto eu anexaria de novo.
     anexados: set[tuple] = field(default_factory=set)
+    recusas: set[str] = field(default_factory=set)  # o que os sites disseram ao recusar um anexo
     escrevendo: bool = False
     usados: dict = field(default_factory=dict)  # o que o site já mostra como cadastrado
     # O mesmo, somando as telas anteriores: o formulário aberto costuma esconder a lista (Catho).
@@ -63,6 +64,11 @@ class Sessao:
     respostas: asyncio.Task | None = None  # o que o Claude responde por mim
     fecho: asyncio.Task | None = None  # guardada para o Python não descartar no meio
     trava: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+
+def esquecer_anexo(s: Sessao, certificado: str) -> None:
+    """Painel novo deste certificado: o PDF que anexei no anterior não está neste."""
+    s.anexados = {a for a in s.anexados if a[2] != f"certificado:{certificado}"}
 
 
 def pagina_de(s: Sessao):

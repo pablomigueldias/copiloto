@@ -23,11 +23,15 @@ export type SugestaoNota = {
   palavras: number;
 };
 
+/** Nota de aula, ou plano do que fazer (vai para Pessoal/Projeto). */
+export type FormatoNota = "estudo" | "projeto";
+
 export type EstadoTranscricao = {
   /** ocioso | gravando | processando | revisar */
   estado: string;
   etapa: string | null;
   fonte: string;
+  formato: FormatoNota;
   /** O título do vídeo, quando veio de um link do YouTube. */
   titulo?: string | null;
   segundos: number;

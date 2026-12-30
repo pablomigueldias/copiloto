@@ -24,8 +24,10 @@ import type {
   CandidataVault,
   EstadoFormulario,
   EstadoTranscricao,
+  FormatoNota,
   Geracao,
   LinkedinGerado,
+  Demanda,
   Metricas,
   ModuloResumo,
   FiltroEmpresas,
@@ -442,6 +444,7 @@ export const api = {
   situacaoEmail: () => req<EmailSituacao>("/vagas/email"),
   lerEmail: () => req<EmailSituacao>("/vagas/email", { method: "POST" }),
   metricasVagas: () => req<Metricas>("/vagas/metricas"),
+  demandaVagas: () => req<Demanda>("/vagas/demanda"),
   /** O PDF é `GET` e abre no visualizador — o mesmo arquivo que o ATS lê. */
   urlCertificado: (nome: string) =>
     `/api/vagas/certificado?nome=${encodeURIComponent(nome)}`,
@@ -581,15 +584,20 @@ export const api = {
     req<{ pastas: string[]; tags: string[]; vault: string }>(
       "/transcricao/destinos",
     ),
-  iniciarTranscricao: (fonte: "sistema" | "mic") =>
+  iniciarTranscricao: (fonte: "sistema" | "mic", formato: FormatoNota) =>
     req<EstadoTranscricao>("/transcricao/iniciar", {
       method: "POST",
-      body: JSON.stringify({ fonte }),
+      body: JSON.stringify({ fonte, formato }),
     }),
-  lerYoutube: (link: string) =>
+  mudarFormato: (formato: FormatoNota) =>
+    req<EstadoTranscricao>("/transcricao/formato", {
+      method: "POST",
+      body: JSON.stringify({ formato }),
+    }),
+  lerYoutube: (link: string, formato?: FormatoNota) =>
     req<EstadoTranscricao>("/transcricao/youtube", {
       method: "POST",
-      body: JSON.stringify({ link }),
+      body: JSON.stringify({ link, formato }),
     }),
   pararTranscricao: () =>
     req<EstadoTranscricao>("/transcricao/parar", { method: "POST" }),

@@ -232,7 +232,9 @@ def limpar_ruido(texto: str) -> tuple[str, list[str]]:
     return _ESPACOS.sub(" ", " ".join(mantidas)).strip(), removidas
 
 
-def limpar(texto: str, glossario: dict[str, str]) -> tuple[str, list[str], list[str]]:
+def limpar(
+    texto: str, glossario: dict[str, str], *, formato: str = "estudo"
+) -> tuple[str, list[str], list[str]]:
     """As três etapas de código, na ordem: glossário, muleta de fala, ruído.
 
     Existe como função porque agora há **dois** lugares que precisam desta
@@ -243,6 +245,9 @@ def limpar(texto: str, glossario: dict[str, str]) -> tuple[str, list[str], list[
     """
     texto, corrigidos = aplicar_glossario(texto, glossario)
     texto = limpar_fala(texto)
+    if formato == "projeto":
+        # "Tem que ter cupom", "chama no whats": em projeto isso é requisito.
+        return texto, corrigidos, []
     texto, ruido = limpar_ruido(texto)
     return texto, corrigidos, ruido
 

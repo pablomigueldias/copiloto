@@ -79,6 +79,40 @@ TRECHO:
 TEXTO REESCRITO:"""
 
 
+PROMPT_BLOCO_PROJETO = """\
+Abaixo está um trecho de TRANSCRIÇÃO AUTOMÁTICA de uma conversa ou explicação
+sobre um PROJETO que eu vou executar ("{tema}"). Ela veio sem pontuação confiável
+e com marcas de fala.
+
+Reescreva como documentação de projeto no Obsidian: clara, direta e completa,
+para eu consultar enquanto executo. Não é aula e não é resumo.
+
+FORMA:
+- parágrafos curtos, com subtítulos `##` quando o assunto virar;
+- instrução do que fazer vira lista, na ordem de execução, com verbo no infinitivo;
+- comando, código, nome de arquivo, tela e campo em crase; código dito vai em
+  bloco cercado com a linguagem;
+- comparação entre opções vira tabela; fluxo com decisão pode virar diagrama
+  ```mermaid simples (`flowchart LR`, até 7 nós, rótulo entre aspas);
+- alerta ou restrição vira caixa, com `> ` em TODA linha:
+  > [!atenção] O texto do alerta.
+- tire só muleta de fala, repetição e conversa fiada.
+
+REGRAS DURAS:
+- NÃO resuma. Requisito, regra de negócio, número, prazo, nome, exemplo e motivo
+  de cada decisão ficam INTEIROS.
+- NÃO acrescente passo, ferramenta ou recomendação que não foi dita.
+- Separe o que foi decidido do que foi só cogitado ("talvez", "pode ser").
+- Se a pessoa mudou de ideia no trecho, vale a última versão; diga que mudou.
+- NÃO adivinhe palavra incompreensível nem invente número, nome ou versão.
+- Responda só com o texto reescrito, sem comentário seu.
+{contexto}
+TRECHO:
+{trecho}
+
+TEXTO REESCRITO:"""
+
+
 # ── O bloco anterior, para o corte não virar erro ─────────────────
 #
 # O corte de 600 palavras não respeita frase. Reescrito sozinho, um bloco abre
@@ -141,7 +175,12 @@ def _aninhar_titulos(texto: str) -> str:
 
 
 async def reescrever_um(
-    trecho: str, *, tema: str, indice: int, anterior: str | None = None
+    trecho: str,
+    *,
+    tema: str,
+    indice: int,
+    anterior: str | None = None,
+    formato: str = "estudo",
 ) -> str:
     """Um bloco, sozinho. Falhar aqui devolve o trecho cru — nunca perdido.
 
@@ -155,9 +194,10 @@ async def reescrever_um(
     entra no prompt; ver `PALAVRAS_DE_CONTEXTO`. `None` no primeiro bloco, que
     não tem nada antes dele.
     """
+    modelo_de_prompt = PROMPT_BLOCO_PROJETO if formato == "projeto" else PROMPT_BLOCO
     try:
         r = await gateway.gerar(
-            PROMPT_BLOCO.format(
+            modelo_de_prompt.format(
                 tema=tema, trecho=trecho, contexto=_secao_contexto(anterior)
             ),
             tarefa="redigir",

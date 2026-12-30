@@ -1,15 +1,10 @@
-"""O painel: o funil, o que está parado, e o que o mercado pede que eu não tenho.
+"""O painel: o funil e o que está parado. O que as vagas pedem fica em `demanda`.
 
-A última é a mais valiosa e a menos óbvia. Trinta candidaturas produzem uma
-lista de gaps repetidos — e essa lista **é** o plano de estudo, derivado do que
-o mercado realmente pediu, não do que parece importante.
-
-Tudo sai de `candidatura_evento` e de `match_json`. Nenhuma inferência: contar é
+Tudo sai de `candidatura_evento` e de `pessoal_vagas`. Nenhuma inferência: contar é
 trabalho de banco, e um LLM aqui só teria como acrescentar erro.
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 
@@ -35,7 +30,6 @@ class Metricas:
     followup_vencido: int = 0
     para_fazer: int = 0
     paradas: list[dict] = field(default_factory=list)
-    gaps_frequentes: list[dict] = field(default_factory=list)
     score_medio: float | None = None
 
     def como_json(self) -> dict:
@@ -120,28 +114,6 @@ async def _paradas(session: AsyncSession, *, dias: int = 14, limite: int = 10) -
     ]
 
 
-async def _gaps_frequentes(session: AsyncSession, *, limite: int = 12) -> list[dict]:
-    """O que mais me faltou, somando todas as vagas analisadas.
-
-    Vira lista de estudo: se "Kubernetes" apareceu em 8 das 12 vagas, ele deixou
-    de ser opinião sobre o mercado e virou dado sobre ele.
-    """
-    matches = (
-        await session.scalars(select(Vaga.match_json).where(Vaga.match_json.is_not(None)))
-    ).all()
-
-    contagem: Counter[str] = Counter()
-    for m in matches:
-        for gap in (m or {}).get("gaps") or []:
-            contagem[str(gap).strip().lower()] += 1
-
-    total = len(matches) or 1
-    return [
-        {"requisito": g, "vezes": n, "das_vagas": round(100 * n / total)}
-        for g, n in contagem.most_common(limite)
-    ]
-
-
 async def calcular(session: AsyncSession) -> Metricas:
     funil = await _funil(session)
     enviadas = funil.get("enviada", 0)
@@ -169,6 +141,5 @@ async def calcular(session: AsyncSession) -> Metricas:
         followup_vencido=len(await followup_vencido(session, dias=DIAS_PARA_FOLLOWUP)),
         para_fazer=await acompanhamento.para_fazer(session),
         paradas=await _paradas(session),
-        gaps_frequentes=await _gaps_frequentes(session),
         score_medio=round(float(score_medio), 1) if score_medio is not None else None,
     )
