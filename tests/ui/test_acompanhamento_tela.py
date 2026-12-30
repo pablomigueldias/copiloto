@@ -72,3 +72,38 @@ async def test_email_sem_vaga_pergunta_de_qual_e(candidaturas):
     await p.click('button:has-text("não é de candidatura")')
     await p.wait_for_selector("text=De qual vaga é este e-mail?", state="detached", timeout=20000)
     assert p.erros_de_js == []
+
+
+async def test_o_que_as_vagas_pedem_em_tres_listas(painel):
+    from app.core.db.session import get_session
+    from app.dominios.candidatura.modelos.vaga import Vaga
+
+    async with get_session() as s:
+        s.add(
+            Vaga(
+                titulo="Dev",
+                descricao="x" * 60,
+                analise_json={"stack": [], "resumo": "Criar agentes de IA"},
+                match_json={
+                    "obrigatorios": [
+                        {"requisito": "Python", "tenho": True},
+                        {"requisito": "Kubernetes", "tenho": False},
+                    ],
+                    "desejaveis": [],
+                },
+            )
+        )
+        await s.commit()
+
+    await painel.click('aside nav a:has-text("Candidaturas")')
+
+    def secao(titulo: str):
+        return painel.locator(f'section:has(> h2:text-is("{titulo}"))')
+
+    faltam = secao("Conhecimentos que faltam")
+    await faltam.locator("text=Kubernetes").first.wait_for(timeout=30000)
+    assert await faltam.locator("text=Python").count() == 0
+    assert await secao("O que o mercado pediu").locator('[aria-label="você tem"]').count() == 1
+    projetos = await secao("Projetos que as vagas pediram").inner_text()
+    assert "Agente de IA" in projetos and "nenhum projeto seu ainda" in projetos
+    assert painel.erros_de_js == []

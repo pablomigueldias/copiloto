@@ -131,6 +131,11 @@ def _sei_pelo_perfil(fatos: Fatos, requisito: str) -> tuple[bool, str | None]:
     return evidencia is not None or n in fatos.entidades, evidencia
 
 
+def conheco_agora(fatos: Fatos, termo: str) -> bool:
+    """O perfil de hoje, ou o que eu estudei, cobre este termo? Só código, sem LLM."""
+    return _sei_pelo_perfil(fatos, termo)[0] or fatos.estudos.nota_sobre(termo) is not None
+
+
 def _e_nome_de_produto(n: str) -> bool:
     palavras = n.split()
     return 1 < len(palavras) <= 3 and not (

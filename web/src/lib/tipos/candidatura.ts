@@ -164,6 +164,21 @@ export type Geracao = {
   vaga: VagaLinha | null;
 };
 
+export type PedidoDaVaga = {
+  nome: string;
+  vezes: number;
+  das_vagas: number;
+  tenho: boolean;
+  detalhes: string[];
+};
+
+export type Demanda = {
+  vagas: number;
+  mercado: PedidoDaVaga[];
+  projetos: PedidoDaVaga[];
+  faltam: PedidoDaVaga[];
+};
+
 export type Metricas = {
   funil: Record<string, number>;
   por_status: Record<string, number>;
@@ -171,7 +186,6 @@ export type Metricas = {
   dias_ate_resposta: number | null;
   followup_vencido: number;
   paradas: Record<string, unknown>[];
-  gaps_frequentes: { requisito?: string; vezes?: number }[];
   para_fazer: number;
   score_medio: number | null;
 };

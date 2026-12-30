@@ -27,6 +27,7 @@ import type {
   FormatoNota,
   Geracao,
   LinkedinGerado,
+  Demanda,
   Metricas,
   ModuloResumo,
   FiltroEmpresas,
@@ -443,6 +444,7 @@ export const api = {
   situacaoEmail: () => req<EmailSituacao>("/vagas/email"),
   lerEmail: () => req<EmailSituacao>("/vagas/email", { method: "POST" }),
   metricasVagas: () => req<Metricas>("/vagas/metricas"),
+  demandaVagas: () => req<Demanda>("/vagas/demanda"),
   /** O PDF é `GET` e abre no visualizador — o mesmo arquivo que o ATS lê. */
   urlCertificado: (nome: string) =>
     `/api/vagas/certificado?nome=${encodeURIComponent(nome)}`,

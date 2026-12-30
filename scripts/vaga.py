@@ -21,8 +21,8 @@ from pathlib import Path
 from uuid import UUID
 
 from app.core.db.session import dispose_engine, na_sessao
+from app.dominios.candidatura import demanda, servico, vagas
 from app.dominios.candidatura import metricas as painel
-from app.dominios.candidatura import servico, vagas
 from app.dominios.candidatura.modelos.candidatura_evento import EVENTOS
 
 VERDE, AMARELO, VERMELHO, CINZA, FIM = (
@@ -204,10 +204,11 @@ async def _metricas(args) -> int:
         for p in m.paradas:
             print(f"  {p['parada_ha_dias']:>3}d  {p['titulo'][:50]} ({p['status']})")
 
-    if m.gaps_frequentes:
+    faltam = (await na_sessao(demanda.calcular)).faltam
+    if faltam:
         print(f"\n{VERMELHO}o que o mercado pede e eu não tenho{FIM} {CINZA}(sua lista de estudo){FIM}")
-        for g in m.gaps_frequentes:
-            print(f"  {g['vezes']:>2}× ({g['das_vagas']:>3}%)  {g['requisito']}")
+        for f in faltam[:12]:
+            print(f"  {f.vezes:>2}× ({f.das_vagas:>3}%)  {f.nome}")
     return 0
 
 
