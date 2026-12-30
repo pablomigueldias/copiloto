@@ -26,10 +26,12 @@ async def test_cobrar_retorno_pela_tela(candidaturas):
         v.id, "enviada", ocorreu_em=datetime.now(UTC) - timedelta(days=9)
     )
     await abrir(p)
-    assert await p.is_visible("text=Mandar mensagem cobrando retorno (9 dias sem resposta)")
+    assert await p.is_visible("text=Ver na plataforma se a candidatura andou")
     await p.click('button:has-text("Dev Python")')
     await p.wait_for_selector("text=Me candidatei à vaga de Dev Python na Acme", timeout=20000)
-    await p.click('button:has-text("já mandei")')
+    busca = await p.get_attribute('a:has-text("achar recrutador")', "href")
+    assert busca.endswith("keywords=recrutador%20Acme")
+    await p.click('button:has-text("já fui atrás")')
     await p.wait_for_selector("aside >> text=Aguardar resposta", timeout=20000)
     assert p.erros_de_js == []
 

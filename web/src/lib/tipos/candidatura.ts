@@ -51,7 +51,7 @@ export const ROTULO_EVENTO: Record<string, string> = {
   respondida: "empresa respondeu",
   entrevista: "entrevista",
   recusada: "não segui no processo",
-  followup: "cobrei retorno",
+  followup: "fui atrás de retorno",
   feito: "fiz o que pediram",
   encerrada: "parei de acompanhar",
   sem_retorno: "sem retorno no prazo",
