@@ -43,6 +43,8 @@ def montar(caminhos: list[str], raiz: Path) -> Estudos:
             continue
         if any(p.startswith((".", "_")) for p in partes):
             continue  # `_inbox`, `_Sistema`: cópia ou modelo, não nota de estudo
+        if partes[:2] == ("Pessoal", "Projeto"):
+            continue  # projeto (às vezes de cliente) não é matéria estudada
         for pasta in partes[:-1]:
             if pasta.lower() not in _NAO_E_TEMA:
                 contagem[pasta] = contagem.get(pasta, 0) + 1

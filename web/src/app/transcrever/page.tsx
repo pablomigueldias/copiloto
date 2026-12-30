@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Aviso, Dialogo } from "@/components/Dialogo";
+import { Segmentos } from "@/components/comercial/crm";
 import { Cabecalho, Erro } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAvisos } from "@/lib/avisos";
-import type { EstadoTranscricao } from "@/lib/tipos";
+import type { EstadoTranscricao, FormatoNota } from "@/lib/tipos";
 
 const ROTULO: Record<string, string> = {
   ocioso: "Pronto para começar",
@@ -33,6 +34,7 @@ function FormularioNota({
   salvando: boolean;
 }) {
   const s = estado.sugestao!;
+  const projeto = estado.formato === "projeto";
   const [titulo, setTitulo] = useState(s.titulo);
   const [pasta, setPasta] = useState(s.pasta);
   const [escolhidas, setEscolhidas] = useState<string[]>(s.tags);
@@ -63,7 +65,8 @@ function FormularioNota({
         id="pasta"
         list="pastas-do-vault"
         className="input mb-1"
-        value={pasta}
+        value={projeto ? "Pessoal/Projeto" : pasta}
+        disabled={projeto}
         onChange={(e) => setPasta(e.target.value)}
         placeholder="_inbox"
       />
@@ -73,9 +76,11 @@ function FormularioNota({
         ))}
       </datalist>
       <p className="m-0 mb-3 text-[12px] text-neutral-500">
-        {s.pasta && s.pasta !== "_inbox"
-          ? "Sugerida pelo assunto da aula. Confira antes de salvar."
-          : "Assunto novo: sem uma pasta escolhida, a nota vai para _inbox."}
+        {projeto
+          ? "Projeto fica sempre nesta pasta, fora do GitHub."
+          : s.pasta && s.pasta !== "_inbox"
+            ? "Sugerida pelo assunto da aula. Confira antes de salvar."
+            : "Assunto novo: sem uma pasta escolhida, a nota vai para _inbox."}
       </p>
 
       <span className="card-kicker mb-[6px] block text-neutral-400">Tags</span>
@@ -157,6 +162,7 @@ export default function Transcrever() {
   const [ocupado, setOcupado] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [link, setLink] = useState("");
+  const [escolhido, setEscolhido] = useState<FormatoNota>("estudo");
   const { aviso, ok, falhou, fechar } = useAvisos();
   const fim = useRef<HTMLDivElement>(null);
 
@@ -203,6 +209,21 @@ export default function Transcrever() {
   const processando = estado?.estado === "processando";
   const revisando = estado?.estado === "revisar";
   const ocioso = estado?.estado === "ocioso";
+  // Com sessão aberta quem manda é o servidor: a página pode ter sido recarregada.
+  const formato = estado && !ocioso ? estado.formato : escolhido;
+  // API que subiu antes desta versão ignora o formato calada, e o projeto vira estudo.
+  const apiAntiga = estado !== null && !estado.formato;
+
+  const trocarFormato = (f: FormatoNota) => {
+    if (f === formato || ocupado) return;
+    setEscolhido(f);
+    if (ocioso) return;
+    void acao(
+      () => api.mudarFormato(f),
+      f === "projeto" ? "Organizando como projeto" : "Organizando como estudo",
+      "Não consegui trocar o formato",
+    );
+  };
 
   // A pasta da aula costuma nascer no Obsidian durante a gravação; o cardápio
   // lido ao abrir a página não a teria na hora de salvar.
@@ -218,10 +239,36 @@ export default function Transcrever() {
       </h1>
       <p className="m-0 mb-6 max-w-[62ch] text-[15px] text-muted">
         Cole um vídeo do YouTube ou grave o que está tocando. No fim você recebe
-        uma nota de estudo organizada, para revisar e salvar no Obsidian.
+        uma nota organizada, para revisar e salvar no Obsidian.
       </p>
 
+      {estado && !apiAntiga && !processando && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Segmentos
+            rotulo="Formato da nota"
+            valor={formato}
+            opcoes={[
+              { valor: "estudo", rotulo: "Estudos" },
+              { valor: "projeto", rotulo: "Projetos" },
+            ]}
+            onMudar={trocarFormato}
+          />
+          <span className="text-[13px] text-neutral-500">
+            {formato === "projeto"
+              ? "Objetivo, requisitos e passo a passo para executar."
+              : "Resumo, definições e perguntas para revisar."}
+            {revisando ? " Trocar refaz a nota." : ""}
+          </span>
+        </div>
+      )}
+
       {erro && <Erro>{erro}</Erro>}
+      {apiAntiga && (
+        <Erro>
+          A API está rodando uma versão antiga e não conhece o formato Projetos. Rode
+          ./scripts/copiloto.sh down e depois ./scripts/copiloto.sh up.
+        </Erro>
+      )}
 
       {ocioso && (
         <form
@@ -230,7 +277,7 @@ export default function Transcrever() {
             e.preventDefault();
             void acao(
               async () => {
-                await api.lerYoutube(link.trim());
+                await api.lerYoutube(link.trim(), formato);
                 setLink("");
               },
               "Lendo o vídeo — pode continuar usando o Copiloto",
@@ -249,7 +296,7 @@ export default function Transcrever() {
           />
           <button
             type="submit"
-            disabled={ocupado || !link.trim()}
+            disabled={ocupado || apiAntiga || !link.trim()}
             className="btn btn-primary w-full px-4 sm:w-auto"
           >
             Criar nota do vídeo
@@ -287,14 +334,14 @@ export default function Transcrever() {
               : ""}
           </span>
 
-          {ocioso && (
+          {ocioso && !apiAntiga && (
             <>
               <button
                 type="button"
                 disabled={ocupado}
                 onClick={() =>
                   acao(
-                    () => api.iniciarTranscricao("sistema"),
+                    () => api.iniciarTranscricao("sistema", formato),
                     "Gravando o áudio do sistema",
                     "Não consegui começar",
                   )
@@ -308,7 +355,7 @@ export default function Transcrever() {
                 disabled={ocupado}
                 onClick={() =>
                   acao(
-                    () => api.iniciarTranscricao("mic"),
+                    () => api.iniciarTranscricao("mic", formato),
                     "Gravando o microfone",
                     "Não consegui começar",
                   )

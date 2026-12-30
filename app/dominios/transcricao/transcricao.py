@@ -52,6 +52,9 @@ logger = get_logger()
 
 GLOSSARIO_PADRAO = REPO_DATA_DIR / "glossario.json"
 
+# Relativa ao vault. Está no `.gitignore` do Second Brain, que é público.
+PASTA_PROJETOS = "Pessoal/Projeto"
+
 # Blocos de ~600 palavras: cabe folgado nos 8k de contexto junto do prompt, e é
 # grande o bastante para o modelo ver o assunto inteiro de um tópico.
 PALAVRAS_POR_BLOCO = 600
@@ -120,6 +123,20 @@ class Estudo:
 
 
 @dataclass(slots=True)
+class Plano:
+    """O que a nota de projeto tem no lugar da camada de estudo."""
+
+    objetivo: str = ""
+    requisitos: list[str] = field(default_factory=list)
+    ferramentas: list[str] = field(default_factory=list)
+    # `{etapa, tarefas}`, na ordem de execução.
+    etapas: list[dict] = field(default_factory=list)
+    prazos: list[str] = field(default_factory=list)
+    cuidados: list[str] = field(default_factory=list)
+    duvidas: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class Nota:
     fichamento: Fichamento
     corpo: str
@@ -129,6 +146,8 @@ class Nota:
     caminho: Path | None = None
     # `None` quando a chamada falhou: a nota sai sem a camada, não sai errada.
     estudo: Estudo | None = None
+    formato: str = "estudo"         # estudo | projeto
+    plano: Plano | None = None
 
 
 # ── 1. Glossário: o que o Whisper erra ────────────────────────────
@@ -327,7 +346,9 @@ def limpar_ruido(texto: str) -> tuple[str, list[str]]:
     return _ESPACOS.sub(" ", " ".join(mantidas)).strip(), removidas
 
 
-def limpar(texto: str, glossario: dict[str, str]) -> tuple[str, list[str], list[str]]:
+def limpar(
+    texto: str, glossario: dict[str, str], *, formato: str = "estudo"
+) -> tuple[str, list[str], list[str]]:
     """As três etapas de código, na ordem: glossário, muleta de fala, ruído.
 
     Existe como função porque agora há **dois** lugares que precisam desta
@@ -338,6 +359,9 @@ def limpar(texto: str, glossario: dict[str, str]) -> tuple[str, list[str], list[
     """
     texto, corrigidos = aplicar_glossario(texto, glossario)
     texto = limpar_fala(texto)
+    if formato == "projeto":
+        # "Tem que ter cupom", "chama no whats": em projeto isso é requisito.
+        return texto, corrigidos, []
     texto, ruido = limpar_ruido(texto)
     return texto, corrigidos, ruido
 
@@ -429,6 +453,40 @@ REGRAS DURAS:
   fora se ela perder o sentido. Não adivinhe o que foi dito e não deixe marca
   no texto ("[inaudível]", "trecho incompreensível"): a nota é para revisão.
 - NÃO invente número, nome de biblioteca nem versão.
+- Responda só com o texto reescrito, sem comentário seu.
+{contexto}
+TRECHO:
+{trecho}
+
+TEXTO REESCRITO:"""
+
+
+PROMPT_BLOCO_PROJETO = """\
+Abaixo está um trecho de TRANSCRIÇÃO AUTOMÁTICA de uma conversa ou explicação
+sobre um PROJETO que eu vou executar ("{tema}"). Ela veio sem pontuação confiável
+e com marcas de fala.
+
+Reescreva como documentação de projeto no Obsidian: clara, direta e completa,
+para eu consultar enquanto executo. Não é aula e não é resumo.
+
+FORMA:
+- parágrafos curtos, com subtítulos `##` quando o assunto virar;
+- instrução do que fazer vira lista, na ordem de execução, com verbo no infinitivo;
+- comando, código, nome de arquivo, tela e campo em crase; código dito vai em
+  bloco cercado com a linguagem;
+- comparação entre opções vira tabela; fluxo com decisão pode virar diagrama
+  ```mermaid simples (`flowchart LR`, até 7 nós, rótulo entre aspas);
+- alerta ou restrição vira caixa, com `> ` em TODA linha:
+  > [!atenção] O texto do alerta.
+- tire só muleta de fala, repetição e conversa fiada.
+
+REGRAS DURAS:
+- NÃO resuma. Requisito, regra de negócio, número, prazo, nome, exemplo e motivo
+  de cada decisão ficam INTEIROS.
+- NÃO acrescente passo, ferramenta ou recomendação que não foi dita.
+- Separe o que foi decidido do que foi só cogitado ("talvez", "pode ser").
+- Se a pessoa mudou de ideia no trecho, vale a última versão; diga que mudou.
+- NÃO adivinhe palavra incompreensível nem invente número, nome ou versão.
 - Responda só com o texto reescrito, sem comentário seu.
 {contexto}
 TRECHO:
@@ -577,7 +635,12 @@ def _aninhar_titulos(texto: str) -> str:
 
 
 async def reescrever_um(
-    trecho: str, *, tema: str, indice: int, anterior: str | None = None
+    trecho: str,
+    *,
+    tema: str,
+    indice: int,
+    anterior: str | None = None,
+    formato: str = "estudo",
 ) -> str:
     """Um bloco, sozinho. Falhar aqui devolve o trecho cru — nunca perdido.
 
@@ -591,9 +654,10 @@ async def reescrever_um(
     entra no prompt; ver `PALAVRAS_DE_CONTEXTO`. `None` no primeiro bloco, que
     não tem nada antes dele.
     """
+    modelo_de_prompt = PROMPT_BLOCO_PROJETO if formato == "projeto" else PROMPT_BLOCO
     try:
         r = await gateway.gerar(
-            PROMPT_BLOCO.format(
+            modelo_de_prompt.format(
                 tema=tema, trecho=trecho, contexto=_secao_contexto(anterior)
             ),
             tarefa="redigir",
@@ -1100,6 +1164,107 @@ async def estudar(corpo: str, *, tema: str) -> Estudo | None:
     return estudo
 
 
+# ── 6b. O plano, quando a transcrição é de um projeto (LLM) ───────
+
+SCHEMA_PROJETO = {
+    "type": "object",
+    "required": ["titulo", "resumo", "etapas"],
+    "properties": {
+        "titulo": {"type": "string"},
+        "resumo": {"type": "string"},
+        "tags": {"type": "array"},
+        "objetivo": {"type": "string"},
+        "requisitos": {"type": "array"},
+        "ferramentas": {"type": "array"},
+        "etapas": {"type": "array"},
+        "prazos": {"type": "array"},
+        "cuidados": {"type": "array"},
+        "duvidas": {"type": "array"},
+    },
+}
+
+PROMPT_PROJETO = """\
+Abaixo está a transcrição organizada de uma explicação sobre um projeto que EU
+vou executar ("{tema}"). Monte o plano que eu vou seguir, tirado EXCLUSIVAMENTE
+do texto. O que o texto não diz não vira requisito nem tarefa: vira dúvida.
+
+TAGS QUE JÁ EXISTEM NO VAULT (reaproveite quando servir):
+{tags}
+
+TEXTO:
+{corpo}
+
+Responda só com este JSON, em português. Lista sem conteúdo no texto fica vazia:
+
+{{
+  "titulo": "<nome curto e específico do projeto>",
+  "resumo": "<2 a 3 frases: o que é o projeto e para quem>",
+  "tags": ["<3 a 6 tags em minúsculo-com-hifen>"],
+  "objetivo": "<o resultado que tem que existir no fim>",
+  "requisitos": ["<o que o projeto precisa ter ou respeitar, um por item>"],
+  "ferramentas": ["<tecnologia, serviço ou material citado, e para que serve aqui>"],
+  "etapas": [{{"etapa": "<nome da etapa>",
+              "tarefas": ["<ação concreta, com verbo no infinitivo>"]}}],
+  "prazos": ["<data, prazo ou valor citado, e a que se refere>"],
+  "cuidados": ["<alerta, restrição ou erro a evitar que foi dito>"],
+  "duvidas": ["<o que ficou ambíguo, só cogitado ou faltando, em forma de pergunta>"]
+}}
+
+As etapas vão na ordem de execução e cobrem TUDO que foi pedido, até o fim do texto.
+
+JSON:"""
+
+
+def _textos(bruto) -> list[str]:
+    itens = bruto if isinstance(bruto, list) else []
+    return [t for t in (" ".join(str(x).split()) for x in itens) if t]
+
+
+async def planejar(
+    corpo: str, *, tema: str, raiz_vault: Path, corrigidos: list[str] | None = None
+) -> Nota:
+    """Corpo já reescrito → nota de projeto, com o plano de execução.
+
+    Sem LLM isto levanta: o plano é o motivo da nota, e quem chama já avisa na
+    tela e guarda o corpo.
+    """
+    r = await gateway.gerar(
+        PROMPT_PROJETO.format(
+            tema=tema, corpo=corpo, tags=", ".join(tags_do_vault(raiz_vault)[:60]) or "(nenhuma)"
+        ),
+        tarefa="compreender",
+        agente="conhecimento.transcricao.projeto",
+        json_schema=SCHEMA_PROJETO,
+        temperatura=0.1,
+    )
+    dado = r.json if isinstance(r.json, dict) else {}
+    etapas = dado.get("etapas")
+    return Nota(
+        fichamento=Fichamento(
+            titulo=" ".join(str(dado.get("titulo") or tema).split())[:120],
+            resumo=" ".join(str(dado.get("resumo") or "").split()),
+            tags=_tags_limpas(dado.get("tags"), tema),
+            pasta=PASTA_PROJETOS,
+        ),
+        corpo=corpo,
+        corrigidos=corrigidos or [],
+        formato="projeto",
+        plano=Plano(
+            objetivo=" ".join(str(dado.get("objetivo") or "").split()),
+            requisitos=_textos(dado.get("requisitos")),
+            ferramentas=_textos(dado.get("ferramentas")),
+            etapas=[
+                {"etapa": str(e.get("etapa") or "Etapa"), "tarefas": _textos(e.get("tarefas"))}
+                for e in (etapas if isinstance(etapas, list) else [])
+                if isinstance(e, dict)
+            ],
+            prazos=_textos(dado.get("prazos")),
+            cuidados=_textos(dado.get("cuidados")),
+            duvidas=_textos(dado.get("duvidas")),
+        ),
+    )
+
+
 def _pasta_escolhida(bruto, pastas: list[str], proximos: list[Vizinho]) -> str:
     """Onde a nota mora: a pasta que o modelo escolheu, **se ela existir**.
 
@@ -1317,6 +1482,32 @@ def _secoes_de_estudo(e: Estudo | None) -> list[str]:
     return p
 
 
+def _secoes_do_projeto(plano: Plano | None) -> list[str]:
+    """O plano antes do conteúdo, com as tarefas em checkbox para eu ir marcando."""
+    if plano is None:
+        return []
+    p: list[str] = []
+    if plano.objetivo:
+        p += ["## Objetivo", "", escapar(plano.objetivo), ""]
+
+    def lista(titulo: str, itens: list[str], marca: str = "-") -> None:
+        if itens:
+            p.extend([f"## {titulo}", "", *[f"{marca} {escapar(i)}" for i in itens], ""])
+
+    lista("Requisitos", plano.requisitos)
+    lista("Ferramentas", plano.ferramentas)
+    if plano.etapas:
+        p += ["## Passo a passo", ""]
+        for n, e in enumerate(plano.etapas, start=1):
+            p += [f"### {n}. {escapar(e['etapa'])}", ""]
+            p += [f"- [ ] {escapar(t)}" for t in e["tarefas"]]
+            p.append("")
+    lista("Prazos e valores", plano.prazos)
+    lista("Cuidados", plano.cuidados)
+    lista("A confirmar", plano.duvidas, "- [ ]")
+    return p
+
+
 _LINHA_CARIMBO = re.compile(r"^`⏱ \d+:\d\d`[ \t]*\n*", re.MULTILINE)
 
 
@@ -1339,7 +1530,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
         f"tags: [{', '.join(f.tags)}]",
         f"data: {date.today().isoformat()}",
         f'fonte: "{fonte}"',
-        "tipo: transcricao",
+        f"tipo: {'projeto' if nota.formato == 'projeto' else 'transcricao'}",
     ]
     if duracao_min:
         fm.append(f"duracao_min: {duracao_min:.0f}")
@@ -1392,6 +1583,7 @@ def montar_markdown(nota: Nota, *, fonte: str, duracao_min: float | None = None)
         ]
 
     partes += _secoes_de_estudo(nota.estudo)
+    partes += _secoes_do_projeto(nota.plano)
 
     partes += ["## Conteúdo", "", sem_carimbos(nota.corpo).strip(), ""]
 
